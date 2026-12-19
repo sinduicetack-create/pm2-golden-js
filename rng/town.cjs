@@ -15,3 +15,23 @@ function purchase(s,id){
  return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
 }
 module.exports={stock,price,purchase}
+
+// Numeric modifiers from the two equipment tables in guest segment 13.
+// Recompute from base values to avoid mutating learned stats on load.
+const modifiers={
+ 1:[0,3],2:[0,6],3:[0,9],4:[-2,12],5:[0,18,-4],6:[0,20],7:[10,20],
+ 11:[0,0,8],12:[-3,0,14],13:[-15,0,18],14:[0,0,22,15],15:[0,0,2,0,50]
+}
+function gear(s){
+ const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
+ const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
+ const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((base,i)=>Math.max(0,base+(w[i]||0)+(a[i]||0)))
+ return {pSkill,pAtk,pDef,pMDef,charm}
+}
+function equip(s,id){
+ if(!s.bag?.includes(id)||!modifiers[id])throw Error('行囊沒有這件裝備')
+ const slot=id<10?'weapon':'armor'
+ return {...s,[slot]:s[slot]===id?null:id}
+}
+module.exports.gear=gear
+module.exports.equip=equip

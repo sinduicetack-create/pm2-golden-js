@@ -25,3 +25,13 @@ w=act(w,'buy5')
 assert.equal(w.gold,0)
 assert.deepEqual(load(save(w)).bag,[5])
 assert.throws(()=>act(act(w,'back'),'donate'))
+const {gear}=require('./town.cjs')
+let u=['town','arms','buy2','buy11','back','back'].reduce(act,create('晴'))
+assert.throws(()=>act(u,'gear1'))
+const naked=gear(u)
+for(let i=0;i<4;i++){
+ u=act(act(u,'gear2'),'gear11')
+ assert.deepEqual(gear(load(save(u))),{...naked,pAtk:naked.pAtk+6,pDef:naked.pDef+8})
+ u=act(act(u,'gear2'),'gear11')
+ assert.deepEqual(gear(u),naked)
+}

@@ -21,7 +21,7 @@ function render(s){
  case 'plan':text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town'];break
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','donate',...(s.special?['mystery']:[]),'back'];break
  case 'arms':
-  text='武器屋 · 點選即購買，目前僅入袋，尚未套用裝備效果'
+  text='武器屋 · 點選即購買，回育成畫面穿戴'
   options=Journey.stock.map(([id])=>{
    labels['buy'+id]=items[id]+' '+Journey.price(id,s.discountWord??0)+'G'
    return 'buy'+id
@@ -65,6 +65,21 @@ function render(s){
   }
   submit.onclick=()=>run(()=>Journey.act(s,action()))
   panel.append(cost,submit);preview()
+ }
+ if(s.bag?.length&&s.phase==='plan'){
+  const g=Journey.gear(s)
+  const line=document.createElement('p')
+  line.textContent='裝備試算 · 技巧 '+g.pSkill+'　攻擊 '+g.pAtk+'　防禦 '+g.pDef+'　魔防 '+g.pMDef+'　魅力 '+g.charm
+  const box=document.createElement('article')
+  box.append(line)
+  for(const id of new Set(s.bag)){
+   const button=document.createElement('button')
+   button.id='gear'+id
+   button.textContent=([s.weapon,s.armor].includes(id)?'卸下':'裝備')+items[id]
+   button.onclick=()=>run(()=>Journey.act(s,button.id))
+   box.append(button)
+  }
+  panel.prepend(box)
  }
  if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]).join('、')
  const last=s.log.at(-1)

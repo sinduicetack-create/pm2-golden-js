@@ -1,5 +1,5 @@
 'use strict'
-const {stock,price,purchase}=require('./town.cjs')
+const {stock,price,purchase,gear,equip}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -75,7 +75,7 @@ function schedule(s,job){
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
  {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
- return {...stats,gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
+ return {...stats,...(s.lab?{}:gear(s)),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
 function battle(s){
@@ -97,6 +97,7 @@ function act(old,a){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
@@ -170,4 +171,4 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course,stock,price}
+module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear}

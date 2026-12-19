@@ -732,7 +732,7 @@ module.exports={initializeHarvestOpponent}
 },
 "./journey.cjs":function(module,exports,require){
 'use strict'
-const {stock,price,purchase}=require('./town.cjs')
+const {stock,price,purchase,gear,equip}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -808,7 +808,7 @@ function schedule(s,job){
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
  {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
- return {...stats,gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
+ return {...stats,...(s.lab?{}:gear(s)),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
 function battle(s){
@@ -830,6 +830,7 @@ function act(old,a){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
@@ -903,7 +904,7 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course,stock,price}
+module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -924,6 +925,26 @@ function purchase(s,id){
  return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
 }
 module.exports={stock,price,purchase}
+
+// Numeric modifiers from the two equipment tables in guest segment 13.
+// Recompute from base values to avoid mutating learned stats on load.
+const modifiers={
+ 1:[0,3],2:[0,6],3:[0,9],4:[-2,12],5:[0,18,-4],6:[0,20],7:[10,20],
+ 11:[0,0,8],12:[-3,0,14],13:[-15,0,18],14:[0,0,22,15],15:[0,0,2,0,50]
+}
+function gear(s){
+ const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
+ const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
+ const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((base,i)=>Math.max(0,base+(w[i]||0)+(a[i]||0)))
+ return {pSkill,pAtk,pDef,pMDef,charm}
+}
+function equip(s,id){
+ if(!s.bag?.includes(id)||!modifiers[id])throw Error('行囊沒有這件裝備')
+ const slot=id<10?'weapon':'armor'
+ return {...s,[slot]:s[slot]===id?null:id}
+}
+module.exports.gear=gear
+module.exports.equip=equip
 
 },
 "./activities.cjs":function(module,exports,require){
@@ -1123,7 +1144,7 @@ function render(s){
  case 'plan':text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town'];break
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','donate',...(s.special?['mystery']:[]),'back'];break
  case 'arms':
-  text='武器屋 · 點選即購買，目前僅入袋，尚未套用裝備效果'
+  text='武器屋 · 點選即購買，回育成畫面穿戴'
   options=Journey.stock.map(([id])=>{
    labels['buy'+id]=items[id]+' '+Journey.price(id,s.discountWord??0)+'G'
    return 'buy'+id
@@ -1167,6 +1188,21 @@ function render(s){
   }
   submit.onclick=()=>run(()=>Journey.act(s,action()))
   panel.append(cost,submit);preview()
+ }
+ if(s.bag?.length&&s.phase==='plan'){
+  const g=Journey.gear(s)
+  const line=document.createElement('p')
+  line.textContent='裝備試算 · 技巧 '+g.pSkill+'　攻擊 '+g.pAtk+'　防禦 '+g.pDef+'　魔防 '+g.pMDef+'　魅力 '+g.charm
+  const box=document.createElement('article')
+  box.append(line)
+  for(const id of new Set(s.bag)){
+   const button=document.createElement('button')
+   button.id='gear'+id
+   button.textContent=([s.weapon,s.armor].includes(id)?'卸下':'裝備')+items[id]
+   button.onclick=()=>run(()=>Journey.act(s,button.id))
+   box.append(button)
+  }
+  panel.prepend(box)
  }
  if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]).join('、')
  const last=s.log.at(-1)
