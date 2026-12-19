@@ -9,7 +9,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
-const {chestAmount}=require('./forest-events.cjs')
+const {chestAmount,chestItem}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
@@ -212,6 +212,14 @@ function act(old,a,presentation){
   },s)
  }
  case 'expedition':
+  if(a==='east-item:2'){
+   check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(2))
+   const item=chestItem(s.bag?.length??0,50)
+   check(item,'行囊已滿')
+   s.eastChests=[...(s.eastChests??[]),2]
+   s.bag=[...(s.bag??[]),item]
+   return s
+  }
   if(/^east-chest:[13]$/.test(a)){
    const id=Number(a.at(-1))
    check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(id))

@@ -171,7 +171,7 @@ function render(s){
   }
   panel.prepend(box)
  }
- if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]??outfits[id]).join('、')
+ if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>id===104?'古代的牛奶':items[id]??outfits[id]).join('、')
  const last=s.log.at(-1)
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
@@ -590,6 +590,12 @@ async function walkAdventure(direction){
     const id=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,[])
     if(id){
      if(session.departure.eastChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')
+     if(id===2){
+      if(!Expedition.chestItem(session.departure.bag?.length??0,50))
+       return paintAdventureLab(session,'行囊已滿，寶箱尚未領取。')
+      session.departure=Journey.act(session.departure,'east-item:2')
+      return paintAdventureLab(session,'寶箱 · 古代的牛奶，返家後保存。')
+     }
      const before=session.departure.gold
      session.departure=Journey.act(session.departure,'east-chest:'+id)
      return paintAdventureLab(session,'寶箱 · +'+(session.departure.gold-before)+'G，返家後保存。')

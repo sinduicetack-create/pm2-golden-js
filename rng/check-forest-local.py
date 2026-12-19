@@ -111,6 +111,7 @@ def chest(u,a,size,_):
  global award
  ip=a-n.CODE
  if ip in (0x1845,0x1a26,0x17e3):
+  if ip==0x1845:award=2
   if ip==0x1a26:
    award=c.get(0x7875)
    assert c.get(0x7d05+2*award)==1
@@ -121,8 +122,8 @@ def chest(u,a,size,_):
 c.u.hook_add(UC_HOOK_CODE,chest)
 for x,y in [(x,y) for x in range(68,76) for y in (20,21,22)]+[(x,y) for x in range(108,113) for y in (54,55,56)]:
  for heading,dx,dy in [(0,0,0),(1,0,-1),(2,-1,0),(3,1,-1)]:
-  for opened in ([],[1],[3],[1,3]):
-   for off,val in [(0x9f27,x),(0x9f29,y),(0x9f2b,heading),(0x9f2f,dx),(0x9f31,dy),(0x7d07,int(1 in opened)),(0x7d0b,int(3 in opened))]:c.set(off,val&65535)
+  for opened in ([],[2],[1],[3],[1,3]):
+   for off,val in [(0x9f27,x),(0x9f29,y),(0x9f2b,heading),(0x9f2f,dx),(0x9f31,dy),(0x7d09,int(2 in opened)),(0x7d07,int(1 in opened)),(0x7d0b,int(3 in opened))]:c.set(off,val&65535)
    award=0
    c.call(0x172c)
    cases.append(['forestChest',[x,y,heading,dx,dy,opened],0,award])
@@ -141,6 +142,24 @@ def animate(u,a,size,_):
    u.reg_write(UC_X86_REG_SP,u.reg_read(UC_X86_REG_SP)+2)
    u.reg_write(UC_X86_REG_IP,ip+3)
 anim.u.hook_add(UC_HOOK_CODE,animate)
+# Branch on native capacity, stop at the item transfer call or failed-open redraw.
+item=n.Oracle(46)
+def inventory(u,a,size,_):
+ global received
+ ip=a-n.CODE
+ if ip in (0x1a82,0x18f7):
+  if ip==0x1a82:
+   received=struct.unpack('<H',u.mem_read(n.STACK+u.reg_read(UC_X86_REG_SP),2))[0]
+  assert item.get(0x7d09)==int(bool(received))
+  return item.stop(u,a,size,None)
+ if u.mem_read(a,1)[0]==0x9a:u.reg_write(UC_X86_REG_IP,ip+5)
+item.u.hook_add(UC_HOOK_CODE,inventory)
+for limit in (1,10,50):
+ for count in (0,limit-1,limit,limit+1):
+  received=0
+  item.set(0x7e85,count);item.set(0x7e87,limit);item.set(0x7d09,0)
+  item.call(0x1845)
+  cases.append(['chestItem',[count,limit],0,received])
 portal=n.Oracle(46)
 def passage(u,a,size,_):
  global dest

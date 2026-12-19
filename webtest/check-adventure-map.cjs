@@ -149,6 +149,10 @@ const locations={
   await follow('n1')
   assert.match(await p.textContent('#adventureStatus'),/已領過/)
   assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+470)
+  await follow('e2 n1')
+  assert.match(await p.textContent('#adventureStatus'),/古代的牛奶/)
+  await follow('n1')
+  assert.match(await p.textContent('#adventureStatus'),/已領過/)
   for(let day=13;day<22;day++){
    await p.clock.runFor(19600)
    await p.waitForFunction(d=>document.querySelector('#adventureDate').textContent.includes(' '+d+' '),day+1)
@@ -158,8 +162,8 @@ const locations={
   assert.deepEqual(await p.evaluate(()=>[current.date.day,current.log.at(-1).returnedDay,current.log.at(-1).homeDays,current.queue[0].lo]),[22,22,0,23])
   assert.deepEqual(await p.evaluate(()=>{
    const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
-   return [s.gold,s.eastChests,s.log.at(-1).delta]
-  }),[initialGold+470,[1,3],250])
+   return [s.gold,s.eastChests,s.log.at(-1).delta,s.bag.filter(id=>id===104).length]
+  }),[initialGold+470,[1,3,2],250,1])
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}

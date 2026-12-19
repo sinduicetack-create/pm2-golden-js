@@ -83,9 +83,15 @@ module.exports.previewDraw=function(seed){
 function forestChest(x,y,facing,dx,dy,opened){
  if(facing!==0&&(dx!==0||dy!==-1))return 0
  if(y===55&&x>=109&&x<=111&&!opened.includes(1))return 1
+ if(y===21&&x>=72&&x<=74&&!opened.includes(2))return 2
  if(y===21&&x>=69&&x<=71&&!opened.includes(3))return 3
  return 0
 }
+function chestItem(count,limit){
+ if(!Number.isInteger(count)||count<0||!Number.isInteger(limit)||limit<0)throw RangeError('inventory')
+ return count<limit?104:0
+}
+module.exports.chestItem=chestItem
 function chestAmount(id){
  if(id===1)return 220
  if(id===3)return 250

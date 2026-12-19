@@ -760,7 +760,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
-const {chestAmount}=require('./forest-events.cjs')
+const {chestAmount,chestItem}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
@@ -963,6 +963,14 @@ function act(old,a,presentation){
   },s)
  }
  case 'expedition':
+  if(a==='east-item:2'){
+   check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(2))
+   const item=chestItem(s.bag?.length??0,50)
+   check(item,'行囊已滿')
+   s.eastChests=[...(s.eastChests??[]),2]
+   s.bag=[...(s.bag??[]),item]
+   return s
+  }
   if(/^east-chest:[13]$/.test(a)){
    const id=Number(a.at(-1))
    check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(id))
@@ -2333,9 +2341,15 @@ module.exports.previewDraw=function(seed){
 function forestChest(x,y,facing,dx,dy,opened){
  if(facing!==0&&(dx!==0||dy!==-1))return 0
  if(y===55&&x>=109&&x<=111&&!opened.includes(1))return 1
+ if(y===21&&x>=72&&x<=74&&!opened.includes(2))return 2
  if(y===21&&x>=69&&x<=71&&!opened.includes(3))return 3
  return 0
 }
+function chestItem(count,limit){
+ if(!Number.isInteger(count)||count<0||!Number.isInteger(limit)||limit<0)throw RangeError('inventory')
+ return count<limit?104:0
+}
+module.exports.chestItem=chestItem
 function chestAmount(id){
  if(id===1)return 220
  if(id===3)return 250
@@ -2551,7 +2565,7 @@ function render(s){
   }
   panel.prepend(box)
  }
- if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]??outfits[id]).join('、')
+ if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>id===104?'古代的牛奶':items[id]??outfits[id]).join('、')
  const last=s.log.at(-1)
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
@@ -2970,6 +2984,12 @@ async function walkAdventure(direction){
     const id=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,[])
     if(id){
      if(session.departure.eastChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')
+     if(id===2){
+      if(!Expedition.chestItem(session.departure.bag?.length??0,50))
+       return paintAdventureLab(session,'行囊已滿，寶箱尚未領取。')
+      session.departure=Journey.act(session.departure,'east-item:2')
+      return paintAdventureLab(session,'寶箱 · 古代的牛奶，返家後保存。')
+     }
      const before=session.departure.gold
      session.departure=Journey.act(session.departure,'east-chest:'+id)
      return paintAdventureLab(session,'寶箱 · +'+(session.departure.gold-before)+'G，返家後保存。')
