@@ -81,7 +81,7 @@ async function openGoldenISO(file){
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
- const adventureView=async(name,x,y)=>{
+ const adventureView=async(name,x,y,walker)=>{
   const map=await adventureMap(name)
   if(!map)return null
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+28>map.width||y+24>map.height)
@@ -110,6 +110,21 @@ async function openGoldenISO(file){
    const i=(y+row)*map.width+x+col
    blit(map.tiles[i],col,row,false)
    if(map.masks[i])blit(map.masks[i],col,row,true)
+  }
+  if(walker){
+   const {column,row,facing,stride=0}=walker
+   if(!Number.isInteger(column)||!Number.isInteger(row)||!Number.isInteger(facing)||facing<0||facing>3||
+      !Number.isInteger(stride)||stride<0)throw Error('Invalid expedition figure position')
+   const tile=[0x284,0x280,0x288,0x28c][facing]+2*(stride%2)
+   const sx=tile%16*16,sy=Math.floor(tile/16)*16
+   if(sx+32>256||sy+48>atlas.height)throw Error('Expedition figure outside its atlas')
+   for(let yy=0;yy<48;yy++)for(let xx=0;xx<32;xx++){
+    const px=column*16+xx,py=row*16+yy
+    if(px<0||py<0||px>=width||py>=height)continue
+    const i=((sy+yy)*256+sx+xx)*4
+    if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])continue
+    rgba.set(atlas.rgba.subarray(i,i+4),(py*width+px)*4)
+   }
   }
   return {width,height,rgba}
  }

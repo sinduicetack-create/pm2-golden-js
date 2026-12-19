@@ -17,6 +17,8 @@ document.addEventListener('keydown',e=>{
 })
 function render(s){
  current=s;shortcut=false
+ if(adventureLab)endAdventureLab(false)
+ refreshAdventureAvailability()
  refreshOutfitArt();void refreshFestivalArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
@@ -442,19 +444,78 @@ async function refreshFestivalArt(){
  }catch{if(epoch===festivalEpoch)festivalCache.delete(key)}
 }
 
+let adventureLab=null
+function refreshAdventureAvailability(){
+ $('adventureOpen').hidden=!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
+}
+function endAdventureLab(reveal=true){
+ adventureLab=null;$('adventureLab').hidden=true
+ if(reveal&&current)$('game').hidden=false
+}
+async function paintAdventureLab(session,message=''){
+ const {walker,disc}=session
+ const canvas=$('adventureCanvas')
+ session.busy=true
+ try{
+  const pic=await disc.adventureView(walker.region,walker.cameraX,walker.cameraY,{...walker,stride:session.steps})
+  if(adventureLab!==session)return
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
+  canvas.dataset.position=x+','+y
+  $('adventureStatus').textContent=message||'角色位置 '+x+'，'+y
+ }catch{if(adventureLab===session)$('adventureStatus').textContent='無法顯示原盤地形。'}
+ finally{session.busy=false}
+}
+$('adventureOpen').onclick=async()=>{
+ const disc=outfitDisc
+ if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
+ const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true}
+ adventureLab=session
+ const canvas=$('adventureCanvas')
+ delete canvas.dataset.position;canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
+ $('game').hidden=true;$('adventureLab').hidden=false
+ $('adventureStatus').textContent='讀取原版森林'
+ try{
+  session.map=await disc.adventureMap('RPGE')
+  if(adventureLab===session)await paintAdventureLab(session)
+ }catch{
+  if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版森林。';session.busy=false}
+ }
+}
+$('adventureClose').onclick=()=>endAdventureLab()
+async function walkAdventure(direction){
+ const session=adventureLab
+ if(!session?.map||session.busy)return
+ const move=Expedition.expeditionTerrainStep(session.walker,direction,session.map.attributes)
+ if(move.code!==null){
+  $('adventureStatus').textContent='原版事件地形 '+move.code+'，尚未接上事件。'
+  return
+ }
+ session.walker=move.state
+ if(move.dx||move.dy)session.steps++
+ await paintAdventureLab(session,move.dx||move.dy?'':'此方向無法通行。')
+}
+$('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.walk;if(move)void walkAdventure(move)}
+document.addEventListener('keydown',e=>{
+ if(!adventureLab||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
+ const map={ArrowUp:'north',ArrowDown:'south',ArrowLeft:'west',ArrowRight:'east'}
+ if(e.key==='Escape'){e.preventDefault();endAdventureLab();return}
+ if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}
+})
 $('discFile').onchange=e=>{
  const file=e.target.files[0]
  e.target.value=''
  if(file)void loadGolden(()=>DiscMedia.openGoldenISO(file))
 }
 async function loadGolden(open){
+ if(adventureLab)endAdventureLab()
  const ticket=++discLoad
  stop()
  for(const id of ['tracks','voices']){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
  stopActivityAnimation()
- outfitDisc=null;wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
+ outfitDisc=null;refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
  $('animationGallery').hidden=true
  scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
@@ -470,7 +531,7 @@ async function loadGolden(open){
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
-  outfitDisc=disc;refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
+  outfitDisc=disc;refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url

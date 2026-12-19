@@ -18,7 +18,7 @@ const locations={
   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
   // Keep this test independent from any existing personal browser progress.
-  await p.tap('#new')
+  await p.tap('#lab')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.waitForFunction(()=>!!outfitDisc)
   const result=await p.evaluate(async locations=>{
@@ -48,6 +48,29 @@ const locations={
    return data
   },locations)
   assert.deepEqual(result,Object.fromEntries(Object.entries(expected).map(([key,values])=>[key,[...values,locations[key][2]]])))
+  const beforeLab=await p.evaluate(()=>Journey.save(current))
+  await p.tap('#adventureOpen')
+  const here=position=>p.waitForFunction(v=>document.querySelector('#adventureCanvas').dataset.position===v,position)
+  await here('4,60')
+  assert(await p.locator('#game').isHidden())
+  const welcome=await p.evaluate(async ()=>{
+   const c=document.querySelector('#adventureCanvas'),live=c.getContext('2d').getImageData(64,160,32,48).data
+   const raw=await outfitDisc.adventureView('RPGE',0,50)
+   let changed=0
+   for(let y=0;y<48;y++)for(let x=0;x<32;x++){
+    const o=(y*32+x)*4,b=((160+y)*448+64+x)*4
+    if(live[o]!==raw.rgba[b]||live[o+1]!==raw.rgba[b+1]||live[o+2]!==raw.rgba[b+2])changed++
+   }
+   return changed
+  })
+  assert(welcome>30)
+  await p.keyboard.press('ArrowRight');await here('5,60')
+  await p.tap('[data-walk=east]');await here('6,60')
+  await p.tap('[data-walk=north]');await here('6,59')
+  await p.tap('#adventureClose')
+  assert(await p.locator('#adventureLab').isHidden())
+  assert(await p.locator('#game').isVisible())
+  assert.equal(await p.evaluate(()=>Journey.save(current)),beforeLab)
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}
