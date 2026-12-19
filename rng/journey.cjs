@@ -11,9 +11,9 @@ const {debitWalletRaw}=require('./wallet.cjs')
 const tier=require('./course-oracle.json').courses.find(x=>x.segment===52).tiers[0]
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
-function create(name,lab=false){
+function create(name,lab=false,blood='A'){
  check(typeof lab==='boolean')
- const s=start({parent:'家長',daughter:name,parentAge:30,parentMonth:1,parentDay:1,birthMonth:1,birthDay:2,blood:'A'})
+ const s=start({parent:'家長',daughter:name,parentAge:30,parentMonth:1,parentDay:1,birthMonth:1,birthDay:2,blood})
  // Zero placeholders are local defaults, not observed initial rival stats.
  const rivals=Object.fromEntries(Array.from({length:37},(_,i)=>[(0x8ae5+2*i).toString(16).toUpperCase(),0]))
  return {...s,lab,rivals,seed:1,phase:'plan',queue:monthlyPeriods(nextDate(s.date)),farmExp:0,
@@ -115,8 +115,24 @@ function load(raw){
  check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
  const {daughter,lab,history}=doc.state
  check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
- const s=history.reduce(act,create(daughter,lab))
+ const s=history.reduce(act,create(daughter,lab,doc.state.blood))
  check(save(s)===JSON.stringify(doc),'重演結果不同，未讀入')
  return s
 }
-module.exports={create,act,save,load}
+// Calendar notices are derived, never consumed as additional decisions.
+function notices(s){
+ const last=s.log.at(-1)
+ if(!last||last.month!==s.date.month)return []
+ const events=[]
+ for(let day=last.lo;day<=last.hi;day++){
+  const info=dateInfo({year:last.year,month:last.month,day},s.birth)
+  if(info.newYear)events.push('元旦 · '+info.age+' 歲')
+  if(info.birthday)events.push('生日 · '+info.age+' 歲')
+ }
+ if(s.monthClosed){
+  if(s.preparedBodyBurden)events.push('身體負擔 '+s.preparedBodyBurden)
+  if(s.flag90||s.flag10)events.push('狀態門檻 '+(s.flag90?90:10)+'（後續事件未接）')
+ }
+ return events
+}
+module.exports={create,act,save,load,notices}

@@ -6,14 +6,14 @@
 *{box-sizing:border-box}body{background:#f8f3e7;color:#213d38;font:17px/1.65 system-ui;margin:auto;max-width:850px;padding:clamp(14px,4vw,46px)}
 header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:2px solid;padding-bottom:12px;justify-content:space-between}
 h1,h2{font-family:serif;margin:0}h1{font-size:26px}h2{font-size:clamp(23px,4vw,32px)}small,footer{font-size:14px}main{padding:26px 0}p{white-space:pre-line;margin:12px 0}
-button,input,label{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
+button,input,label,select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
 button,label{cursor:pointer;touch-action:manipulation}button:hover,label:hover{background:#e0ecdf}nav button{background:#22574e;color:white;flex:1 1 135px}nav button:hover{background:#397566}
 article{border-top:1px solid #bbb6a3;margin:22px 0;padding-top:14px}#status{color:#88422c}#info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}#name{width:10em}#read{width:1px;position:absolute;opacity:0}label:focus-within{outline:2px solid}#error{color:#a32716}
 </style>
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
-<p>1210 年 1 月 2 日出發，血型 A。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="event"></p><nav id="actions"></nav><article id="notes"></article></section>
+<p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
+<section id="game" hidden><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><nav id="actions"></nav><article id="notes"></article></section>
 <div id="error" role="alert"></div></main>
 <footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
 <p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
