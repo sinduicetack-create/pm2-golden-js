@@ -140,7 +140,7 @@ $('files').onchange=async e=>{
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[]
  $('preview').hidden=true;$('preview').removeAttribute('src')
  $('decoded').textContent=''
- for(const id of ['tracks','voices'])$(id).replaceChildren()
+ for(const id of ['tracks','voices'])for(const opt of [...$(id).options])if(!opt.dataset.disc)opt.remove()
  try{
   if(files.length>400)throw Error('請分批選取')
   for(const f of files){
@@ -179,4 +179,40 @@ $('say').onclick=()=>{
  if(!$('voices').value)return
  music.pause();voice.src=$('voices').value
  voice.play().catch(e=>{warn(e);resume()})
+}
+
+// The original ISO remains a user-owned File; only selected extents become local objects.
+let discLoad=0,discURLs=[]
+$('discFile').onchange=async e=>{
+ const ticket=++discLoad,file=e.target.files[0]
+ e.target.value=''
+ if(!file)return
+ stop()
+ for(const id of ['tracks','voices']){
+  for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
+ }
+ discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[]
+ $('discPortrait').hidden=true
+ const status=$('discStatus')
+ status.textContent='正在分段讀取…'
+ try{
+  const disc=await DiscMedia.openGoldenISO(file)
+  const [portrait,pcm,line]=await Promise.all([disc.portrait(),disc.music(),disc.voice()])
+  const [pic,hasMusic,hasVoice]=await Promise.all([
+   portrait.arrayBuffer().then(DiscMedia.indexedBMP),DiscMedia.waveOK(pcm),DiscMedia.waveOK(line)
+  ])
+  if(ticket!==discLoad)return
+  const canvas=$('discPortrait')
+  canvas.width=pic.width;canvas.height=pic.height
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  canvas.hidden=false
+  function add(select,name,blob){
+   const url=URL.createObjectURL(blob),opt=new Option(name,url)
+   opt.dataset.disc='true';discURLs.push(url);$(select).add(opt)
+  }
+  if(hasMusic)add('tracks','光碟 PCM · G07',pcm)
+  if(hasVoice)add('voices','光碟語音 · T001',line)
+  status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
+   +(hasVoice?' T001 語音可試播。':' T001 語音不是可播放 WAV；可在素材檢查區選擇已備份的語音。')
+ }catch(err){if(ticket===discLoad)status.textContent=err.message||'無法讀取光碟映像'}
 }

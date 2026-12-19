@@ -10,7 +10,7 @@ if(!base)throw Error('Supply read-only PM2WIN sample directory')
  p.on('request',r=>{if(/^(http|ws)/.test(r.url()))bad.push(r.url())})
  p.setDefaultTimeout(6000)
  await p.goto(require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
- await p.locator('summary').tap()
+ await p.locator('#mediaTools summary').tap()
  const data=await p.evaluate(async()=>{
   const c=new AudioContext(),sink=c.createMediaStreamDestination(),osc=c.createOscillator()
   await c.resume();osc.connect(sink);osc.start()
