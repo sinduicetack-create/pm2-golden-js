@@ -37,3 +37,15 @@ calls.length=0
 const retreat=startTrial(3,{},{moral:20,faith:15,gold:100},n=>{calls.push(n);return n===100?41:n})
 assert.deepEqual(calls,[82,32,100])
 assert.equal(retreat.reward.gold,150)
+
+const {runTrialRound}=require('./forest-attack-study.cjs')
+const t={id:1,turn:19,status:0,hero:{hp:30,mp:10,resolve:40,skill:0,magic:0,power:20,critical:0},
+ foe:{hp:20,resolve:40,skill:0,magic:0,attack:0,critical:0,escape:100}}
+const trace=[]
+const result=runTrialRound(t,'spell',n=>{trace.push(n);return 1})
+assert.deepEqual(trace,[1,1,100,100,1,1,100])
+assert.deepEqual([result.turn,result.status,result.hero.hp,result.hero.mp,result.foe.hp],[20,4,30,0,20])
+assert.equal(t.hero.mp,10)
+const win={...t,hero:{...t.hero,skill:10,attack:30},foe:{...t.foe,defence:0}}
+const decisive=runTrialRound(win,'attack',()=>1)
+assert.deepEqual([decisive.turn,decisive.status,decisive.foe.hp,decisive.log.length],[19,1,0,1])

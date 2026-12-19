@@ -73,7 +73,8 @@ def fight_hook(u,a,size,_):
  if ip in (0x2161,0x2183,0x21b1):
   variance.call(0xe0c,stack(u),stack(u,2))
   fighter.set(0x7861,variance.get(0x7861))
- if ip==0x18c6:fighter.set(0x7c93,sample(100))
+ if ip in (0x18c6,0x1602,0x1b18,0x1af5,0x1d8b,0x1dbe):fighter.set(0x7c93,sample(stack(u)))
+ if ip==0x15f2:fighter.set(0x7861,100) # 119:0F56 when foe MP is zero
  if 0x32f4<=ip<0x4078:fighter.set(0x7861,1)
  u.reg_write(UC_X86_REG_IP,ip+5)
 fighter.u.hook_add(UC_HOOK_CODE,fight_hook)
@@ -93,10 +94,40 @@ for band in range(3):
     hit=fighter.get(0x9c9f)==1
     hero=dict(skill=skill,magic=skill,attack=power,power=power,critical=3)
     cases.append(['strike',[hero,foe,bool(spell)],stream,dict(hit=hit,critical=hit and fighter.get(0x9ca3)==1,damage=3000-fighter.get(0x9cab))])
+
+# Stop at the next prompt, or let the real routine return upon a terminal result.
+round_count=[]
+def stop_at_prompt(u,a,size,_):
+ if round_count:
+  fighter.stop(u,a,size,None)
+ round_count.append(1)
+fighter.u.hook_add(UC_HOOK_CODE,stop_at_prompt,begin=n.CODE+0x148b,end=n.CODE+0x148b)
+for band in range(3):
+ for ident in range(1,10):
+  stream=[]
+  fighter.call(0x32d7,ident)
+  fields=['skill','attack','defence','magic','ward','resolve','escape','critical','hp','amount']
+  foe0=dict(zip(fields,[fighter.get(x) for x in (0x9cc3,0x9cc5,0x9cc7,0x9ccf,0x9cd3,0x9cd5,0x9cd7,0x9cd9,0x9cdb,0x9cdf)]))
+  for spell in (0,1):
+   for turn in (0,19):
+    for hp,res,skill,power in [(5,30,0,10),(40,0,30,45),(40,5,50,75),(400,13,85,150),(400,250,120,450)]:
+     hero=dict(hp=hp,mp=20,resolve=res,skill=skill,attack=power,defence=12,magic=skill,power=power,ward=14,critical=3)
+     foe=foe0.copy()
+     for offset,v in [
+        (0x7db7,hp),(0x7db9,20),(0x7dbb,res),(0x7d3f,skill),(0x7d41,power),(0x7d43,12),(0x7d45,skill),(0x7d47,power),(0x7d49,14),
+        (0x9ca1,3),(0x9ca7,turn),(0x9c93,0),(0x9cab,foe['hp']),(0x9cad,0),(0x9cd5,foe['resolve'])]:
+      fighter.set(offset,v)
+     stream=[];round_count.clear()
+     fighter.call(0x1485)
+     args=dict(id=ident,hero=hero,foe=foe,turn=turn,status=0)
+     words=[fighter.get(x) for x in (0x7db7,0x7db9,0x7dbb,0x9cab,0x9cd5,0x9ca7,0x9c93)]
+     cases.append(['round',[args,'spell' if spell else 'attack'],stream,words])
 js="""const f=require('./rng/forest-attack-study.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,rolls,expected] of cases){
- const actual=f[key](...args,n=>{const [b,v]=rolls.shift();a.equal(n,b);return v})
+ const draw=n=>{const r=rolls.shift();a.ok(r,JSON.stringify([key,args,n]));a.equal(n,r[0],JSON.stringify([key,args,n,r]));return r[1]}
+ const next=key==='round'?f.runTrialRound(...args,draw):null
+ const actual=next?[next.hero.hp,next.hero.mp,next.hero.resolve,next.foe.hp,next.foe.resolve,next.turn,next.status]:f[key](...args,draw)
  a.deepEqual(actual,expected,JSON.stringify([key,args,actual,expected]))
  a.equal(rolls.length,0,JSON.stringify([key,args,rolls]))
 }

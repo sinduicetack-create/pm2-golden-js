@@ -88,14 +88,13 @@ function settle(t,draw){
  }
  return t
 }
-function trialTurn(state,action,draw){
+function runTrialRound(state,action,draw){
  if(state.status||!['attack','spell'].includes(action))throw Error('Invalid turn')
  const t=structuredClone(state)
  const spell=action==='spell'
  if(spell&&t.hero.mp<10)throw Error('MP')
  if(spell)t.hero.mp-=10
  t.log=[]
- t.turn++
  for(const side of ['opponent','player']){
   const [attacker,target]=side==='opponent'?[t.hero,t.foe]:[t.foe,t.hero]
   // All nine ordinary East Forest encounters begin with zero opponent MP.
@@ -108,7 +107,8 @@ function trialTurn(state,action,draw){
   target.resolve=resolve
   if(status){t.status=status;break}
  }
- if(!t.status&&t.turn>=20)t.status=4
- return settle(t,draw)
+ if(!t.status&&++t.turn>=20)t.status=4
+ return t
 }
-Object.assign(module.exports,{opponent,strike,startTrial,trialTurn})
+function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
+Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound})
