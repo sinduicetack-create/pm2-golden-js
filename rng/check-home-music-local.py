@@ -48,3 +48,6 @@ music_call(83,0x3544,11)
 music_call(83,0x3679,10)
 assert (0x5bc,3,0,12,0x50) in reloc(83)
 print('Street/Church calls: G10 -> G11 -> G10 -> seasonal Home')
+
+assert b[base+0x76e:base+0x77b]==bytes.fromhex('83 3e bd 7d 5a 7c 06 c7 06 e3 7d 01 00')
+print('Home G08 override is the original prepared physical burden >= 90')

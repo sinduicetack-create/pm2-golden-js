@@ -11,7 +11,7 @@ const personal=/\.html$/i.test(process.argv[2])
   await p.goto(pathToFileURL((personal?path.resolve(process.argv[2]):path.resolve(__dirname,'Journey.html'))).href)
   await p.tap('#new')
   if(!personal)await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
-  await p.waitForFunction(isPersonal=>isPersonal?[4,6,7].includes(document.querySelector('#tracks').options.length):document.querySelector('#tracks').options.length===31,personal)
+  await p.waitForFunction(isPersonal=>isPersonal?[4,6,7,8].includes(document.querySelector('#tracks').options.length):document.querySelector('#tracks').options.length===31,personal)
   await p.tap('#sceneAudio')
   const seen=[]
   const until=async id=>{

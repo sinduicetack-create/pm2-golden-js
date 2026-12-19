@@ -1574,7 +1574,7 @@ function composeActivity(recipe,bg,atlases){
  return {frames,frameMs:(recipe.delays[0]??12)*16}
 }
 function personalPaths(){
- const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['VOICE/T001.WAV',['audio/wav',2097152]],...['G04','G05','G06','G07','G09','G10','G11'].map(id=>['BGM/'+id+'.WAV',['audio/wav',33554432]])])
+ const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['VOICE/T001.WAV',['audio/wav',2097152]],...['G04','G05','G06','G07','G08','G09','G10','G11'].map(id=>['BGM/'+id+'.WAV',['audio/wav',33554432]])])
  const add=p=>map.set(p,['application/octet-stream',131072])
  const pair=(dir,stem)=>{add('DATA/'+dir+'/'+stem+'.DAT');add('DATA/'+dir+'/'+stem+'M.DAT')}
  for(const row of require('./wardrobe-portrait-oracle.json'))for(const {body,outfits} of row.forms){
@@ -1707,7 +1707,7 @@ function sceneTrack(state){
  if(state?.phase==='church-visit')return 'G11'
  if(state?.phase==='castle'||state?.phase==='castle-guard')return 'G09'
  if(townPhases.has(state?.phase))return 'G10'
- if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return homeTrack(state.date)
+ if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return (state.preparedBodyBurdenWord??0)>=90?'G08':homeTrack(state.date)
  return null
 }
 module.exports={homeTrack,sceneTrack}
@@ -1992,7 +1992,7 @@ function refreshSceneAudio(){
  const track=Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G09:'王城',G10:'街上',G11:'教堂'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}

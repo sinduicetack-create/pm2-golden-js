@@ -15,3 +15,7 @@ assert.equal(donating.gold,400)
 assert.equal(J.load(J.save(donating)).phase,'church-visit')
 assert.equal(sceneTrack(J.act(donating,'back')),'G10')
 assert.equal(J.act(town,'donate').gold,400) // Legacy one-click save replays still load.
+
+assert.equal(sceneTrack({...start,preparedBodyBurdenWord:89}), 'G07')
+assert.equal(sceneTrack({...start,preparedBodyBurdenWord:90}), 'G08')
+assert.equal(sceneTrack({...start,flag90:true}), 'G07')

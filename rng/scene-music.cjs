@@ -8,7 +8,7 @@ function sceneTrack(state){
  if(state?.phase==='church-visit')return 'G11'
  if(state?.phase==='castle'||state?.phase==='castle-guard')return 'G09'
  if(townPhases.has(state?.phase))return 'G10'
- if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return homeTrack(state.date)
+ if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return (state.preparedBodyBurdenWord??0)>=90?'G08':homeTrack(state.date)
  return null
 }
 module.exports={homeTrack,sceneTrack}

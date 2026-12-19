@@ -13,6 +13,7 @@ if(!process.argv[2])throw Error('Pass the original ISO path')
    await p.goto(url);await p.tap('#new')
    await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
    await p.locator('#wardrobeArt').waitFor()
+   if(expected==='sick')await p.tap('#sceneAudio')
    assert.equal(await p.locator('#outfitCanvas').getAttribute('data-body'),'medium')
    const months=initial+(expected==='standing'?0:2)
    for(let i=0;i<months;i++){
@@ -24,6 +25,7 @@ if(!process.argv[2])throw Error('Pass the original ISO path')
    }
    await p.waitForFunction(pose=>document.querySelector('#outfitCanvas').dataset.pose===pose&&
     !document.querySelector('#wardrobeArt').hidden,expected)
+   if(expected==='sick')await p.waitForFunction(()=>sceneAudioStatus.textContent.endsWith('G08')&&!music.paused&&music.currentTime>0.1)
    if(expected==='standing')assert.equal(await p.locator('#outfitCanvas').getAttribute('data-body'),'heavy')
    assert.deepEqual(failures,[])
    console.log(expected,await p.locator('#outfitCaption').innerText(),(await p.locator('#info').innerText()).split('\n').at(-2))
