@@ -767,7 +767,7 @@ module.exports={initializeHarvestOpponent}
 "./journey.cjs":function(module,exports,require){
 'use strict'
 const martialNames=require('./martial-names.json')
-const {stock,marketStock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -942,13 +942,13 @@ function forestDraw(s){
  return limit
 }
 function forestAttack(s,day,id){
- check(s.lab&&s.expedition.region==='east'&&!s.weapon&&!s.armor&&day>=s.date.day&&day<=s.expedition.period.hi)
+ check(s.lab&&s.expedition.region==='east'&&forestGearAllowed(s)&&day>=s.date.day&&day<=s.expedition.period.hi)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const e=s.expedition, v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0,'沒有足夠生命參戰。')
  const draw=forestDraw(s)
- const trial=prepareTrial(id,{hp:v.hp,maxHp:v.maxHp,mp:v.mp,will:v.resolve,pSkill:s.fightHidden,pAtk:s.swordHidden,
-  pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden??0},s,draw)
+ const trial=prepareTrial(id,{hp:v.hp,maxHp:v.maxHp,mp:v.mp,will:v.resolve,...forestGear(s),
+  pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden},s,draw)
  e.vitals=v
  e.battle=trial
  Object.assign(s,{moral:trial.cost.morality,faith:trial.cost.faith,sin:trial.cost.sin,attackCount:trial.cost.count,phase:'expedition-combat'})
@@ -1234,7 +1234,7 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1298,6 +1298,26 @@ function equip(s,id){
 }
 module.exports.gear=gear
 module.exports.equip=equip
+// Pending the original equip/remove clamp history, use only nonnegative
+// shop modifiers in the forest. Keep the previous festival interface separate.
+function forestGearAllowed(s){
+ return [null,1,2,3,6,7].includes(s.weapon??null)&&[null,11,14,15].includes(s.armor??null)
+}
+function forestGear(s){
+ if(!forestGearAllowed(s))throw Error('此裝備尚未完成武者修行對照。')
+ const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
+ const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
+ const {add16}=require('./win16-width.cjs')
+ // 13:0811 clamps at each separate equipment application.
+ const signedFloor=(v,delta)=>Math.max(0,add16(v,delta))
+ const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((v,i)=>{
+  if(s.weapon)v=signedFloor(v,w[i]||0)
+  if(s.armor)v=signedFloor(v,a[i]||0)
+  return v
+ })
+ return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}
+}
+Object.assign(module.exports,{forestGearAllowed,forestGear})
 
 },
 "./activities.cjs":function(module,exports,require){
@@ -2611,7 +2631,7 @@ function prepareTrial(id,stats,source,draw){
  const thresholdDraw=Array.isArray(profiles[id-1][5])?foe.resolve-profiles[id-1][5][0]+1:0
  const cost=attackGate(id,draw(100),source.moral,source.faith,source.sin??0,source.attackCount??0,thresholdDraw)
  const hero={hp:stats.hp,maxHp:stats.maxHp??stats.hp,mp:stats.mp,resolve:stats.will,skill:stats.pSkill,attack:stats.pAtk,
-  defence:stats.pDef,magic:stats.pMSkill,power:stats.pMAtk,ward:stats.pMDef,critical:3}
+  defence:stats.pDef,magic:stats.pMSkill,power:stats.pMAtk,ward:stats.pMDef,critical:stats.critical??3}
  const trial={id,hero,foe,cost,turn:0,status:cost.branch==='fight'?0:4,gold:source.gold,bags:source.bag?.length??0,log:[]}
  return trial
 }
@@ -3203,9 +3223,9 @@ function showForestEncounter(s,id){
  s.encounter={talk,pass,id}
  $('forestCombat').hidden=true
  const trip=s.departure
- const available=!!trip&&!trip.weapon&&!trip.armor
+ const available=!!trip&&Journey.forestGearAllowed(trip)
  $('forestAttack').disabled=!available
- $('forestAttackHint').textContent=available?'戰鬥試作：目前只支援未裝備武器、防具的一般遭遇。':'只有排定出發且未裝備武器、防具時可試作戰鬥。'
+ $('forestAttackHint').textContent=available?'戰鬥試作：目前只支援一般遭遇與已核對的裝備。':'須排定出發。若已出發，請改用已核對的裝備或先卸下裝備。'
  $('forestDialog').showModal()
 }
 function answerForest(key){

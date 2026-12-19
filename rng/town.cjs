@@ -58,3 +58,23 @@ function equip(s,id){
 }
 module.exports.gear=gear
 module.exports.equip=equip
+// Pending the original equip/remove clamp history, use only nonnegative
+// shop modifiers in the forest. Keep the previous festival interface separate.
+function forestGearAllowed(s){
+ return [null,1,2,3,6,7].includes(s.weapon??null)&&[null,11,14,15].includes(s.armor??null)
+}
+function forestGear(s){
+ if(!forestGearAllowed(s))throw Error('此裝備尚未完成武者修行對照。')
+ const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
+ const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
+ const {add16}=require('./win16-width.cjs')
+ // 13:0811 clamps at each separate equipment application.
+ const signedFloor=(v,delta)=>Math.max(0,add16(v,delta))
+ const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((v,i)=>{
+  if(s.weapon)v=signedFloor(v,w[i]||0)
+  if(s.armor)v=signedFloor(v,a[i]||0)
+  return v
+ })
+ return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}
+}
+Object.assign(module.exports,{forestGearAllowed,forestGear})

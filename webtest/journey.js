@@ -495,9 +495,9 @@ function showForestEncounter(s,id){
  s.encounter={talk,pass,id}
  $('forestCombat').hidden=true
  const trip=s.departure
- const available=!!trip&&!trip.weapon&&!trip.armor
+ const available=!!trip&&Journey.forestGearAllowed(trip)
  $('forestAttack').disabled=!available
- $('forestAttackHint').textContent=available?'戰鬥試作：目前只支援未裝備武器、防具的一般遭遇。':'只有排定出發且未裝備武器、防具時可試作戰鬥。'
+ $('forestAttackHint').textContent=available?'戰鬥試作：目前只支援一般遭遇與已核對的裝備。':'須排定出發。若已出發，請改用已核對的裝備或先卸下裝備。'
  $('forestDialog').showModal()
 }
 function answerForest(key){

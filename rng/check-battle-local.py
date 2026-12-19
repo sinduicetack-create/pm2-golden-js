@@ -234,7 +234,30 @@ for maxhp in (0,1,25,300,999):
    medicine.set(0x7db3,maxhp);medicine.set(0x7db7,hp)
    medicine.call(0xcb1)
    cases.append(['expeditionMedicine',[dict(maxHp=maxhp,hp=hp)],[[50,roll]],dict(hp=medicine.get(0x7db7),gained=medicine.get(0x328e))])
-js="""const f=require('./rng/forest-attack-study.cjs'),a=require('node:assert/strict')
+# Use real equip modifiers and the forest critical initialization subpath.
+armory=n.Oracle(13)
+crit=n.Oracle(50)
+def stopcrit(u,address,size,_):
+ crit.stop(u,address,size,None)
+crit.u.hook_add(UC_HOOK_CODE,stopcrit,begin=n.CODE+0xf8b,end=n.CODE+0xf8b)
+names=['pSkill','pAtk','pDef','pMDef','charm']
+offsets=[0x7d3f,0x7d41,0x7d43,0x7d49,0x7d2b]
+for weapon in (None,1,2,3,6,7):
+ for armor in (None,11,14,15):
+  for base in (0,1,19,54,999,32766):
+   for x in offsets:armory.set(x,base)
+   armory.set(0x8a6f,0)
+   for item in (weapon,armor):
+    if item:armory.call(0x324,item)
+   crit.set(0x8a6f,armory.get(0x8a6f))
+   crit.call(0xf78)
+   result=dict(zip(names,[armory.get(x) for x in offsets]))
+   result['critical']=crit.get(0x9ca1)
+   case=dict(zip(('fightHidden','swordHidden','defenseHidden','magicDefenseHidden','charm'),[base]*5))
+   case.update(weapon=weapon,armor=armor)
+   cases.append(['forestGear',[case],[],result])
+
+js="""const f={...require('./rng/forest-attack-study.cjs'),...require('./rng/town.cjs')},a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,rolls,expected] of cases){
  const draw=n=>{const r=rolls.shift();a.ok(r,JSON.stringify([key,args,n]));a.equal(n,r[0],JSON.stringify([key,args,n,r]));return r[1]}

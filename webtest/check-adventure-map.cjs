@@ -304,6 +304,30 @@ const locations={
   assert(await p.evaluate(()=>adventureLab.departure.expedition.battle.hero.hp>5))
   assert.deepEqual(await p.evaluate(()=>current.bag),[16,17,16])
   console.log('Street purchase/cancel/reload plus synthetic injury QA: only one pill used, and permanent save unchanged until home.')
+  // Purchase and equip through the browser before the expedition; no stat injection.
+  await p.evaluate(()=>run(()=>Journey.create('QA',true)))
+  for(const a of ['town','arms','buy1','buy11','back','back','gear1','gear11'])await p.tap('#'+a)
+  await p.tap('#adventurePlan');await here('4,60')
+  await p.tap('#forestTalk')
+  await p.evaluate(()=>{
+   const rolls=[99,1,1,2,3]
+   adventureLab.clock.encounter=-1
+   adventureLab.probe.draw=()=>rolls.shift()
+  })
+  await p.clock.runFor(96)
+  await p.tap('#forestAttack')
+  assert.deepEqual(await p.evaluate(()=>{
+   const h=adventureLab.departure.expedition.battle.hero
+   return [h.attack-current.swordHidden,h.defence-(current.defenseHidden??0),h.critical]
+  }),[3,8,3])
+  await p.tap('#forestSpell')
+  await p.tap('#forestContinue')
+  assert(await p.locator('#adventureLab').isHidden())
+  assert.deepEqual(await p.evaluate(()=>{
+   const reloaded=Journey.load(localStorage.getItem('pm2-journey-v1'))
+   return [reloaded.weapon,reloaded.armor,reloaded.attackCount,Journey.save(reloaded)===Journey.save(current)]
+  }),[1,11,1,true])
+  console.log('Weapon and armor: real purchase, equip, battle and strict reload.')
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}

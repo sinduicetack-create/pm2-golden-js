@@ -81,7 +81,11 @@ let defeated=act(create('QA',true),'expedition-east')
 const beforeCombat=structuredClone(defeated)
 for(const a of ['east-attack:2:1','east-attack:13:1','east-attack:4:01','forest-battle-continue'])
  assert.throws(()=>act(defeated,a))
-assert.throws(()=>act({...defeated,weapon:1},'east-attack:4:1'))
+assert.throws(()=>act({...defeated,weapon:5},'east-attack:4:1'))
+assert.throws(()=>act({...defeated,armor:12},'east-attack:4:1'))
+const armed=act({...defeated,weapon:7,armor:14},'east-attack:4:1').expedition.battle.hero
+assert.deepEqual([armed.skill,armed.attack,armed.defence,armed.ward,armed.critical],
+ [defeated.fightHidden+10,defeated.swordHidden+20,(defeated.defenseHidden??0)+22,defeated.magicDefenseHidden+15,6])
 defeated=act(defeated,'east-attack:4:1')
 assert.equal(defeated.phase,'expedition-combat')
 assert.equal(defeated.moral,beforeCombat.moral-15)

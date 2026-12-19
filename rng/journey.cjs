@@ -1,6 +1,6 @@
 'use strict'
 const martialNames=require('./martial-names.json')
-const {stock,marketStock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -175,13 +175,13 @@ function forestDraw(s){
  return limit
 }
 function forestAttack(s,day,id){
- check(s.lab&&s.expedition.region==='east'&&!s.weapon&&!s.armor&&day>=s.date.day&&day<=s.expedition.period.hi)
+ check(s.lab&&s.expedition.region==='east'&&forestGearAllowed(s)&&day>=s.date.day&&day<=s.expedition.period.hi)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const e=s.expedition, v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0,'沒有足夠生命參戰。')
  const draw=forestDraw(s)
- const trial=prepareTrial(id,{hp:v.hp,maxHp:v.maxHp,mp:v.mp,will:v.resolve,pSkill:s.fightHidden,pAtk:s.swordHidden,
-  pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden??0},s,draw)
+ const trial=prepareTrial(id,{hp:v.hp,maxHp:v.maxHp,mp:v.mp,will:v.resolve,...forestGear(s),
+  pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden},s,draw)
  e.vitals=v
  e.battle=trial
  Object.assign(s,{moral:trial.cost.morality,faith:trial.cost.faith,sin:trial.cost.sin,attackCount:trial.cost.count,phase:'expedition-combat'})
@@ -467,4 +467,4 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance}
