@@ -45,6 +45,15 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    assert.deepEqual(battleArt.slice(0,3),[640,480,640*480])
    assert.notEqual(battleArt[3],8434050) // Original base without opponent.
    const firstID=await p.evaluate(()=>current.prompt.opponent)
+   const portraitHashes=await p.evaluate(async id=>{
+    const hash=d=>{let h=1;for(let i=0;i<d.length;i+=4)h=(31*h+d[i]+3*d[i+1]+5*d[i+2])|0;return h}
+    const live=document.querySelector('#festivalArt').getContext('2d').getImageData(528,144,96,104)
+    const full=await outfitDisc.festivalArt('battle',id,14)
+    const older=new Uint8ClampedArray(96*104*4)
+    for(let y=0;y<104;y++)older.set(full.rgba.subarray(((144+y)*640+528)*4,((144+y)*640+624)*4),y*96*4)
+    return [hash(live.data),hash(older)]
+   },firstID)
+   assert.deepEqual(portraitHashes,[1137474141,-1903932357]) // Independent Pillow reference.
    assert.equal(await p.locator('#festivalArt').getAttribute('data-opponent'),String(firstID))
    assert.notEqual(battleArt[3],arenaArt[3])
    const firstRival=await p.evaluate(()=>Journey.martialNames[current.prompt.opponent])

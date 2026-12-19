@@ -408,14 +408,15 @@ async function refreshFestivalArt(){
  const phase={ 'festival-lobby':'lobby','festival-arena':'arena','battle':'battle' }[current?.phase]
  const canvas=$('festivalArt'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
- const key=disc&&phase?(opponent?phase+'-'+opponent:phase):null
+ const age=current?.age
+ const key=disc&&phase?(opponent?phase+'-'+opponent+(age<14?'-young':'-older'):phase):null
  if(key===festivalCurrent)return
  festivalCurrent=key
  const epoch=++festivalEpoch
  canvas.hidden=true
  if(!key)return
  try{
-  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(phase,opponent))
+  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(phase,opponent,age))
   const pic=await festivalCache.get(key)
   if(epoch!==festivalEpoch||!pic)return
   canvas.width=pic.width;canvas.height=pic.height

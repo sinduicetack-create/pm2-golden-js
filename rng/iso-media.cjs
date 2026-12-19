@@ -132,7 +132,7 @@ function goldenMedia(asset){
   }
   return tracks
  }
- async function festivalArt(phase,opponent){
+ async function festivalArt(phase,opponent,age){
   if(!['lobby','arena','battle'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
@@ -156,15 +156,22 @@ function goldenMedia(asset){
   overlayAt(overlay,x0,y0)
   const face=phase==='battle'&&require('./martial-portraits.json')[opponent]
   if(face){
-   const [frame,frameMask,portrait]=await Promise.all([readDat('SSFACE'),readDat('SSFACEM'),
-    asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)])
-   if(frame&&frameMask&&portrait){
-    const border=maskedLayer(frame,frameMask),head=indexedBMP(unpackDat(await portrait.arrayBuffer()))
-    if(border.width!==128||border.height!==140||head.width!==96||head.height!==104)
-     throw Error('Unexpected original contestant portrait dimensions')
-    // 120:311F–315B renders the enemy frame and portrait; player's layer is still separate.
-    overlayAt(border,0,126)
-    overlayAt(head,16,144)
+   const readFace=id=>asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+   // The opening expression is 17 at 120:12DB. Segment 5 assigns its age-specific filename.
+   const girl=Number.isInteger(age)&&age>=10&&age<=18?(age<14?'F018':'F037'):null
+   const [frame,frameMask,portrait,playerPortrait]=await Promise.all([readDat('SSFACE'),readDat('SSFACEM'),
+    readFace(face),girl?readFace(girl):null])
+   if(frame&&frameMask){
+    const border=maskedLayer(frame,frameMask)
+    if(border.width!==128||border.height!==140)throw Error('Unexpected original contestant portrait frame dimensions')
+    const drawPortrait=async(blob,left)=>{
+     const head=indexedBMP(unpackDat(await blob.arrayBuffer()))
+     if(head.width!==96||head.height!==104)throw Error('Unexpected original contestant portrait dimensions')
+     overlayAt(border,left,126);overlayAt(head,left+16,144)
+    }
+    // Left enemy and right player layers come from 120:311F–315B and 120:31AE–31D0/32DD.
+    if(portrait)await drawPortrait(portrait,0)
+    if(playerPortrait)await drawPortrait(playerPortrait,512)
    }
   }
   return scene
@@ -345,7 +352,7 @@ function personalPaths(){
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
  for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','SSFACE','SSFACEM'])add('DATA/FESTIVAL/'+stem+'.DAT')
- for(const stem of Object.values(require('./martial-portraits.json')))add('DATA/FACE/'+stem+'.DAT')
+ for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
  for(const key of [...Object.values(require('./activity-animation-oracle.json')),...Object.values(require('./activity-variants-oracle.json')).flat()]){
   for(const file of [key.backdrop,...Object.values(key.atlases).flatMap(a=>a.slice(1))]){
