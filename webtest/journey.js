@@ -484,15 +484,16 @@ async function paintAdventureLab(session,message=''){
  finally{session.busy=false}
 }
 function showForestEncounter(s,id){
- const phase=s.night?2:1,draw=s.probe.draw
- const talk=s.readEncounter(id,phase,0,draw(3))
- const pass=s.readEncounter(id,phase,1,id===2?1:draw(3))
+ const phase=s.night?2:1
+ // Use a fixed placeholder only to retrieve the introduction, not to roll a
+ // response. The original one-of-three draw occurs after choosing an action.
+ const talk=s.readEncounter(id,phase,0,1)
  $('forestPerson').textContent=talk.name
  $('forestIntro').textContent=talk.intro
  for(const [i,key] of ['forestGreet','forestIgnore','forestAttack'].entries())$(key).textContent=talk.buttons[i]
  $('forestActions').hidden=false
  $('forestAnswer').hidden=true
- s.encounter={talk,pass,id}
+ s.encounter={id,phase}
  $('forestCombat').hidden=true
  const trip=s.departure
  const available=!!trip&&Journey.forestGearAllowed(trip)
@@ -501,8 +502,11 @@ function showForestEncounter(s,id){
  $('forestDialog').showModal()
 }
 function answerForest(key){
- const r=adventureLab?.encounter?.[key]
- if(!r)return
+ const s=adventureLab,e=s?.encounter
+ if(!e||$('forestActions').hidden)return
+ const action=key==='talk'?0:1
+ const roll=action===1&&e.id===2?1:s.probe.draw(3)
+ const r=s.readEncounter(e.id,e.phase,action,roll)
  $('forestActions').hidden=true
  $('forestReply').textContent=r.response+'\n'+r.reply
  $('forestAnswer').hidden=false
@@ -552,7 +556,7 @@ function forestCombatAction(action){
 }
  $('forestAttack').onclick=()=>{
   const s=adventureLab
-  if(s?.encounter&&!$('forestAttack').disabled)forestCombatAction('east-attack:'+s.day+':'+s.encounter.id)
+  if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled)forestCombatAction('east-attack:'+s.day+':'+s.encounter.id)
  }
  $('forestHit').onclick=()=>forestCombatAction('forest-hit')
  $('forestSpell').onclick=()=>forestCombatAction('forest-spell')

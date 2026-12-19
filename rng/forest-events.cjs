@@ -76,6 +76,13 @@ function forestGold(wallet,gold){
 }
 module.exports.forestTerrain=forestTerrain
 module.exports.forestGold=forestGold
+// 46:0EA3 compares occupancy against capacity before 0FD3 adds a found item.
+function forestPickupAward(wallet,bags,item,amount){
+ if(!Number.isInteger(bags)||bags<0||bags>50||![0,16,17,26,42].includes(item)||
+   (item&&amount!==0))throw RangeError('pickup award')
+ return {gold:item?wallet:forestGold(wallet,amount),item:item&&bags<50?item:0}
+}
+module.exports.forestPickupAward=forestPickupAward
 
 module.exports.previewDraw=function(seed){
  return max=>scale(seed=next(seed),1,max)

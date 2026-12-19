@@ -83,7 +83,7 @@ const locations={
   await p.tap('#forestTalk')
   for(const [id,button] of [[1,'forestGreet'],[2,'forestIgnore']]){
    await p.evaluate(id=>{
-    const rolls=[99,1,id,2,3]
+    const rolls=[99,1,id,2]
     adventureLab.clock.encounter=-1
     adventureLab.probe.draw=()=>rolls.shift()
    },id)
@@ -328,6 +328,23 @@ const locations={
    return [reloaded.weapon,reloaded.armor,reloaded.attackCount,Journey.save(reloaded)===Journey.save(current)]
   }),[1,11,1,true])
   console.log('Weapon and armor: real purchase, equip, battle and strict reload.')
+  // Unforced encounter: all draws and timers come from a fresh game.
+  await p.evaluate(()=>run(()=>Journey.create('QA',true)))
+  await p.tap('#adventurePlan');await here('4,60')
+  await p.tap('#forestTalk')
+  const natural=await p.evaluate(()=>({delay:adventureLab.clock.encounter,seed:current.seed}))
+  assert(natural.delay>0);assert.equal(natural.seed,1)
+  await p.clock.runFor(1300)
+  assert(await p.locator('#forestDialog').isVisible())
+  assert.equal(await p.evaluate(()=>adventureLab.encounter.id),1)
+  await p.tap('#forestGreet')
+  assert(await p.locator('#forestReply').isVisible())
+  await p.tap('#forestBack');await p.clock.runFor(16)
+  assert(await p.locator('#forestDialog').isHidden())
+  assert.equal(await p.evaluate(()=>current.seed),1)
+  await p.tap('#adventureClose')
+  assert.equal(await p.evaluate(()=>current.seed),1)
+  console.log('Fresh seeded route: an ordinary encounter appeared using real timers with no injected rolls.')
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}

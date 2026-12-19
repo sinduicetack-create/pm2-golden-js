@@ -245,6 +245,31 @@ for ident in range(1,10):
     person.call(0x13e,ident)
     cases.append(['encounterChoice',[ident,phase,action,roll],0,result])
 # Separate attack probe. Do not enter combat or award loot.
+# Execute the pickup from the first roll through wallet/slot effects.
+pickup=n.Oracle(46)
+def pickup_hook(u,a,size,_):
+ ip=a-n.CODE
+ if size!=5 or u.mem_read(a,1)[0]!=0x9a:return
+ if ip in (0xc7a,0xd74):
+  pickup.set(0x7861,roll if ip==0xc7a else amount)
+ if ip==0xd84:w.call(0xfb9,amount)
+ u.reg_write(UC_X86_REG_IP,ip+5)
+def add_slot(u,a,size,_):
+ appended.append(pickup.get(0x7969))
+pickup.u.hook_add(UC_HOOK_CODE,pickup_hook)
+pickup.u.hook_add(UC_HOOK_CODE,add_slot,begin=n.CODE+0x1a60,end=n.CODE+0x1a60)
+for roll,item in [(1,26),(4,26),(5,42),(9,42),(10,17),(19,17),(20,16),(39,16),(40,0),(100,0)]:
+ for gold in (400,99999):
+  for used in (0,49,50):
+   for amount in ([0] if item else [1,50]):
+    pickup.set(0x7e85,used);pickup.set(0x7e87,50)
+    w.set(0x7d59,gold&65535);w.set(0x7d5b,gold>>16)
+    appended=[]
+    pickup.call(0xc72)
+    assert len(appended)<=1
+    after=w.get(0x7d59)+65536*w.get(0x7d5b)
+    cases.append(['forestPickupAward',[gold,used,item,amount],0,dict(gold=after,item=appended[0] if appended else 0)])
+
 attack=n.Oracle(50)
 def gate50(u,a,size,_):
  global outcome
