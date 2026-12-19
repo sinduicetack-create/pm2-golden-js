@@ -567,26 +567,43 @@ $('adventureClose').onclick=()=>{
 async function walkAdventure(direction){
  const session=adventureLab
  if(!session?.map||session.busy)return
- const move=Expedition.expeditionTerrainStep(session.walker,direction,session.map.attributes)
- // 31:103A counts the accepted direction before 1087 checks the footprint.
- if(session.probe)session.probe.steps++
- if(move.code===7&&session.departure){
-  const w=move.state,x=w.cameraX+w.column,y=w.cameraY+w.row+2
-  const chest=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,session.departure.eastChests??[])
-  if(chest){
-   const before=session.departure.gold
-   session.departure=Journey.act(session.departure,'east-chest:'+chest)
-   $('adventureStatus').textContent='寶箱 · +'+(session.departure.gold-before)+'G，返家後保存。'
-   return
+ let w=session.walker
+ // 31:17DD continues at 0FEA along the last heading of the indicated axis.
+ for(let i=0;i<256;i++){
+  const move=Expedition.expeditionTerrainStep(w,direction,session.map.attributes)
+  if(session.probe)session.probe.steps++
+  w=move.state
+  if(move.dx||move.dy)session.steps++
+  if(move.forcedDirection!==null){
+   direction=['north','south','west','east'][move.forcedDirection]
+   continue
   }
+  const x=w.cameraX+w.column,y=w.cameraY+w.row+2
+  if(move.code===7){
+   const dest=Expedition.forestPassage(x,y)
+   if(dest){
+    const [cameraX,cameraY,column,row]=dest
+    const handler=Expedition.forestTerrain(x,y)
+    const facing={'122C':3,'12C8':2,'134B':3,'13DC':3}[handler]??w.facing
+    session.walker={...w,cameraX,cameraY,column,row,facing}
+    return paintAdventureLab(session,['134B','14F4'].includes(handler)?'已通過。附帶劇情尚未接入。':'已通過。')
+   }
+   if(session.departure){
+    const id=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,[])
+    if(id){
+     if(session.departure.eastChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')
+     const before=session.departure.gold
+     session.departure=Journey.act(session.departure,'east-chest:'+id)
+     return paintAdventureLab(session,'寶箱 · +'+(session.departure.gold-before)+'G，返家後保存。')
+    }
+   }
+   return paintAdventureLab(session,'地形事件 '+Expedition.forestTerrain(x,y)+' 尚未接入。')
+  }
+  session.walker=w
+  return paintAdventureLab(session,move.dx||move.dy?'':'此方向無法通行。')
  }
- if(move.code!==null){
-  $('adventureStatus').textContent='原版事件地形 '+move.code+'，尚未接上事件。'
-  return
- }
- session.walker=move.state
- if(move.dx||move.dy)session.steps++
- await paintAdventureLab(session,move.dx||move.dy?'':'此方向無法通行。')
+ $('adventureStatus').textContent='強制移動超出安全範圍，停在原處。'
+
 }
 $('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.walk;if(move)void walkAdventure(move)}
 document.addEventListener('keydown',e=>{

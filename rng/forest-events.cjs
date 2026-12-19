@@ -93,3 +93,14 @@ function chestAmount(id){
 }
 module.exports.forestChest=forestChest
 module.exports.chestAmount=chestAmount
+const passages={
+ '122C':[105,72,16,6], '12C8':[98,70,9,12],
+ '134B':[97,45,4,9], '13DC':[153,15,11,8],
+ '1479':[50,37,13,11], '14F4':[64,9,12,15],
+ '1547':[110,3,13,8], '1571':[100,23,12,13]
+}
+function forestPassage(x,y){
+ const target=passages[forestTerrain(x,y)]
+ return target?[...target]:null
+}
+module.exports.forestPassage=forestPassage

@@ -72,7 +72,7 @@ const locations={
   assert(welcome>30)
   await p.keyboard.press('ArrowRight');await here('5,60')
   await p.tap('[data-walk=east]');await here('6,60')
-  await p.tap('[data-walk=north]');await here('6,59')
+  await p.tap('[data-walk=north]');await p.waitForFunction(()=>!adventureLab.busy);await here('6,59')
   assert.equal(await p.locator('#adventureCanvas').getAttribute('data-light'),'day')
   const snapshot=()=>p.locator('#adventureCanvas').evaluate(c=>c.getContext('2d').getImageData(0,0,144,144).data.reduce((h,b)=>(31*h+b)|0,1))
   const dayPixels=await snapshot()
@@ -111,12 +111,12 @@ const locations={
     Object.assign(s.walker,{cameraX:x-10,cameraY:y-11,column:10,row:10})
     await paintAdventureLab(s)
    },[x,y])
-   await p.tap('[data-walk=north]')
+   await p.tap('[data-walk=north]');await p.waitForFunction(()=>!adventureLab.busy)
   }
   const initialGold=await p.evaluate(()=>adventureLab.departure.gold)
   await approach(110,55)
   assert.match(await p.textContent('#adventureStatus'),/220G/)
-  await p.tap('[data-walk=north]')
+  await p.tap('[data-walk=north]');await p.waitForFunction(()=>!adventureLab.busy)
   assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+220)
   assert.equal(await p.evaluate(()=>Journey.save(current)),beforeLab)
   await p.clock.runFor(20200)
@@ -134,10 +134,17 @@ const locations={
   await here('4,60')
   assert.equal(await p.isChecked('#forestObserve'),false)
   await p.tap('#forestObserve')
-  await approach(110,55)
-  assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+220)
-  await approach(70,21)
+  // From spawn via 1547 and 14F4. Drive the real direction controls without repositioning.
+  await p.locator('[data-walk=north]').focus()
+  const pathToChest='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeesssseseeeeeseeeeeeeeesssseeeeeeeneenenennnnnnnnnnnnnnnnnnnnnnnennnnnnnnennnnennnenneeneeeneenswwwwwwwwwwwwwwnwwwsswwwwwwwnwnnnwwwwwwwwwwwwwwwwwwwwswsssssssssssssseseseseeeeeeeesssssssswwwwwwwwwwwwwswwwwwwwswwwnnnnnwwn'
+  for(const d of pathToChest){
+   await p.keyboard.press(({n:'ArrowUp',s:'ArrowDown',e:'ArrowRight',w:'ArrowLeft'})[d])
+   await p.waitForFunction(()=>!adventureLab.busy)
+  }
+
   assert.match(await p.textContent('#adventureStatus'),/250G/)
+  await approach(110,55)
+  assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+470)
   for(let day=13;day<22;day++){
    await p.clock.runFor(19600)
    await p.waitForFunction(d=>document.querySelector('#adventureDate').textContent.includes(' '+d+' '),day+1)

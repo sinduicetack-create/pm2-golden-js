@@ -126,6 +126,23 @@ for x,y in [(x,y) for x in range(68,76) for y in (20,21,22)]+[(x,y) for x in ran
    award=0
    c.call(0x172c)
    cases.append(['forestChest',[x,y,heading,dx,dy,opened],0,award])
+from unicorn.x86_const import UC_X86_REG_SP
+import struct
+portal=n.Oracle(46)
+def passage(u,a,size,_):
+ global dest
+ ip=a-n.CODE
+ if ip in (0x12a8,0x132b,0x13af,0x1459,0x14dc,0x150c,0x155f,0x1589):
+  dest=list(struct.unpack('<4H',u.mem_read(n.STACK+u.reg_read(UC_X86_REG_SP),8)))
+  return portal.stop(u,a,size,None)
+ if u.mem_read(a,1)[0]==0x9a:u.reg_write(UC_X86_REG_IP,ip+5)
+portal.u.hook_add(UC_HOOK_CODE,passage)
+for x,y in [(107,84),(121,80),(164,25),(101,56),(76,26),(54,49),(112,34),(114,13)]:
+ dest=None
+ portal.set(0x9f27,x);portal.set(0x9f29,y)
+ portal.call(0x10f4)
+ assert dest
+ cases.append(['forestPassage',[x,y],0,dest])
 js="""const f=require('./rng/forest-events.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,r,result] of cases){
