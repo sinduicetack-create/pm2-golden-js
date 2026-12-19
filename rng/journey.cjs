@@ -11,6 +11,7 @@ const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
+const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -21,7 +22,25 @@ function create(name,lab=false,blood='A'){
  return {...s,lab,rivals,seed:1,phase:'plan',queue:monthlyPeriods(nextDate(s.date)),farmExp:0,
    warrior:lab?700:0,magic:lab?535:0,butler:0,months:0,annual:0,history:[],log:[],awards:[]}
 }
-function finish(s,draw){
+function finish(s,draw,resumed=false){
+ if(s.seasonalWardrobe&&!resumed){
+  const eligible=weatherEligibility(s.date.month,s)
+  Object.assign(s,eligible.flags)
+  // Upper dispatcher is incomplete. Respect only verified age gates in this opt-in slice.
+  const beforeBirthday=(s.birth.month+10)%12+1
+  if(eligible.kind&&s.age<18&&!(s.age===17&&s.date.month===beforeBirthday)){
+   const result=weatherLottery(s.date.month,s,[draw(1,4)])
+   if(result.event){
+    s[result.event==='heat'?'usedHeat':'usedCold']=true
+    const target=result.event==='heat'?44:45
+    s.pendingSeason={kind:result.event,target}
+    s.seed=draw.seed()
+    s.phase='seasonal'
+    return s
+   }
+  }
+ }
+
  s=closeMonth(s,null)
  const words={'7D3F':s.fightHidden,'7D41':s.swordHidden,'7D43':0,'7D45':s.magicHidden,'7D47':s.magicPowerHidden,'7D23':s.stamina,'7D4D':s.art,'7D33':s.sense}
  s.rivals=updateRivalDate(s.date,words,s.rivals,draw)
@@ -44,6 +63,7 @@ function schedule(s,job){
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  const rate=job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
+ delete s.lastSeason
  const opening=s.gold
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
@@ -135,7 +155,26 @@ function act(old,a){
   if(a==='back'){s.phase='town';return s}
   check(/^buy(44|45)$/.test(a))
   return buyClothing(s,Number(a.slice(3)))
+ case 'seasonal':{
+  const p=s.pendingSeason,already=(s.outfit??43)===p.target,owned=s.bag?.includes(p.target)
+  if(owned&&!already)check(a==='season-wear'||a==='season-decline')
+  else check(a==='season-continue')
+  let loss=0,relief=0
+  if(a==='season-wear'){
+   s=wearClothing(s,p.target)
+   const before=s.stress
+   s.stress=Math.max(0,s.stress-5)
+   relief=before-s.stress
+  }else if(!owned&&!already){
+   loss=Math.trunc(s.stamina/3)
+   s.stamina-=loss
+  }
+  s.lastSeason={kind:p.kind,loss,relief}
+  delete s.pendingSeason
+  return finish(s,clock(s.seed),true)
+ }
  case 'wardrobe':
+  if(a==='season-enable'){check(!s.seasonalWardrobe);s.seasonalWardrobe=true;return s}
   if(a==='back'){s.phase='plan';return s}
   check(/^wear(43|44|45)$/.test(a))
   return wearClothing(s,Number(a.slice(4)))

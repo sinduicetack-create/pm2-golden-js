@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'}
 const outfits={43:'普通服',44:'夏服',45:'冬服'}
-const labels={clothes:'服裝店',wardrobe:'換裝',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const labels={'season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',wardrobe:'換裝',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -44,7 +44,15 @@ function render(s){
   options=[43,...new Set((s.bag??[]).filter(id=>outfits[id]))].map(id=>{
    labels['wear'+id]=(id===(s.outfit??43)?'已穿著：':'換上：')+outfits[id]
    return 'wear'+id
-  }).concat('back');break
+  }).concat(s.seasonalWardrobe?[]:['season-enable'],'back');break
+ case 'seasonal':{
+  const e=s.pendingSeason,already=(s.outfit??43)===e.target,owned=s.bag?.includes(e.target)
+  const weather=e.kind==='heat'?'酷暑':'寒流', garment=outfits[e.target]
+  if(already){text=weather+'到了。已穿'+garment+'，不用再換。';options=['season-continue']}
+  else if(owned){text=weather+'到了。要換上背包裡的'+garment+'嗎？';options=['season-wear','season-decline']}
+  else{text=weather+'到了。沒有'+garment+'，體力會減少。';options=['season-continue']}
+  break
+ }
  case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['grant1','grant10','back'];break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter','skip'];break
@@ -52,7 +60,12 @@ function render(s){
  case 'post':text=(r.place===1?'冠軍':r.place===2?'亞軍':'賽事結束')+'　'+r.wins+' 勝　已入帳 '+r.delta+' G\n各輪晉級編號\n'+r.stages.map(x=>x.join(' · ')).join('\n');options=['return'];break
  case 'ending':text=s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
- $('calendar').textContent=Journey.notices(s).join('　')
+ const notices=Journey.notices(s)
+ if(s.monthClosed&&s.lastSeason){
+  const w=s.lastSeason
+  notices.push((w.kind==='heat'?'酷暑':'寒流')+'：體力 −'+w.loss+'，疲勞 −'+w.relief)
+ }
+ $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{

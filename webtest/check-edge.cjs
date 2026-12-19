@@ -48,6 +48,17 @@ const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).h
    await checkpoint('wardrobe')
    await click('wear45');await click('back')
    assert.match(await p.innerText('#info'),/冬服/)
+   await click('wardrobe');await click('wear43');await click('season-enable');await click('back')
+   for(let i=0;i<11;i++){
+    if((await state()).phase==='announcement'){await click('continue');await click('skip')}
+    await click('confirm')
+   }
+   assert.equal((await state()).pendingSeason.kind,'cold')
+   assert.equal(await p.locator('#season-wear').count(),1)
+   await checkpoint('seasonal choice')
+   await click('season-wear')
+   assert.equal((await state()).outfit,45)
+   assert.equal((await state()).monthClosed,true)
    await p.close();p=await open();await click('new')
    const original=await state()
    const plan=async jobs=>{
