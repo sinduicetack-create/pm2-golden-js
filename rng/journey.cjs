@@ -290,6 +290,13 @@ function act(old,a,presentation){
    }
    return s
   }
+  if(a==='west-item:1'){
+   check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(1))
+   check((s.bag?.length??0)<50,'行囊已滿')
+   s.westChests=[...(s.westChests??[]),1]
+   s.bag=[...(s.bag??[]),28]
+   return s
+  }
   if(/^west-chest:[234]$/.test(a)){
    const id=Number(a.at(-1))
    check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(id))

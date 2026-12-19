@@ -109,6 +109,10 @@ samples=[]
 def check_chest(vm,a,size,_):
  global result
  ip=a-native.CODE
+ if ip==0x1a0a:
+  assert ch.get(0x7d0d)==1
+  result=[1,unpack('<H',vm.mem_read(native.STACK+vm.reg_read(UC_X86_REG_SP),2))[0]]
+  return ch.stop(vm,a,size,None)
  if ip in (0x175c,0x19ae):
   if ip==0x19ae:
    ident=ch.get(0x7875)
@@ -128,13 +132,41 @@ for chest,x0,y0 in [(2,76,29),(3,75,79),(4,145,56)]:
      for off,v in [(0x9f27,x),(0x9f29,y),(0x9f2b,heading),(0x9f2f,dx),(0x9f31,dy)]:ch.set(off,v&65535)
      ch.call(0x167f)
      samples.append([[x,y,heading,dx,dy,opened],result])
+for x in range(96,100):
+ for y in (20,21,22):
+  for count in (49,50):
+   for opened in ([],[1]):
+    result=[0,0]
+    for off,v in [(0x9f27,x),(0x9f29,y),(0x9f2b,0),(0x7d0d,int(bool(opened))),(0x7e85,count),(0x7e87,50)]:ch.set(off,v)
+    ch.call(0x167f)
+    assert ch.get(0x7d0d)==int(bool(opened) or result[0]==1)
+    samples.append([[x,y,0,0,-1,opened],result,count])
 script="""
 const {westChest,westGold}=require('./rng/adventure-motion.cjs'),assert=require('node:assert/strict')
 const rows=JSON.parse(require('fs').readFileSync(0,'utf8'))
-for(const [args,expected] of rows){
+for(const [args,expected,count] of rows){
  const id=westChest(...args)
- assert.deepEqual([id,id?westGold(id):0],expected)
+ assert.deepEqual(id===1?(count<50?[1,28]:[0,0]):[id,id?westGold(id):0],expected)
 }
-console.log(rows.length+' west gold cases matched')
+console.log(rows.length+' west chest cases matched')
 """
 subprocess.run(['node','-e',script],cwd=root,input=json.dumps(samples),text=True,check=True)
+# Fixed event 34 is not a normal encounter. Stop before any story dialogue.
+block=native.Oracle(47)
+post=native.Oracle(75)
+for ip in (0x812,0x10c):
+ block.u.hook_add(UC_HOOK_CODE,stop_at,block,begin=native.CODE+ip,end=native.CODE+ip)
+for ip in (0xdd4,0xfa2):
+ post.u.hook_add(UC_HOOK_CODE,stop_at,post,begin=native.CODE+ip,end=native.CODE+ip)
+for y in range(35,39):
+ for cleared in (0,1):
+  for field,value in [(0x9f27,96),(0x9f29,y),(0x8aa7,cleared),(0x8acd,0),(0x9f2b,2),(0x9f2f,65535),(0x9f31,0)]:block.set(field,value)
+  block.call(0x151)
+  if cleared:assert block.u.reg_read(UC_X86_REG_IP)==0x10c
+  else:assert block.get(0x9f39)==34 and block.u.reg_read(UC_X86_REG_AX)==31
+for status in (1,2,3,4):
+ post.set(0x8aa7,0)
+ post.set(0x9c93,status)
+ post.call(0xdbd)
+ assert post.get(0x8aa7)==int(status in (1,4))
+print('Event 34: eight approach checks and four controlled post-combat checks passed')

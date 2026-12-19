@@ -60,7 +60,7 @@ module.exports.westExit=function(x,y){
 
 function westChest(x,y,heading,dx,dy,opened){
  if(heading!==0&&(dx!==0||dy!==-1))return 0
- const id=y===29&&x>=76&&x<=78?2:y===79&&x>=75&&x<=76?3:y===56&&x>=145&&x<=147?4:0
+ const id=y===21&&x>=97&&x<=98?1:y===29&&x>=76&&x<=78?2:y===79&&x>=75&&x<=76?3:y===56&&x>=145&&x<=147?4:0
  return opened.includes(id)?0:id
 }
 function westGold(id){
