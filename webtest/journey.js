@@ -2,11 +2,16 @@
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'}
-const labels={arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
+const labels={arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
+function setShortcut(active){
+ shortcut=active
+ const b=$('touch-shortcut')
+ if(b)b.setAttribute('aria-pressed',String(active))
+}
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&current?.phase==='plan'&&!e.target.matches('input,textarea,select,[contenteditable]')){
-  e.preventDefault();shortcut=true
+  e.preventDefault();setShortcut(true)
  }
 })
 function render(s){
@@ -18,7 +23,7 @@ function render(s){
  const p=s.queue[0],q=s.prompt,r=s.awards.at(-1)
  let text,options
  switch(s.phase){
- case 'plan':text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town'];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town'];break
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','donate',...(s.special?['mystery']:[]),'back'];break
  case 'arms':
   text='武器屋 · 點選即購買，回育成畫面穿戴'
@@ -30,16 +35,17 @@ function render(s){
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter','skip'];break
  case 'battle':text='第 '+q.stage+' 輪　對手 '+q.opponent+'　回合 '+(q.turn+1)+'\n我方 HP '+q.hp+'　MP '+q.mp+'　對手 HP '+q.opponentHp;options=q.mp>=10?['hit','spell']:['hit'];break
- case 'post':text=(r.place===1?'冠軍':r.place===2?'亞軍':'賽事結束')+'　'+r.wins+' 勝　已入帳 '+r.delta+' G\n各輪晉級編號\n'+r.stages.map(x=>x.join(' · ')).join('\n');options=['return']
+ case 'post':text=(r.place===1?'冠軍':r.place===2?'亞軍':'賽事結束')+'　'+r.wins+' 勝　已入帳 '+r.delta+' G\n各輪晉級編號\n'+r.stages.map(x=>x.join(' · ')).join('\n');options=['return'];break
+ case 'ending':text=s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  $('calendar').textContent=Journey.notices(s).join('　')
- if(s.months>=96)text='已完成八年。職業與婚姻判定尚未驗收，後續僅供試算。\n'+text
+ if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a==='town'&&shortcut?'town-z':a));return b}))
  const panel=$('planner')
  panel.replaceChildren()
- if(s.phase==='plan'){
+ if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
   const heading=document.createElement('h3');heading.textContent='安排本月剩餘行程'
   const cost=document.createElement('p'),submit=document.createElement('button')
   submit.id='confirm';submit.textContent='確認整份安排'
@@ -65,6 +71,16 @@ function render(s){
   }
   submit.onclick=()=>run(()=>Journey.act(s,action()))
   panel.append(cost,submit);preview()
+ }
+ if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
+  const details=document.createElement('details')
+  const summary=document.createElement('summary');summary.textContent='觸控快捷鍵'
+  const button=document.createElement('button')
+  button.id='touch-shortcut';button.textContent='準備 Ctrl+Z（下次進商店）'
+  button.setAttribute('aria-pressed','false')
+  button.onclick=()=>setShortcut(!shortcut)
+  details.append(summary,button)
+  panel.append(details)
  }
  if(s.bag?.length&&s.phase==='plan'){
   const g=Journey.gear(s)

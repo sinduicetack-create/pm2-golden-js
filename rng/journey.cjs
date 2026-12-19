@@ -10,6 +10,7 @@ const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church}=require('./activities.cjs')
+const {careerInput,career63}=require('./career-ending.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -97,6 +98,11 @@ function act(old,a){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='adulthood'){
+   check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
+   const result=career63(careerInput(s))
+   s.phase='ending';s.ending=result;return s
+  }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
@@ -140,6 +146,7 @@ function act(old,a){
  case 'post':
   check(a==='return')
   s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))
+ case 'ending':throw Error('已達成年結算')
  default:throw Error('未知階段')
  }
  return s

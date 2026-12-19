@@ -1,0 +1,34 @@
+'use strict'
+const {i16}=require('./win16-width.cjs')
+
+// 86:0174 calls the skill/evaluation selectors before selecting a group.
+// We expose only group 7 / code 63. Unsupported groups remain unresolved.
+function firstMax(values){
+ let idx=0,best=0
+ values.forEach((v,i)=>{if(v>best){best=v;idx=i}})
+ return idx
+}
+function career63({ratings,skills,sin,moral,art,marriagePrimary}){
+ if(ratings.length!==4||skills.length!==12)throw RangeError('invalid career input')
+ const r=ratings.map(i16),k=skills.map(i16)
+ sin=i16(sin);moral=i16(moral);art=i16(art)
+ const max=Math.max(0,...r),min=Math.min(max,...r),spread=i16(max-min)
+ if(sin<0||!Number.isInteger(marriagePrimary))return {code:null}
+ if((moral===0&&sin>=100)||(moral<30&&sin>=250))return {code:null}
+ if(firstMax(k)===7&&art>=80)return {code:null}
+ if(spread<50||firstMax(r)<2||(firstMax(r)===2&&marriagePrimary===0))return {code:null}
+ return {code:63}
+}
+
+// Approximate projection of the web game's modeled values into the selector.
+// The browser campaign has not reproduced all original cached evaluations or marriage flags.
+// Limit the projection to dominance by household, where marriage code cannot affect group 7.
+function careerInput(s){
+ const base=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicHidden,s.magicPowerHidden,s.magicDefenseHidden,
+  s.mannerHidden,s.artHidden??s.art,s.conversationHidden,s.cookingHidden,s.cleaningHidden,s.serviceHidden]
+ const ratings=[base[0]+base[1]+base[2]+s.warrior,base[3]+base[4]+base[5]+s.magic,
+  base[6]+base[7]+base[8],base[9]+base[10]+base[11]].map(v=>Math.min(999,Math.max(0,i16(v))))
+ return {ratings,skills:base,sin:s.sin??0,moral:s.moral,art:base[7],
+  marriagePrimary:firstMax(ratings)===3?0:null}
+}
+module.exports={career63,careerInput}

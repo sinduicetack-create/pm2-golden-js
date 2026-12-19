@@ -47,6 +47,18 @@ const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).h
    await plan(['church','farm','poetry'])
    await checkpoint('mixed')
    assert.equal((await state()).gold,212)
+   await p.reload();await click('resume')
+   await p.locator('#planner summary').tap()
+   await click('touch-shortcut')
+   assert.equal(await p.getAttribute('#touch-shortcut','aria-pressed'),'true')
+   await click('touch-shortcut');await click('town')
+   assert.equal(await p.locator('#mystery').count(),0)
+   await click('back')
+   await p.locator('#planner summary').tap();await click('touch-shortcut')
+   await click('town');await click('mystery');await click('grant1')
+   assert.equal((await state()).gold,1212)
+   await click('town');assert.equal(await p.locator('#mystery').count(),0)
+   await click('back')
    await p.close();p=await open()
   }
   if(mode==='normal'){
