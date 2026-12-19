@@ -122,7 +122,16 @@ function goldenMedia(asset){
   if(entries.some(([,v])=>!v))return null
   return composeActivity(recipe,indexedBMP(unpackDat(bg)),Object.fromEntries(entries))
  }
- return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function musicArchive(){
+  const tracks=[]
+  for(let i=1;i<=31;i++){
+   const id='G'+String(i).padStart(2,'0')
+   const blob=await asset('BGM/'+id+'.WAV','audio/wav',32*1024*1024)
+   if(await waveOK(blob))tracks.push({id,blob})
+  }
+  return tracks
+ }
+ return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }

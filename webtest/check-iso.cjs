@@ -61,12 +61,29 @@ if(!process.argv[2])throw Error('Read-only path to Golden PM1+2 ISO required')
   await p.tap('#back')
   console.log('Original wardrobe bitmaps and masks:',ordinary,summer,winter)
   await p.locator('#mediaTools summary').tap()
+  const indexed=await p.evaluate(async()=>{
+   const player=new Audio();const tracks=[...document.querySelector('#tracks').options]
+   for(const {label,value} of tracks){
+    await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(Error('Audio metadata timeout: '+label)),4000)
+     player.onloadedmetadata=()=>{clearTimeout(timer);Number.isFinite(player.duration)&&player.duration>0?resolve():reject(Error(label))}
+     player.onerror=()=>{clearTimeout(timer);reject(Error('Audio rejected: '+label))}
+     player.preload='metadata';player.src=value
+    })
+   }
+   player.removeAttribute('src');player.load()
+   return tracks.map(x=>x.label)
+  })
+  assert.deepEqual(indexed,Array.from({length:31},(_,i)=>'光碟 PCM · G'+String(i+1).padStart(2,'0')))
+  await p.locator('#tracks').selectOption({label:'光碟 PCM · G04'})
+  await p.tap('#play')
+  await p.waitForFunction(()=>music.currentTime>0.1&&!music.paused)
   await p.locator('#tracks').selectOption({label:'光碟 PCM · G07'})
   await p.tap('#play')
   await p.waitForFunction(()=>music.currentTime>0.1&&!music.paused)
   if(process.argv[3]){
    await p.locator('#files').setInputFiles(path.resolve(process.argv[3]))
-   assert.equal(await p.locator('#tracks option').count(),1)
+   assert.equal(await p.locator('#tracks option').count(),31)
    await p.waitForFunction(()=>document.querySelector('#voices').length===1)
    await p.locator('#voices').selectOption({index:0})
    await p.tap('#play')

@@ -364,10 +364,9 @@ async function loadGolden(open){
  status.textContent='正在分段讀取…'
  try{
   const disc=await open()
-  const [portrait,pcm,line]=await Promise.all([disc.portrait(),disc.music(),disc.voice()])
-  const [pic,hasMusic,hasVoice]=await Promise.all([
-   portrait.arrayBuffer().then(DiscMedia.indexedBMP),DiscMedia.waveOK(pcm),DiscMedia.waveOK(line)
-  ])
+  const [portrait,tracks,line]=await Promise.all([disc.portrait(),disc.musicArchive(),disc.voice()])
+  const [pic,hasVoice]=await Promise.all([portrait.arrayBuffer().then(DiscMedia.indexedBMP),DiscMedia.waveOK(line)])
+  const hasMusic=tracks.some(t=>t.id==='G07')
   if(ticket!==discLoad)return
   const canvas=$('discPortrait')
   canvas.width=pic.width;canvas.height=pic.height
@@ -378,7 +377,11 @@ async function loadGolden(open){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
   }
-  if(hasMusic)scenePCM=add('tracks','光碟 PCM · G07',pcm)
+  for(const {id,blob} of tracks){
+   const url=add('tracks','光碟 PCM · '+id,blob)
+   if(id==='G07')scenePCM=url
+  }
+  if(scenePCM)$('tracks').value=scenePCM
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
