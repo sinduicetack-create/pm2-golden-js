@@ -132,7 +132,7 @@ function goldenMedia(asset){
   }
   return tracks
  }
- async function festivalArt(phase,opponent,age){
+ async function festivalArt(phase,opponent,age,weapon=null){
   if(!['lobby','arena','battle'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
@@ -181,6 +181,27 @@ function goldenMedia(asset){
     // Left enemy and right player layers come from 120:311F–315B and 120:31AE–31D0/32DD.
     if(portrait)await drawPortrait(portrait,0)
     if(playerPortrait)await drawPortrait(playerPortrait,512)
+   }
+  }
+  if(phase==='battle'&&weapon==null){
+   // 120:2880–29BD selects by the native equipped weapon record; only unarmed is mapped.
+   // 30:14D4 uses 80px frame mode, with x in octets.
+   const stem='B001A'
+   const layer=id=>asset('DATA/BATTLE/'+id+'.DAT','application/octet-stream',131072)
+   const [picture,mask]=await Promise.all([layer(stem),layer(stem+'M')])
+   if(picture&&mask){
+    const atlas=maskedLayer(await picture.arrayBuffer(),await mask.arrayBuffer())
+    if(atlas.width!==640||atlas.height!==160)throw Error('Unexpected original combat sprite atlas dimensions')
+    const left=104+32*8,top=94+97,size=80
+    const frames=[0,1].map(tile=>{
+     const rgba=new Uint8ClampedArray(size*size*4)
+     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const src=(y*atlas.width+tile*size+x)*4,bg=((top+y)*scene.width+left+x)*4
+      rgba.set(atlas.rgba[src+3]?atlas.rgba.subarray(src,src+4):scene.rgba.subarray(bg,bg+4),(y*size+x)*4)
+     }
+     return rgba
+    })
+    scene.idle={frames,left,top,size}
    }
   }
   return scene
@@ -361,6 +382,7 @@ function personalPaths(){
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
  for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','SSFACE','SSFACEM','G001B'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
  for(const key of [...Object.values(require('./activity-animation-oracle.json')),...Object.values(require('./activity-variants-oracle.json')).flat()]){

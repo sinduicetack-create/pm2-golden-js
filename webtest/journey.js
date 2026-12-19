@@ -402,26 +402,43 @@ async function refreshOutfitArt(){
  }
 }
 
-let festivalEpoch=0,festivalCurrent=null
+let festivalEpoch=0,festivalCurrent=null,festivalMotion=null
 const festivalCache=new Map()
 async function refreshFestivalArt(){
  const phase={ 'festival-lobby':'lobby','festival-arena':'arena','battle':'battle' }[current?.phase]
  const canvas=$('festivalArt'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
- const age=current?.age
- const key=disc&&phase?(opponent?phase+'-'+opponent+(age<14?'-young':'-older'):phase):null
+ const age=current?.age,weapon=current?.weapon??null
+ const key=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
  if(key===festivalCurrent)return
  festivalCurrent=key
+ clearTimeout(festivalMotion);festivalMotion=null
  const epoch=++festivalEpoch
  canvas.hidden=true
  if(!key)return
  try{
-  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(phase,opponent,age))
+  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(phase,opponent,age,weapon))
   const pic=await festivalCache.get(key)
   if(epoch!==festivalEpoch||!pic)return
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.dataset.scene=phase;canvas.dataset.opponent=opponent??'';canvas.hidden=false
+  delete canvas.dataset.idleFrame
+  if(pic.idle){
+   const {frames,left,top,size}=pic.idle,ctx=canvas.getContext('2d')
+   const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
+   const images=frames.map(rgba=>new ImageData(rgba,size,size))
+   let tick=0
+   function playIdle(){
+    if(epoch!==festivalEpoch)return
+    const frame=motion.matches?0:(tick++>>1)&1
+    if(canvas.dataset.idleFrame!==String(frame)){
+     ctx.putImageData(images[frame],left,top);canvas.dataset.idleFrame=String(frame)
+    }
+    if(!motion.matches)festivalMotion=setTimeout(playIdle,80)
+   }
+   playIdle()
+  }
  }catch{if(epoch===festivalEpoch)festivalCache.delete(key)}
 }
 
