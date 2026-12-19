@@ -1,0 +1,77 @@
+'use strict'
+// The clock and the 80-count check are independent. Native branch priority matters.
+function forestSignal(light,encounter,steps,sense,draw){
+ if(light<0)return {code:2,steps}
+ if(encounter<0){
+  // 31:0D03 writes 99, but 13:0DC5 overwrites DS:7861 during 31:3982.
+  const code=draw(1080)
+  return {code,steps,timer:true,delay:60+code}
+ }
+ if(steps<80)return {code:0,steps}
+ const threshold=sense<50?0:sense<150?4:sense<250?6:sense<400?10:20
+ return {steps:0,code:draw(100)<=threshold?4:0}
+}
+function forestPickup(n){
+ if(!Number.isInteger(n)||n<1||n>100)throw RangeError('pickup')
+ return n>=40?0:n>=20?16:n>=10?17:n>=5?42:26
+}
+// Coordinates use the lower collision point, i.e. the viewport y plus two.
+function forestOpponent(x,y,areaFlag,draw){
+ const box=(l,t,r,b)=>x>=l&&y>=t&&x<=r&&y<=b
+ if(areaFlag<0||x>=115||box(69,11,85,28)||box(99,53,115,69))return 0
+ if(box(0,0,40,100))return draw(9)
+ if(box(40,16,53,49)||box(40,57,69,80))return [0,1,2,4,5,7,8,9][draw(7)]
+ return 1
+}
+// 46:1BA6. IDs belong to a separate event table, not the opponent table.
+function forestPool(x,y,areaFlag){
+ const ids=[],open=areaFlag>=0
+ const box=(l,t,r,b)=>x>=l&&x<=r&&y>=t&&y<=b
+ const far=box(162,85,200,100)
+ if(x>=42)ids.push(9)
+ if(open&&x>=50)ids.push(8)
+ if(open&&(box(48,0,107,35)||box(48,35,79,47)||box(144,6,155,13)||box(156,0,200,61)||box(179,61,186,67)))ids.push(11)
+ if(box(52,48,56,58)||box(57,46,73,62)||box(105,9,146,21)||box(97,31,126,45))ids.push(2)
+ if(box(99,53,130,68)||far)ids.push(13)
+ if(open&&(box(61,41,76,48)||box(163,38,186,56)||far))ids.push(12)
+ if(open&&x>=118&&!far)ids.push(10)
+ return ids
+}
+function forestBranch(code,{x,y,areaFlag,phase,blocked,secondaryBlocked},draw){
+ if(code===0)return 'none'
+ if(code===1)return 'terrain'
+ if(code===3)return 'menu'
+ if(code===4)return 'pickup'
+ if(code===2||phase===3||phase===4)return 'light'
+ if(!blocked&&draw(2)===1){
+  const enemy=forestOpponent(x,y,areaFlag,draw)
+  if(enemy)return 'enemy:'+enemy
+ }
+ const ids=secondaryBlocked?[]:forestPool(x,y,areaFlag)
+ return ids.length?'event:'+ids[draw(ids.length)-1]:'light'
+}
+function forestDispatch(input,draw){
+ const {light,encounter,steps,sense}=input
+ const signal=forestSignal(light,encounter,steps,sense,draw)
+ const branch=forestBranch(signal.code,input,draw)
+ if(branch==='pickup'){
+  const item=forestPickup(draw(100))
+  return {...signal,branch,item,gold:item?0:draw(50)}
+ }
+ return {...signal,branch}
+}
+module.exports={forestSignal,forestPickup,forestOpponent,forestPool,forestBranch,forestDispatch}
+function forestTerrain(x,y){
+ const boxes=[
+  [5,36,5,40,'017B'],[1,60,1,64,'020B'],[106,83,108,85,'122C'],
+  [119,80,122,80,'12C8'],[164,24,165,26,'134B'],[100,55,102,57,'13DC'],
+  [75,25,77,26,'1479'],[53,49,54,49,'14F4'],[112,34,113,34,'1547'],[114,12,115,13,'1571']
+ ]
+ return boxes.find(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)?.[4]??'1639'
+}
+function forestGold(wallet,gold){
+ if(!Number.isInteger(wallet)||wallet<0||wallet>99999||!Number.isInteger(gold)||gold<1||gold>50)throw RangeError('forest gold')
+ return Math.min(99999,wallet+gold)
+}
+module.exports.forestTerrain=forestTerrain
+module.exports.forestGold=forestGold

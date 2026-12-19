@@ -1,0 +1,33 @@
+'use strict'
+const a=require('node:assert/strict')
+const {forestDispatch,forestSignal,forestPickup,forestGold,forestTerrain,forestPool}=require('./forest-events.cjs')
+const input={light:0,encounter:-1,steps:80,sense:400,x:4,y:62,areaFlag:0,phase:1}
+function run(overrides,...rolls){
+ const r=forestDispatch({...input,...overrides},max=>{
+  const v=rolls.shift()
+  a(v>=1&&v<=max)
+  return v
+ })
+ a.equal(rolls.length,0)
+ return r
+}
+a.deepEqual(run({light:-1}),{branch:'light',code:2,steps:80})
+for(const [i,name] of ['terrain','light','menu'].entries())a.equal(run({},i+1).branch,name)
+a.deepEqual(run({},4,40,50),{branch:'pickup',timer:true,delay:64,code:4,steps:80,item:0,gold:50})
+a.equal(run({},99,1,9).branch,'enemy:9')
+a.equal(run({phase:4},1080).branch,'light')
+a.equal(run({x:62,y:46},5,2,5).branch,'event:12')
+a.equal(run({blocked:true,secondaryBlocked:true},5).branch,'light')
+a.deepEqual(forestPool(162,85,0),[9,8,13,12])
+a.deepEqual(forestPool(162,85,-1),[9,13])
+a.equal(run({encounter:0,steps:79}).steps,79)
+a.equal(run({encounter:0},20,39).item,16)
+a.equal(run({encounter:0},21).steps,0)
+for(const [sense,t] of [[49,0],[50,4],[150,6],[250,10],[400,20]]){
+ for(let i=1;i<=100;i++)a.equal(forestSignal(0,0,80,sense,()=>i).code,i<=t?4:0)
+}
+a.deepEqual([1,4,5,9,10,19,20,39,40,100].map(forestPickup),[26,26,42,42,17,17,16,16,0,0])
+a.equal(forestGold(99980,50),99999)
+a.equal(forestGold(65535,1),65536)
+a.equal(forestTerrain(1,62),'020B')
+a.equal(forestTerrain(2,62),'1639')

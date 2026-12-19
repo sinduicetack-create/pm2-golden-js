@@ -1,0 +1,119 @@
+"""Read-only original instructions. Stop at the next routine boundary; substitute only controlled draws and UI."""
+import sys,os,importlib,json,subprocess
+from pathlib import Path
+sys.dont_write_bytecode=True
+root=Path(__file__).resolve().parents[1]
+study=root.parent/'PM2-Job-PoC'/'ne-study'
+sys.path.insert(0,str(study))
+os.chdir(study)
+n=importlib.import_module('calendar-oracle')
+from unicorn import UC_HOOK_CODE
+from unicorn.x86_const import UC_X86_REG_IP,UC_X86_REG_BP,UC_X86_REG_AX
+m=n.Oracle(31)
+e=n.Oracle(46)
+helper=n.Oracle(13)
+def raw(u,a,size,_):
+ u.reg_write(UC_X86_REG_AX,roll)
+ u.reg_write(UC_X86_REG_IP,0xdc4)
+helper.u.hook_add(UC_HOOK_CODE,raw,begin=n.CODE+0xdbf,end=n.CODE+0xdbf)
+def hook(u,a,size,v):
+ ip=a-n.CODE
+ if v==m:
+  if ip in (0xcf0,0xd3a,0xde7,0xe16):
+   if ip==0xe16:v.set(0x7861,0)
+   return v.stop(u,a,size,None)
+  if ip in (0xdae,0xdb2):u.reg_write(UC_X86_REG_IP,ip+3)
+  if ip not in (0xd4f,0x398b):return
+ else:
+  if ip in (0xcfb,0xe54):
+   if ip==0xcfb:v.set(0x7969,0)
+   return v.stop(u,a,size,None)
+  if ip not in (0xc7a,0x1b5e,0x1b74):return
+ helper.call(0xdb2,1080)
+ v.set(0x7861,helper.get(0x7861))
+ u.reg_write(UC_X86_REG_IP,ip+5)
+for v in (m,e):v.u.hook_add(UC_HOOK_CODE,hook,v)
+cases=[]
+for light,encounter in [(-1,-1),(1,-1),(0,0),(1,1)]:
+ for count in (79,80,81):
+  for sense in (0,49,50,149,150,249,250,399,400,999):
+   for roll in (1,2,3,4,5,6,7,10,11,20,21,99,100):
+    for off,x in [(0x4b2c,light),(0x4b0a,encounter)]:
+     m.set(off,x&65535);m.set(off+2,(x>>16)&65535)
+    m.set(0x4b78,count);m.set(0x7d33,sense)
+    m.u.reg_write(UC_X86_REG_BP,0xee00)
+    try:m.call(0xcae)
+    except Exception:
+     print(light,encounter,count,sense,roll,hex(m.u.reg_read(UC_X86_REG_IP)));raise
+    code=m.get(0x7861)
+    result=dict(code=code,steps=m.get(0x4b78))
+    if light>=0 and encounter<0:result.update(timer=True,delay=m.get(0x4b0a))
+    cases.append(['forestSignal',[light,encounter,count,sense],roll,result])
+for roll in range(1,101):
+ e.call(0xc72)
+ cases.append(['forestPickup',[roll],roll,e.get(0x7969)])
+for x,y in [(4,62),(40,16),(41,16),(53,49),(54,49),(41,57),(69,80),(70,80),(69,11),(85,28),(86,28),(99,53),(114,69),(115,70)]:
+ for flag in (-1,0):
+  for roll in range(1,8 if x>40 else 10):
+   for off,val in [(0x9f27,x),(0x9f29,y),(0x9f2d,flag)]:e.set(off,val&65535)
+   e.call(0x1a8c)
+   cases.append(['forestOpponent',[x,y,flag],roll,e.get(0x9f35)])
+# Run from the region return-code test until UI, battle, special event or light check.
+b=n.Oracle(46)
+def region(u,a,size,_):
+ global branch
+ ip=a-n.CODE
+ if ip in (0x151,0x2bc,0x37d,0x4a3,0x3dc,0x529):
+  branch={0x151:'terrain',0x2bc:'menu',0x37d:'pickup',0x4a3:'light',
+          0x3dc:'enemy:'+str(b.get(0x9f35)),0x529:'event:'+str(b.get(0x9f37))}[ip]
+  return b.stop(u,a,size,None)
+ if ip in (0x3bd,0x1b5e,0x1b74,0x1bee):
+  value=gate if ip==0x3bd else b.get(0x9f4f) if ip==0x1bee else 1
+  draws.append(value)
+  b.set(0x7861,value);b.set(0x7c93,value)
+  u.reg_write(UC_X86_REG_IP,ip+5)
+b.u.hook_add(UC_HOOK_CODE,region)
+for x,y in [(4,62),(49,35),(62,46),(106,11),(119,56),(184,86),(166,39),(181,66),(145,8),(52,58),(97,45),(69,28)]:
+ for flag in (-1,0):
+  for code in (1,2,3,4,5,99,1080):
+   for phase,gate,block,second in [(1,1,0,0),(2,2,0,0),(3,1,0,0),(4,2,0,0),(1,1,1,0),(1,2,0,1)]:
+    for off,val in [(0x7861,code),(0x9f27,x),(0x9f29,y),(0x9f2d,flag),(0x9c1f,phase),(0x7c97,block),(0x7c99,second)]:b.set(off,val&65535)
+    draws=[];branch=None
+    b.call(0x147)
+    state=dict(x=x,y=y,areaFlag=flag,phase=phase,blocked=block,secondaryBlocked=second)
+    cases.append(['forestBranch',[code,state],draws,branch])
+    if code==99 and not second and phase==2:
+     cases.append(['forestPool',[x,y,flag],1,[b.get(0x9f3b+2*i) for i in range(b.get(0x9f4f))]])
+w=n.Oracle(119)
+for wallet in (0,65535,99949,99950,99999):
+ for gold in (1,25,50):
+  w.set(0x7d59,wallet&65535);w.set(0x7d5b,wallet>>16)
+  w.call(0xfb9,gold)
+  cases.append(['forestGold',[wallet,gold],0,w.get(0x7d59)+65536*w.get(0x7d5b)])
+t=n.Oracle(46)
+def terrain(u,a,size,_):
+ global handler
+ ip=a-n.CODE
+ if ip in (0x17b,0x20b,0x122c,0x12c8,0x134b,0x13dc,0x1479,0x14f4,0x1547,0x1571,0x1639):
+  handler=format(ip,'04X')
+  return t.stop(u,a,size,None)
+t.u.hook_add(UC_HOOK_CODE,terrain)
+for x,y in [(5,36),(1,60),(106,83),(119,80),(164,24),(100,55),(75,25),(53,49),(112,34),(114,12)]:
+ for dx in range(-1,5):
+  for dy in range(-1,6):
+   handler=None
+   t.set(0x9f27,x+dx);t.set(0x9f29,y+dy)
+   t.call(0x151)
+   cases.append(['forestTerrain',[x+dx,y+dy],0,handler])
+js="""const f=require('./rng/forest-events.cjs'),a=require('node:assert/strict')
+const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
+for(const [key,args,r,result] of cases){
+ let i=0
+ const actual=f[key](...args,n=>Array.isArray(r)?r[i++]:r)
+ a.deepEqual(actual,result,JSON.stringify([key,args,r,result]))
+ if(Array.isArray(r))a.equal(i,r.length)
+}
+console.log('Native isolated matches:',cases.length)"""
+subprocess.run(['node','-e',js],input=json.dumps(cases),text=True,cwd=root,check=True)
+
+
