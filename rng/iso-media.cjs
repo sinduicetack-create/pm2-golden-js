@@ -135,25 +135,23 @@ function goldenMedia(asset){
  async function festivalArt(phase){
   if(!['lobby','arena','battle'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
-  if(phase==='lobby'){
-   const panel=await readDat('E19SYU')
-   return panel?indexedBMP(unpackDat(panel)):null
+  // Measured in original 640x480 game coordinates, before browser scaling.
+  // 27:0523 (registration), 27:069A (arena), 120:305F (start of the bout).
+  const [art,maskName,x0,y0,w,h]={
+   lobby:['E19SYU',null,184,166,280,128],
+   arena:['E19BATL','E19M',184,80,280,90],
+   battle:['WSS1','WSS1M',48,30,544,282]
+  }[phase]
+  const [base,picture,mask]=await Promise.all([readDat('U002'),readDat(art),maskName?readDat(maskName):null])
+  if(!base||!picture||(maskName&&!mask))return null
+  const scene=indexedBMP(unpackDat(base)),overlay=mask?maskedLayer(picture,mask):indexedBMP(unpackDat(picture))
+  if(scene.width!==640||scene.height!==480||overlay.width!==w||overlay.height!==h)
+   throw Error('Unexpected original tournament layer dimensions')
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const src=(y*w+x)*4
+   if(overlay.rgba[src+3])scene.rgba.set(overlay.rgba.subarray(src,src+4),((y+y0)*scene.width+x+x0)*4)
   }
-  if(phase==='battle'){
-   // Original tournament opening: 120:022F -> 120:305F.
-   const [base,picture,mask]=await Promise.all([readDat('U002'),readDat('WSS1'),readDat('WSS1M')])
-   if(!base||!picture||!mask)return null
-   const scene=indexedBMP(unpackDat(base)),overlay=maskedLayer(picture,mask)
-   if(scene.width!==640||scene.height!==480||overlay.width!==544||overlay.height!==282)
-    throw Error('Unexpected original tournament layer dimensions')
-   for(let y=0;y<overlay.height;y++)for(let x=0;x<overlay.width;x++){
-    const src=(y*overlay.width+x)*4
-    if(overlay.rgba[src+3])scene.rgba.set(overlay.rgba.subarray(src,src+4),((y+30)*scene.width+x+48)*4)
-   }
-   return scene
-  }
-  const [picture,mask]=await Promise.all([readDat('E19BATL'),readDat('E19M')])
-  return picture&&mask?maskedLayer(picture,mask):null
+  return scene
  }
  return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
