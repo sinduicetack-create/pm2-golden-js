@@ -79,7 +79,41 @@ async function openGoldenISO(file){
   })()
   return (await adventure)(name)
  }
- return {...goldenMedia(asset),adventureMap}
+ const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
+ const terrain=new Map()
+ const adventureView=async(name,x,y)=>{
+  const map=await adventureMap(name)
+  if(!map)return null
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+28>map.width||y+24>map.height)
+   throw Error('Expedition viewport leaves its map')
+  const stem=stems[name]
+  if(!terrain.has(name))terrain.set(name,Promise.all(['','M'].map(async suffix=>{
+   const f=await asset('DATA/RPG/'+stem+suffix+'.DAT','application/octet-stream',131072)
+   if(!f)throw Error('Missing original expedition tiles')
+   const bmp=indexedBMP(unpackDat(await f.arrayBuffer()),896)
+   if(bmp.width!==256||bmp.height%16)throw Error('Invalid expedition tile atlas')
+   return bmp
+  })))
+  const [atlas,mask]=await terrain.get(name)
+  if(atlas.height!==mask.height)throw Error('Expedition atlas and mask sizes differ')
+  const width=448,height=384,rgba=new Uint8ClampedArray(width*height*4)
+  function blit(tile,col,row,masked){
+   const sx=(tile%16)*16,sy=Math.floor(tile/16)*16
+   if(sy+16>atlas.height)throw Error('Expedition tile falls outside its atlas')
+   for(let yy=0;yy<16;yy++)for(let xx=0;xx<16;xx++){
+    const i=((sy+yy)*256+sx+xx)*4
+    if(masked&&(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2]))continue
+    rgba.set(atlas.rgba.subarray(i,i+4),((row*16+yy)*width+col*16+xx)*4)
+   }
+  }
+  for(let row=0;row<24;row++)for(let col=0;col<(row<6?27:28);col++){
+   const i=(y+row)*map.width+x+col
+   blit(map.tiles[i],col,row,false)
+   if(map.masks[i])blit(map.masks[i],col,row,true)
+  }
+  return {width,height,rgba}
+ }
+ return {...goldenMedia(asset),adventureMap,adventureView}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -227,14 +261,14 @@ function goldenMedia(asset){
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
-function indexedBMP(data){
+function indexedBMP(data,maxHeight=480){
  const d=new DataView(data)
  if(d.byteLength<54||d.getUint16(0)!==0x424d||d.getUint32(2,true)!==d.byteLength
   ||d.getUint32(14,true)!==40||d.getUint16(26,true)!==1||![1,4,8].includes(d.getUint16(28,true)))throw Error('原版肖像格式不符')
  const width=d.getInt32(18,true),rawHeight=d.getInt32(22,true),height=Math.abs(rawHeight)
  const bpp=d.getUint16(28,true),offset=d.getUint32(10,true),palette=d.getUint32(46,true)||(1<<bpp),row=Math.ceil(width*bpp/32)*4
  const compression=d.getUint32(30,true)
- if(width<1||width>640||height<1||height>480||palette>(1<<bpp)||offset<54+palette*4||offset>d.byteLength)throw Error('原版肖像尺寸無效')
+ if(width<1||width>640||height<1||height>maxHeight||palette>(1<<bpp)||offset<54+palette*4||offset>d.byteLength)throw Error('原版肖像尺寸無效')
  if(compression!==0&&(compression!==1||bpp!==8||rawHeight<0))throw Error('原版肖像壓縮方式不符')
  if(compression===0&&offset+row*height>d.byteLength)throw Error('原版肖像像素不足')
  const pixels=compression===1?rle8Indexes(d,offset,width,height):null
