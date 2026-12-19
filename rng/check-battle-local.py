@@ -122,6 +122,42 @@ for band in range(3):
      args=dict(id=ident,hero=hero,foe=foe,turn=turn,status=0)
      words=[fighter.get(x) for x in (0x7db7,0x7db9,0x7dbb,0x9cab,0x9cd5,0x9ca7,0x9c93)]
      cases.append(['round',[args,'spell' if spell else 'attack'],stream,words])
+
+# Segment 50's actual post-fight dispatch, with only the round result injected.
+after=n.Oracle(50)
+after_wallet=n.Oracle(119)
+def aftermath_hook(u,a,size,_):
+ ip=a-n.CODE
+ if ip==0x0148: # establish the original entry frame before jumping to attack dialogue
+  u.reg_write(UC_X86_REG_IP,0x646)
+  return
+ if ip==0x1007:
+  u.reg_write(UC_X86_REG_SP,u.reg_read(UC_X86_REG_SP)+2) # remove PUSH CS for skipped near call
+  u.reg_write(UC_X86_REG_IP,0x100a)
+  after.set(0x9c93,status)
+  return
+ if size!=5 or u.mem_read(a,1)[0]!=0x9a:return
+ if ip in (0x84b,0x134a):after_wallet.call(0xfb9,stack(u))
+ if ip in (0x8b5,0x1460):loot.append(stack(u))
+ if ip in (0x871,0x1361):
+  sample(100)
+  after.set(0x7c93,itemroll)
+ u.reg_write(UC_X86_REG_IP,ip+5)
+after.u.hook_add(UC_HOOK_CODE,aftermath_hook)
+for status in (1,2,3,4):
+ for area in range(4):
+  for ident,item in [(1,0),(5,19),(9,17)]:
+   for butler,owned,amount,itemroll in [(0,49,73,25),(98,50,31,25),(99,49,89,26),(100,50,45,100)]:
+    for off,val in [(0x996b,area),(0x8a67,butler),(0x9cdf,amount),(0x7e85,owned),(0x7e87,50),(0x9ce9,item),(0x9cf7,0),(0x9cdb,100),(0x9cdd,0)]:
+     after.set(off,val)
+    after_wallet.set(0x7d59,390);after_wallet.set(0x7d5b,0)
+    stream=[];loot=[]
+    m.set(0x9ce9,0);m.set(0x9cf7,0)
+    m.call(0x32d7,ident)
+    for off in range(0x9ce1,0x9cf9,2):after.set(off,m.get(off))
+    after.call(0x013e,ident)
+    result=dict(eventCode=after.u.reg_read(UC_X86_REG_AX),butler=after.get(0x8a67),gold=after_wallet.get(0x7d59)+65536*after_wallet.get(0x7d5b),item=loot[0] if loot else 0)
+    cases.append(['aftermath',[area,ident,status,butler,owned,amount,390],[(n,itemroll) for n,_ in stream],result])
 js="""const f=require('./rng/forest-attack-study.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,rolls,expected] of cases){

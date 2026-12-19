@@ -112,3 +112,19 @@ function runTrialRound(state,action,draw){
 }
 function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
 Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound})
+
+
+// Result 2 passes out and uses the regional return script; result 3 retreats
+// without spoils. All other terminal results resume exploration.
+function aftermath(area,id,status,butler,bags,amount,gold,draw){
+ if(![0,1,2,3].includes(area)||![1,2,3,4].includes(status)||
+    !Number.isInteger(id)||id<1||id>9||!Number.isInteger(bags)||bags<0||bags>50||
+    !Number.isInteger(butler)||butler<0||butler>100||
+    !Number.isInteger(amount)||amount<=0)throw RangeError('aftermath')
+ const hasSpoils=status===1||status===4
+ const item=id===5?19:id===9?17:0
+ const itemHit=hasSpoils&&item&&draw(100)<=25
+ return {eventCode:status===2?0xad:0x56+area,butler:status===2?Math.min(100,butler+2):butler,
+  gold:hasSpoils?creditWallet(gold,amount):gold,item:itemHit&&bags<50?item:0}
+}
+module.exports.aftermath=aftermath

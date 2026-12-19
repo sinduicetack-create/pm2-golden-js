@@ -49,3 +49,9 @@ assert.equal(t.hero.mp,10)
 const win={...t,hero:{...t.hero,skill:10,attack:30},foe:{...t.foe,defence:0}}
 const decisive=runTrialRound(win,'attack',()=>1)
 assert.deepEqual([decisive.turn,decisive.status,decisive.foe.hp,decisive.log.length],[19,1,0,1])
+
+const {aftermath}=require('./forest-attack-study.cjs')
+assert.deepEqual(aftermath(0,5,1,97,49,400,100,()=>25),{eventCode:0x56,butler:97,gold:500,item:19})
+assert.deepEqual(aftermath(1,9,4,99,50,100,100,()=>25),{eventCode:0x57,butler:99,gold:200,item:0})
+assert.deepEqual(aftermath(0,5,2,99,49,400,100,noDraw),{eventCode:0xad,butler:100,gold:100,item:0})
+assert.deepEqual(aftermath(3,9,3,97,49,400,100,noDraw),{eventCode:0x59,butler:97,gold:100,item:0})
