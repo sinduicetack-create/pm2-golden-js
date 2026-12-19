@@ -1,0 +1,58 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('path'),fs=require('fs')
+const root=path.resolve(__dirname,'../private-artifacts')
+fs.mkdirSync(root,{recursive:true})
+const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).href
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true,downloadsPath:root})
+ try{
+ console.log('Edge',browser.version())
+ for(const mode of ['lab','normal','skip']){
+  const touch=mode==='lab',width=touch?390:1280
+  const ctx=await browser.newContext({hasTouch:touch,viewport:{width,height:820},offline:true})
+  const bad=[]
+  ctx.on('request',r=>{if(!r.url().startsWith('edge://')&&!r.url().startsWith('blob:')&&r.url()!==url)bad.push(r.url())})
+  async function open(){
+   const p=await ctx.newPage();p.setDefaultTimeout(3500);p.on('pageerror',e=>bad.push(e.message));await p.goto(url);return p
+  }
+  let p=await open()
+  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('pm2-journey-v1')).state)
+  async function click(id){
+   await p.locator('#'+id)[touch?'tap':'click']()
+   assert.equal(await p.locator('#error').innerText(),'')
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  async function checkpoint(stage){
+   const pending=p.waitForEvent('download')
+   await click('save')
+   const bytes=fs.readFileSync(await (await pending).path())
+   const expected=await state()
+   await p.close();p=await open()
+   await p.locator('#read').setInputFiles({name:'test.json',mimeType:'application/json',buffer:bytes})
+   await p.locator('#game').waitFor()
+   assert.deepEqual(await state(),expected)
+   await p.locator('#read').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')})
+   await p.locator('#error').waitFor();assert.deepEqual(await state(),expected)
+   console.log(mode,width,stage,expected.phase,expected.gold,expected.seed)
+  }
+  await click(touch?'lab':'new')
+  for(let i=0;i<27;i++)await click(['nursery','farm','science'][i]||'free')
+  await checkpoint('September');await click('continue')
+  if(mode==='skip'){await click('skip');for(let i=0;i<3;i++)await click('free')}
+  else{
+   await click('enter')
+   if(touch)await click('hit')
+   await checkpoint('combat')
+   for(let i=0;(await state()).phase==='battle'&&i<45;i++)await click('hit')
+   await checkpoint('paid')
+   assert.equal((await state()).awards[0].wins,touch?4:0)
+   await click('return')
+  }
+  await checkpoint('October')
+  assert.equal((await state()).annual,1)
+  await click('free');assert.equal((await state()).date.month,11)
+  assert.deepEqual(bad,[])
+  await ctx.close()
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
+

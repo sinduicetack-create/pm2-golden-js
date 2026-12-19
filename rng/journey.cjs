@@ -1,0 +1,122 @@
+'use strict'
+const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
+const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
+const {step,rateFor}=require('./step.cjs')
+const {farmDay}=require('./farm-day.cjs')
+const {scienceDay}=require('./science-day.cjs')
+const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
+const {simulateMartialTournament}=require('./martial-tournament.cjs')
+const {next,scale}=require('./core.cjs')
+const {debitWalletRaw}=require('./wallet.cjs')
+const tier=require('./course-oracle.json').courses.find(x=>x.segment===52).tiers[0]
+const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
+function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
+function create(name,lab=false){
+ check(typeof lab==='boolean')
+ const s=start({parent:'家長',daughter:name,parentAge:30,parentMonth:1,parentDay:1,birthMonth:1,birthDay:2,blood:'A'})
+ // Zero placeholders are local defaults, not observed initial rival stats.
+ const rivals=Object.fromEntries(Array.from({length:37},(_,i)=>[(0x8ae5+2*i).toString(16).toUpperCase(),0]))
+ return {...s,lab,rivals,seed:1,phase:'plan',queue:monthlyPeriods(nextDate(s.date)),farmExp:0,
+   warrior:lab?700:0,magic:lab?535:0,butler:0,months:0,annual:0,history:[],log:[],awards:[]}
+}
+function finish(s,draw){
+ s=closeMonth(s,null)
+ const words={'7D3F':s.fightHidden,'7D41':s.swordHidden,'7D43':0,'7D45':s.magicHidden,'7D47':s.magicPowerHidden,'7D23':s.stamina,'7D4D':s.art,'7D33':s.sense}
+ s.rivals=updateRivalDate(s.date,words,s.rivals,draw)
+ s.seed=draw.seed()
+ s.months++
+ if(s.date.month===10)s.annual++
+ s.phase=s.date.month===9?'announcement':'plan'
+ s.queue=monthlyPeriods(nextDate(s.date))
+ return s
+}
+function clock(seed){
+ const draw=(lo,hi)=>scale(seed=next(seed),lo,hi)
+ draw.seed=()=>seed
+ return draw
+}
+function schedule(s,job){
+ check(['farm','science','free','nursery'].includes(job))
+ const draw=clock(s.seed),[p,...queue]=s.queue
+ if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
+ const rate=job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
+ s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
+ const opening=s.gold
+ for(let day=p.lo;day<=p.hi;day++){
+  s=advanceDate(s,{year:p.year,month:p.month,day})
+  const info=dateInfo(s.date,s.birth)
+  if(job==='free'){s.stress=Math.max(0,s.stress-5);continue}
+  if(info.holiday)continue
+  s.week=info.week
+  if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
+  if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
+  if(job==='science'){
+   check(s.gold>=tier.fee,'學費不足，整期未套用')
+   const half=Math.trunc(s.stamina/2),a=draw(0,s.stress),b=draw(0,half)
+   const rolls=[a,b,...Array.from({length:5},()=>draw(1,3))]
+   if(half+b>=a)for(const x of tier.statChangeInputs)rolls.push(draw(1,x.max-x.min+1))
+   const r=scienceDay(s,rolls,tier,s.week)
+   s=r.state;s.work++;s.wins+=Number(r.passed)
+  }
+ }
+ if(job==='nursery'||job==='farm'){
+  s=step(s,'settle',[]).state
+  if(s.wins)s[job==='farm'?'farmExp':'experience']++
+ }
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work})
+ s.seed=draw.seed()
+ return queue.length?s:finish(s,draw)
+}
+function player(s){
+ const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
+ {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
+ return {...stats,gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
+}
+class Pause extends Error{}
+function battle(s){
+ let i=0
+ try{
+  const r=simulateMartialTournament({player:player(s),seed:s.seed,rivalWords:s.rivals,selector:0,choose:ctx=>{
+   if(i===s.moves.length)throw Object.assign(new Pause(),{ctx})
+   return s.moves[i++]
+  }})
+  const a=r.award
+  s.awards.push({year:s.date.year,place:a.place,wins:r.wins,bonus:a.bonus,delta:a.gold-s.gold,item:a.item??null,stages:r.stages.map(x=>x.games.map(g=>g.winner))})
+  Object.assign(s,{phase:'post',gold:a.gold,warrior:a.warrior,magic:a.magic,butler:a.noWinsField,seed:r.seed,prompt:null})
+ }catch(e){if(!(e instanceof Pause))throw e;s.prompt=e.ctx}
+ return s
+}
+function act(old,a){
+ check(typeof a==='string'&&old.history.length<512)
+ let s=structuredClone(old)
+ s.history.push(a)
+ switch(s.phase){
+ case 'plan':return schedule(s,a)
+ case 'announcement':
+  check(a==='continue');s.phase='choice';break
+ case 'choice':
+  check(a==='enter'||a==='skip')
+  if(a==='skip'){s.phase='plan';break}
+  s=advanceDate(s,nextDate(s.date));s.monthClosed=false;s.phase='battle';s.moves=[];return battle(s)
+ case 'battle':
+  check(a==='hit'||(a==='spell'&&s.prompt.mp>=10))
+  s.moves.push(Number(a==='spell'));return battle(s)
+ case 'post':
+  check(a==='return')
+  s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))
+ default:throw Error('未知階段')
+ }
+ return s
+}
+function save(s){return JSON.stringify({format:'pm2-js',version:1,state:s})}
+function load(raw){
+ check(typeof raw==='string'&&raw.length<=500000,'檔案過大')
+ const doc=JSON.parse(raw)
+ check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
+ const {daughter,lab,history}=doc.state
+ check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
+ const s=history.reduce(act,create(daughter,lab))
+ check(save(s)===JSON.stringify(doc),'重演結果不同，未讀入')
+ return s
+}
+module.exports={create,act,save,load}
