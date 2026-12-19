@@ -11,6 +11,7 @@ const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
+const {appearance}=require('./physique.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
@@ -233,4 +234,4 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames}
+module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}

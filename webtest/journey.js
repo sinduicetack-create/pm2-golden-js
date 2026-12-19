@@ -22,6 +22,8 @@ function render(s){
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
  $('info').textContent='體力 '+s.stamina+'　疲勞 '+s.stress+'　智力 '+s.intelligence+'　感受 '+s.sense+'\n戰士評價 '+s.warrior+'　魔法評價 '+s.magic
+ const proportions=Journey.appearance(s)
+ $('info').textContent+='\n身高 '+(proportions.height/100).toFixed(2)+' cm　體重 '+(proportions.weight/100).toFixed(2)+' kg'
  $('info').textContent+='\n服裝 '+outfits[s.outfit??43]
  const p=s.queue[0],q=s.prompt,r=s.awards.at(-1)
  let text,options
@@ -271,8 +273,11 @@ const wardrobePictures=new Map()
 $('bodyPreview').onchange=refreshOutfitArt
 async function refreshOutfitArt(){
  const id=current?.outfit??43
- const form=$('bodyPreview').value
- const key=id+':'+(current?.age??10)+':'+form
+ const app=current&&Journey.appearance(current)
+ const selected=$('bodyPreview').value
+ const form=selected==='auto'?(app?.form??'medium'):selected
+ const pose=app?.pose??'standing'
+ const key=id+':'+(current?.age??10)+':'+form+':'+pose
  const visible=outfitDisc&&['plan','wardrobe','seasonal'].includes(current?.phase)
  if(visible&&outfitKey===key)return
  const token=++outfitToken
@@ -282,7 +287,7 @@ async function refreshOutfitArt(){
  $('discPortrait').hidden=!outfitDisc
  if(!visible)return
  try{
-  if(!wardrobePictures.has(key))wardrobePictures.set(key,outfitDisc.portraitArt(id,current.age,form))
+  if(!wardrobePictures.has(key))wardrobePictures.set(key,pose==='standing'?outfitDisc.portraitArt(id,current.age,form):outfitDisc.specialPortrait(pose,current.age))
   const pic=await wardrobePictures.get(key)
   if(token!==outfitToken)return
   if(!pic){frame.hidden=true;return}
@@ -291,7 +296,8 @@ async function refreshOutfitArt(){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.dataset.outfit=String(id)
   canvas.dataset.body=form
-  $('outfitCaption').textContent=current.age+' 歲・'+outfits[id]
+  canvas.dataset.pose=pose
+  $('outfitCaption').textContent=current.age+' 歲・'+(pose==='sick'?'生病':pose==='delinquent'?'不良':outfits[id])
   $('discPortrait').hidden=true
   frame.hidden=false
  }catch(e){

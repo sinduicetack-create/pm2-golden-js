@@ -71,6 +71,14 @@ async function openGoldenISO(file){
   if(files.some(f=>!f))return null
   return Promise.all(files.map(f=>f.arrayBuffer())).then(([a,b])=>dressedArt(a,b))
  }
+ async function specialPortrait(pose,age){
+  if(!Number.isInteger(age))return null
+  const stem=pose==='sick'?'A007':pose==='delinquent'?(age<=12?'A006':age<=15?'A028':'A053'):null
+  if(!stem)return null
+  const files=await Promise.all(['','M'].map(s=>asset('DATA/GIRL/'+stem+s+'.DAT','application/octet-stream',131072)))
+  if(files.some(f=>!f))return null
+  return Promise.all(files.map(f=>f.arrayBuffer())).then(([a,b])=>dressedArt(a,b))
+ }
  async function portraitArt(id,age=10,form='medium'){
   const row=standingPortrait(id,age,form)
   if(!row?.dress)return null // Do not draw the body alone when no outfit layer exists.
@@ -80,7 +88,7 @@ async function openGoldenISO(file){
   if(layers.some(p=>p.some(x=>!x)))return null
   return composeStanding(layers)
  }
- return {outfitArt,portraitArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {outfitArt,portraitArt,specialPortrait,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
