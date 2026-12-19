@@ -695,8 +695,11 @@ $('adventureWest').onclick=()=>void openAdventureLab(true,true)
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
- if(!s?.west)return
+ if(!s?.west||!s.encounter?.exit)return
+ const at=s.encounter.at
+ s.walker={...at,column:at.column-2,facing:2}
  s.encounter=null
+ void paintAdventureLab(s,'已取消返家。')
  s.lastTick=Math.floor(performance.now()/16)
 }
 $('westReturn').onclick=()=>{
@@ -727,13 +730,20 @@ async function walkAdventure(direction){
   }
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7&&session.west){
+   const id=Expedition.westChest(x,y,w.facing,move.dx,move.dy,[])
+   if(id){
+    if(session.departure.westChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')
+    const before=session.departure.gold
+    session.departure=Journey.act(session.departure,'west-chest:'+id)
+    return paintAdventureLab(session,'沙漠寶箱 · +'+(session.departure.gold-before)+'G，返家後保存。')
+   }
    // The leading right tile touches the exit one column before the trigger.
    if(move.dx===1&&move.dy===0&&Expedition.westExit(x+1,y)){
     session.walker=w
     return paintAdventureLab(session,'前方是沙漠出口。')
    }
    if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
-   session.encounter={exit:true}
+   session.encounter={exit:true,at:w}
    $('westExit').showModal()
    return
   }

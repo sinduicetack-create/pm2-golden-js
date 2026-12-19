@@ -9,6 +9,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
+const {westGold}=require('./adventure-motion.cjs')
 const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
@@ -287,6 +288,15 @@ function act(old,a,presentation){
     s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
     s.gold=award.gold
    }
+   return s
+  }
+  if(/^west-chest:[234]$/.test(a)){
+   const id=Number(a.at(-1))
+   check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(id))
+   const before=s.gold
+   s.gold=creditWallet(before,westGold(id))
+   s.westChests=[...(s.westChests??[]),id]
+   s.expedition.loot=(s.expedition.loot??0)+s.gold-before
    return s
   }
   if(a==='east-item:2'){

@@ -22,3 +22,17 @@ for(const [x,y,id] of [[193,63,1],[197,35,2]]){
   assert.equal(westExit(x-1,y+n),0)
  }
 }
+let trip=s
+for(const id of [4,2,3]){
+ const key='west-chest:'+id
+ trip=act(trip,key)
+ assert.throws(()=>act(trip,key))
+ assert.throws(()=>act(act(create('QA',true),'expedition-east'),key))
+}
+const settled=load(save(act(trip,'expedition-return:4')))
+assert.equal(settled.gold,2220)
+assert.equal(settled.log.at(-1).delta,1750)
+assert.throws(()=>act(act(settled,'expedition-west'),'west-chest:2'))
+const capped=act({...s,gold:99995},'west-chest:2')
+assert.equal(capped.gold,99999)
+assert.equal(capped.expedition.loot,4)

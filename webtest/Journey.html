@@ -777,6 +777,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
+const {westGold}=require('./adventure-motion.cjs')
 const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
@@ -1055,6 +1056,15 @@ function act(old,a,presentation){
     s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
     s.gold=award.gold
    }
+   return s
+  }
+  if(/^west-chest:[234]$/.test(a)){
+   const id=Number(a.at(-1))
+   check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(id))
+   const before=s.gold
+   s.gold=creditWallet(before,westGold(id))
+   s.westChests=[...(s.westChests??[]),id]
+   s.expedition.loot=(s.expedition.loot??0)+s.gold-before
    return s
   }
   if(a==='east-item:2'){
@@ -2366,6 +2376,17 @@ module.exports.westExit=function(x,y){
  return x===193&&y>=63&&y<=66?1:x===197&&y>=35&&y<=38?2:0
 }
 
+function westChest(x,y,heading,dx,dy,opened){
+ if(heading!==0&&(dx!==0||dy!==-1))return 0
+ const id=y===29&&x>=76&&x<=78?2:y===79&&x>=75&&x<=76?3:y===56&&x>=145&&x<=147?4:0
+ return opened.includes(id)?0:id
+}
+function westGold(id){
+ if(![2,3,4].includes(id))throw RangeError('west chest')
+ return [800,600,350][id-2]
+}
+Object.assign(module.exports,{westChest,westGold})
+
 },
 "./adventure-clock.cjs":function(module,exports,require){
 'use strict'
@@ -3451,8 +3472,11 @@ $('adventureWest').onclick=()=>void openAdventureLab(true,true)
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
- if(!s?.west)return
+ if(!s?.west||!s.encounter?.exit)return
+ const at=s.encounter.at
+ s.walker={...at,column:at.column-2,facing:2}
  s.encounter=null
+ void paintAdventureLab(s,'已取消返家。')
  s.lastTick=Math.floor(performance.now()/16)
 }
 $('westReturn').onclick=()=>{
@@ -3483,13 +3507,20 @@ async function walkAdventure(direction){
   }
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7&&session.west){
+   const id=Expedition.westChest(x,y,w.facing,move.dx,move.dy,[])
+   if(id){
+    if(session.departure.westChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')
+    const before=session.departure.gold
+    session.departure=Journey.act(session.departure,'west-chest:'+id)
+    return paintAdventureLab(session,'沙漠寶箱 · +'+(session.departure.gold-before)+'G，返家後保存。')
+   }
    // The leading right tile touches the exit one column before the trigger.
    if(move.dx===1&&move.dy===0&&Expedition.westExit(x+1,y)){
     session.walker=w
     return paintAdventureLab(session,'前方是沙漠出口。')
    }
    if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
-   session.encounter={exit:true}
+   session.encounter={exit:true,at:w}
    $('westExit').showModal()
    return
   }

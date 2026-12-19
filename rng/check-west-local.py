@@ -69,6 +69,14 @@ main.call(0x2a3)
 assert main.u.reg_read(UC_X86_REG_IP)==0x616
 assert any(i==0x617 and m==47 and k==0x7d for i,t,f,m,k in reloc(5))
 print('West route 0x57 -> 47:007D matched')
+from struct import unpack
+from unicorn.x86_const import UC_X86_REG_SP
+move=native.Oracle(31)
+def skip_draw(vm,a,size,_):
+ if a==native.CODE+0x2a54:
+  vm.reg_write(UC_X86_REG_SP,vm.reg_read(UC_X86_REG_SP)+2)
+  vm.reg_write(UC_X86_REG_IP,0x2a57)
+move.u.hook_add(UC_HOOK_CODE,skip_draw)
 gate=native.Oracle(47)
 def trace_exit(vm,a,size,_):
  global branch
@@ -77,6 +85,11 @@ def trace_exit(vm,a,size,_):
   branch=ip
   return gate.stop(vm,a,size,None)
  if size==5 and vm.mem_read(a,1)[0]==0x9a:
+  if ip==0x260:
+   args=unpack('<5H',vm.mem_read(native.STACK+vm.reg_read(UC_X86_REG_SP),10))
+   move.set(0x4b1a,left-172)
+   move.call(0x2a26,*args)
+   assert move.get(0x4b1a)+172==left-2
   if ip in (0x198,0x229):gate.set(0x789d,choice)
   vm.reg_write(UC_X86_REG_IP,ip+5)
 gate.u.hook_add(UC_HOOK_CODE,trace_exit)
@@ -91,3 +104,37 @@ for x,lo,hi in [(193,63,66),(197,35,38)]:
     if branch==0x812:
      assert gate.u.reg_read(UC_X86_REG_AX)==0xad and gate.get(0x8b6d)==int(x==193)
 print('32 desert exit paths matched')
+ch=native.Oracle(47)
+samples=[]
+def check_chest(vm,a,size,_):
+ global result
+ ip=a-native.CODE
+ if ip in (0x175c,0x19ae):
+  if ip==0x19ae:
+   ident=ch.get(0x7875)
+   assert ch.get(0x7d0b+ident*2)==1
+   amount=unpack('<H',vm.mem_read(native.STACK+vm.reg_read(UC_X86_REG_SP),2))[0]
+   result=[ident,amount]
+  return ch.stop(vm,a,size,None)
+ if size==5 and vm.mem_read(a,1)[0]==0x9a:vm.reg_write(UC_X86_REG_IP,ip+5)
+ch.u.hook_add(UC_HOOK_CODE,check_chest)
+for chest,x0,y0 in [(2,76,29),(3,75,79),(4,145,56)]:
+ for x in range(x0-1,x0+4):
+  for y in range(y0-1,y0+2):
+   for heading,dx,dy in [(0,0,0),(2,0,-1),(3,1,0),(1,0,1)]:
+    for opened in ([],[chest]):
+     result=[0,0]
+     for i in (2,3,4):ch.set(0x7d0b+i*2,int(i in opened))
+     for off,v in [(0x9f27,x),(0x9f29,y),(0x9f2b,heading),(0x9f2f,dx),(0x9f31,dy)]:ch.set(off,v&65535)
+     ch.call(0x167f)
+     samples.append([[x,y,heading,dx,dy,opened],result])
+script="""
+const {westChest,westGold}=require('./rng/adventure-motion.cjs'),assert=require('node:assert/strict')
+const rows=JSON.parse(require('fs').readFileSync(0,'utf8'))
+for(const [args,expected] of rows){
+ const id=westChest(...args)
+ assert.deepEqual([id,id?westGold(id):0],expected)
+}
+console.log(rows.length+' west gold cases matched')
+"""
+subprocess.run(['node','-e',script],cwd=root,input=json.dumps(samples),text=True,check=True)

@@ -37,6 +37,9 @@ const {pathToFileURL}=require('node:url')
   await p.tap('#westStay')
   await p.clock.runFor(96)
   assert.equal(await p.evaluate(()=>Journey.save(current)),before)
+  await p.waitForFunction(()=>!adventureLab.busy)
+  assert.equal(await p.getAttribute('#adventureCanvas','data-position'),'195,34')
+  await east()
   await east()
   await p.tap('#westReturn')
   const log=()=>p.evaluate(()=>{
@@ -57,7 +60,9 @@ const {pathToFileURL}=require('node:url')
   assert.deepEqual(await log(),['west',22,0,23,true])
   await go()
   // Derive the distant exit route from the supplied ISO. Replay via controls only.
-  const route=await p.evaluate(()=>{
+  await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)))
+  async function reach(target){
+  const route=await p.evaluate(target=>{
    const {walker,map}=adventureLab,seen=new Set(),dirs=['north','south','west','east']
    const q=[[walker,'']]
    for(let i=0;i<q.length;i++){
@@ -69,22 +74,33 @@ const {pathToFileURL}=require('node:url')
      for(let n=0;m.forcedDirection!==null&&n<256;n++)
       m=Expedition.expeditionTerrainStep(m.state,dirs[m.forcedDirection],map.attributes)
      const v=m.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2
-     if(m.code===7&&x===193&&y>=63&&y<=66)return path+d
+     if(target&&d===0&&m.code===7&&Expedition.westChest(x,y,v.facing,m.dx,m.dy,[])===target)return path+d
+     if(!target&&m.code===7&&x===193&&y>=63&&y<=66)return path+d
      if(m.code===null||(m.code===7&&m.dx===1&&!m.dy&&x===192&&y>=63&&y<=66))q.push([v,path+d])
     }
    }
    throw Error('No route to desert exit')
-  })
+  },target)
   await p.locator('[data-walk=west]').focus()
   for(const d of route){
    await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][Number(d)])
    await p.waitForFunction(()=>!adventureLab.busy)
   }
+  console.log('Target '+target+' with '+route.length+' arrow inputs',await p.getAttribute('#adventureCanvas','data-position'))
+  }
+  for(const id of [4,2,3]){
+   await reach(id)
+   assert.match(await p.textContent('#adventureStatus'),new RegExp([800,600,350][id-2]+'G'))
+   await p.keyboard.press('ArrowUp')
+   await p.waitForFunction(()=>!adventureLab.busy)
+   assert.match(await p.textContent('#adventureStatus'),/已領過/)
+  }
+  await reach(0)
   assert(await p.isVisible('#westExit'))
-  console.log('Distant desert exit reached with '+route.length+' arrow inputs')
   await p.tap('#westReturn')
   assert(await p.isVisible('#game'))
   assert(await p.evaluate(()=>Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))===Journey.save(current)))
+  assert.deepEqual(await p.evaluate(()=>current.westChests),[4,2,3])
   await p.tap('#adventurePlan')
   await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
   assert(await p.isVisible('#forestTalk'))
