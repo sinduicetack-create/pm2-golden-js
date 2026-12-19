@@ -35,4 +35,8 @@ function knightAudience(conversation,social){
 function castleDateRoster(date,jesterHomeVisits=0){
  return {jester:jesterHomeVisits<3,officer:date.month===1&&date.day===31}
 }
-module.exports={castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster}
+// Lower-priority native month-event gate (7:02F2), evaluated after weather.
+function jesterHomeGate(knightAudiences,visits){
+ return Number.isInteger(visits)&&visits>=0&&visits<3&&i16(knightAudiences)>=7*(visits+1)
+}
+module.exports={castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}

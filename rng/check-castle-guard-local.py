@@ -116,3 +116,24 @@ for prior in (0,1,2,7):
   assert v.get(0x8a63)==80+(12 if choice==0 else 0)
   assert (v.get(0x7ceb),v.get(0x7cef))==(1,31)
 print('Officer count independent of jester count; agree +12, decline +0')
+
+# Probe only the lower-priority portion of the original month dispatcher.
+for knight in (0,6,7,8,13,14,15,20,21,22,40):
+ for visits in (0,1,2,3,4):
+  v=a.Oracle(7);out=[]
+  v.set(0x8927,knight);v.set(0x89f7,visits)
+  def jester_gate(u,addr,size,_):
+   ip=addr-a.CODE
+   if ip in (0x322,0x32d):
+    out.append(ip==0x322);v.stopped=True;u.emu_stop()
+  v.u.hook_add(UC_HOOK_CODE,jester_gate);v.call(0x2f2)
+  assert out==[visits<3 and knight>=7*(visits+1)],(knight,visits,out)
+v=a.Oracle(63)
+b63,n63,_=seg[63]
+links63={i-1 for i,t,f,m,n in reloc(63) if b[b63+i-1]==0x9a and not(f==0 and m==63)}
+def gift(u,addr,size,_):
+ ip=addr-a.CODE
+ if ip in links63:u.reg_write(UC_X86_REG_IP,ip+5)
+v.u.hook_add(UC_HOOK_CODE,gift);v.call(0xc3c)
+assert v.get(0x7969)==38
+print('55 original lower-priority jester gates and royal harp item 38 verified')

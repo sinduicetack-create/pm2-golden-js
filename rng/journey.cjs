@@ -14,7 +14,7 @@ const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
-const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster}=require('./castle.cjs')
+const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -46,6 +46,18 @@ function finish(s,draw,resumed=false){
   }
  }
 
+ // The full upstream event queue remains incomplete; apply this known lower-
+ // priority gate on the currently modeled month-end route, after weather.
+ const beforeBirthday=(s.birth.month+10)%12+1
+ if(!s.jesterPendingDone&&s.months>0&&s.age<18&&!(s.age===17&&s.date.month===beforeBirthday)&&
+    jesterHomeGate(s.knightAudiences??0,s.jesterHomeVisits??0)){
+  s.jesterHomeVisits=add16(s.jesterHomeVisits??0,1)
+  s.jesterPendingDone=true
+  s.seed=draw.seed()
+  s.phase='jester-home'
+  return s
+ }
+ delete s.jesterPendingDone
  s=closeMonth(s,null)
  const words={'7D3F':s.fightHidden,'7D41':s.swordHidden,'7D43':0,'7D45':s.magicHidden,'7D47':s.magicPowerHidden,'7D23':s.stamina,'7D4D':s.art,'7D33':s.sense}
  s.rivals=updateRivalDate(s.date,words,s.rivals,draw)
@@ -188,6 +200,7 @@ function act(old,a,presentation){
    const social=careerInput(s).ratings[2]
    const detail=knightAudience(Math.max(0,Math.min(100,s.conversationHidden)),social)
    s.sense=add16(s.sense,detail.sense)
+   if(detail.result==='talked')s.knightAudiences=add16(s.knightAudiences??0,1)
    if(detail.socialCost)s.socialRatingPenalty=(s.socialRatingPenalty??0)+detail.socialCost
    s.castleVisit={...detail,person}
    s.phase='castle-guard';return s
@@ -206,6 +219,10 @@ function act(old,a,presentation){
   s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
   s.phase='castle-guard'
   return s
+ case 'jester-home':
+  check(a==='jester-continue')
+  if(s.jesterHomeVisits===2&&(s.bag?.length??0)<50)s.bag=[...s.bag??[],38]
+  return finish(s,clock(s.seed),true)
  case 'castle-officer':
   check(a==='officer-accept'||a==='officer-decline')
   if(a==='officer-accept')s.officerRelation=add16(s.officerRelation??0,12)

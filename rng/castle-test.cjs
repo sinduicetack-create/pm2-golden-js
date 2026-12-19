@@ -43,3 +43,18 @@ assert.equal(y.officerVisits,2)
 assert.equal(y.officerRelation,12)
 assert.equal(y.jesterHomeVisits,undefined)
 assert.equal(J.save(J.load(J.save(y))),J.save(y))
+
+const {jesterHomeGate}=require('./castle.cjs')
+for(const [knights,visits,expected] of [[6,0,false],[7,0,true],[13,1,false],[14,1,true],[20,2,false],[21,2,true],[40,3,false]])
+ assert.equal(jesterHomeGate(knights,visits),expected)
+let k=J.act(J.create('Test'),'month:free,free,free')
+for(const n of [1,2,3]){
+ k.knightAudiences=n*7
+ k=J.act(k,'month:free,free,free')
+ assert.equal(k.phase,'jester-home')
+ assert.equal(k.jesterHomeVisits,n)
+ k=J.act(k,'jester-continue')
+ assert.equal(k.phase,'plan')
+ assert(J.castleDateRoster(k.date,k.jesterHomeVisits).jester===(n<3))
+}
+assert.deepEqual(k.bag,[38])
