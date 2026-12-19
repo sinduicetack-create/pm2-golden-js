@@ -470,15 +470,38 @@ async function paintAdventureLab(session,message=''){
  }catch{if(adventureLab===session)$('adventureStatus').textContent='無法顯示原盤地形。'}
  finally{session.busy=false}
 }
+$('forestObserve').onchange=()=>{
+ const s=adventureLab
+ if(!s)return
+ const enabled=$('forestObserve').checked
+ $('forestSignal').hidden=!enabled
+ $('forestSignal').textContent='等待判定。觀測進度不寫入存檔。'
+ s.probe=enabled?{draw:Expedition.previewDraw(s.origin.seed),steps:0}:null
+ s.clock.encounter=enabled?Expedition.expeditionEncounterTicks(s.probe.draw(1080)):0x7fffffff
+}
+function observeForest(s){
+ const p=s.probe
+ if(!p||s.clock.light<0||(s.clock.encounter>=0&&p.steps<80))return
+ const w=s.walker,x=w.cameraX+w.column,y=w.cameraY+w.row+2
+ const r=Expedition.forestDispatch({...s.clock,steps:p.steps,sense:s.origin.sense,x,y,
+  areaFlag:0,phase:s.night?2:1,blocked:false,secondaryBlocked:false},p.draw)
+ p.steps=r.steps
+ if(r.timer)s.clock.encounter=r.delay
+ const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
+  pickup:r.item?'物品 #'+r.item:'拾金 '+r.gold+'G',none:'未拾得'}
+ $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
+  (label[r.branch]??r.branch.replace('enemy:','對手 #').replace('event:','地區事件 #'))
+}
 function runAdventureLight(session){
  if(adventureLab!==session)return
  const now=Math.floor(performance.now()/16)
  const elapsed=now-session.lastTick
  session.lastTick=now
  if(!document.hidden&&!session.busy&&elapsed>0){
-  // Map encounters and their RNG are not enabled; a planned route settles
+  // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
+  observeForest(session)
   if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
@@ -513,6 +536,7 @@ async function openAdventureLab(planned){
  const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
+ $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
@@ -544,6 +568,8 @@ async function walkAdventure(direction){
  const session=adventureLab
  if(!session?.map||session.busy)return
  const move=Expedition.expeditionTerrainStep(session.walker,direction,session.map.attributes)
+ // 31:103A counts the accepted direction before 1087 checks the footprint.
+ if(session.probe)session.probe.steps++
  if(move.code!==null){
   $('adventureStatus').textContent='原版事件地形 '+move.code+'，尚未接上事件。'
   return

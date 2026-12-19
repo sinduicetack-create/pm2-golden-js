@@ -1,4 +1,5 @@
 'use strict'
+const {next,scale}=require('./core.cjs')
 // The clock and the 80-count check are independent. Native branch priority matters.
 function forestSignal(light,encounter,steps,sense,draw){
  if(light<0)return {code:2,steps}
@@ -75,3 +76,7 @@ function forestGold(wallet,gold){
 }
 module.exports.forestTerrain=forestTerrain
 module.exports.forestGold=forestGold
+
+module.exports.previewDraw=function(seed){
+ return max=>scale(seed=next(seed),1,max)
+}
