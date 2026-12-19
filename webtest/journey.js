@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
-const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -446,7 +446,9 @@ async function refreshFestivalArt(){
 
 let adventureLab=null
 function refreshAdventureAvailability(){
- $('adventureOpen').hidden=!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
+ const allowed=!!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
+ $('adventureOpen').hidden=!allowed
+ $('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
  if(adventureLab)clearTimeout(adventureLab.timer)
@@ -478,6 +480,16 @@ function runAdventureLight(session){
   // settlement are intentionally dormant and do not touch the career save or RNG.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
   if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
+   if(session.departure&&session.night){
+    const date=session.departure.expedition.period
+    if(session.day>=date.hi){
+     session.elapsedPeriod=true
+     $('adventureStatus').textContent='已到預留行程末日，可返家結算。'
+     return
+    }
+    session.day++
+    $('adventureDate').textContent=date.month+' 月 '+session.day+' 日'
+   }
    session.night=!session.night
    session.clock.light=session.budget[session.night?'night':'day']
    void paintAdventureLab(session)
@@ -488,11 +500,17 @@ function runAdventureLight(session){
 document.addEventListener('visibilitychange',()=>{
  if(adventureLab)adventureLab.lastTick=Math.floor(performance.now()/16)
 })
-$('adventureOpen').onclick=async()=>{
+async function openAdventureLab(planned){
  const disc=outfitDisc
  if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
- const budget=Expedition.expeditionLightTicks(current.date.month)
- const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,
+ const origin=current
+ let departure
+ if(planned){
+  try{departure=Journey.act(current,'expedition-east')}
+  catch(e){$('error').textContent=e.message;return}
+ }
+ const budget=Expedition.expeditionLightTicks((departure??current).date.month)
+ const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
  const canvas=$('adventureCanvas')
@@ -500,6 +518,9 @@ $('adventureOpen').onclick=async()=>{
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false
  $('adventureStatus').textContent='讀取原版森林'
+ $('adventureDate').hidden=!departure
+ $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
+ $('adventureClose').textContent=departure?'返家並結束本期':'回到驗證前的行程'
  try{
   session.map=await disc.adventureMap('RPGE')
   if(adventureLab===session){
@@ -511,10 +532,17 @@ $('adventureOpen').onclick=async()=>{
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版森林。';session.busy=false}
  }
 }
-$('adventureClose').onclick=()=>endAdventureLab()
+$('adventureOpen').onclick=()=>void openAdventureLab(false)
+$('adventurePlan').onclick=()=>void openAdventureLab(true)
+$('adventureClose').onclick=()=>{
+ const s=adventureLab
+ if(s?.departure&&s.map&&current===s.origin){
+  run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
+ }else endAdventureLab()
+}
 async function walkAdventure(direction){
  const session=adventureLab
- if(!session?.map||session.busy)return
+ if(!session?.map||session.busy||session.elapsedPeriod)return
  const move=Expedition.expeditionTerrainStep(session.walker,direction,session.map.attributes)
  if(move.code!==null){
   $('adventureStatus').textContent='原版事件地形 '+move.code+'，尚未接上事件。'
@@ -528,7 +556,7 @@ $('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.wa
 document.addEventListener('keydown',e=>{
  if(!adventureLab||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
  const map={ArrowUp:'north',ArrowDown:'south',ArrowLeft:'west',ArrowRight:'east'}
- if(e.key==='Escape'){e.preventDefault();endAdventureLab();return}
+ if(e.key==='Escape'){e.preventDefault();if(!adventureLab.departure)endAdventureLab();return}
  if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}
 })
 $('discFile').onchange=e=>{
