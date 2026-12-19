@@ -44,3 +44,27 @@ for entrant in range(2, 19):
     art[str(entrant)] = name[5:-4]
 assert art == json.loads((root / 'rng/martial-portraits.json').read_text(encoding='utf-8'))
 print('All 17 native opponent portrait selections matched.')
+
+# First six isolated player idle draws, before introducing a battle visual clock.
+from struct import unpack
+from unicorn.x86_const import UC_X86_REG_IP, UC_X86_REG_SP
+
+motion = oracle.Oracle(120)
+draws = []
+def observe(vm, address, size, _):
+    ip = address - oracle.CODE
+    if ip == 0x2F6B:
+        sp = vm.reg_read(UC_X86_REG_SP)
+        draws.append(list(unpack('<4H', vm.mem_read(oracle.STACK + sp, 8))))
+    if ip in (0x26F6, 0x2F6B):
+        # Isolate the player's draw sequence from the external opponent setup and graphics routines.
+        vm.reg_write(UC_X86_REG_IP, ip + 5)
+
+motion.u.hook_add(UC_HOOK_CODE, observe)
+motion.set(0x65AA, 1)
+motion.set(0x9F60, 1)
+motion.call(0x2642)
+for _ in range(6):
+    motion.call(0x2F0C, 0)
+assert draws == [[1, 32, 97, k] for k in (0, 0, 1, 1, 0, 0)]
+print('Native player idle draw sequence matched.')
