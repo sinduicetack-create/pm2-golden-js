@@ -1,5 +1,5 @@
 'use strict'
-const {stock,price,purchase,gear,equip,clothingStock,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -153,7 +153,7 @@ function act(old,a){
   return purchase(s,Number(a.slice(3)))
  case 'clothes':
   if(a==='back'){s.phase='town';return s}
-  check(/^buy(44|45)$/.test(a))
+  check(/^buy(?:44|45|46|47|48|49)$/.test(a))
   return buyClothing(s,Number(a.slice(3)))
  case 'seasonal':{
   const p=s.pendingSeason,already=(s.outfit??43)===p.target,owned=s.bag?.includes(p.target)
@@ -176,9 +176,15 @@ function act(old,a){
  case 'wardrobe':
   if(a==='season-enable'){check(!s.seasonalWardrobe);s.seasonalWardrobe=true;return s}
   if(a==='back'){s.phase='plan';return s}
-  check(/^wear(43|44|45)$/.test(a))
+  check(/^wear(?:4[3-9]|5[0-3])$/.test(a))
   return wearClothing(s,Number(a.slice(4)))
+ case 'mystery-upper':
+ case 'mystery-lower':
+  if(a==='back'){s.phase='mystery';return s}
+  check(/^buy(?:51|52|53)$/.test(a))
+  return buyClothing(s,Number(a.slice(3)),s.phase)
  case 'mystery':
+  if(a==='mystery-upper'||a==='mystery-lower'){s.phase=a;return s}
   check(['back','grant1','grant10'].includes(a))
   if(a!=='back')s.gold=creditWallet(s.gold,a==='grant1'?1000:10000)
   s.phase='plan'
@@ -227,4 +233,4 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock}
+module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames}

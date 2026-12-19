@@ -15,21 +15,26 @@ function purchase(s,id){
  return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
 }
 // Seasonal clothes use their own slot. Price is the original shelf base price.
-const clothingStock=Object.freeze([[44,70],[45,120]].map(Object.freeze))
-function buyClothing(s,id){
- const item=clothingStock.find(([key])=>key===id)
+const wardrobeCatalog=require('./wardrobe-catalog.json')
+const outfitNames=Object.freeze(Object.fromEntries(wardrobeCatalog.map(x=>[x.id,x.name])))
+const clothingStock=Object.freeze(wardrobeCatalog.filter(x=>x.shop==='clothes').map(x=>Object.freeze([x.id,x.price])))
+const mysteryClothing=Object.freeze(Object.fromEntries(['mystery-upper','mystery-lower'].map(
+ row=>[row,Object.freeze(wardrobeCatalog.filter(x=>x.shop===row).map(x=>Object.freeze([x.id,x.price])))])))
+function buyClothing(s,id,shop='clothes'){
+ const item=(shop==='clothes'?clothingStock:mysteryClothing[shop])?.find(([key])=>key===id)
  if(!item)throw Error('服裝店沒有這件商品')
- const cost=item[1],bag=s.bag??[]
+ const base=item[1], off=Math.min(50,Math.max(0,Math.trunc((s.discountWord??0)/100)*5))
+ const cost=base-Math.trunc(base*off/100),bag=s.bag??[]
  if(s.gold<cost)throw Error('金錢不足')
  if(bag.length>=50)throw Error('背包已滿')
  return {...s,bag:[...bag,id],gold:debitWalletFloor(s.gold,cost)}
 }
 function wearClothing(s,id){
- if(id!==43&&(!clothingStock.some(([key])=>key===id)||!s.bag?.includes(id)))
+ if(id!==43&&(!Object.hasOwn(outfitNames,id)||!s.bag?.includes(id)))
   throw Error('背包沒有這件服裝')
  return {...s,outfit:id}
 }
-module.exports={stock,price,purchase,clothingStock,buyClothing,wearClothing}
+module.exports={stock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
 
 // Numeric modifiers from the two equipment tables in guest segment 13.
 // Recompute from base values to avoid mutating learned stats on load.

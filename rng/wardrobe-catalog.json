@@ -1,0 +1,178 @@
+[
+  {
+    "id": 43,
+    "name": "普通服",
+    "price": 0,
+    "shop": "default",
+    "dressByAge": [
+      "D001",
+      "D002",
+      "D003",
+      "D004",
+      "D005",
+      "D006",
+      "D008",
+      "D010"
+    ]
+  },
+  {
+    "id": 44,
+    "name": "炎夏的服裝",
+    "price": 70,
+    "shop": "clothes",
+    "dressByAge": [
+      "D012",
+      "D014",
+      "D016",
+      "D018",
+      "D020",
+      "D022",
+      "D026",
+      "D030"
+    ]
+  },
+  {
+    "id": 45,
+    "name": "寒冬的服裝",
+    "price": 120,
+    "shop": "clothes",
+    "dressByAge": [
+      "D034",
+      "D035",
+      "D036",
+      "D037",
+      "D038",
+      "D039",
+      "D040",
+      "D041"
+    ]
+  },
+  {
+    "id": 46,
+    "name": "棉紗的洋裝",
+    "price": 500,
+    "shop": "clothes",
+    "dressByAge": [
+      "D042",
+      "D044",
+      "D046",
+      "D048",
+      "D050",
+      "D052",
+      "D054",
+      "D056"
+    ]
+  },
+  {
+    "id": 47,
+    "name": "絲綢的洋裝",
+    "price": 2000,
+    "shop": "clothes",
+    "dressByAge": [
+      null,
+      null,
+      null,
+      "D058",
+      "D059",
+      "D060",
+      "D062",
+      "D064"
+    ]
+  },
+  {
+    "id": 48,
+    "name": "皮質的服裝",
+    "price": 3000,
+    "shop": "clothes",
+    "dressByAge": [
+      null,
+      null,
+      null,
+      null,
+      "D066",
+      "D067",
+      "D069",
+      "D071"
+    ]
+  },
+  {
+    "id": 49,
+    "name": "重金屬裝",
+    "price": 2800,
+    "shop": "clothes",
+    "dressByAge": [
+      null,
+      null,
+      null,
+      "D073",
+      "D074",
+      "D075",
+      "D077",
+      "D079"
+    ]
+  },
+  {
+    "id": 50,
+    "name": "傾國的衣服",
+    "price": 4000,
+    "shop": "visitor",
+    "dressByAge": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "D081",
+      "D085",
+      "D089"
+    ]
+  },
+  {
+    "id": 51,
+    "name": "國王的新衣",
+    "price": 5000,
+    "shop": "mystery-upper",
+    "dressByAge": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": 52,
+    "name": "惡魔的服裝",
+    "price": 3000,
+    "shop": "mystery-upper",
+    "dressByAge": [
+      null,
+      null,
+      null,
+      null,
+      "D101",
+      "D102",
+      "D104",
+      "D106"
+    ]
+  },
+  {
+    "id": 53,
+    "name": "龍的緊身衣",
+    "price": 1200,
+    "shop": "mystery-lower",
+    "dressByAge": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "D108",
+      "D110",
+      "D112"
+    ]
+  }
+]

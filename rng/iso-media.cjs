@@ -62,8 +62,10 @@ async function openGoldenISO(file){
   return file.slice(r.start,r.start+r.size,mime)
  }
  // Only the whitelisted media are reachable via this API; executables are never read or loaded.
- async function outfitArt(id){
-  const stem={43:'D001',44:'D012',45:'D034'}[id]
+ async function outfitArt(id,age=10){
+  if(!Number.isInteger(id)||!Number.isInteger(age))return null
+  const row=require('./wardrobe-catalog.json').find(x=>x.id===id)
+  const stem=row?.dressByAge[Math.max(10,Math.min(17,age))-10]
   if(!stem)return null
   const files=await Promise.all(['','M'].map(s=>asset('DATA/DRESS/'+stem+s+'.DAT','application/octet-stream',131072)))
   if(files.some(f=>!f))return null

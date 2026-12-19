@@ -12,7 +12,7 @@ const offline=['nursery-bundle.js','martial-ui.js'].reduce((doc,name)=>
 writeFileSync(path.join(__dirname,'PM2-Martial-Offline.html'),offline);
 const modules=[...names,'journey','town','activities','monthly-rival-ratings','farm-day','science-day','career-ending','iso-media']
 const units=modules.map(n=>JSON.stringify('./'+n+'.cjs')+':function(module,exports,require){\n'+readFileSync(path.join(__dirname,'../rng',n+'.cjs'),'utf8')+'\n}')
-for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-wages-static']){
+for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-wages-static','wardrobe-catalog']){
  const data=JSON.parse(readFileSync(path.join(__dirname,'../rng',n+'.json'),'utf8').replace(/^\uFEFF/,''))
  units.push(JSON.stringify('./'+n+'.json')+':function(module){module.exports='+JSON.stringify(data)+'}')
 }

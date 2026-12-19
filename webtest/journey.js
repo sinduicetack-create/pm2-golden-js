@@ -2,8 +2,8 @@
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'}
-const outfits={43:'普通服',44:'夏服',45:'冬服'}
-const labels={'season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',wardrobe:'換裝',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
+const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',wardrobe:'換裝',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -54,7 +54,11 @@ function render(s){
   else{text=weather+'到了。沒有'+garment+'，體力會減少。';options=['season-continue']}
   break
  }
- case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['grant1','grant10','back'];break
+ case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['mystery-upper','mystery-lower','grant1','grant10','back'];break
+ case 'mystery-upper':
+ case 'mystery-lower':
+  text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
+  options=Journey.mysteryClothing[s.phase].map(([id,cost])=>{labels['buy'+id]=outfits[id]+' '+cost+'G';return 'buy'+id}).concat('back');break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter','skip'];break
  case 'battle':text='第 '+q.stage+' 輪　對手 '+q.opponent+'　回合 '+(q.turn+1)+'\n我方 HP '+q.hp+'　MP '+q.mp+'　對手 HP '+q.opponentHp;options=q.mp>=10?['hit','spell']:['hit'];break
@@ -266,16 +270,17 @@ let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
 const wardrobePictures=new Map()
 async function refreshOutfitArt(){
  const id=current?.outfit??43
+ const key=id+':'+(current?.age??10)
  const visible=outfitDisc&&['plan','wardrobe','seasonal'].includes(current?.phase)
- if(visible&&outfitKey===id)return
+ if(visible&&outfitKey===key)return
  const token=++outfitToken
  const frame=$('wardrobeArt')
- outfitKey=visible?id:null
+ outfitKey=visible?key:null
  frame.hidden=true
  if(!visible)return
  try{
-  if(!wardrobePictures.has(id))wardrobePictures.set(id,outfitDisc.outfitArt(id))
-  const pic=await wardrobePictures.get(id)
+  if(!wardrobePictures.has(key))wardrobePictures.set(key,outfitDisc.outfitArt(id,current.age))
+  const pic=await wardrobePictures.get(key)
   if(token!==outfitToken||!pic)return
   const canvas=$('outfitCanvas')
   canvas.width=pic.width;canvas.height=pic.height
@@ -284,7 +289,7 @@ async function refreshOutfitArt(){
   $('outfitCaption').textContent=outfits[id]+'衣片'
   frame.hidden=false
  }catch(e){
-  if(token===outfitToken){frame.hidden=true;wardrobePictures.delete(id);outfitKey=null}
+  if(token===outfitToken){frame.hidden=true;wardrobePictures.delete(key);outfitKey=null}
  }
 }
 
