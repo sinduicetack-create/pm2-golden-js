@@ -18,3 +18,15 @@ function expeditionClockSignal(clock){
  return clock.light<0?'light-ended':clock.encounter<0?'encounter-timer':null
 }
 module.exports={expeditionLightTicks,expeditionEncounterTicks,debitExpeditionTicks,expeditionClockSignal}
+
+
+// 46:04A3 dispatches after the renderer hands back zero remaining light.
+// Transitional phases 3/4 change the palette; only 2 -> 4 advances the day.
+function expeditionForestPhase(day,lastDay,phase,remaining){
+ if(!Number.isInteger(day)||!Number.isInteger(lastDay)||day<1||day>lastDay||lastDay>31||
+    ![1,2,3,4].includes(phase)||!Number.isInteger(remaining)||remaining<0)throw RangeError('expedition phase')
+ if(remaining)return {day,phase,action:'hold'}
+ if(day===lastDay)return {day,phase,action:'return'}
+ return {day:day+Number(phase===2),phase:[0,3,4,2,1][phase],action:'switch'}
+}
+module.exports.expeditionForestPhase=expeditionForestPhase

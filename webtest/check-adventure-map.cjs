@@ -105,6 +105,15 @@ const locations={
   assert.equal(after.log.returnedDay,4)
   assert.equal(after.log.homeDays,8)
   assert(after.reloaded)
+  await p.tap('#adventurePlan')
+  await here('4,60')
+  for(let day=13;day<22;day++){
+   await p.clock.runFor(19600)
+   await p.waitForFunction(d=>document.querySelector('#adventureDate').textContent.includes(' '+d+' '),day+1)
+  }
+  await p.clock.runFor(6800)
+  await p.waitForFunction(()=>document.querySelector('#adventureLab').hidden)
+  assert.deepEqual(await p.evaluate(()=>[current.date.day,current.log.at(-1).returnedDay,current.log.at(-1).homeDays,current.queue[0].lo]),[22,22,0,23])
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}

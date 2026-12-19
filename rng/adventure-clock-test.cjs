@@ -11,3 +11,12 @@ assert.deepEqual(D({light:5,encounter:100000},17,{capped:false}),{light:-12,enco
 assert.equal(S({light:0,encounter:0}),null)
 assert.equal(S({light:-1,encounter:-1}),'light-ended')
 assert.equal(S({light:0,encounter:-1}),'encounter-timer')
+
+const {expeditionForestPhase:P}=require('./adventure-clock.cjs')
+assert.deepEqual(P(3,12,1,0),{day:3,phase:3,action:'switch'})
+assert.deepEqual(P(3,12,3,0),{day:3,phase:2,action:'switch'})
+assert.deepEqual(P(3,12,2,0),{day:4,phase:4,action:'switch'})
+assert.deepEqual(P(4,12,4,0),{day:4,phase:1,action:'switch'})
+assert.deepEqual(P(12,12,1,0),{day:12,phase:1,action:'return'})
+assert.deepEqual(P(12,12,1,1),{day:12,phase:1,action:'hold'})
+assert.throws(()=>P(13,12,1,0))

@@ -476,18 +476,18 @@ function runAdventureLight(session){
  const elapsed=now-session.lastTick
  session.lastTick=now
  if(!document.hidden&&!session.busy&&elapsed>0){
-  // This isolated UI only exercises the light clock. Encounter dispatch and travel-day
-  // settlement are intentionally dormant and do not touch the career save or RNG.
+  // Map encounters and their RNG are not enabled; a planned route settles
+  // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
   if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
-   if(session.departure&&session.night){
+   if(session.departure){
     const date=session.departure.expedition.period
-    if(session.day>=date.hi){
-     session.elapsedPeriod=true
-     $('adventureStatus').textContent='已到預留行程末日，可返家結算。'
+    const boundary=Expedition.expeditionForestPhase(session.day,date.hi,session.night?2:1,0)
+    if(boundary.action==='return'){
+     run(()=>Journey.act(session.departure,'expedition-return:'+boundary.day))
      return
     }
-    session.day++
+    session.day=boundary.day
     $('adventureDate').textContent=date.month+' 月 '+session.day+' 日'
    }
    session.night=!session.night
@@ -542,7 +542,7 @@ $('adventureClose').onclick=()=>{
 }
 async function walkAdventure(direction){
  const session=adventureLab
- if(!session?.map||session.busy||session.elapsedPeriod)return
+ if(!session?.map||session.busy)return
  const move=Expedition.expeditionTerrainStep(session.walker,direction,session.map.attributes)
  if(move.code!==null){
   $('adventureStatus').textContent='原版事件地形 '+move.code+'，尚未接上事件。'

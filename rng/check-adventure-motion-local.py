@@ -248,3 +248,45 @@ for(const [date,period,expected] of cases)
 console.log(cases.length+" native early-return day loops matched.")
 '''
 subprocess.run(['node','-e',node_return],cwd=root,input=json.dumps(return_cases),text=True,check=True)
+
+
+# East's event loop consumes zero remaining light, then either changes
+# transitional phase, increments the calendar, or dispatches return.
+forest=native.Oracle(46)
+phase_trace=[]
+def trace_forest(vm,address,length,_):
+    ip=address-native.CODE
+    if ip==0x4a3:
+        forest.set(0x7863,remaining_light)
+        vm.reg_write(UC_X86_REG_IP,ip+5)
+    elif ip==0x82b:
+        forest.set(0x7cef,forest.get(0x7cef)+1)
+        phase_trace.append('advance')
+        vm.reg_write(UC_X86_REG_IP,ip+5)
+    elif ip in (0x836,0x841):
+        vm.reg_write(UC_X86_REG_IP,ip+5)
+    elif ip in (0x10c,0x526,0x788):
+        phase_trace.append({0x10c:'hold',0x526:'switch',0x788:'return'}[ip])
+        forest.stop(vm,address,length,None)
+forest.u.hook_add(UC_HOOK_CODE,trace_forest)
+phase_cases=[]
+for day,hi in [(3,12),(11,12),(12,12),(28,29),(29,29)]:
+    for phase in (1,2,3,4):
+        for remaining_light in (0,1,400):
+            phase_trace.clear()
+            for addr,value in [(0x7cef,day),(0x996f,hi),(0x9c1f,phase),(0x9c21,0),(0x9c1b,0)]:
+                forest.set(addr,value)
+            forest.call(0x4a3)
+            phase_cases.append([day,hi,phase,remaining_light,forest.get(0x7cef),forest.get(0x9c1f),phase_trace[:]])
+node_phases='''
+const fs=require("node:fs"),assert=require("node:assert/strict")
+const {expeditionForestPhase}=require("./rng/adventure-clock.cjs")
+const cases=JSON.parse(fs.readFileSync(0,"utf8"))
+for(const [day,hi,phase,remaining,expectedDay,expectedPhase,trace] of cases){
+ const actual=expeditionForestPhase(day,hi,phase,remaining)
+ assert.deepEqual([actual.day,actual.phase,actual.action],[expectedDay,expectedPhase,trace.at(-1)])
+ assert.equal(actual.day!==day,trace.includes('advance'))
+}
+console.log(cases.length+" original East Forest light and calendar dispatcher cases matched.")
+'''
+subprocess.run(['node','-e',node_phases],cwd=root,input=json.dumps(phase_cases),text=True,check=True)
