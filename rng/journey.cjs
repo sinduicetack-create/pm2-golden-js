@@ -1,5 +1,5 @@
 'use strict'
-const {stock,price,purchase,gear,equip}=require('./town.cjs')
+const {stock,price,purchase,gear,equip,clothingStock,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -104,6 +104,7 @@ function act(old,a){
    s.phase='ending';s.ending=result;return s
   }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
+  if(a==='wardrobe'){s.phase='wardrobe';return s}
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
@@ -117,6 +118,7 @@ function act(old,a){
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
+  if(a==='clothes'){s.phase='clothes';delete s.special;return s}
   if(a==='donate'){
    check(s.gold>=100,'持有金額不足')
    s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
@@ -129,6 +131,14 @@ function act(old,a){
   if(a==='back'){s.phase='town';return s}
   check(/^buy[1-9][0-9]?$/.test(a))
   return purchase(s,Number(a.slice(3)))
+ case 'clothes':
+  if(a==='back'){s.phase='town';return s}
+  check(/^buy(44|45)$/.test(a))
+  return buyClothing(s,Number(a.slice(3)))
+ case 'wardrobe':
+  if(a==='back'){s.phase='plan';return s}
+  check(/^wear(43|44|45)$/.test(a))
+  return wearClothing(s,Number(a.slice(4)))
  case 'mystery':
   check(['back','grant1','grant10'].includes(a))
   if(a!=='back')s.gold=creditWallet(s.gold,a==='grant1'?1000:10000)
@@ -178,4 +188,4 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear}
+module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock}

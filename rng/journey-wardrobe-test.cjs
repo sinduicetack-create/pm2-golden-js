@@ -1,0 +1,30 @@
+'use strict'
+const assert=require('node:assert/strict')
+const j=require('./journey.cjs')
+const {buyClothing}=require('./town.cjs')
+
+let s=j.create('Joy',false,'A')
+const day=s.date
+s=['town','clothes'].reduce(j.act,s)
+assert.throws(()=>j.act(s,'buy1'))
+assert.throws(()=>buyClothing({gold:69,bag:[]},44))
+assert.throws(()=>buyClothing({gold:700,bag:Array(50).fill(1)},44))
+s=j.act(j.act(s,'buy44'),'buy45')
+assert.equal(s.gold,310)
+assert.deepEqual(s.bag,[44,45])
+assert.equal(s.outfit,undefined)
+s=['back','back','wardrobe','wear44','wear45','wear43','wear44','back'].reduce(j.act,s)
+assert.deepEqual(s.date,day)
+assert.equal(s.gold,310)
+assert.equal(s.outfit,44)
+assert.deepEqual(s.bag,[44,45])
+assert.throws(()=>j.act(j.act(j.create('Joy'),'wardrobe'),'wear45'))
+for(let i=0;i<13;i++){
+ if(s.phase==='announcement')s=j.act(j.act(s,'continue'),'skip')
+ s=j.act(s,'month:farm,free,free')
+ assert.equal(s.outfit,44)
+ assert.deepEqual(s.bag,[44,45])
+ s=j.load(j.save(s))
+}
+assert(s.date.year>day.year)
+assert.throws(()=>j.act(j.act(s,'town'),'mystery')); assert.equal(j.act(j.act(s,'town-z'),'mystery').phase,'mystery')

@@ -36,6 +36,19 @@ const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).h
   }
   if(touch){
    await click('new')
+   await click('town');await click('clothes')
+   assert.match(await p.locator('#buy44').innerText(),/70G/)
+   await click('buy44');await click('buy45')
+   assert.deepEqual((await state()).bag,[44,45])
+   assert.equal((await state()).gold,310)
+   assert.equal((await state()).outfit,undefined)
+   await click('back');await click('back');await click('wardrobe')
+   await click('wear44')
+   assert.match(await p.innerText('#event'),/夏服/)
+   await checkpoint('wardrobe')
+   await click('wear45');await click('back')
+   assert.match(await p.innerText('#info'),/冬服/)
+   await p.close();p=await open();await click('new')
    const original=await state()
    const plan=async jobs=>{
     for(const [i,job] of jobs.entries())await p.selectOption('#period'+i,job)

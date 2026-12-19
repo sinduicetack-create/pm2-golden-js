@@ -14,7 +14,22 @@ function purchase(s,id){
  if((s.bag?.length??0)>=50)throw Error('行囊已滿')
  return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
 }
-module.exports={stock,price,purchase}
+// Seasonal clothes use their own slot. Price is the original shelf base price.
+const clothingStock=Object.freeze([[44,70],[45,120]].map(Object.freeze))
+function buyClothing(s,id){
+ const item=clothingStock.find(([key])=>key===id)
+ if(!item)throw Error('服裝店沒有這件商品')
+ const cost=item[1],bag=s.bag??[]
+ if(s.gold<cost)throw Error('金錢不足')
+ if(bag.length>=50)throw Error('背包已滿')
+ return {...s,bag:[...bag,id],gold:debitWalletFloor(s.gold,cost)}
+}
+function wearClothing(s,id){
+ if(id!==43&&(!clothingStock.some(([key])=>key===id)||!s.bag?.includes(id)))
+  throw Error('背包沒有這件服裝')
+ return {...s,outfit:id}
+}
+module.exports={stock,price,purchase,clothingStock,buyClothing,wearClothing}
 
 // Numeric modifiers from the two equipment tables in guest segment 13.
 // Recompute from base values to avoid mutating learned stats on load.

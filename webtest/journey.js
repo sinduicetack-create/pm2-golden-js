@@ -2,7 +2,8 @@
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'}
-const labels={arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const outfits={43:'普通服',44:'夏服',45:'冬服'}
+const labels={clothes:'服裝店',wardrobe:'換裝',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -20,16 +21,29 @@ function render(s){
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
  $('info').textContent='體力 '+s.stamina+'　疲勞 '+s.stress+'　智力 '+s.intelligence+'　感受 '+s.sense+'\n戰士評價 '+s.warrior+'　魔法評價 '+s.magic
+ $('info').textContent+='\n服裝 '+outfits[s.outfit??43]
  const p=s.queue[0],q=s.prompt,r=s.awards.at(-1)
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town'];break
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','donate',...(s.special?['mystery']:[]),'back'];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','wardrobe'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','donate',...(s.special?['mystery']:[]),'back'];break
  case 'arms':
   text='武器屋 · 點選即購買，回育成畫面穿戴'
   options=Journey.stock.map(([id])=>{
    labels['buy'+id]=items[id]+' '+Journey.price(id,s.discountWord??0)+'G'
    return 'buy'+id
+  }).concat('back');break
+ case 'clothes':
+  text='服裝店・選購後放入背包，不會自動換上。'
+  options=Journey.clothingStock.map(([id,cost])=>{
+   labels['buy'+id]=outfits[id]+' '+cost+'G'
+   return 'buy'+id
+  }).concat('back');break
+ case 'wardrobe':
+  text='現在穿著：'+outfits[s.outfit??43]
+  options=[43,...new Set((s.bag??[]).filter(id=>outfits[id]))].map(id=>{
+   labels['wear'+id]=(id===(s.outfit??43)?'已穿著：':'換上：')+outfits[id]
+   return 'wear'+id
   }).concat('back');break
  case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['grant1','grant10','back'];break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
@@ -88,7 +102,7 @@ function render(s){
   line.textContent='裝備試算 · 技巧 '+g.pSkill+'　攻擊 '+g.pAtk+'　防禦 '+g.pDef+'　魔防 '+g.pMDef+'　魅力 '+g.charm
   const box=document.createElement('article')
   box.append(line)
-  for(const id of new Set(s.bag)){
+  for(const id of new Set(s.bag.filter(id=>items[id]))){
    const button=document.createElement('button')
    button.id='gear'+id
    button.textContent=([s.weapon,s.armor].includes(id)?'卸下':'裝備')+items[id]
@@ -97,7 +111,7 @@ function render(s){
   }
   panel.prepend(box)
  }
- if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]).join('、')
+ if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]??outfits[id]).join('、')
  const last=s.log.at(-1)
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
