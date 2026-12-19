@@ -449,6 +449,7 @@ function refreshAdventureAvailability(){
  $('adventureOpen').hidden=!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
 }
 function endAdventureLab(reveal=true){
+ if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true
  if(reveal&&current)$('game').hidden=false
 }
@@ -457,27 +458,55 @@ async function paintAdventureLab(session,message=''){
  const canvas=$('adventureCanvas')
  session.busy=true
  try{
-  const pic=await disc.adventureView(walker.region,walker.cameraX,walker.cameraY,{...walker,stride:session.steps})
+  const pic=await disc.adventureView(walker.region,walker.cameraX,walker.cameraY,{...walker,stride:session.steps},session.night)
   if(adventureLab!==session)return
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
-  canvas.dataset.position=x+','+y
+  canvas.dataset.position=x+','+y;canvas.dataset.light=session.night?'night':'day'
+  $('adventureLight').textContent=session.night?'夜間':'白天'
   $('adventureStatus').textContent=message||'角色位置 '+x+'，'+y
  }catch{if(adventureLab===session)$('adventureStatus').textContent='無法顯示原盤地形。'}
  finally{session.busy=false}
 }
+function runAdventureLight(session){
+ if(adventureLab!==session)return
+ const now=Math.floor(performance.now()/16)
+ const elapsed=now-session.lastTick
+ session.lastTick=now
+ if(!document.hidden&&!session.busy&&elapsed>0){
+  // This isolated UI only exercises the light clock. Encounter dispatch and travel-day
+  // settlement are intentionally dormant and do not touch the career save or RNG.
+  session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
+  if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
+   session.night=!session.night
+   session.clock.light=session.budget[session.night?'night':'day']
+   void paintAdventureLab(session)
+  }
+ }
+ session.timer=setTimeout(()=>runAdventureLight(session),32)
+}
+document.addEventListener('visibilitychange',()=>{
+ if(adventureLab)adventureLab.lastTick=Math.floor(performance.now()/16)
+})
 $('adventureOpen').onclick=async()=>{
  const disc=outfitDisc
  if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
- const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true}
+ const budget=Expedition.expeditionLightTicks(current.date.month)
+ const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,
+  clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
  const canvas=$('adventureCanvas')
- delete canvas.dataset.position;canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
+ delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
+ canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false
  $('adventureStatus').textContent='讀取原版森林'
  try{
   session.map=await disc.adventureMap('RPGE')
-  if(adventureLab===session)await paintAdventureLab(session)
+  if(adventureLab===session){
+   await paintAdventureLab(session)
+   session.lastTick=Math.floor(performance.now()/16)
+   runAdventureLight(session)
+  }
  }catch{
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版森林。';session.busy=false}
  }
