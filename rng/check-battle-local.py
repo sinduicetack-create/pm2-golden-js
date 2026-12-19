@@ -158,6 +158,29 @@ for status in (1,2,3,4):
     after.call(0x013e,ident)
     result=dict(eventCode=after.u.reg_read(UC_X86_REG_AX),butler=after.get(0x8a67),gold=after_wallet.get(0x7d59)+65536*after_wallet.get(0x7d5b),item=loot[0] if loot else 0)
     cases.append(['aftermath',[area,ident,status,butler,owned,amount,390],[(n,itemroll) for n,_ in stream],result])
+
+# Departure assigns temporary combat meters; they are not derived again at each encounter.
+departure=n.Oracle(15)
+for stamina,burden in [(0,0),(0,2),(5,5),(6,5),(71,7),(999,33),(32767,999)]:
+ for intelligence in (0,17,999):
+  for warrior,magic in [(0,0),(6,11),(11,6),(28,28),(999,0)]:
+   for off,v in [(0x7d23,stamina),(0x7dbd,burden),(0x7d27,intelligence),(0x7d37,warrior),(0x7d39,magic)]:
+    departure.set(off,v)
+   departure.call(0x409)
+   expected=dict(zip(('maxHp','maxMp','hp','mp','resolve'),[departure.get(x) for x in (0x7db3,0x7db5,0x7db7,0x7db9,0x7dbb)]))
+   cases.append(['expeditionVitals',[stamina,burden,intelligence,warrior,magic],[],expected])
+medicine=n.Oracle(14)
+def medicine_roll(u,a,size,_):
+ assert stack(u)==50
+ medicine.set(0x7c93,roll)
+ u.reg_write(UC_X86_REG_IP,0xcbe)
+medicine.u.hook_add(UC_HOOK_CODE,medicine_roll,begin=n.CODE+0xcb9,end=n.CODE+0xcb9)
+for maxhp in (0,1,25,300,999):
+ for hp in sorted({0,maxhp//2,maxhp}):
+  for roll in (1,13,50):
+   medicine.set(0x7db3,maxhp);medicine.set(0x7db7,hp)
+   medicine.call(0xcb1)
+   cases.append(['expeditionMedicine',[dict(maxHp=maxhp,hp=hp)],[[50,roll]],dict(hp=medicine.get(0x7db7),gained=medicine.get(0x328e))])
 js="""const f=require('./rng/forest-attack-study.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,rolls,expected] of cases){

@@ -782,6 +782,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
+const {expeditionVitals,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -913,6 +914,7 @@ function departExpedition(s){
  return s
 }
 function finishExpedition(s,day){
+ check(day>=s.date.day)
  const {period,region}=s.expedition
  const returnedOn={year:period.year,month:period.month,day}
  const atHome=expeditionReturnDates(returnedOn,period)
@@ -923,6 +925,44 @@ function finishExpedition(s,day){
  s.queue=s.queue.slice(1)
  s.phase='plan'
  return s.queue.length?s:finish(s,clock(s.seed))
+}
+// Battle meters live only in the current journey. Old saves with no attack
+// do not gain any fields, and presentation seeds never replace the career seed.
+function forestDraw(s){
+ const seed=s.expedition.battleSeed??s.seed
+ const draw=clock(seed)
+ const limit=n=>draw(1,n)
+ limit.seed=draw.seed
+ return limit
+}
+function forestAttack(s,day,id){
+ check(s.lab&&s.expedition.region==='east'&&!s.weapon&&!s.armor&&day>=s.date.day&&day<=s.expedition.period.hi)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ const e=s.expedition, v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ check(v.hp>0,'沒有足夠生命參戰。')
+ const draw=forestDraw(s)
+ const trial=prepareTrial(id,{hp:v.hp,mp:v.mp,will:v.resolve,pSkill:s.fightHidden,pAtk:s.swordHidden,
+  pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden??0},s,draw)
+ e.vitals=v
+ e.battle=trial
+ Object.assign(s,{moral:trial.cost.morality,faith:trial.cost.faith,sin:trial.cost.sin,attackCount:trial.cost.count,phase:'expedition-combat'})
+ return concludeForestRound(s,draw)
+}
+function concludeForestRound(s,draw){
+ const e=s.expedition,t=e.battle
+ if(t.status){
+  const r=aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  const delta=r.gold-s.gold
+  if(delta)e.loot=(e.loot??0)+delta
+  s.gold=r.gold;s.butler=r.butler
+  if(r.item)s.bag=[...(s.bag??[]),r.item]
+  Object.assign(e.vitals,{hp:t.hero.hp,mp:t.hero.mp,resolve:t.hero.resolve})
+  e.lastBattle={status:t.status,delta,item:r.item,turn:t.turn}
+  delete e.battle
+  s.phase='expedition'
+ }
+ e.battleSeed=draw.seed()
+ return s
 }
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
@@ -972,7 +1012,23 @@ function act(old,a,presentation){
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
- case 'expedition':
+ case 'expedition-combat':{
+  check(a==='forest-hit'||a==='forest-spell')
+  const draw=forestDraw(s)
+  s.expedition.battle=runTrialRound(s.expedition.battle,a==='forest-hit'?'attack':'spell',draw)
+  return concludeForestRound(s,draw)
+ }
+ case 'expedition': {
+  if(a==='forest-battle-continue'){
+   check(s.expedition.lastBattle)
+   const {status}=s.expedition.lastBattle
+   if(status===2)return finishExpedition(s,s.date.day)
+   delete s.expedition.lastBattle
+   return s
+  }
+  check(!s.expedition.lastBattle)
+  const strike=/^east-attack:([1-9][0-9]?):([1-9])$/.exec(a)
+  if(strike)return forestAttack(s,Number(strike[1]),Number(strike[2]))
   if(a==='east-item:2'){
    check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(2))
    const item=chestItem(s.bag?.length??0,50)
@@ -992,6 +1048,7 @@ function act(old,a,presentation){
   }
   check(/^expedition-return:[1-9][0-9]?$/.test(a))
   return finishExpedition(s,Number(a.split(':')[1]))
+ }
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
@@ -2446,6 +2503,155 @@ function encounterChoice(id,phase,action,roll){
   reply:action===2?null:reply,exit:action===2?null:0x56}
 }
 module.exports.encounterChoice=encounterChoice
+
+},
+"./forest-attack-study.cjs":function(module,exports,require){
+'use strict'
+// Isolated rehearsal only. No Journey mutations or save operations.
+// 50:0E3E uses low - 1 + draw(0..high-low+1). For 4,7,9 the
+// lowest thresholds are 99,299,139. Only 4 can vary across the 1..100 gate.
+function attackGate(id,roll,morality,faith,sin,count,thresholdDraw=0){
+ const ranges=[null,[200],[100],[40],[100,150],[50],[55],[300,400],[180],[140,200]]
+ const range=ranges[id]
+ if(!Number.isInteger(id)||!range||!Number.isInteger(roll)||roll<1||roll>100)throw RangeError('attack gate')
+ const [low,high]=range
+ if(!Number.isInteger(thresholdDraw)||thresholdDraw<0||thresholdDraw>(high?high-low+1:0))throw RangeError('threshold draw')
+ const bound=high?low-1+thresholdDraw:low
+ return {branch:roll<=bound?'fight':'flee',morality:Math.max(0,morality-15),faith:Math.max(0,faith-10),
+  sin:(sin+20)&65535,count:(count+1)&65535}
+}
+module.exports={attackGate}
+const {creditWallet}=require('./wallet.cjs')
+// Inputs are captured draws, never sampled here. The caller must distinguish
+// the initial retreat from result 4 (retreat during combat or the turn limit).
+const amounts=[[50,100],[150,250],[20,50],[20,100],[500,1500],[50,100],[50,100],[50,100],[50,100]]
+function spoils(id,route,gold,bags,amountDraw,itemDraw){
+ if(!Number.isInteger(id)||id<1||id>9||!['win','retreat'].includes(route)||
+   !Number.isInteger(bags)||bags<0||bags>50)throw RangeError('spoils input')
+ const [low,high]=amounts[id-1]
+ if(!Number.isInteger(amountDraw)||amountDraw<0||amountDraw>high-low+1)throw RangeError('gold draw')
+ const amount=low-1+amountDraw
+ const item=id===5?19:id===9?17:0
+ if(item&&(!Number.isInteger(itemDraw)||itemDraw<1||itemDraw>100))throw RangeError('item draw')
+ return {amount,gold:creditWallet(gold,amount),draws:item?1:0,item:itemDraw<=25&&bags<50?item:0}
+}
+function hitResult(side,hp,resolve,damage,escape,draw){
+ if(!['player','opponent'].includes(side)||![hp,resolve,damage,escape].every(v=>Number.isInteger(v)&&v>=0&&v<=32767))throw RangeError('hit input')
+ hp=Math.max(0,hp-damage)
+ if(!hp)return {hp,resolve,status:side==='player'?2:1,draws:0}
+ resolve=Math.max(0,resolve-damage)
+ if(resolve)return {hp,resolve,status:0,draws:0}
+ if(draw(30)>10)return {hp,resolve,status:0,draws:1}
+ if(side==='opponent')return {hp,resolve,status:4,draws:1}
+ return {hp,resolve,status:draw(100)<=escape?3:0,draws:2}
+}
+module.exports.spoils=spoils
+module.exports.hitResult=hitResult
+// Segment 50 only: skill, attack, armour, magic skill, magic defence,
+// resolve, escape, critical, HP. Ranged values take the low-minus-one path.
+const profiles=[
+ [[55,65],[50,60],45,0,5,200,50,10,[240,350]],
+ [45,30,40,0,15,100,100,0,[240,300]],
+ [30,30,10,0,25,40,100,0,[40,120]],
+ [40,45,25,0,5,[100,150],100,0,[90,250]],
+ [40,40,40,0,5,50,100,0,[75,190]],
+ [40,30,15,30,30,55,100,10,[40,150]],
+ [[55,65],75,30,0,0,[300,400],100,0,[350,400]],
+ [40,[45,60],25,0,10,180,100,0,[180,280]],
+ [80,[55,65],35,0,40,[140,200],60,15,[200,250]]
+]
+function opponent(id,draw){
+ if(!Number.isInteger(id)||!profiles[id-1])throw RangeError('opponent')
+ const values=profiles[id-1].map(v=>Array.isArray(v)?v[0]-2+draw(v[1]-v[0]+2):v)
+ const [skill,attack,defence,magic,ward,resolve,escape,critical,hp]=values
+ const [low,high]=amounts[id-1]
+ // The original profile writes the reward word before the attack/retreat draw.
+ const amount=low-2+draw(high-low+2)
+ return {skill,attack,defence,magic,ward,resolve,escape,critical,hp,amount}
+}
+function strike(attacker,target,spell,draw){
+ function vary(stat,pct){
+  const span=Math.trunc(stat*2*pct/100)
+  return stat+draw(span+1)-1-Math.trunc(span/2)
+ }
+ const hit=vary(spell?attacker.magic:attacker.skill,30)>vary(spell?target.magic:target.skill,30)
+ const critical=draw(100)<=attacker.critical
+ if(!hit)return {damage:0,hit:false,critical:false}
+ const raw=vary(spell?attacker.power:attacker.attack,20)-(spell?target.ward:target.defence)
+ return {damage:(raw<0?1:raw)*(critical?3:1),hit:true,critical}
+}
+function prepareTrial(id,stats,source,draw){
+ const foe=opponent(id,draw)
+ const thresholdDraw=Array.isArray(profiles[id-1][5])?foe.resolve-profiles[id-1][5][0]+1:0
+ const cost=attackGate(id,draw(100),source.moral,source.faith,source.sin??0,source.attackCount??0,thresholdDraw)
+ const hero={hp:stats.hp,mp:stats.mp,resolve:stats.will,skill:stats.pSkill,attack:stats.pAtk,
+  defence:stats.pDef,magic:stats.pMSkill,power:stats.pMAtk,ward:stats.pMDef,critical:3}
+ const trial={id,hero,foe,cost,turn:0,status:cost.branch==='fight'?0:4,gold:source.gold,bags:source.bag?.length??0,log:[]}
+ return trial
+}
+function startTrial(id,stats,source,draw){return settle(prepareTrial(id,stats,source,draw),draw)}
+function settle(t,draw){
+ if(t.status===1||t.status===4){
+  const [lo]=amounts[t.id-1]
+  t.reward=spoils(t.id,t.status===1?'win':'retreat',t.gold,t.bags,t.foe.amount-lo+1,[5,9].includes(t.id)?draw(100):null)
+ }
+ return t
+}
+function runTrialRound(state,action,draw){
+ if(state.status||!['attack','spell'].includes(action))throw Error('Invalid turn')
+ const t=structuredClone(state)
+ const spell=action==='spell'
+ if(spell&&t.hero.mp<10)throw Error('MP')
+ if(spell)t.hero.mp-=10
+ t.log=[]
+ for(const side of ['opponent','player']){
+  const [attacker,target]=side==='opponent'?[t.hero,t.foe]:[t.foe,t.hero]
+  // All nine ordinary East Forest encounters begin with zero opponent MP.
+  if(side==='player')draw(100)
+  const result=strike(attacker,target,side==='opponent'&&spell,draw)
+  t.log.push({side,...result})
+  if(!result.hit)continue
+  const {hp,resolve,status}=hitResult(side,target.hp,target.resolve,result.damage,t.foe.escape,draw)
+  target.hp=hp
+  target.resolve=resolve
+  if(status){t.status=status;break}
+ }
+ if(!t.status&&++t.turn>=20)t.status=4
+ return t
+}
+function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
+Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound,prepareTrial})
+
+
+// Result 2 passes out and uses the regional return script; result 3 retreats
+// without spoils. All other terminal results resume exploration.
+function aftermath(area,id,status,butler,bags,amount,gold,draw){
+ if(![0,1,2,3].includes(area)||![1,2,3,4].includes(status)||
+    !Number.isInteger(id)||id<1||id>9||!Number.isInteger(bags)||bags<0||bags>50||
+    !Number.isInteger(butler)||butler<0||butler>100||
+    !Number.isInteger(amount)||amount<=0)throw RangeError('aftermath')
+ const hasSpoils=status===1||status===4
+ const item=id===5?19:id===9?17:0
+ const itemHit=hasSpoils&&item&&draw(100)<=25
+ return {eventCode:status===2?0xad:0x56+area,butler:status===2?Math.min(100,butler+2):butler,
+  gold:hasSpoils?creditWallet(gold,amount):gold,item:itemHit&&bags<50?item:0}
+}
+module.exports.aftermath=aftermath
+
+
+const {i16,add16}=require('./win16-width.cjs')
+// Temporary expedition meters set at departure (15:0409), never career stats.
+function expeditionVitals(stamina,bodyBurden,intelligence,warrior,magic){
+ const maxHp=Math.max(0,i16(stamina-bodyBurden)),maxMp=i16(intelligence)
+ const resolve=Math.max(i16(warrior),i16(magic))
+ return {maxHp,maxMp,hp:maxHp,mp:maxMp,resolve}
+}
+// The original medicine-use routine (14:0CB1), not a dawn/fatigue bonus.
+function expeditionMedicine(vitals,draw){
+ const gained=Math.min(i16(vitals.maxHp-vitals.hp),draw(50))
+ return {hp:add16(vitals.hp,gained),gained}
+}
+Object.assign(module.exports,{expeditionVitals,expeditionMedicine})
 
 },
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},

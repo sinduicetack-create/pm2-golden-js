@@ -21,6 +21,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
+const {expeditionVitals,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -152,6 +153,7 @@ function departExpedition(s){
  return s
 }
 function finishExpedition(s,day){
+ check(day>=s.date.day)
  const {period,region}=s.expedition
  const returnedOn={year:period.year,month:period.month,day}
  const atHome=expeditionReturnDates(returnedOn,period)
@@ -162,6 +164,44 @@ function finishExpedition(s,day){
  s.queue=s.queue.slice(1)
  s.phase='plan'
  return s.queue.length?s:finish(s,clock(s.seed))
+}
+// Battle meters live only in the current journey. Old saves with no attack
+// do not gain any fields, and presentation seeds never replace the career seed.
+function forestDraw(s){
+ const seed=s.expedition.battleSeed??s.seed
+ const draw=clock(seed)
+ const limit=n=>draw(1,n)
+ limit.seed=draw.seed
+ return limit
+}
+function forestAttack(s,day,id){
+ check(s.lab&&s.expedition.region==='east'&&!s.weapon&&!s.armor&&day>=s.date.day&&day<=s.expedition.period.hi)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ const e=s.expedition, v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ check(v.hp>0,'沒有足夠生命參戰。')
+ const draw=forestDraw(s)
+ const trial=prepareTrial(id,{hp:v.hp,mp:v.mp,will:v.resolve,pSkill:s.fightHidden,pAtk:s.swordHidden,
+  pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden??0},s,draw)
+ e.vitals=v
+ e.battle=trial
+ Object.assign(s,{moral:trial.cost.morality,faith:trial.cost.faith,sin:trial.cost.sin,attackCount:trial.cost.count,phase:'expedition-combat'})
+ return concludeForestRound(s,draw)
+}
+function concludeForestRound(s,draw){
+ const e=s.expedition,t=e.battle
+ if(t.status){
+  const r=aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  const delta=r.gold-s.gold
+  if(delta)e.loot=(e.loot??0)+delta
+  s.gold=r.gold;s.butler=r.butler
+  if(r.item)s.bag=[...(s.bag??[]),r.item]
+  Object.assign(e.vitals,{hp:t.hero.hp,mp:t.hero.mp,resolve:t.hero.resolve})
+  e.lastBattle={status:t.status,delta,item:r.item,turn:t.turn}
+  delete e.battle
+  s.phase='expedition'
+ }
+ e.battleSeed=draw.seed()
+ return s
 }
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
@@ -211,7 +251,23 @@ function act(old,a,presentation){
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
- case 'expedition':
+ case 'expedition-combat':{
+  check(a==='forest-hit'||a==='forest-spell')
+  const draw=forestDraw(s)
+  s.expedition.battle=runTrialRound(s.expedition.battle,a==='forest-hit'?'attack':'spell',draw)
+  return concludeForestRound(s,draw)
+ }
+ case 'expedition': {
+  if(a==='forest-battle-continue'){
+   check(s.expedition.lastBattle)
+   const {status}=s.expedition.lastBattle
+   if(status===2)return finishExpedition(s,s.date.day)
+   delete s.expedition.lastBattle
+   return s
+  }
+  check(!s.expedition.lastBattle)
+  const strike=/^east-attack:([1-9][0-9]?):([1-9])$/.exec(a)
+  if(strike)return forestAttack(s,Number(strike[1]),Number(strike[2]))
   if(a==='east-item:2'){
    check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(2))
    const item=chestItem(s.bag?.length??0,50)
@@ -231,6 +287,7 @@ function act(old,a,presentation){
   }
   check(/^expedition-return:[1-9][0-9]?$/.test(a))
   return finishExpedition(s,Number(a.split(':')[1]))
+ }
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}

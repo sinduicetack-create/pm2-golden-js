@@ -72,15 +72,16 @@ function strike(attacker,target,spell,draw){
  const raw=vary(spell?attacker.power:attacker.attack,20)-(spell?target.ward:target.defence)
  return {damage:(raw<0?1:raw)*(critical?3:1),hit:true,critical}
 }
-function startTrial(id,stats,source,draw){
+function prepareTrial(id,stats,source,draw){
  const foe=opponent(id,draw)
  const thresholdDraw=Array.isArray(profiles[id-1][5])?foe.resolve-profiles[id-1][5][0]+1:0
- const cost=attackGate(id,draw(100),source.moral,source.faith,source.sin??0,0,thresholdDraw)
+ const cost=attackGate(id,draw(100),source.moral,source.faith,source.sin??0,source.attackCount??0,thresholdDraw)
  const hero={hp:stats.hp,mp:stats.mp,resolve:stats.will,skill:stats.pSkill,attack:stats.pAtk,
   defence:stats.pDef,magic:stats.pMSkill,power:stats.pMAtk,ward:stats.pMDef,critical:3}
  const trial={id,hero,foe,cost,turn:0,status:cost.branch==='fight'?0:4,gold:source.gold,bags:source.bag?.length??0,log:[]}
- return settle(trial,draw)
+ return trial
 }
+function startTrial(id,stats,source,draw){return settle(prepareTrial(id,stats,source,draw),draw)}
 function settle(t,draw){
  if(t.status===1||t.status===4){
   const [lo]=amounts[t.id-1]
@@ -111,7 +112,7 @@ function runTrialRound(state,action,draw){
  return t
 }
 function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
-Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound})
+Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound,prepareTrial})
 
 
 // Result 2 passes out and uses the regional return script; result 3 retreats
@@ -128,3 +129,18 @@ function aftermath(area,id,status,butler,bags,amount,gold,draw){
   gold:hasSpoils?creditWallet(gold,amount):gold,item:itemHit&&bags<50?item:0}
 }
 module.exports.aftermath=aftermath
+
+
+const {i16,add16}=require('./win16-width.cjs')
+// Temporary expedition meters set at departure (15:0409), never career stats.
+function expeditionVitals(stamina,bodyBurden,intelligence,warrior,magic){
+ const maxHp=Math.max(0,i16(stamina-bodyBurden)),maxMp=i16(intelligence)
+ const resolve=Math.max(i16(warrior),i16(magic))
+ return {maxHp,maxMp,hp:maxHp,mp:maxMp,resolve}
+}
+// The original medicine-use routine (14:0CB1), not a dawn/fatigue bonus.
+function expeditionMedicine(vitals,draw){
+ const gained=Math.min(i16(vitals.maxHp-vitals.hp),draw(50))
+ return {hp:add16(vitals.hp,gained),gained}
+}
+Object.assign(module.exports,{expeditionVitals,expeditionMedicine})
