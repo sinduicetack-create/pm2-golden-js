@@ -397,7 +397,7 @@ async function refreshOutfitArt(){
 let festivalEpoch=0,festivalCurrent=null
 const festivalCache=new Map()
 async function refreshFestivalArt(){
- const phase={ 'festival-lobby':'lobby','festival-arena':'arena' }[current?.phase]
+ const phase={ 'festival-lobby':'lobby','festival-arena':'arena','battle':'battle' }[current?.phase]
  const canvas=$('festivalArt'),disc=outfitDisc
  const key=disc&&phase?phase:null
  if(key===festivalCurrent)return

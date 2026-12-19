@@ -133,11 +133,24 @@ function goldenMedia(asset){
   return tracks
  }
  async function festivalArt(phase){
-  if(!['lobby','arena'].includes(phase))return null
+  if(!['lobby','arena','battle'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   if(phase==='lobby'){
    const panel=await readDat('E19SYU')
    return panel?indexedBMP(unpackDat(panel)):null
+  }
+  if(phase==='battle'){
+   // Original tournament opening: 120:022F -> 120:305F.
+   const [base,picture,mask]=await Promise.all([readDat('U002'),readDat('WSS1'),readDat('WSS1M')])
+   if(!base||!picture||!mask)return null
+   const scene=indexedBMP(unpackDat(base)),overlay=maskedLayer(picture,mask)
+   if(scene.width!==640||scene.height!==480||overlay.width!==544||overlay.height!==282)
+    throw Error('Unexpected original tournament layer dimensions')
+   for(let y=0;y<overlay.height;y++)for(let x=0;x<overlay.width;x++){
+    const src=(y*overlay.width+x)*4
+    if(overlay.rgba[src+3])scene.rgba.set(overlay.rgba.subarray(src,src+4),((y+30)*scene.width+x+48)*4)
+   }
+   return scene
   }
   const [picture,mask]=await Promise.all([readDat('E19BATL'),readDat('E19M')])
   return picture&&mask?maskedLayer(picture,mask):null
@@ -317,7 +330,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M'])add('DATA/FESTIVAL/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
  for(const key of [...Object.values(require('./activity-animation-oracle.json')),...Object.values(require('./activity-variants-oracle.json')).flat()]){
   for(const file of [key.backdrop,...Object.values(key.atlases).flatMap(a=>a.slice(1))]){
