@@ -244,7 +244,31 @@ for ident in range(1,10):
     person.set(0x7863,0);person.set(0x787b,phase)
     person.call(0x13e,ident)
     cases.append(['encounterChoice',[ident,phase,action,roll],0,result])
+# Separate attack probe. Do not enter combat or award loot.
+attack=n.Oracle(50)
+def gate50(u,a,size,_):
+ global outcome
+ ip=a-n.CODE
+ if ip in (0x646,0x769):
+  outcome=dict(branch='fight' if ip==0x646 else 'flee',morality=attack.get(0x7d2d),
+               faith=attack.get(0x7d2f),sin=attack.get(0x7d31),count=attack.get(0x8ab1))
+  return attack.stop(u,a,size,None)
+ if size==5 and u.mem_read(a,1)[0]==0x9a:
+  if ip==0x349:attack.set(0x789d,2)
+  if ip==0xe5d:attack.set(0x7c93,threshold if struct.unpack('<H',u.mem_read(n.STACK+u.reg_read(UC_X86_REG_SP)+8,2))[0] in (0x3782,0x3c1b,0x3f22) else 0)
+  if 0x32f4<=ip<0x4078:attack.set(0x7861,1)
+  if ip==0x60a:attack.set(0x7c93,r)
+  u.reg_write(UC_X86_REG_IP,ip+5)
+attack.u.hook_add(UC_HOOK_CODE,gate50)
+for ident,threshold in [(i,0) for i in range(1,10)]+[(4,1),(4,51),(7,101),(9,61)]:
+ for r in (1,39,40,41,49,50,51,54,55,56,99,100):
+  for moral,faith,sin,count in [(0,0,0,0),(15,10,20,1),(30,60,80,2)]:
+   for off,val in [(0x7d2d,moral),(0x7d2f,faith),(0x7d31,sin),(0x8ab1,count)]:attack.set(off,val)
+   outcome=None
+   attack.call(0x13e,ident)
+   cases.append(['attackGate',[ident,r,moral,faith,sin,count,threshold],0,outcome])
 js="""const f=require('./rng/forest-events.cjs'),a=require('node:assert/strict')
+f.attackGate=require("./rng/forest-attack-study.cjs").attackGate
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,r,result] of cases){
  let i=0
