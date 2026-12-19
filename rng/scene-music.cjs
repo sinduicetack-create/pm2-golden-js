@@ -5,6 +5,9 @@ const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
 const townPhases=new Set(['town','arms','clothes','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
+ if(state?.phase==='festival-lobby')return 'G06'
+ if(state?.phase==='festival-arena')return 'G22'
+ if(state?.phase==='battle')return 'G23'
  if(state?.phase==='church-visit')return 'G11'
  if(state?.phase==='castle'||['castle-guard','castle-officer','castle-officer-result'].includes(state?.phase))return 'G09'
  if(townPhases.has(state?.phase))return 'G10'

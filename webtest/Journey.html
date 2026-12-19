@@ -1027,9 +1027,15 @@ function act(old,a,presentation){
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
-  check(a==='enter'||a==='skip')
+  check(a==='enter'||a==='festival-lobby'||a==='skip')
   if(a==='skip'){s.phase='plan';break}
-  s=advanceDate(s,nextDate(s.date));s.monthClosed=false;s.phase='battle';s.moves=[];return battle(s)
+  s=advanceDate(s,nextDate(s.date));s.monthClosed=false
+  if(a==='festival-lobby'){s.phase='festival-lobby';return s}
+  s.phase='battle';s.moves=[];return battle(s)
+ case 'festival-lobby':
+  check(a==='festival-arena');s.phase='festival-arena';return s
+ case 'festival-arena':
+  check(a==='festival-fight');s.phase='battle';s.moves=[];return battle(s)
  case 'battle':
   check(a==='hit'||(a==='spell'&&s.prompt.mp>=10))
   s.moves.push(Number(a==='spell'));return battle(s)
@@ -1617,7 +1623,7 @@ function composeActivity(recipe,bg,atlases){
  return {frames,frameMs:(recipe.delays[0]??12)*16}
 }
 function personalPaths(){
- const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['VOICE/T001.WAV',['audio/wav',2097152]],...['G04','G05','G06','G07','G08','G09','G10','G11'].map(id=>['BGM/'+id+'.WAV',['audio/wav',33554432]])])
+ const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['VOICE/T001.WAV',['audio/wav',2097152]],...['G04','G05','G06','G07','G08','G09','G10','G11','G22','G23'].map(id=>['BGM/'+id+'.WAV',['audio/wav',33554432]])])
  const add=p=>map.set(p,['application/octet-stream',131072])
  const pair=(dir,stem)=>{add('DATA/'+dir+'/'+stem+'.DAT');add('DATA/'+dir+'/'+stem+'M.DAT')}
  for(const row of require('./wardrobe-portrait-oracle.json'))for(const {body,outfits} of row.forms){
@@ -1747,6 +1753,9 @@ const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
 const townPhases=new Set(['town','arms','clothes','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
+ if(state?.phase==='festival-lobby')return 'G06'
+ if(state?.phase==='festival-arena')return 'G22'
+ if(state?.phase==='battle')return 'G23'
  if(state?.phase==='church-visit')return 'G11'
  if(state?.phase==='castle'||['castle-guard','castle-officer','castle-officer-result'].includes(state?.phase))return 'G09'
  if(townPhases.has(state?.phase))return 'G10'
@@ -1833,7 +1842,7 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
-const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -1921,6 +1930,8 @@ function render(s){
   options=Journey.mysteryClothing[s.phase].map(([id,cost])=>{labels['buy'+id]=outfits[id]+' '+cost+'G';return 'buy'+id}).concat('back');break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter','skip'];break
+ case 'festival-lobby':text='10 月 1 日・收穫祭會場。選擇武鬥大會後，管家陪同前往中央競技場。';options=['festival-arena'];break
+ case 'festival-arena':text='中央競技場・大會採單淘汰制，抽籤決定對手。';options=['festival-fight'];break
  case 'battle':text='第 '+q.stage+' 輪　對手 '+q.opponent+'　回合 '+(q.turn+1)+'\n我方 HP '+q.hp+'　MP '+q.mp+'　對手 HP '+q.opponentHp;options=q.mp>=10?['hit','spell']:['hit'];break
  case 'post':text=(r.place===1?'冠軍':r.place===2?'亞軍':'賽事結束')+'　'+r.wins+' 勝　已入帳 '+r.delta+' G\n各輪晉級編號\n'+r.stages.map(x=>x.join(' · ')).join('\n');options=['return'];break
  case 'ending':text=s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
@@ -1934,7 +1945,7 @@ function render(s){
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
- const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>takeAction(s,a==='town'&&shortcut?'town-z':a);return b}))
+ const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -2080,7 +2091,7 @@ function refreshSceneAudio(){
  const track=Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G22:'中央競技場',G23:'武鬥大會'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}

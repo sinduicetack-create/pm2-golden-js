@@ -1,0 +1,38 @@
+'use strict'
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('node:path')
+const {pathToFileURL}=require('node:url')
+if(!process.argv[2])throw Error('Pass Golden ISO')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge'})
+ try{
+  for(const lab of [false,true]){
+   const p=await b.newPage({offline:true,viewport:{width:390,height:850},hasTouch:true})
+   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
+   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+   await p.tap(lab?'#lab':'#new')
+   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
+   await p.waitForFunction(()=>document.querySelector('#tracks').options.length===31)
+   await p.tap('#sceneAudio')
+   await p.evaluate(()=>{while(current.date.month<9||current.phase==='plan')document.querySelector('#confirm').click()})
+   assert.match(await p.locator('#date').textContent(),/1210 \/ 9 \/ 30/)
+   assert(await p.evaluate(()=>music.paused))
+   const track=async id=>p.waitForFunction(t=>sceneAudioStatus.textContent.endsWith(t)&&!music.paused&&music.currentTime>0.1,id)
+   await p.tap('#continue');await p.tap('#enter')
+   assert.match(await p.locator('#date').textContent(),/1210 \/ 10 \/ 1/)
+   await track('G06');await p.tap('#festival-arena');await track('G22')
+   const saved=await p.evaluate(()=>Journey.save(current))
+   assert.equal(await p.evaluate(text=>Journey.save(Journey.load(text)),saved),saved)
+   await p.tap('#festival-fight');await track('G23')
+   for(let i=0;i<60&&await p.locator('#hit').count();i++)await p.tap('#hit')
+   assert(await p.locator('#return').isVisible())
+   assert(await p.evaluate(()=>music.paused))
+   const data=await p.evaluate(()=>current.awards.at(-1))
+   assert(lab?data.place===1:data.wins===0)
+   await p.tap('#return');await track('G06')
+   assert.match(await p.locator('#date').textContent(),/1210 \/ 10 \/ 31/)
+   assert.deepEqual(bad,[])
+   console.log(lab?'Champion':'First-round loss','G06/G22/G23, result and return passed')
+   await p.close()
+  }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

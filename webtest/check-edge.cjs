@@ -125,7 +125,7 @@ const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).h
   await checkpoint('September');await click('continue')
   if(mode==='skip'){await click('skip');for(let i=0;i<3;i++)await click('free')}
   else{
-   await click('enter')
+   await click('enter');await click('festival-arena');await click('festival-fight')
    if(touch)await click('hit')
    await checkpoint('combat')
    for(let i=0;(await state()).phase==='battle'&&i<45;i++)await click('hit')

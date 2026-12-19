@@ -286,9 +286,15 @@ function act(old,a,presentation){
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
-  check(a==='enter'||a==='skip')
+  check(a==='enter'||a==='festival-lobby'||a==='skip')
   if(a==='skip'){s.phase='plan';break}
-  s=advanceDate(s,nextDate(s.date));s.monthClosed=false;s.phase='battle';s.moves=[];return battle(s)
+  s=advanceDate(s,nextDate(s.date));s.monthClosed=false
+  if(a==='festival-lobby'){s.phase='festival-lobby';return s}
+  s.phase='battle';s.moves=[];return battle(s)
+ case 'festival-lobby':
+  check(a==='festival-arena');s.phase='festival-arena';return s
+ case 'festival-arena':
+  check(a==='festival-fight');s.phase='battle';s.moves=[];return battle(s)
  case 'battle':
   check(a==='hit'||(a==='spell'&&s.prompt.mp>=10))
   s.moves.push(Number(a==='spell'));return battle(s)

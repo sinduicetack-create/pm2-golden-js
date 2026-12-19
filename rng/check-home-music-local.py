@@ -51,3 +51,11 @@ print('Street/Church calls: G10 -> G11 -> G10 -> seasonal Home')
 
 assert b[base+0x76e:base+0x77b]==bytes.fromhex('83 3e bd 7d 5a 7c 06 c7 06 e3 7d 01 00')
 print('Home G08 override is the original prepared physical burden >= 90')
+
+music_call(27,0x564,6)
+music_call(27,0x6bf,22)
+music_call(120,0x2b1,23)
+assert (0x454,3,0,114,0x1a) in reloc(27)
+assert (0x344,3,0,12,0x1dbd) in reloc(120)
+assert (0x39f,3,0,12,0x50) in reloc(120)
+print('Harvest lobby G06, main arena G22, round G23, results stop and home restore checked')
