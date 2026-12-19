@@ -12,7 +12,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {appearance}=require('./physique.cjs')
-const {homeTrack}=require('./scene-music.cjs')
+const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -163,6 +163,7 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
   if(a==='clothes'){s.phase='clothes';delete s.special;return s}
+  if(a==='church-visit'){s.phase='church-visit';return s}
   if(a==='donate'){
    check(s.gold>=100,'持有金額不足')
    s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
@@ -171,6 +172,10 @@ function act(old,a,presentation){
   delete s.special
   s.seed=next(s.seed);s.phase='mystery'
   return s
+ case 'church-visit':
+  if(a==='back'){s.phase='town';return s}
+  check(a==='donate'&&s.gold>=100,'捐獻金額不足')
+  s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
  case 'arms':
   if(a==='back'){s.phase='town';return s}
   check(/^buy[1-9][0-9]?$/.test(a))
@@ -257,4 +262,4 @@ function notices(s){
  }
  return events
 }
-module.exports={homeTrack,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={homeTrack,sceneTrack,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}

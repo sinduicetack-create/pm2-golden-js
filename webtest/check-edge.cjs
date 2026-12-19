@@ -94,7 +94,7 @@ const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).h
    await checkpoint('bag')
    assert.deepEqual((await state()).bag,[2])
    await p.click('#buy15');assert.equal((await state()).gold,460)
-   await click('back');await click('donate');assert.equal((await state()).gold,360)
+   await click('back');await click('church-visit');await click('donate');await click('back');assert.equal((await state()).gold,360)
    await click('back');await click('gear2')
    await checkpoint('equipped')
    assert.equal((await state()).weapon,2)

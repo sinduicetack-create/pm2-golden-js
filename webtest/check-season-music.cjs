@@ -11,7 +11,7 @@ const personal=/\.html$/i.test(process.argv[2])
   await p.goto(pathToFileURL((personal?path.resolve(process.argv[2]):path.resolve(__dirname,'Journey.html'))).href)
   await p.tap('#new')
   if(!personal)await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
-  await p.waitForFunction(n=>document.querySelector('#tracks').options.length===n,personal?4:31)
+  await p.waitForFunction(isPersonal=>isPersonal?[4,6].includes(document.querySelector('#tracks').options.length):document.querySelector('#tracks').options.length===31,personal)
   await p.tap('#sceneAudio')
   const seen=[]
   const until=async id=>{
@@ -32,7 +32,8 @@ const personal=/\.html$/i.test(process.argv[2])
    if([3,6,9,12].includes(month))await until({3:'G04',6:'G05',9:'G06',12:'G07'}[month])
   }
   await p.tap('#town')
-  assert(await p.evaluate(()=>music.paused))
+  if(personal&&await p.locator('#tracks option').count()===4)assert(await p.evaluate(()=>music.paused))
+  else await until('G10')
   await p.tap('#back')
   await until('G07')
   assert.deepEqual(bad,[])

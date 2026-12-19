@@ -3,4 +3,11 @@ const {dateInfo}=require('./calendar.cjs')
 // Original normal home dispatchers at NE 6:01BB and 12:006C.
 const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
-module.exports={homeTrack}
+const townPhases=new Set(['town','arms','clothes','mystery','mystery-upper','mystery-lower'])
+function sceneTrack(state){
+ if(state?.phase==='church-visit')return 'G11'
+ if(townPhases.has(state?.phase))return 'G10'
+ if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return homeTrack(state.date)
+ return null
+}
+module.exports={homeTrack,sceneTrack}

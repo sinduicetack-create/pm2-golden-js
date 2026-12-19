@@ -28,3 +28,23 @@ for special in (0,1):
   v.call(0x50)
   assert found==([8] if special else [season+3] if 1<=season<=4 else []),(season,special,found)
   print(season,special,found)
+
+# Home menu city choice sets G10, returns state 0x34, and MAIN.C sends
+# that state to the street menu. Street menu table slot 4 is the church.
+def music_call(segment,site,track):
+ base,size,_=seg[segment]
+ assert b[base+site-2:base+site+1]==bytes([0x6a,track,0x9a])
+ assert (site+1,3,0,12,0x1cca) in reloc(segment)
+music_call(8,0x7ea,10)
+menu,_,_=seg[8]
+main,_,_=seg[5]
+street,_,_=seg[83]
+assert b[menu+0x7fb:menu+0x7fe]==bytes.fromhex('b8 34 00')
+assert unpack('<H',b[main+0xa2a+0x34*2:main+0xa2c+0x34*2])[0]==0x2fd
+assert (0x2fe,3,0,83,0x38d) in reloc(5)
+assert unpack('<H',b[street+0xbf7:street+0xbf9])[0]==0xb97
+assert b[street+0xb97:street+0xb9c]==bytes.fromhex('90 0e e8 98 29')
+music_call(83,0x3544,11)
+music_call(83,0x3679,10)
+assert (0x5bc,3,0,12,0x50) in reloc(83)
+print('Street/Church calls: G10 -> G11 -> G10 -> seasonal Home')
