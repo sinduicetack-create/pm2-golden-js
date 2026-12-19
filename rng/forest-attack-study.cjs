@@ -1,5 +1,5 @@
 'use strict'
-// Research only. Keep the action out of Journey until both branches settle.
+// Isolated rehearsal only. No Journey mutations or save operations.
 // 50:0E3E uses low - 1 + draw(0..high-low+1). For 4,7,9 the
 // lowest thresholds are 99,299,139. Only 4 can vary across the 1..100 gate.
 function attackGate(id,roll,morality,faith,sin,count,thresholdDraw=0){
@@ -16,8 +16,8 @@ module.exports={attackGate}
 const {creditWallet}=require('./wallet.cjs')
 // Inputs are captured draws, never sampled here. The caller must distinguish
 // the initial retreat from result 4 (retreat during combat or the turn limit).
+const amounts=[[50,100],[150,250],[20,50],[20,100],[500,1500],[50,100],[50,100],[50,100],[50,100]]
 function spoils(id,route,gold,bags,amountDraw,itemDraw){
- const amounts=[[50,100],[150,250],[20,50],[20,100],[500,1500],[50,100],[50,100],[50,100],[50,100]]
  if(!Number.isInteger(id)||id<1||id>9||!['win','retreat'].includes(route)||
    !Number.isInteger(bags)||bags<0||bags>50)throw RangeError('spoils input')
  const [low,high]=amounts[id-1]
@@ -39,3 +39,76 @@ function hitResult(side,hp,resolve,damage,escape,draw){
 }
 module.exports.spoils=spoils
 module.exports.hitResult=hitResult
+// Segment 50 only: skill, attack, armour, magic skill, magic defence,
+// resolve, escape, critical, HP. Ranged values take the low-minus-one path.
+const profiles=[
+ [[55,65],[50,60],45,0,5,200,50,10,[240,350]],
+ [45,30,40,0,15,100,100,0,[240,300]],
+ [30,30,10,0,25,40,100,0,[40,120]],
+ [40,45,25,0,5,[100,150],100,0,[90,250]],
+ [40,40,40,0,5,50,100,0,[75,190]],
+ [40,30,15,30,30,55,100,10,[40,150]],
+ [[55,65],75,30,0,0,[300,400],100,0,[350,400]],
+ [40,[45,60],25,0,10,180,100,0,[180,280]],
+ [80,[55,65],35,0,40,[140,200],60,15,[200,250]]
+]
+function opponent(id,draw){
+ if(!Number.isInteger(id)||!profiles[id-1])throw RangeError('opponent')
+ const values=profiles[id-1].map(v=>Array.isArray(v)?v[0]-2+draw(v[1]-v[0]+2):v)
+ const [skill,attack,defence,magic,ward,resolve,escape,critical,hp]=values
+ const [low,high]=amounts[id-1]
+ // The original profile writes the reward word before the attack/retreat draw.
+ const amount=low-2+draw(high-low+2)
+ return {skill,attack,defence,magic,ward,resolve,escape,critical,hp,amount}
+}
+function strike(attacker,target,spell,draw){
+ function vary(stat,pct){
+  const span=Math.trunc(stat*2*pct/100)
+  return stat+draw(span+1)-1-Math.trunc(span/2)
+ }
+ const hit=vary(spell?attacker.magic:attacker.skill,30)>vary(spell?target.magic:target.skill,30)
+ const critical=draw(100)<=attacker.critical
+ if(!hit)return {damage:0,hit:false,critical:false}
+ const raw=vary(spell?attacker.power:attacker.attack,20)-(spell?target.ward:target.defence)
+ return {damage:(raw<0?1:raw)*(critical?3:1),hit:true,critical}
+}
+function startTrial(id,stats,source,draw){
+ const foe=opponent(id,draw)
+ const thresholdDraw=Array.isArray(profiles[id-1][5])?foe.resolve-profiles[id-1][5][0]+1:0
+ const cost=attackGate(id,draw(100),source.moral,source.faith,source.sin??0,0,thresholdDraw)
+ const hero={hp:stats.hp,mp:stats.mp,resolve:stats.will,skill:stats.pSkill,attack:stats.pAtk,
+  defence:stats.pDef,magic:stats.pMSkill,power:stats.pMAtk,ward:stats.pMDef,critical:3}
+ const trial={id,hero,foe,cost,turn:0,status:cost.branch==='fight'?0:4,gold:source.gold,bags:source.bag?.length??0,log:[]}
+ return settle(trial,draw)
+}
+function settle(t,draw){
+ if(t.status===1||t.status===4){
+  const [lo]=amounts[t.id-1]
+  t.reward=spoils(t.id,t.status===1?'win':'retreat',t.gold,t.bags,t.foe.amount-lo+1,[5,9].includes(t.id)?draw(100):null)
+ }
+ return t
+}
+function trialTurn(state,action,draw){
+ if(state.status||!['attack','spell'].includes(action))throw Error('Invalid turn')
+ const t=structuredClone(state)
+ const spell=action==='spell'
+ if(spell&&t.hero.mp<10)throw Error('MP')
+ if(spell)t.hero.mp-=10
+ t.log=[]
+ t.turn++
+ for(const side of ['opponent','player']){
+  const [attacker,target]=side==='opponent'?[t.hero,t.foe]:[t.foe,t.hero]
+  // All nine ordinary East Forest encounters begin with zero opponent MP.
+  if(side==='player')draw(100)
+  const result=strike(attacker,target,side==='opponent'&&spell,draw)
+  t.log.push({side,...result})
+  if(!result.hit)continue
+  const {hp,resolve,status}=hitResult(side,target.hp,target.resolve,result.damage,t.foe.escape,draw)
+  target.hp=hp
+  target.resolve=resolve
+  if(status){t.status=status;break}
+ }
+ if(!t.status&&t.turn>=20)t.status=4
+ return settle(t,draw)
+}
+Object.assign(module.exports,{opponent,strike,startTrial,trialTurn})

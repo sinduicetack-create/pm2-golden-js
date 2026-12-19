@@ -27,3 +27,13 @@ assert.equal(hitResult('player',10,5,5,50,n=>n===30?10:50).status,3)
 assert.equal(hitResult('player',10,5,5,50,n=>n===30?10:51).status,0)
 assert.equal(hitResult('opponent',10,5,5,50,()=>10).status,4)
 assert.equal(hitResult('opponent',10,5,5,50,()=>11).status,0)
+
+// Opponent 3's preselected gold cannot shift later draws or reroll at retreat.
+const {opponent,startTrial}=require('./forest-attack-study.cjs')
+const calls=[]
+assert.equal(opponent(3,n=>{calls.push(n);return 1}).amount,19)
+assert.deepEqual(calls,[82,32])
+calls.length=0
+const retreat=startTrial(3,{},{moral:20,faith:15,gold:100},n=>{calls.push(n);return n===100?41:n})
+assert.deepEqual(calls,[82,32,100])
+assert.equal(retreat.reward.gold,150)

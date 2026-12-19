@@ -8,7 +8,7 @@ sys.path.insert(0,str(study))
 os.chdir(study)
 n=importlib.import_module('calendar-oracle')
 from unicorn import UC_HOOK_CODE
-from unicorn.x86_const import UC_X86_REG_IP, UC_X86_REG_SP
+from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_IP, UC_X86_REG_SP
 m=n.Oracle(50)
 w=n.Oracle(119)
 cases=[]
@@ -54,12 +54,51 @@ for side,entry,hp,res,dmg in [('player',0x1d4f,0x7db7,0x7dbb,0x9c95),('opponent'
      rolls=[first,second];bounds=[]
      m.call(entry)
      cases.append(['hitResult',[side,h,r,damage,50],list(zip(bounds,rolls)),dict(hp=m.get(hp),resolve=m.get(res),status=m.get(0x9c93),draws=len(bounds))])
+# Compare randomized opponent profiles and the player's physical/magic actions.
+fighter=n.Oracle(50)
+variance=n.Oracle(13)
+def sample(maximum):
+ v=[1,1+maximum//2,maximum][band]
+ stream.append([maximum,v])
+ return v
+def variance_hook(u,a,size,_):
+ u.reg_write(UC_X86_REG_AX,sample(stack(u)+1)-1)
+ u.reg_write(UC_X86_REG_IP,0xe30)
+variance.u.hook_add(UC_HOOK_CODE,variance_hook,begin=n.CODE+0xe2b,end=n.CODE+0xe2b)
+def fight_hook(u,a,size,_):
+ ip=a-n.CODE
+ if size!=5 or u.mem_read(a,1)[0]!=0x9a:return
+ if ip==0xe5d:fighter.set(0x7c93,sample(stack(u)+1)-1)
+ if ip==0x150c:fighter.set(0x789d,spell)
+ if ip in (0x2161,0x2183,0x21b1):
+  variance.call(0xe0c,stack(u),stack(u,2))
+  fighter.set(0x7861,variance.get(0x7861))
+ if ip==0x18c6:fighter.set(0x7c93,sample(100))
+ if 0x32f4<=ip<0x4078:fighter.set(0x7861,1)
+ u.reg_write(UC_X86_REG_IP,ip+5)
+fighter.u.hook_add(UC_HOOK_CODE,fight_hook)
+for band in range(3):
+ for ident in range(1,10):
+  stream=[]
+  fighter.call(0x32d7,ident)
+  fields=['skill','attack','defence','magic','ward','resolve','escape','critical','hp','amount']
+  foe=dict(zip(fields,[fighter.get(x) for x in (0x9cc3,0x9cc5,0x9cc7,0x9ccf,0x9cd3,0x9cd5,0x9cd7,0x9cd9,0x9cdb,0x9cdf)]))
+  assert fighter.get(0x9cdd)==0
+  cases.append(['opponent',[ident],stream,foe])
+  for spell in (0,1):
+   for skill,power in [(0,10),(40,10),(90,40),(100,100),(460,610)]:
+    stream=[]
+    for off,v in [(0x7d3f,skill),(0x7d41,power),(0x7d45,skill),(0x7d47,power),(0x7db9,20),(0x9ca1,3),(0x9cab,3000),(0x9cd5,3000),(0x9c97,0)]:fighter.set(off,v)
+    fighter.call(0x1502)
+    hit=fighter.get(0x9c9f)==1
+    hero=dict(skill=skill,magic=skill,attack=power,power=power,critical=3)
+    cases.append(['strike',[hero,foe,bool(spell)],stream,dict(hit=hit,critical=hit and fighter.get(0x9ca3)==1,damage=3000-fighter.get(0x9cab))])
 js="""const f=require('./rng/forest-attack-study.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,rolls,expected] of cases){
  const actual=f[key](...args,n=>{const [b,v]=rolls.shift();a.equal(n,b);return v})
  a.deepEqual(actual,expected,JSON.stringify([key,args,actual,expected]))
- a.equal(rolls.length,0)
+ a.equal(rolls.length,0,JSON.stringify([key,args,rolls]))
 }
 console.log('Battle isolated matches:',cases.length)"""
 subprocess.run(['node','-e',js],input=json.dumps(cases),text=True,cwd=root,check=True)
