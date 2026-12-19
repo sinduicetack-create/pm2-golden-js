@@ -34,6 +34,21 @@ const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).h
    await p.locator('#error').waitFor();assert.deepEqual(await state(),expected)
    console.log(mode,width,stage,expected.phase,expected.gold,expected.seed)
   }
+  if(touch){
+   await click('new')
+   const original=await state()
+   const plan=async jobs=>{
+    for(const [i,job] of jobs.entries())await p.selectOption('#period'+i,job)
+    await p.tap('#confirm')
+   }
+   await plan(['magic','magic','magic'])
+   assert.match(await p.innerText('#error'),/學費/)
+   assert.deepEqual(await state(),original)
+   await plan(['church','farm','poetry'])
+   await checkpoint('mixed')
+   assert.equal((await state()).gold,212)
+   await p.close();p=await open()
+  }
   await click(touch?'lab':'new')
   for(let i=0;i<27;i++)await click(['nursery','farm','science'][i]||'free')
   await checkpoint('September');await click('continue')

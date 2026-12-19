@@ -9,11 +9,11 @@ h1,h2{font-family:serif;margin:0}h1{font-size:26px}h2{font-size:clamp(23px,4vw,3
 button,input,label,select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
 button,label{cursor:pointer;touch-action:manipulation}button:hover,label:hover{background:#e0ecdf}nav button{background:#22574e;color:white;flex:1 1 135px}nav button:hover{background:#397566}
 article{border-top:1px solid #bbb6a3;margin:22px 0;padding-top:14px}#status{color:#88422c}#info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}#name{width:10em}#read{width:1px;position:absolute;opacity:0}label:focus-within{outline:2px solid}#error{color:#a32716}
-details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}</style>
+details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}#planner select{width:100%;margin:4px 0 10px}#planner{margin-top:20px}#notes{white-space:pre-line}</style>
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><nav id="actions"></nav><article id="notes"></article></section>
+<section id="game" hidden><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><nav id="actions"></nav><section id="planner"></section><article id="notes"></article></section>
 <div id="error" role="alert"></div></main>
 <footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
 <p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
@@ -741,7 +741,7 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw}=require('./wallet.cjs')
-const tier=require('./course-oracle.json').courses.find(x=>x.segment===52).tiers[0]
+const {courseNames,course,lesson,church}=require('./activities.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -769,10 +769,11 @@ function clock(seed){
  return draw
 }
 function schedule(s,job){
- check(['farm','science','free','nursery'].includes(job))
+ const tier=course(job,s.log)
+ check(tier||['farm','church','free','nursery'].includes(job))
  const draw=clock(s.seed),[p,...queue]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
- const rate=job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
+ const rate=job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  const opening=s.gold
  for(let day=p.lo;day<=p.hi;day++){
@@ -783,6 +784,8 @@ function schedule(s,job){
   s.week=info.week
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
+  if(job==='church')church(s,draw)
+  if(tier&&job!=='science')lesson(s,tier,draw)
   if(job==='science'){
    check(s.gold>=tier.fee,'學費不足，整期未套用')
    const half=Math.trunc(s.stamina/2),a=draw(0,s.stress),b=draw(0,half)
@@ -792,9 +795,10 @@ function schedule(s,job){
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }
- if(job==='nursery'||job==='farm'){
+ if(job==='nursery'||job==='farm'||job==='church'){
   s=step(s,'settle',[]).state
-  if(s.wins)s[job==='farm'?'farmExp':'experience']++
+  if(job==='church')s.churchExp=(s.churchExp??0)+Number(s.wins>0)
+  else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
  s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work})
  s.seed=draw.seed()
@@ -802,7 +806,7 @@ function schedule(s,job){
 }
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
- {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
+ {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
  return {...stats,gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
@@ -824,7 +828,14 @@ function act(old,a){
  let s=structuredClone(old)
  s.history.push(a)
  switch(s.phase){
- case 'plan':return schedule(s,a)
+ case 'plan':{
+  if(!a.startsWith('month:'))return schedule(s,a)
+  const jobs=a.slice(6).split(',')
+  check(jobs.length===s.queue.length,'需填滿剩餘行程')
+  return jobs.reduce((state,job,i)=>{
+   try{return schedule(state,job)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
+  },s)
+ }
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
@@ -868,7 +879,48 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices}
+module.exports={create,act,save,load,notices,courseNames,course}
+
+},
+"./activities.cjs":function(module,exports,require){
+'use strict'
+const {courses}=require('./course-oracle.json')
+const {i16}=require('./win16-width.cjs')
+const {debitWalletFloor}=require('./wallet.cjs')
+const ids=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance']
+const courseNames=Object.fromEntries(ids.map((id,i)=>[id,courses[i].name]))
+const fields={'7D27':'intelligence','7D2F':'faith','7CDB':'magicDefenseHidden','7D33':'sense','7CDF':'artHidden','7D29':'temperament','7CD1':'fightHidden','7CD3':'swordHidden','7CD5':'defenseHidden','7CD7':'magicHidden','7CD9':'magicPowerHidden','7CDD':'mannerHidden','7D2B':'charm','7D23':'stamina'}
+function course(id,log){
+ const c=courses[ids.indexOf(id)]
+ if(!c)return null
+ const count=log.filter(p=>p.job===id).length
+ const level=c.tierThresholdInputs.filter(n=>count>=n).length
+ return {...c.tiers[level-1],level}
+}
+// Ordinary lessons only. No inferred status checks or animation draws.
+function lesson(s,t,draw){
+ if(s.gold<t.fee)throw Error('學費不足，未套用這次安排')
+ const half=Math.trunc(s.stamina/2)
+ const bad=draw(0,s.stress),good=draw(0,half)
+ const pass=half+good>=bad
+ if(pass)for(const x of t.statChangeInputs){
+  const key=fields[x.field]
+  if(!key)throw Error('未辨識的課程欄位')
+  const v=x.min+draw(1,x.max-x.min+1)-1
+  const old=s[key]??0
+  s[key]=x.operation==='add'?i16(old+v):Math.max(0,i16(old-v))
+ }
+ s.work++;s.wins+=Number(pass);s.stress=i16(s.stress+1)
+ s.gold=debitWalletFloor(s.gold,t.fee)
+}
+function church(s,draw){
+ s.faith=i16(s.faith+2);s.moral=i16(s.moral+1)
+ s.sin=Math.max(0,i16((s.sin??0)-2))
+ s.stress=i16(s.stress+1);s.work++
+ s.score=i16(s.stamina-draw(0,s.stress));s.ok=+(s.score>=10)
+ if(s.ok){s.wins++;s.wage=i16(s.wage+s.rate)}
+}
+module.exports={courseNames,course,lesson,church}
 
 },
 "./monthly-rival-ratings.cjs":function(module,exports,require){
@@ -1007,7 +1059,7 @@ module.exports={scienceDay}
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
-const labels={farm:'農場',nursery:'育幼院',free:'自由行動',science:'科學初級',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
+const labels={...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
 let current
 function render(s){
  current=s
@@ -1028,8 +1080,37 @@ function render(s){
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a));return b}))
+ const panel=$('planner')
+ panel.replaceChildren()
+ if(s.phase==='plan'){
+  const heading=document.createElement('h3');heading.textContent='安排本月剩餘行程'
+  const cost=document.createElement('p'),submit=document.createElement('button')
+  submit.id='confirm';submit.textContent='確認整份安排'
+  panel.append(heading)
+  const fields=s.queue.map((period,i)=>{
+   const select=document.createElement('select')
+   select.id='period'+i
+   const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
+   select.setAttribute('aria-label',span)
+   for(const id of ['free','nursery','farm','church',...Object.keys(Journey.courseNames)])select.add(new Option(labels[id],id))
+   panel.append(span,select)
+   select.onchange=preview
+   return select
+  })
+  const action=()=>'month:'+fields.map(f=>f.value).join(',')
+  function preview(){
+   const log=s.log.slice()
+   cost.textContent=fields.map(f=>{
+    const job=f.value,t=Journey.course(job,log)
+    log.push({job})
+    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':'')
+   }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
+  }
+  submit.onclick=()=>run(()=>Journey.act(s,action()))
+  panel.append(cost,submit);preview()
+ }
  const last=s.log.at(-1)
- $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'
+ $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
 }
 function run(fn){
  $('error').textContent=''

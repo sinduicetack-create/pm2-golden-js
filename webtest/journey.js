@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
-const labels={farm:'農場',nursery:'育幼院',free:'自由行動',science:'科學初級',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
+const labels={...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
 let current
 function render(s){
  current=s
@@ -22,8 +22,37 @@ function render(s){
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a));return b}))
+ const panel=$('planner')
+ panel.replaceChildren()
+ if(s.phase==='plan'){
+  const heading=document.createElement('h3');heading.textContent='安排本月剩餘行程'
+  const cost=document.createElement('p'),submit=document.createElement('button')
+  submit.id='confirm';submit.textContent='確認整份安排'
+  panel.append(heading)
+  const fields=s.queue.map((period,i)=>{
+   const select=document.createElement('select')
+   select.id='period'+i
+   const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
+   select.setAttribute('aria-label',span)
+   for(const id of ['free','nursery','farm','church',...Object.keys(Journey.courseNames)])select.add(new Option(labels[id],id))
+   panel.append(span,select)
+   select.onchange=preview
+   return select
+  })
+  const action=()=>'month:'+fields.map(f=>f.value).join(',')
+  function preview(){
+   const log=s.log.slice()
+   cost.textContent=fields.map(f=>{
+    const job=f.value,t=Journey.course(job,log)
+    log.push({job})
+    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':'')
+   }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
+  }
+  submit.onclick=()=>run(()=>Journey.act(s,action()))
+  panel.append(cost,submit);preview()
+ }
  const last=s.log.at(-1)
- $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'
+ $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
 }
 function run(fn){
  $('error').textContent=''

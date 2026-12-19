@@ -8,7 +8,7 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw}=require('./wallet.cjs')
-const tier=require('./course-oracle.json').courses.find(x=>x.segment===52).tiers[0]
+const {courseNames,course,lesson,church}=require('./activities.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -36,10 +36,11 @@ function clock(seed){
  return draw
 }
 function schedule(s,job){
- check(['farm','science','free','nursery'].includes(job))
+ const tier=course(job,s.log)
+ check(tier||['farm','church','free','nursery'].includes(job))
  const draw=clock(s.seed),[p,...queue]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
- const rate=job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
+ const rate=job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  const opening=s.gold
  for(let day=p.lo;day<=p.hi;day++){
@@ -50,6 +51,8 @@ function schedule(s,job){
   s.week=info.week
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
+  if(job==='church')church(s,draw)
+  if(tier&&job!=='science')lesson(s,tier,draw)
   if(job==='science'){
    check(s.gold>=tier.fee,'學費不足，整期未套用')
    const half=Math.trunc(s.stamina/2),a=draw(0,s.stress),b=draw(0,half)
@@ -59,9 +62,10 @@ function schedule(s,job){
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }
- if(job==='nursery'||job==='farm'){
+ if(job==='nursery'||job==='farm'||job==='church'){
   s=step(s,'settle',[]).state
-  if(s.wins)s[job==='farm'?'farmExp':'experience']++
+  if(job==='church')s.churchExp=(s.churchExp??0)+Number(s.wins>0)
+  else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
  s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work})
  s.seed=draw.seed()
@@ -69,7 +73,7 @@ function schedule(s,job){
 }
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
- {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
+ {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
  return {...stats,gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
@@ -91,7 +95,14 @@ function act(old,a){
  let s=structuredClone(old)
  s.history.push(a)
  switch(s.phase){
- case 'plan':return schedule(s,a)
+ case 'plan':{
+  if(!a.startsWith('month:'))return schedule(s,a)
+  const jobs=a.slice(6).split(',')
+  check(jobs.length===s.queue.length,'需填滿剩餘行程')
+  return jobs.reduce((state,job,i)=>{
+   try{return schedule(state,job)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
+  },s)
+ }
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
@@ -135,4 +146,4 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices}
+module.exports={create,act,save,load,notices,courseNames,course}
