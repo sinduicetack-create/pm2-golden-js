@@ -149,7 +149,11 @@ function battle(s){
    return s.moves[i++]
   }})
   const a=r.award
-  s.awards.push({year:s.date.year,place:a.place,wins:r.wins,bonus:a.bonus,delta:a.gold-s.gold,item:a.item??null,stages:r.stages.map(x=>x.games.map(g=>g.winner))})
+  const bouts=r.stages.flatMap(({stage,games})=>games.filter(g=>g.kind==='player').map(g=>({
+   stage,opponent:g.opponent,won:g.winner===1,bonus:g.bonus
+  })))
+  s.awards.push({year:s.date.year,place:a.place,wins:r.wins,bonus:a.bonus,delta:a.gold-s.gold,item:a.item??null,
+   champion:r.placement.champion,runnerUp:r.placement.runnerUp,bouts,stages:r.stages.map(x=>x.games.map(g=>g.winner))})
   Object.assign(s,{phase:'post',gold:a.gold,warrior:a.warrior,magic:a.magic,butler:a.noWinsField,seed:r.seed,prompt:null})
  }catch(e){if(!(e instanceof Pause))throw e;s.prompt=e.ctx}
  return s
@@ -314,7 +318,14 @@ function load(raw){
  const {daughter,lab,history}=doc.state
  check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
  const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood))
- check(save(s)===JSON.stringify(doc),'重演結果不同，未讀入')
+ // Existing v1 saves can omit these purely derived results fields.
+ const awardDetail=['champion','runnerUp','bouts']
+ const compatible=structuredClone(s)
+ for(const [i,award] of compatible.awards.entries()){
+  const old=doc.state.awards?.[i]
+  if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]
+ }
+ check(save(compatible)===JSON.stringify(doc),'重演結果不同，未讀入')
  return s
 }
 // Calendar notices are derived, never consumed as additional decisions.

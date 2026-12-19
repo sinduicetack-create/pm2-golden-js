@@ -20,6 +20,15 @@ for(const mode of ['normal','lab','skip']){
   }
   assert.equal(s.awards[0].wins,mode==='lab'?4:0)
   assert.deepEqual(s.awards[0].stages.map(x=>x.length),[8,4,2,1])
+  const older=JSON.parse(save(s))
+  for(const key of ['champion','runnerUp','bouts'])delete older.state.awards[0][key]
+  assert.deepEqual(load(JSON.stringify(older)),s)
+  const corrupted=JSON.parse(save(s))
+  corrupted.state.awards[0].bouts[0].bonus++
+  assert.throws(()=>load(JSON.stringify(corrupted)))
+  const incomplete=JSON.parse(save(s))
+  delete incomplete.state.awards[0].bouts
+  assert.throws(()=>load(JSON.stringify(incomplete)))
   const gold=s.gold
   s=act(load(save(s)),'return')
   assert.equal(s.gold,gold)
