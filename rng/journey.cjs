@@ -72,6 +72,7 @@ function schedule(s,job,presentation){
   if(job==='free'){s.stress=freeActionDay(s.stress,0).stress;continue}
   if(info.holiday)continue
   s.week=info.week
+  if(job!=='science'&&Array.isArray(presentation)&&!presentation.length)presentation.push({kind:job})
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(job==='church')church(s,draw)

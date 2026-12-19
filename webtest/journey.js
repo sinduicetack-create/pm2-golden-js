@@ -137,6 +137,9 @@ function render(s){
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
 }
 let animationEpoch=0,animationTimer=0
+const activityNames={...Journey.courseNames,nursery:'育幼院',farm:'農場',church:'教堂',housework:'家事',job34:'旅館',job37:'餐廳',job38:'伐木場',hairdresser:'美髮師',job39:'工地',job40:'狩獵區',job41:'墓園',job42:'家庭教師',job43:'酒店',job44:'酒家',nightclub:'大夜總會'}
+for(const [id,name] of Object.entries(activityNames))$('activityPick').add(new Option(name,id))
+$('previewActivity').onclick=()=>{stopActivityAnimation();void playActivity({kind:$('activityPick').value,preview:true})}
 function stopActivityAnimation(){
  animationEpoch++
  clearTimeout(animationTimer)
@@ -150,11 +153,13 @@ function takeAction(state,action){
 }
 async function playActivity(scene){
  const epoch=animationEpoch,disc=outfitDisc
- if(!disc||document.hidden||scene.kind!=='science')return
+ if(!disc||document.hidden||!Object.hasOwn(activityNames,scene.kind))return
  try{
-  const clip=await disc.scienceAnimation(scene.variant,scene.rolls)
+  const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind)
   if(!clip||epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
+  $('activityCaption').textContent=activityNames[scene.kind]+(scene.preview?'（預覽）':'')
+  frame.dataset.activity=scene.kind
   let n=0
   function next(){
    if(epoch!==animationEpoch||document.hidden)return
@@ -339,22 +344,26 @@ async function refreshOutfitArt(){
  }
 }
 
-$('discFile').onchange=async e=>{
- const ticket=++discLoad,file=e.target.files[0]
+$('discFile').onchange=e=>{
+ const file=e.target.files[0]
  e.target.value=''
- if(!file)return
+ if(file)void loadGolden(()=>DiscMedia.openGoldenISO(file))
+}
+async function loadGolden(open){
+ const ticket=++discLoad
  stop()
  for(const id of ['tracks','voices']){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
  stopActivityAnimation()
  outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
+ $('animationGallery').hidden=true
  scenePCM='';discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
  const status=$('discStatus')
  status.textContent='正在分段讀取…'
  try{
-  const disc=await DiscMedia.openGoldenISO(file)
+  const disc=await open()
   const [portrait,pcm,line]=await Promise.all([disc.portrait(),disc.music(),disc.voice()])
   const [pic,hasMusic,hasVoice]=await Promise.all([
    portrait.arrayBuffer().then(DiscMedia.indexedBMP),DiscMedia.waveOK(pcm),DiscMedia.waveOK(line)
@@ -364,7 +373,7 @@ $('discFile').onchange=async e=>{
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
-  outfitDisc=disc;refreshOutfitArt()
+  outfitDisc=disc;refreshOutfitArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
@@ -375,4 +384,10 @@ $('discFile').onchange=async e=>{
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
    +(hasVoice?' T001 語音可試播。':' T001 語音不是可播放 WAV；可在素材檢查區選擇已備份的語音。')
  }catch(err){if(ticket===discLoad)status.textContent=err.message||'無法讀取光碟映像'}
+}
+
+const privateMedia=document.getElementById('privateGoldenPack')
+if(privateMedia){
+ $('discTools').querySelector('summary').textContent='已內建自用光碟素材'
+ void loadGolden(()=>DiscMedia.openGoldenPack(JSON.parse(privateMedia.textContent)))
 }

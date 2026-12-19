@@ -62,6 +62,15 @@ async function openGoldenISO(file){
   return file.slice(r.start,r.start+r.size,mime)
  }
  // Only the whitelisted media are reachable via this API; executables are never read or loaded.
+ return goldenMedia(asset)
+}
+function goldenMedia(asset){
+ async function personalMedia(blobs){
+  for(const [path,[mime,cap]] of personalPaths()){
+   const f=await asset(path,mime,cap)
+   if(f)await blobs(path,f)
+  }
+ }
  async function outfitArt(id,age=10){
   if(!Number.isInteger(id)||!Number.isInteger(age))return null
   const row=require('./wardrobe-catalog.json').find(x=>x.id===id)
@@ -95,7 +104,25 @@ async function openGoldenISO(file){
   const [atlas,mask,bg]=await Promise.all(blobs.map(f=>f.arrayBuffer()))
   return scienceFrames(atlas,mask,bg,variant,rolls)
  }
- return {outfitArt,portraitArt,specialPortrait,scienceAnimation,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function activityAnimation(id){
+  const items=require('./activity-animation-oracle.json')
+  if(typeof id!=='string'||!Object.hasOwn(items,id))return null
+  const recipe=items[id]
+  const read=async file=>{
+   const path=spritePath(file)
+   if(!path)return null
+   return (await asset(path,'application/octet-stream',131072))?.arrayBuffer()
+  }
+  const bg=await read(recipe.backdrop)
+  if(!bg)return null
+  const entries=await Promise.all(Object.entries(recipe.atlases).map(async ([slot,[mode,img,mask]])=>{
+   const [a,b]=await Promise.all([read(img),read(mask)])
+   return [slot,a&&b?{mode,...maskedLayer(a,b)}:null]
+  }))
+  if(entries.some(([,v])=>!v))return null
+  return composeActivity(recipe,indexedBMP(unpackDat(bg)),Object.fromEntries(entries))
+ }
+ return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -208,4 +235,61 @@ function scienceFrames(atlas,mask,bg,variant,rolls=[1,1,1,1,1]){
  // 12 original countdown units; default speed 2 and a 16 ms timer unit.
  return {frames,frameMs:192}
 }
-module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames}
+function spritePath(file){
+ return typeof file==='string'&&/^(JOB|SCHOOL)\\[A-Z0-9]+\.DAT$/.test(file)?'DATA/'+file.replace('\\','/'):null
+}
+function composeActivity(recipe,bg,atlases){
+ if(bg.width!==320||bg.height!==128)throw Error('活動背景尺寸不符')
+ const frames=recipe.frames.map(steps=>{
+  const rgba=bg.rgba.slice()
+  for(const [slot,x0,y0,tile] of steps){
+   if(tile<0)continue
+   const a=atlases[slot]
+   const w=a.mode===2?a.width:a.mode===1?80:40,h=a.mode===2?a.height:80
+   const columns=a.mode===2?1:a.mode===1?8:13
+   const sx=tile%columns*w,sy=Math.floor(tile/columns)*h
+   if(sx+w>a.width||sy+h>a.height)throw Error('活動影格超出圖集')
+   for(let y=Math.max(0,-y0);y<Math.min(h,128-y0);y++)
+    for(let x=Math.max(0,-x0);x<Math.min(w,320-x0);x++){
+     const s=((sy+y)*a.width+sx+x)*4,d=((y+y0)*320+x+x0)*4
+     if(a.rgba[s+3])rgba.set(a.rgba.subarray(s,s+4),d)
+    }
+  }
+  return {width:320,height:128,rgba}
+ })
+ return {frames,frameMs:(recipe.delays[0]??12)*16}
+}
+function personalPaths(){
+ const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['BGM/G07.WAV',['audio/wav',33554432]],['VOICE/T001.WAV',['audio/wav',2097152]]])
+ const add=p=>map.set(p,['application/octet-stream',131072])
+ const pair=(dir,stem)=>{add('DATA/'+dir+'/'+stem+'.DAT');add('DATA/'+dir+'/'+stem+'M.DAT')}
+ for(const row of require('./wardrobe-portrait-oracle.json'))for(const {body,outfits} of row.forms){
+  pair('GIRL',body);pair('GIRL',body+'B')
+  for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
+ }
+ for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
+ for(const key of Object.values(require('./activity-animation-oracle.json'))){
+  for(const file of [key.backdrop,...Object.values(key.atlases).flatMap(a=>a.slice(1))]){
+   const p=spritePath(file);if(p)add(p)
+  }
+ }
+ return map
+}
+function openGoldenPack(pack){
+ if(pack?.format!=='pm2-personal-media-1'||!pack.files||typeof pack.files!=='object')throw Error('個人素材包格式不符')
+ const allowed=personalPaths()
+ for(const [path,data] of Object.entries(pack.files)){
+  const spec=allowed.get(path)
+  if(!spec||typeof data!=='string'||data.length>Math.ceil(spec[1]/3)*4)throw Error('個人素材包含不支援欄位')
+ }
+ if(!pack.files['MDATA/RES/F001.BMP'])throw Error('個人素材包缺少基本肖像')
+ return goldenMedia(async(path,mime,cap)=>{
+  if(!allowed.has(path)||!Object.hasOwn(pack.files,path))return null
+  const bytes=atob(pack.files[path])
+  if(!bytes.length||bytes.length>cap)throw Error('個人素材包尺寸不符')
+  const data=new Uint8Array(bytes.length)
+  for(let i=0;i<bytes.length;i++)data[i]=bytes.charCodeAt(i)
+  return new Blob([data],{type:mime})
+ })
+}
+module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity}
