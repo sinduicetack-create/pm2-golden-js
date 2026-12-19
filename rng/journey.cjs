@@ -1,4 +1,5 @@
 'use strict'
+const martialNames=require('./martial-names.json')
 const {stock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
@@ -344,4 +345,4 @@ function notices(s){
  }
  return events
 }
-module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}

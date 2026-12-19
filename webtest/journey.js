@@ -26,6 +26,7 @@ function render(s){
  $('info').textContent+='\n身高 '+(proportions.height/100).toFixed(2)+' cm　體重 '+(proportions.weight/100).toFixed(2)+' kg'
  $('info').textContent+='\n服裝 '+outfits[s.outfit??43]
  const p=s.queue[0],q=s.prompt,r=s.awards.at(-1)
+ const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
  case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe'];break
@@ -93,9 +94,8 @@ function render(s){
  case 'choice':text='選擇十月行程';options=['enter','skip'];break
  case 'festival-lobby':text='10 月 1 日・收穫祭會場。選擇武鬥大會後，管家陪同前往中央競技場。';options=['festival-arena'];break
  case 'festival-arena':text='中央競技場・大會採單淘汰制，抽籤決定對手。';options=['festival-fight'];break
- case 'battle':text='第 '+q.stage+' 輪　對手 '+q.opponent+'　回合 '+(q.turn+1)+'\n我方 HP '+q.hp+'　MP '+q.mp+'　對手 HP '+q.opponentHp;options=q.mp>=10?['hit','spell']:['hit'];break
+ case 'battle':text='第 '+q.stage+' 輪　對手 '+entrant(q.opponent)+'　回合 '+(q.turn+1)+'\n我方 HP '+q.hp+'　MP '+q.mp+'　對手 HP '+q.opponentHp;options=q.mp>=10?['hit','spell']:['hit'];break
  case 'post':{
-  const entrant=id=>id===1?'女兒':'選手 '+id
   const lines=[(r.place===1?'冠軍':r.place===2?'亞軍':'賽事結束')+'　'+r.wins+' 勝',
    '冠軍：'+entrant(r.champion)+'　亞軍：'+entrant(r.runnerUp),
    ...r.bouts.map(b=>'第 '+b.stage+' 輪　對 '+entrant(b.opponent)+'　'+(b.won?'勝':'負')+'　'+b.bonus+' G'),
