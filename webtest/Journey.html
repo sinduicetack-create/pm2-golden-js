@@ -750,7 +750,7 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
-const {courseNames,course,lesson,church}=require('./activities.cjs')
+const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
@@ -789,7 +789,7 @@ function schedule(s,job){
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
-  if(job==='free'){s.stress=Math.max(0,s.stress-5);continue}
+  if(job==='free'){s.stress=freeActionDay(s.stress,0).stress;continue}
   if(info.holiday)continue
   s.week=info.week
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
@@ -965,7 +965,7 @@ module.exports.equip=equip
 "./activities.cjs":function(module,exports,require){
 'use strict'
 const {courses}=require('./course-oracle.json')
-const {i16}=require('./win16-width.cjs')
+const {i16,sub16}=require('./win16-width.cjs')
 const {debitWalletFloor}=require('./wallet.cjs')
 const ids=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance']
 const courseNames=Object.fromEntries(ids.map((id,i)=>[id,courses[i].name]))
@@ -1000,7 +1000,12 @@ function church(s,draw){
  s.score=i16(s.stamina-draw(0,s.stress));s.ok=+(s.score>=10)
  if(s.ok){s.wins++;s.wage=i16(s.wage+s.rate)}
 }
-module.exports={courseNames,course,lesson,church}
+// Original 118:0630-0652. This does not model the subsequent event dispatcher.
+// Expose the separately verified word to tests without assuming its gameplay meaning.
+function freeActionDay(stress, word8a65){
+ return {stress:Math.max(0,sub16(stress,5)),word8a65:Math.max(0,sub16(word8a65,1))}
+}
+module.exports={courseNames,course,lesson,church,freeActionDay}
 
 },
 "./monthly-rival-ratings.cjs":function(module,exports,require){

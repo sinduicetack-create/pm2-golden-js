@@ -4,6 +4,7 @@ const {nextDate,monthLength}=require('./calendar.cjs')
 const {advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {minimize}=require('./rand-minimize.cjs')
 const f=require('./random-calendar-rest.json')
+const {freeActionDay}=require('./activities.cjs')
 const unpack=([year,month,day])=>({year,month,day})
 let count=0, closings=0, birthdays=0
 for(const c of f.cases){
@@ -12,7 +13,7 @@ for(const c of f.cases){
   for(const d of list){
    const prior=s.age
    const date=nextDate(s.date)
-   s={...advanceDate(s,date),monthClosed:false,stress:Math.max(0,s.stress-5)}
+   s={...advanceDate(s,date),monthClosed:false,stress:freeActionDay(s.stress,0).stress}
    const closed=date.day===monthLength(date.year,date.month)
    if(closed)s=closeMonth(s)
    const got={stamina:s.stamina,moral:s.moral,faith:s.faith,sense:s.sense,stress:s.stress,flag10:+s.flag10,flag90:+s.flag90,date:[date.year,date.month,date.day],age:s.age,closed}

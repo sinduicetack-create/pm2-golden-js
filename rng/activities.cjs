@@ -1,6 +1,6 @@
 'use strict'
 const {courses}=require('./course-oracle.json')
-const {i16}=require('./win16-width.cjs')
+const {i16,sub16}=require('./win16-width.cjs')
 const {debitWalletFloor}=require('./wallet.cjs')
 const ids=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance']
 const courseNames=Object.fromEntries(ids.map((id,i)=>[id,courses[i].name]))
@@ -35,4 +35,9 @@ function church(s,draw){
  s.score=i16(s.stamina-draw(0,s.stress));s.ok=+(s.score>=10)
  if(s.ok){s.wins++;s.wage=i16(s.wage+s.rate)}
 }
-module.exports={courseNames,course,lesson,church}
+// Original 118:0630-0652. This does not model the subsequent event dispatcher.
+// Expose the separately verified word to tests without assuming its gameplay meaning.
+function freeActionDay(stress, word8a65){
+ return {stress:Math.max(0,sub16(stress,5)),word8a65:Math.max(0,sub16(word8a65,1))}
+}
+module.exports={courseNames,course,lesson,church,freeActionDay}

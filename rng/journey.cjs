@@ -9,7 +9,7 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
-const {courseNames,course,lesson,church}=require('./activities.cjs')
+const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
@@ -48,7 +48,7 @@ function schedule(s,job){
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
-  if(job==='free'){s.stress=Math.max(0,s.stress-5);continue}
+  if(job==='free'){s.stress=freeActionDay(s.stress,0).stress;continue}
   if(info.holiday)continue
   s.week=info.week
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
