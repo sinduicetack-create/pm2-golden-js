@@ -19,6 +19,7 @@ const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
+const {expeditionReturnDates}=require('./adventure-return.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -136,6 +137,31 @@ function schedule(s,job,presentation){
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
+// Lab-only handoff between the planner and exploration. Until encounters and
+// departure effects are verified, no normal play action exposes this slice.
+function departExpedition(s){
+ check(s.lab&&s.queue.length)
+ const [period]=s.queue
+ if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
+ s=advanceDate(s,{year:period.year,month:period.month,day:period.lo})
+ s.phase='expedition'
+ s.monthClosed=false
+ s.expedition={region:'east',period}
+ delete s.lastSeason
+ return s
+}
+function finishExpedition(s,day){
+ const {period,region}=s.expedition
+ const returnedOn={year:period.year,month:period.month,day}
+ const atHome=expeditionReturnDates(returnedOn,period)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ for(const date of atHome)s=advanceDate(s,date)
+ s.log.push({...period,job:'expedition',region,returnedDay:day,homeDays:atHome.length,delta:0,wins:0,work:0})
+ delete s.expedition
+ s.queue=s.queue.slice(1)
+ s.phase='plan'
+ return s.queue.length?s:finish(s,clock(s.seed))
+}
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
  {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
@@ -176,6 +202,7 @@ function act(old,a,presentation){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
+  if(a==='expedition-east')return departExpedition(s)
   if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
@@ -183,6 +210,9 @@ function act(old,a,presentation){
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
+ case 'expedition':
+  check(/^expedition-return:[1-9][0-9]?$/.test(a))
+  return finishExpedition(s,Number(a.split(':')[1]))
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
