@@ -17,7 +17,7 @@ console.log('Guard gain, cap, free return and replay checked')
 
 const {castleVisitors,castleAudience}=require('./castle.cjs')
 const roles=Object.keys(castleVisitors)
-assert.equal(roles.length,6)
+assert.equal(roles.length,7)
 for(const key of roles){
  const ref=castleVisitors[key]
  assert.deepEqual(castleAudience(key,ref.manners-1,999,0),{result:'refused',gain:0})
@@ -26,3 +26,11 @@ for(const key of roles){
  const state=J.act(J.act(J.create('Test'),'castle'),'castle-'+key)
  assert.equal(J.save(J.load(J.save(state))),J.save(state))
 }
+
+const {knightAudience,castleDateRoster}=require('./castle.cjs')
+assert.deepEqual(knightAudience(39,15),{result:'refused',sense:0,socialCost:0})
+assert.deepEqual(knightAudience(40,5),{result:'talked',sense:15,socialCost:5})
+assert.deepEqual(knightAudience(40,99),{result:'talked',sense:15,socialCost:15})
+assert.deepEqual(castleDateRoster({month:1,day:31},2),{jester:true,officer:true})
+assert.deepEqual(castleDateRoster({month:1,day:31},3),{jester:false,officer:true})
+assert.deepEqual(castleDateRoster({month:2,day:1},3),{jester:false,officer:false})

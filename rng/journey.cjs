@@ -11,9 +11,10 @@ const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
+const {add16}=require('./win16-width.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
-const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience}=require('./castle.cjs')
+const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster}=require('./castle.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -177,7 +178,16 @@ function act(old,a,presentation){
  case 'castle':
   if(a==='back'){s.phase='plan';return s}
   const person=a.slice('castle-'.length)
-  check(a.startsWith('castle-')&&(person==='guard'||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'先換回平常衣服並卸下裝備')
+  check(a.startsWith('castle-')&&(['guard','knight'].includes(person)||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'先換回平常衣服並卸下裝備')
+  if(person==='knight'){
+   const social=careerInput(s).ratings[2]
+   const detail=knightAudience(Math.max(0,Math.min(100,s.conversationHidden)),social)
+   s.sense=add16(s.sense,detail.sense)
+   if(detail.socialCost)s.socialRatingPenalty=(s.socialRatingPenalty??0)+detail.socialCost
+   s.castleVisit={...detail,person}
+   s.phase='castle-guard';return s
+  }
+  if(person==='jester')check(castleDateRoster(s.date,s.officerVisits).jester)
   if(person!=='guard'){
    const stats=castleVisitors[person],total=s.castleRelations?.[person]??0
    const value=stats.field.endsWith('Hidden')?Math.max(0,Math.min(100,s[stats.field])):s[stats.field]
@@ -284,4 +294,4 @@ function notices(s){
  }
  return events
 }
-module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}

@@ -52,3 +52,46 @@ for name,entry,gate,word,divisor,per_visit,cap,relation in visitors:
     expected=0 if manners<gate or prior>=cap else min(stat//divisor,per_visit,cap-prior)
     assert v.get(relation)==prior+expected,(name,manners,stat,prior,v.get(relation),expected)
  print(name,'60 original ordinary audience branches verified')
+
+for talk in (0,39,40,41,100):
+ for social in (0,1,14,15,16,999):
+  v=a.Oracle(segment)
+  for k,value in [(0x7d4f,talk),(0x7d3b,social),(0x7d33,20),(0x8b99,0)]:
+   v.set(k,value)
+  v.u.hook_add(UC_HOOK_CODE,side_effect);v.call(0x235b)
+  assert v.get(0x7d33)==20+(15 if talk>=40 else 0)
+  assert v.get(0x7d3b)==social-(min(15,social) if talk>=40 else 0)
+print('30 original near-guard interactions verified')
+for manners in (94,95,100):
+ for score in (0,10,500,999):
+  for prior in (0,299,300):
+   v=a.Oracle(segment)
+   for k,value in [(0x7d4b,manners),(0x7d37,score),(0x7dd1,prior),(0x32ae,0),(0x32b0,0),(0x8b99,0)]:
+    v.set(k,value)
+   v.u.hook_add(UC_HOOK_CODE,side_effect);v.call(0x1f74)
+   expected=0 if manners<95 else min(score//10,150,300-prior)
+   assert v.get(0x7dd1)==prior+expected
+print('36 original jester interactions verified')
+
+# Run the original cast menu selector only. Stub the GUI picker and stop
+# at the common branch target with its selected menu/resource pointer.
+picker_calls={}
+for i,t,f,m,n in reloc(segment):
+ if (t,f,m,n)==(3,0,22,30):picker_calls[i-1]=True
+for month,day,visits,label in [(1,30,2,0x188),(1,30,3,0x1b9),(1,31,2,0x1e5),(1,31,3,0x21f),(2,1,2,0x188)]:
+ v=a.Oracle(segment);seen=[]
+ for k,value in [(0x7ceb,month),(0x7cef,day),(0x89f7,visits),(0x789d,8)]:v.set(k,value)
+ def menu(u,addr,size,_):
+  ip=addr-a.CODE
+  if ip==0x4f6:v.stopped=True;u.emu_stop();return
+  if ip in picker_calls:
+   from unicorn.x86_const import UC_X86_REG_SP
+   sp=u.reg_read(UC_X86_REG_SP)
+   from struct import unpack
+   seen.append(unpack('<H',u.mem_read(a.STACK+sp,2))[0])
+  if ip in extern:u.reg_write(UC_X86_REG_IP,ip+5)
+ v.u.hook_add(UC_HOOK_CODE,menu)
+ v.call(0x488)
+ assert seen==[label],(month,day,visits,seen)
+ assert v.get(0x789d)==(9 if label==0x21f else 8)
+print('Original castle roster confirmed at Jan 30 / Jan 31 / Feb 1 and visits 2 / 3')

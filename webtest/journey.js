@@ -32,15 +32,18 @@ function render(s){
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','church-visit',...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
-  text+='\n近衛騎士、特殊日期和原版語音仍待接。'
+  const roster=Journey.castleDateRoster(s.date,s.officerVisits)
+  if(roster.officer)text+='\n今天可遇見青年武官（此事件待接）。'
   if(!Journey.guardAllowed(s))text+='\n此路線尚未校對裝備加成，請先換回平常衣服並卸下裝備。'
   for(const [key,char] of Object.entries(Journey.castleVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
-  options=Journey.guardAllowed(s)?['castle-guard',...Object.keys(Journey.castleVisitors).map(key=>'castle-'+key),'back']:['back'];break
+  labels['castle-knight']='近衛騎士（談話 40）'
+  options=Journey.guardAllowed(s)?['castle-guard','castle-knight',...Object.keys(Journey.castleVisitors).filter(key=>key!=='jester'||roster.jester).map(key=>'castle-'+key),'back']:['back'];break
  case 'castle-guard':{
   const v=s.castleVisit
-  const name=Journey.castleVisitors[v.person]?.name??'守衛'
+  const name=v.person==='knight'?'近衛騎士':Journey.castleVisitors[v.person]?.name??'守衛'
   const total=v.person?s.castleRelations[v.person]:s.guardRelationship
   text=v.result==='refused'?name+'覺得禮儀不足，拒絕交談。':v.result==='full'?name+'已沒有更多人際關係可提升。':'與'+name+'交談。人際關係 '+(v.gain>=0?'+':'')+v.gain+'（累計 '+total+'）'
+  if(v.person==='knight')text=v.result==='refused'?'談話能力不足，近衛騎士拒絕交談。':'近衛騎士的會面：感受 +'+v.sense+'，社交評價 −'+v.socialCost+'。'
   options=['back'];break
  }
  case 'church-visit':text='教堂 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['donate','back'];break

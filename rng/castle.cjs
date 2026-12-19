@@ -17,7 +17,8 @@ const castleVisitors=Object.freeze({
  bishop:{name:'主教',manners:70,field:'intelligence',divisor:10,perVisit:60,cap:120},
  favorite:{name:'寵妃',manners:80,field:'faith',divisor:10,perVisit:60,cap:120},
  queen:{name:'王妃',manners:85,field:'conversationHidden',divisor:10,perVisit:60,cap:120},
- king:{name:'國王',manners:90,field:'serviceHidden',divisor:10,perVisit:80,cap:160}
+ king:{name:'國王',manners:90,field:'serviceHidden',divisor:10,perVisit:80,cap:160},
+ jester:{name:'小丑',manners:95,field:'warrior',divisor:10,perVisit:150,cap:300}
 })
 function castleAudience(person,manners,stat,relation){
  if(!Object.hasOwn(castleVisitors,person))throw Error('unsupported castle audience')
@@ -27,4 +28,11 @@ function castleAudience(person,manners,stat,relation){
  if(room<=0)return {result:'full',gain:0}
  return {result:'talked',gain:Math.min(room,ref.perVisit,Math.trunc(i16(stat)/ref.divisor))}
 }
-module.exports={castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience}
+function knightAudience(conversation,social){
+ if(i16(conversation)<40)return {result:'refused',sense:0,socialCost:0}
+ return {result:'talked',sense:15,socialCost:Math.min(15,Math.max(0,i16(social)))}
+}
+function castleDateRoster(date,officerVisits=0){
+ return {jester:officerVisits<3,officer:date.month===1&&date.day===31}
+}
+module.exports={castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster}
