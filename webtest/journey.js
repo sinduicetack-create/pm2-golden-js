@@ -212,17 +212,20 @@ $('read').onchange=async e=>{
 // Files remain in this tab and are never part of the replay.
 const music=new Audio(),voice=new Audio()
 music.loop=true
-let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM='',sceneA='',sceneSerial=0,voiceSuspended=false
+let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false
 function refreshSceneAudio(){
  const button=$('sceneAudio')
  button.setAttribute('aria-pressed',String(sceneEnabled))
  button.textContent=sceneEnabled?'關閉場景配樂':'啟用場景配樂'
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
- const winter=current?.phase==='plan'&&[1,2,12].includes(current.date.month)&&!(current.age===18&&current.monthClosed)
- const url=winter&&(sceneA||scenePCM)
- $('sceneAudioStatus').textContent=url?(sceneA?'冬季育成 · A 音色 G07':'冬季育成 · 光碟 PCM G07')
-  :winter?'等待 G07 素材':'此場景尚未接配樂'
+ const home=current?.phase==='plan'&&!(current.age===18&&current.monthClosed)
+ const track=home?Journey.homeTrack(current.date):null
+ const alternate=track==='G07'&&sceneA
+ const url=alternate||scenePCM[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成'}[track]
+ $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
+  :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
  wanted='scene'
  if(music.getAttribute('src')!==url)music.src=url
@@ -376,7 +379,7 @@ async function loadGolden(open){
  stopActivityAnimation()
  outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
  $('animationGallery').hidden=true
- scenePCM='';discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
+ scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
  const status=$('discStatus')
  status.textContent='正在分段讀取…'
@@ -397,9 +400,9 @@ async function loadGolden(open){
   }
   for(const {id,blob} of tracks){
    const url=add('tracks','光碟 PCM · '+id,blob)
-   if(id==='G07')scenePCM=url
+   scenePCM[id]=url
   }
-  if(scenePCM)$('tracks').value=scenePCM
+  if(scenePCM.G07)$('tracks').value=scenePCM.G07
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')

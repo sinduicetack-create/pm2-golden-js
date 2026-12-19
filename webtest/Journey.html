@@ -23,7 +23,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p id="discStatus" role="status"></p><div id="animationGallery" hidden><label for="activityPick">原版活動動畫預覽</label><select id="activityPick"></select><button type="button" id="previewActivity">播放預覽</button><p>未開放的工種只能在這裡試播，不會列入行程。</p></div>
 <label>選擇 A 音色的 G07.m4a <input id="sceneA" type="file" accept=".m4a,audio/mp4"></label>
 <p id="sceneAStatus" role="status"></p>
-<p>自備 ISO 裡的原版 PCM 可由「本機素材檢查」手動試播。自動場景配樂目前只接冬季育成，未提供 A 音色時使用 G07 PCM。</p>
+<p>自備 ISO 裡的原版 PCM 可由「本機素材檢查」手動試播。育成畫面會自動切換四季的原版配樂。冬季可選本機 A 音色的 G07，其他季節直接取原盤 PCM。</p>
 </details>
 <details id="mediaTools"><summary>本機素材檢查　·　不寫入存檔</summary>
 <p>可多選 F001.bmp、Big5 文字檔、M4A 配樂及 WAV 語音。僅供手動試播，重開頁面需重新選取。</p>
@@ -753,6 +753,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {appearance}=require('./physique.cjs')
+const {homeTrack}=require('./scene-music.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -997,7 +998,7 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={homeTrack,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1546,7 +1547,7 @@ function composeActivity(recipe,bg,atlases){
  return {frames,frameMs:(recipe.delays[0]??12)*16}
 }
 function personalPaths(){
- const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['BGM/G07.WAV',['audio/wav',33554432]],['VOICE/T001.WAV',['audio/wav',2097152]]])
+ const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['VOICE/T001.WAV',['audio/wav',2097152]],...['G04','G05','G06','G07'].map(id=>['BGM/'+id+'.WAV',['audio/wav',33554432]])])
  const add=p=>map.set(p,['application/octet-stream',131072])
  const pair=(dir,stem)=>{add('DATA/'+dir+'/'+stem+'.DAT');add('DATA/'+dir+'/'+stem+'M.DAT')}
  for(const row of require('./wardrobe-portrait-oracle.json'))for(const {body,outfits} of row.forms){
@@ -1666,6 +1667,15 @@ function jobClipStep(job,prior,passed,hasBurden,draw){
  return {variant,timers:[repeat,success,fail,failHold]}
 }
 module.exports={jobOpeningVariant,jobClipStep,repeatRange}
+
+},
+"./scene-music.cjs":function(module,exports,require){
+'use strict'
+const {dateInfo}=require('./calendar.cjs')
+// Original normal home dispatchers at NE 6:01BB and 12:006C.
+const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
+function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
+module.exports={homeTrack}
 
 },
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
@@ -1890,17 +1900,20 @@ $('read').onchange=async e=>{
 // Files remain in this tab and are never part of the replay.
 const music=new Audio(),voice=new Audio()
 music.loop=true
-let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM='',sceneA='',sceneSerial=0,voiceSuspended=false
+let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false
 function refreshSceneAudio(){
  const button=$('sceneAudio')
  button.setAttribute('aria-pressed',String(sceneEnabled))
  button.textContent=sceneEnabled?'關閉場景配樂':'啟用場景配樂'
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
- const winter=current?.phase==='plan'&&[1,2,12].includes(current.date.month)&&!(current.age===18&&current.monthClosed)
- const url=winter&&(sceneA||scenePCM)
- $('sceneAudioStatus').textContent=url?(sceneA?'冬季育成 · A 音色 G07':'冬季育成 · 光碟 PCM G07')
-  :winter?'等待 G07 素材':'此場景尚未接配樂'
+ const home=current?.phase==='plan'&&!(current.age===18&&current.monthClosed)
+ const track=home?Journey.homeTrack(current.date):null
+ const alternate=track==='G07'&&sceneA
+ const url=alternate||scenePCM[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成'}[track]
+ $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
+  :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
  wanted='scene'
  if(music.getAttribute('src')!==url)music.src=url
@@ -2054,7 +2067,7 @@ async function loadGolden(open){
  stopActivityAnimation()
  outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
  $('animationGallery').hidden=true
- scenePCM='';discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
+ scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
  const status=$('discStatus')
  status.textContent='正在分段讀取…'
@@ -2075,9 +2088,9 @@ async function loadGolden(open){
   }
   for(const {id,blob} of tracks){
    const url=add('tracks','光碟 PCM · '+id,blob)
-   if(id==='G07')scenePCM=url
+   scenePCM[id]=url
   }
-  if(scenePCM)$('tracks').value=scenePCM
+  if(scenePCM.G07)$('tracks').value=scenePCM.G07
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')

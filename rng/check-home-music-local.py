@@ -1,0 +1,30 @@
+# Read-only original home scene music dispatcher; hooks only the player call.
+from pathlib import Path
+import sys,os,importlib
+from struct import unpack
+study=Path(__file__).resolve().parents[2]/'PM2-Job-PoC'/'ne-study'
+sys.path.insert(0,str(study));os.chdir(study)
+a=importlib.import_module('calendar-oracle')
+from ne import b,seg
+from rel import reloc
+from unicorn import UC_HOOK_CODE
+from unicorn.x86_const import UC_X86_REG_SP,UC_X86_REG_IP
+base,size,_=seg[12]
+links={i-1:(t,f,m,n) for i,t,f,m,n in reloc(12) if b[base+i-1]==0x9a}
+assert b[base+0x1cc0:base+0x1cc9]==b'G%02d.wav'
+for special in (0,1):
+ for season in (0,1,2,3,4,5):
+  v=a.Oracle(12); found=[]
+  def hook(u,address,size,_):
+   ip=address-a.CODE
+   link=links.get(ip)
+   if link is None:return
+   if link==(3,0,12,0x1cca):
+    sp=u.reg_read(UC_X86_REG_SP)
+    found.append(unpack('<H',u.mem_read(a.STACK+sp,2))[0])
+   u.reg_write(UC_X86_REG_IP,ip+5)
+  v.u.hook_add(UC_HOOK_CODE,hook)
+  v.set(0x7cf5,season);v.set(0x7de3,special)
+  v.call(0x50)
+  assert found==([8] if special else [season+3] if 1<=season<=4 else []),(season,special,found)
+  print(season,special,found)
