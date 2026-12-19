@@ -345,6 +345,30 @@ const locations={
   await p.tap('#adventureClose')
   assert.equal(await p.evaluate(()=>current.seed),1)
   console.log('Fresh seeded route: an ordinary encounter appeared using real timers with no injected rolls.')
+  // Prove reward application separately from the unforced encounter.
+  await p.evaluate(()=>run(()=>Journey.create('QA',true)))
+  await p.tap('#adventurePlan');await here('4,60')
+  await p.tap('#forestObserve')
+  async function samplePickup(rolls){
+   await p.evaluate(sequence=>{
+    adventureLab.clock.encounter=-1;adventureLab.probe.draw=()=>sequence.shift()
+   },rolls)
+   await p.clock.runFor(96)
+  }
+  await samplePickup([4,20])
+  assert.equal(await p.evaluate(()=>adventureLab.departure.bag?.length??0),0)
+  await p.tap('#forestTalk')
+  await samplePickup([4,20])
+  assert.match(await p.textContent('#adventureStatus'),/快癒丸/)
+  await samplePickup([4,40,31])
+  assert.match(await p.textContent('#adventureStatus'),/31G/)
+  assert.deepEqual(await p.evaluate(()=>[current.gold,current.bag?.length??0]),[500,0])
+  await p.tap('#adventureClose')
+  assert.deepEqual(await p.evaluate(()=>{
+   const saved=Journey.load(localStorage.getItem('pm2-journey-v1'))
+   return [saved.gold,saved.bag,saved.log.at(-1).delta,Journey.save(saved)===Journey.save(current)]
+  }),[501,[16],31,true])
+  console.log('Forced pickup trials: observation alone does not award; enabled findings settle once on return and replay.')
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}

@@ -24,7 +24,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <canvas id="adventureCanvas" width="448" height="384" aria-label="東部森林地圖" style="width:min(100%,448px);height:auto;image-rendering:pixelated"></canvas>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
-<p><label><input type="checkbox" id="forestTalk" disabled>途中遇人可對話（模擬遭遇）</label></p>
+<p><label><input type="checkbox" id="forestTalk" disabled>途中對話與拾物（測試遭遇）</label></p>
 <dialog id="forestDialog" aria-labelledby="forestPerson">
 <h2 id="forestPerson"></h2><p id="forestIntro"></p>
 <div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button><p><small id="forestAttackHint"></small></p></div>
@@ -776,7 +776,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
-const {chestAmount,chestItem}=require('./forest-events.cjs')
+const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
@@ -1041,6 +1041,21 @@ function act(old,a,presentation){
   check(!s.expedition.lastBattle)
   const strike=/^east-attack:([1-9][0-9]?):([1-9])$/.exec(a)
   if(strike)return forestAttack(s,Number(strike[1]),Number(strike[2]))
+  // The lab's map clock is not part of the career seed. Record the
+  // sampled outcome, not the wall clock, so return/save replay is deterministic.
+  const found=/^east-find:([1-9][0-9]?):(i|g)([1-9][0-9]?)$/.exec(a)
+  if(found){
+   const day=Number(found[1]),value=Number(found[3]),item=found[2]==='i'
+   check(s.lab&&s.expedition.region==='east'&&day>=s.date.day&&day<=s.expedition.period.hi)
+   const award=forestPickupAward(s.gold,s.bag?.length??0,item?value:0,item?0:value)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   if(award.item)s.bag=[...(s.bag??[]),award.item]
+   if(award.gold!==s.gold){
+    s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
+    s.gold=award.gold
+   }
+   return s
+  }
   if(a==='east-item:2'){
    check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(2))
    const item=chestItem(s.bag?.length??0,50)
@@ -3329,7 +3344,19 @@ function observeForest(s){
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
   pickup:r.item?'物品 #'+r.item:'拾金 '+r.gold+'G',none:'未拾得'}
  const [kind,id]=r.branch.split(':')
- if(kind==='enemy'&&s.readEncounter&&$('forestTalk').checked)showForestEncounter(s,Number(id))
+ const interactive=$('forestTalk').checked
+ if(kind==='enemy'&&s.readEncounter&&interactive)showForestEncounter(s,Number(id))
+ if(kind==='pickup'&&s.departure&&interactive){
+  const before=s.departure
+  const reward=r.item?'i'+r.item:'g'+r.gold
+  try{
+   s.departure=Journey.act(before,'east-find:'+s.day+':'+reward)
+   const item={16:'快癒丸',17:'雷火彈',26:'漆黑的鱗片',42:'妖精之蜜'}[r.item]
+   $('adventureStatus').textContent=r.item?
+    ((before.bag?.length??0)<50?'撿到'+item+'，返家後保存。':'行囊已滿，沒有撿起'+item+'。'):
+    '拾金 · +'+(s.departure.gold-before.gold)+'G，返家後保存。'
+  }catch(e){$('adventureStatus').textContent=e.message}
+ }
  const route=id?Expedition.forestRoute(kind,Number(id)):null
  const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
  $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+

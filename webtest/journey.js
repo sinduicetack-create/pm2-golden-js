@@ -594,7 +594,19 @@ function observeForest(s){
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
   pickup:r.item?'物品 #'+r.item:'拾金 '+r.gold+'G',none:'未拾得'}
  const [kind,id]=r.branch.split(':')
- if(kind==='enemy'&&s.readEncounter&&$('forestTalk').checked)showForestEncounter(s,Number(id))
+ const interactive=$('forestTalk').checked
+ if(kind==='enemy'&&s.readEncounter&&interactive)showForestEncounter(s,Number(id))
+ if(kind==='pickup'&&s.departure&&interactive){
+  const before=s.departure
+  const reward=r.item?'i'+r.item:'g'+r.gold
+  try{
+   s.departure=Journey.act(before,'east-find:'+s.day+':'+reward)
+   const item={16:'快癒丸',17:'雷火彈',26:'漆黑的鱗片',42:'妖精之蜜'}[r.item]
+   $('adventureStatus').textContent=r.item?
+    ((before.bag?.length??0)<50?'撿到'+item+'，返家後保存。':'行囊已滿，沒有撿起'+item+'。'):
+    '拾金 · +'+(s.departure.gold-before.gold)+'G，返家後保存。'
+  }catch(e){$('adventureStatus').textContent=e.message}
+ }
  const route=id?Expedition.forestRoute(kind,Number(id)):null
  const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
  $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+

@@ -9,7 +9,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
-const {chestAmount,chestItem}=require('./forest-events.cjs')
+const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
@@ -274,6 +274,21 @@ function act(old,a,presentation){
   check(!s.expedition.lastBattle)
   const strike=/^east-attack:([1-9][0-9]?):([1-9])$/.exec(a)
   if(strike)return forestAttack(s,Number(strike[1]),Number(strike[2]))
+  // The lab's map clock is not part of the career seed. Record the
+  // sampled outcome, not the wall clock, so return/save replay is deterministic.
+  const found=/^east-find:([1-9][0-9]?):(i|g)([1-9][0-9]?)$/.exec(a)
+  if(found){
+   const day=Number(found[1]),value=Number(found[3]),item=found[2]==='i'
+   check(s.lab&&s.expedition.region==='east'&&day>=s.date.day&&day<=s.expedition.period.hi)
+   const award=forestPickupAward(s.gold,s.bag?.length??0,item?value:0,item?0:value)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   if(award.item)s.bag=[...(s.bag??[]),award.item]
+   if(award.gold!==s.gold){
+    s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
+    s.gold=award.gold
+   }
+   return s
+  }
   if(a==='east-item:2'){
    check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(2))
    const item=chestItem(s.bag?.length??0,50)
