@@ -17,9 +17,9 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
-<h2>東部森林・移動驗證</h2>
+<h2 id="adventureTitle">東部森林・移動驗證</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
 <canvas id="adventureCanvas" width="448" height="384" aria-label="東部森林地圖" style="width:min(100%,448px);height:auto;image-rendering:pixelated"></canvas>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
@@ -38,6 +38,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 </dialog>
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
+<dialog id="westExit"><p>已抵達沙漠出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
 </section>
 <div id="error" role="alert"></div></main>
@@ -908,14 +909,14 @@ function schedule(s,job,presentation){
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
-function departExpedition(s){
+function departExpedition(s,region){
  check(s.lab&&s.queue.length)
  const [period]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  s=advanceDate(s,{year:period.year,month:period.month,day:period.lo})
  s.phase='expedition'
  s.monthClosed=false
- s.expedition={region:'east',period}
+ s.expedition={region,period}
  delete s.lastSeason
  return s
 }
@@ -1010,7 +1011,7 @@ function act(old,a,presentation){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
-  if(a==='expedition-east')return departExpedition(s)
+  if(a==='expedition-east'||a==='expedition-west')return departExpedition(s,a.slice(11))
   if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
@@ -2360,6 +2361,11 @@ function expeditionTerrainStep(s,direction,attributes){
 }
 module.exports={beginExpedition,shiftExpeditionCamera,expeditionTerrainStep}
 
+// 47:0163 and 01EE, using the foot row. Call only for event terrain.
+module.exports.westExit=function(x,y){
+ return x===193&&y>=63&&y<=66?1:x===197&&y>=35&&y<=38?2:0
+}
+
 },
 "./adventure-clock.cjs":function(module,exports,require){
 'use strict'
@@ -3210,9 +3216,10 @@ let adventureLab=null
 function refreshAdventureAvailability(){
  const allowed=!!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
  $('adventureOpen').hidden=!allowed
- $('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
+ $('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('westExit').open)$('westExit').close()
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true
@@ -3371,7 +3378,7 @@ function runAdventureLight(session){
   // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
-  observeForest(session)
+  if(!session.west)observeForest(session)
   if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
@@ -3393,34 +3400,41 @@ function runAdventureLight(session){
 document.addEventListener('visibilitychange',()=>{
  if(adventureLab)adventureLab.lastTick=Math.floor(performance.now()/16)
 })
-async function openAdventureLab(planned){
+async function openAdventureLab(planned,west=false){
+ const region=west?'RPGW':'RPGE'
+ const title=west?'西部沙漠':'東部森林'
  const disc=outfitDisc
  if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
  const origin=current
  let departure
  if(planned){
-  try{departure=Journey.act(current,'expedition-east')}
+  try{departure=Journey.act(current,west?'expedition-west':'expedition-east')}
   catch(e){$('error').textContent=e.message;return}
  }
  const budget=Expedition.expeditionLightTicks((departure??current).date.month)
- const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
+ const session={west,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
+ $('adventureTitle').textContent=title+'・移動驗證'
+ $('adventureCanvas').setAttribute('aria-label',title+'地圖')
+ $('forestTalk').closest('p').hidden=west
+ $('forestObserve').closest('label').hidden=west
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false
- $('adventureStatus').textContent='讀取原版森林'
+ $('adventureStatus').textContent='讀取原版'+title
  $('adventureDate').hidden=!departure
  $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
  $('adventureClose').textContent=departure?'返家並結束本期':'回到驗證前的行程'
  try{
-  session.map=await disc.adventureMap('RPGE')
+  session.map=await disc.adventureMap(region)
   if(adventureLab===session){
    let warning=''
-   try{session.readEncounter=await disc.forestReader()}
+   if(west)warning='沙漠可探索及返家，尚未開放遭遇與拾物。'
+   else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
    $('forestTalk').disabled=!session.readEncounter
@@ -3429,10 +3443,22 @@ async function openAdventureLab(planned){
    runAdventureLight(session)
   }
  }catch{
-  if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版森林。';session.busy=false}
+  if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
  }
 }
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
+$('adventureWest').onclick=()=>void openAdventureLab(true,true)
+$('westStay').onclick=()=>$('westExit').close()
+$('westExit').onclose=()=>{
+ const s=adventureLab
+ if(!s?.west)return
+ s.encounter=null
+ s.lastTick=Math.floor(performance.now()/16)
+}
+$('westReturn').onclick=()=>{
+ const s=adventureLab
+ if(s?.west&&$('westExit').open&&current===s.origin)run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
+}
 $('adventurePlan').onclick=()=>void openAdventureLab(true)
 $('adventureClose').onclick=()=>{
  const s=adventureLab
@@ -3456,6 +3482,17 @@ async function walkAdventure(direction){
    continue
   }
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
+  if(move.code===7&&session.west){
+   // The leading right tile touches the exit one column before the trigger.
+   if(move.dx===1&&move.dy===0&&Expedition.westExit(x+1,y)){
+    session.walker=w
+    return paintAdventureLab(session,'前方是沙漠出口。')
+   }
+   if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
+   session.encounter={exit:true}
+   $('westExit').showModal()
+   return
+  }
   if(move.code===7){
    const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){

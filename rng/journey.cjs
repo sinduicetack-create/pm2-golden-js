@@ -141,14 +141,14 @@ function schedule(s,job,presentation){
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
-function departExpedition(s){
+function departExpedition(s,region){
  check(s.lab&&s.queue.length)
  const [period]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  s=advanceDate(s,{year:period.year,month:period.month,day:period.lo})
  s.phase='expedition'
  s.monthClosed=false
- s.expedition={region:'east',period}
+ s.expedition={region,period}
  delete s.lastSeason
  return s
 }
@@ -243,7 +243,7 @@ function act(old,a,presentation){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
-  if(a==='expedition-east')return departExpedition(s)
+  if(a==='expedition-east'||a==='expedition-west')return departExpedition(s,a.slice(11))
   if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')

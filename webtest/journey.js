@@ -460,9 +460,10 @@ let adventureLab=null
 function refreshAdventureAvailability(){
  const allowed=!!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
  $('adventureOpen').hidden=!allowed
- $('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
+ $('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('westExit').open)$('westExit').close()
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true
@@ -621,7 +622,7 @@ function runAdventureLight(session){
   // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
-  observeForest(session)
+  if(!session.west)observeForest(session)
   if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
@@ -643,34 +644,41 @@ function runAdventureLight(session){
 document.addEventListener('visibilitychange',()=>{
  if(adventureLab)adventureLab.lastTick=Math.floor(performance.now()/16)
 })
-async function openAdventureLab(planned){
+async function openAdventureLab(planned,west=false){
+ const region=west?'RPGW':'RPGE'
+ const title=west?'西部沙漠':'東部森林'
  const disc=outfitDisc
  if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
  const origin=current
  let departure
  if(planned){
-  try{departure=Journey.act(current,'expedition-east')}
+  try{departure=Journey.act(current,west?'expedition-west':'expedition-east')}
   catch(e){$('error').textContent=e.message;return}
  }
  const budget=Expedition.expeditionLightTicks((departure??current).date.month)
- const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
+ const session={west,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
+ $('adventureTitle').textContent=title+'・移動驗證'
+ $('adventureCanvas').setAttribute('aria-label',title+'地圖')
+ $('forestTalk').closest('p').hidden=west
+ $('forestObserve').closest('label').hidden=west
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false
- $('adventureStatus').textContent='讀取原版森林'
+ $('adventureStatus').textContent='讀取原版'+title
  $('adventureDate').hidden=!departure
  $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
  $('adventureClose').textContent=departure?'返家並結束本期':'回到驗證前的行程'
  try{
-  session.map=await disc.adventureMap('RPGE')
+  session.map=await disc.adventureMap(region)
   if(adventureLab===session){
    let warning=''
-   try{session.readEncounter=await disc.forestReader()}
+   if(west)warning='沙漠可探索及返家，尚未開放遭遇與拾物。'
+   else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
    $('forestTalk').disabled=!session.readEncounter
@@ -679,10 +687,22 @@ async function openAdventureLab(planned){
    runAdventureLight(session)
   }
  }catch{
-  if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版森林。';session.busy=false}
+  if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
  }
 }
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
+$('adventureWest').onclick=()=>void openAdventureLab(true,true)
+$('westStay').onclick=()=>$('westExit').close()
+$('westExit').onclose=()=>{
+ const s=adventureLab
+ if(!s?.west)return
+ s.encounter=null
+ s.lastTick=Math.floor(performance.now()/16)
+}
+$('westReturn').onclick=()=>{
+ const s=adventureLab
+ if(s?.west&&$('westExit').open&&current===s.origin)run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
+}
 $('adventurePlan').onclick=()=>void openAdventureLab(true)
 $('adventureClose').onclick=()=>{
  const s=adventureLab
@@ -706,6 +726,17 @@ async function walkAdventure(direction){
    continue
   }
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
+  if(move.code===7&&session.west){
+   // The leading right tile touches the exit one column before the trigger.
+   if(move.dx===1&&move.dy===0&&Expedition.westExit(x+1,y)){
+    session.walker=w
+    return paintAdventureLab(session,'前方是沙漠出口。')
+   }
+   if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
+   session.encounter={exit:true}
+   $('westExit').showModal()
+   return
+  }
   if(move.code===7){
    const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){
