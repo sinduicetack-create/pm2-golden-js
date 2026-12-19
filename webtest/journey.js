@@ -33,6 +33,7 @@ function render(s){
  case 'post':text=(r.place===1?'冠軍':r.place===2?'亞軍':'賽事結束')+'　'+r.wins+' 勝　已入帳 '+r.delta+' G\n各輪晉級編號\n'+r.stages.map(x=>x.join(' · ')).join('\n');options=['return']
  }
  $('calendar').textContent=Journey.notices(s).join('　')
+ if(s.months>=96)text='已完成八年。職業與婚姻判定尚未驗收，後續僅供試算。\n'+text
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a==='town'&&shortcut?'town-z':a));return b}))
