@@ -9,6 +9,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
+const {chestAmount}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
@@ -156,7 +157,7 @@ function finishExpedition(s,day){
  const atHome=expeditionReturnDates(returnedOn,period)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  for(const date of atHome)s=advanceDate(s,date)
- s.log.push({...period,job:'expedition',region,returnedDay:day,homeDays:atHome.length,delta:0,wins:0,work:0})
+ s.log.push({...period,job:'expedition',region,returnedDay:day,homeDays:atHome.length,delta:s.expedition.loot??0,wins:0,work:0})
  delete s.expedition
  s.queue=s.queue.slice(1)
  s.phase='plan'
@@ -211,6 +212,15 @@ function act(old,a,presentation){
   },s)
  }
  case 'expedition':
+  if(/^east-chest:[13]$/.test(a)){
+   const id=Number(a.at(-1))
+   check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(id))
+   s.eastChests=[...(s.eastChests??[]),id]
+   const before=s.gold
+   s.gold=creditWallet(before,chestAmount(id))
+   s.expedition.loot=(s.expedition.loot??0)+s.gold-before
+   return s
+  }
   check(/^expedition-return:[1-9][0-9]?$/.test(a))
   return finishExpedition(s,Number(a.split(':')[1]))
  case 'town':

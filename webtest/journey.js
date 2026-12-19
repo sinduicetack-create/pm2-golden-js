@@ -570,6 +570,16 @@ async function walkAdventure(direction){
  const move=Expedition.expeditionTerrainStep(session.walker,direction,session.map.attributes)
  // 31:103A counts the accepted direction before 1087 checks the footprint.
  if(session.probe)session.probe.steps++
+ if(move.code===7&&session.departure){
+  const w=move.state,x=w.cameraX+w.column,y=w.cameraY+w.row+2
+  const chest=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,session.departure.eastChests??[])
+  if(chest){
+   const before=session.departure.gold
+   session.departure=Journey.act(session.departure,'east-chest:'+chest)
+   $('adventureStatus').textContent='寶箱 · +'+(session.departure.gold-before)+'G，返家後保存。'
+   return
+  }
+ }
  if(move.code!==null){
   $('adventureStatus').textContent='原版事件地形 '+move.code+'，尚未接上事件。'
   return

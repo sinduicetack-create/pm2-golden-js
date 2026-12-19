@@ -80,3 +80,16 @@ module.exports.forestGold=forestGold
 module.exports.previewDraw=function(seed){
  return max=>scale(seed=next(seed),1,max)
 }
+function forestChest(x,y,facing,dx,dy,opened){
+ if(facing!==0&&(dx!==0||dy!==-1))return 0
+ if(y===55&&x>=109&&x<=111&&!opened.includes(1))return 1
+ if(y===21&&x>=69&&x<=71&&!opened.includes(3))return 3
+ return 0
+}
+function chestAmount(id){
+ if(id===1)return 220
+ if(id===3)return 250
+ throw RangeError('unknown gold chest')
+}
+module.exports.forestChest=forestChest
+module.exports.chestAmount=chestAmount

@@ -105,6 +105,27 @@ for x,y in [(5,36),(1,60),(106,83),(119,80),(164,24),(100,55),(75,25),(53,49),(1
    t.set(0x9f27,x+dx);t.set(0x9f29,y+dy)
    t.call(0x151)
    cases.append(['forestTerrain',[x+dx,y+dy],0,handler])
+# 46:172C. Skip audiovisual calls, stop at the wallet call or item handler.
+c=n.Oracle(46)
+def chest(u,a,size,_):
+ global award
+ ip=a-n.CODE
+ if ip in (0x1845,0x1a26,0x17e3):
+  if ip==0x1a26:
+   award=c.get(0x7875)
+   assert c.get(0x7d05+2*award)==1
+   cases.append(['chestAmount',[award],0,c.get(0x9d33)])
+  return c.stop(u,a,size,None)
+ if ip in (0x1752,0x175a,0x19a5,0x19ad,0x19b3,0x19de,0x19e8,0x19f6,0x1a0a,0x1a1a):
+  u.reg_write(UC_X86_REG_IP,ip+5)
+c.u.hook_add(UC_HOOK_CODE,chest)
+for x,y in [(x,y) for x in range(68,76) for y in (20,21,22)]+[(x,y) for x in range(108,113) for y in (54,55,56)]:
+ for heading,dx,dy in [(0,0,0),(1,0,-1),(2,-1,0),(3,1,-1)]:
+  for opened in ([],[1],[3],[1,3]):
+   for off,val in [(0x9f27,x),(0x9f29,y),(0x9f2b,heading),(0x9f2f,dx),(0x9f31,dy),(0x7d07,int(1 in opened)),(0x7d0b,int(3 in opened))]:c.set(off,val&65535)
+   award=0
+   c.call(0x172c)
+   cases.append(['forestChest',[x,y,heading,dx,dy,opened],0,award])
 js="""const f=require('./rng/forest-events.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,r,result] of cases){

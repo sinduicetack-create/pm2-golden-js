@@ -104,6 +104,21 @@ const locations={
   assert.equal(await p.evaluate(()=>Journey.save(current)),beforeLab)
   await p.tap('#forestObserve')
   await p.tap('#forestObserve')
+  // Isolate the last approach on the disc terrain, not a complete walk from spawn.
+  async function approach(x,y){
+   await p.evaluate(async ([x,y])=>{
+    const s=adventureLab
+    Object.assign(s.walker,{cameraX:x-10,cameraY:y-11,column:10,row:10})
+    await paintAdventureLab(s)
+   },[x,y])
+   await p.tap('[data-walk=north]')
+  }
+  const initialGold=await p.evaluate(()=>adventureLab.departure.gold)
+  await approach(110,55)
+  assert.match(await p.textContent('#adventureStatus'),/220G/)
+  await p.tap('[data-walk=north]')
+  assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+220)
+  assert.equal(await p.evaluate(()=>Journey.save(current)),beforeLab)
   await p.clock.runFor(20200)
   await p.waitForFunction(()=>document.querySelector('#adventureDate').textContent==='1 月 4 日')
   await p.tap('#adventureClose')
@@ -119,6 +134,10 @@ const locations={
   await here('4,60')
   assert.equal(await p.isChecked('#forestObserve'),false)
   await p.tap('#forestObserve')
+  await approach(110,55)
+  assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+220)
+  await approach(70,21)
+  assert.match(await p.textContent('#adventureStatus'),/250G/)
   for(let day=13;day<22;day++){
    await p.clock.runFor(19600)
    await p.waitForFunction(d=>document.querySelector('#adventureDate').textContent.includes(' '+d+' '),day+1)
@@ -126,6 +145,10 @@ const locations={
   await p.clock.runFor(6800)
   await p.waitForFunction(()=>document.querySelector('#adventureLab').hidden)
   assert.deepEqual(await p.evaluate(()=>[current.date.day,current.log.at(-1).returnedDay,current.log.at(-1).homeDays,current.queue[0].lo]),[22,22,0,23])
+  assert.deepEqual(await p.evaluate(()=>{
+   const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
+   return [s.gold,s.eastChests,s.log.at(-1).delta]
+  }),[initialGold+470,[1,3],250])
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}
