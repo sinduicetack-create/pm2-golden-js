@@ -132,3 +132,78 @@ for(const [direction,lastHorizontal,lastVertical,patch,expected] of tests){
 console.log(tests.length+" original collision decisions matched.")
 '''
 subprocess.run(['node','-e',node_test],cwd=root,input=json.dumps(terrain_cases),text=True,check=True)
+
+# Inspect the actual duration initialization and elapsed-time instruction paths.
+from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_CX, UC_X86_REG_DX
+timings = []
+start_clock = native.Oracle(15)
+clock_input = []
+def read_lights(vm,address,length,_):
+    ip=address-native.CODE
+    if ip in (0x33f,0x35a):
+        a=vm.reg_read(UC_X86_REG_AX)|(vm.reg_read(UC_X86_REG_DX)<<16)
+        v=vm.reg_read(UC_X86_REG_BX)|(vm.reg_read(UC_X86_REG_CX)<<16)
+        res=(a*v)&0xffffffff
+        vm.reg_write(UC_X86_REG_AX,res&65535)
+        vm.reg_write(UC_X86_REG_DX,res>>16)
+        vm.reg_write(UC_X86_REG_IP,ip+5)
+    if ip==0x361:
+        sp=vm.reg_read(UC_X86_REG_SP)
+        clock_input.extend(unpack('<II',vm.mem_read(native.STACK+sp,8)))
+        start_clock.stop(vm,address,length,None)
+start_clock.u.hook_add(UC_HOOK_CODE,read_lights)
+for month in range(1,13):
+    clock_input.clear()
+    start_clock.set(0x7ceb,month)
+    start_clock.call(0x32b)
+    timings.append(['month',month,clock_input[:]])
+
+countdown=native.Oracle(31)
+captured=[]
+now=0
+random_draw=1
+def time_watch(vm,address,length,_):
+    ip=address-native.CODE
+    if ip==0xfea:
+        vm.reg_write(UC_X86_REG_AX,now&65535)
+        vm.reg_write(UC_X86_REG_DX,now>>16)
+        vm.reg_write(UC_X86_REG_IP,ip+5)
+    elif ip==0x398b:
+        countdown.set(0x7861,random_draw)
+        vm.reg_write(UC_X86_REG_IP,ip+5)
+    elif ip in (0x102f,0xcbe,0xd03,0xd3d):
+        captured.append(ip)
+        countdown.stop(vm,address,length,None)
+countdown.u.hook_add(UC_HOOK_CODE,time_watch)
+def set32(addr,value):
+    countdown.u.mem_write(native.DATA+addr,pack('<i',value))
+def get32(addr):
+    return unpack('<i',countdown.u.mem_read(native.DATA+addr,4))[0]
+for random_draw in [1,2,431,1080]:
+    countdown.call(0x3982)
+    timings.append(['seed',random_draw,get32(0x4b0a)])
+for elapsed in [0,1,7,8,9,70,65537]:
+    for light,encounter in [(0,0),(7,20),(400,65540),(9,7),(1000,1)]:
+        now=1000+elapsed
+        countdown.u.reg_write(UC_X86_REG_BP,0xefc0)
+        countdown.u.mem_write(native.STACK+0xefc0-6,pack('<I',1000))
+        set32(0x4b2c,light);set32(0x4b0a,encounter)
+        countdown.call(0xfea)
+        assert captured.pop()==0x102f
+        timings.append(['debit',elapsed,light,encounter,get32(0x4b2c),get32(0x4b0a)])
+        countdown.call(0xcae)
+        timings.append(['signal',get32(0x4b2c),get32(0x4b0a),{0xcbe:'light-ended',0xd03:'encounter-timer',0xd3d:None}[captured.pop()]])
+
+js_clock = '''
+const assert=require("node:assert/strict"),fs=require("node:fs")
+const {expeditionLightTicks:L,expeditionEncounterTicks:E,debitExpeditionTicks:D,expeditionClockSignal:S}=require("./rng/adventure-clock.cjs")
+const tests=JSON.parse(fs.readFileSync(0,"utf8"))
+for(const [kind,...v] of tests){
+ if(kind==="month"){const {day,night}=L(v[0]);assert.deepEqual([day,night],v[1])}
+ if(kind==="seed")assert.equal(E(v[0]),v[1])
+ if(kind==="debit")assert.deepEqual(D({light:v[1],encounter:v[2]},v[0]),{light:v[3],encounter:v[4]})
+ if(kind==="signal")assert.equal(S({light:v[0],encounter:v[1]}),v[2])
+}
+console.log(tests.length+" original expedition clock decisions matched.")
+'''
+subprocess.run(['node','-e',js_clock],cwd=root,input=json.dumps(timings),text=True,check=True)

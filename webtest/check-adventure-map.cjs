@@ -35,6 +35,11 @@ const locations={
    for(const bad of ['RPGN4','../PM2WIN.EXE','__proto__']){
     if((await outfitDisc.adventureMap(bad))!==null)throw Error('Unexpected expedition map alias')
    }
+   const [day,night,northDay,northNight]=await Promise.all([
+    outfitDisc.adventureView('RPGE',0,50),outfitDisc.adventureView('RPGE',0,50,null,true),
+    outfitDisc.adventureView('RPGN3',0,0),outfitDisc.adventureView('RPGN3',0,0,null,true)
+   ])
+   if(hash(day.rgba)===hash(night.rgba)||hash(northDay.rgba)!==hash(northNight.rgba))throw Error('Incorrect original expedition palette selection')
    const east=await outfitDisc.adventureMap('RPGE')
    let walker=Expedition.beginExpedition('RPGE')
    const route=['east','east','east','east','east','east','north','north','west','south']

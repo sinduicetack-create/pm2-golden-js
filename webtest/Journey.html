@@ -1454,20 +1454,21 @@ async function openGoldenISO(file){
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
- const adventureView=async(name,x,y,walker)=>{
+ const adventureView=async(name,x,y,walker,night=false)=>{
   const map=await adventureMap(name)
   if(!map)return null
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+28>map.width||y+24>map.height)
    throw Error('Expedition viewport leaves its map')
-  const stem=stems[name]
-  if(!terrain.has(name))terrain.set(name,Promise.all(['','M'].map(async suffix=>{
+  const stem=stems[name],key=name+(night?' night':' day')
+  // Segment 31's resource table uses the day atlas for RPGN3 in both phases.
+  if(!terrain.has(key))terrain.set(key,Promise.all([night&&name!=='RPGN3'?'N':'','M'].map(async suffix=>{
    const f=await asset('DATA/RPG/'+stem+suffix+'.DAT','application/octet-stream',131072)
    if(!f)throw Error('Missing original expedition tiles')
    const bmp=indexedBMP(unpackDat(await f.arrayBuffer()),896)
    if(bmp.width!==256||bmp.height%16)throw Error('Invalid expedition tile atlas')
    return bmp
   })))
-  const [atlas,mask]=await terrain.get(name)
+  const [atlas,mask]=await terrain.get(key)
   if(atlas.height!==mask.height)throw Error('Expedition atlas and mask sizes differ')
   const width=448,height=384,rgba=new Uint8ClampedArray(width*height*4)
   function blit(tile,col,row,masked){

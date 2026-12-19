@@ -1,0 +1,13 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {expeditionLightTicks:L,expeditionEncounterTicks:E,debitExpeditionTicks:D,expeditionClockSignal:S}=require('./adventure-clock.cjs')
+assert.deepEqual(L(1),{day:400,night:800})
+assert.deepEqual(L(6),{day:900,night:300})
+assert.deepEqual(L(12),{day:300,night:900})
+for(let i=1;i<=12;i++)assert.equal(L(i).day+L(i).night,1200)
+assert.deepEqual([E(1),E(1080)],[61,1140])
+assert.deepEqual(D({light:5,encounter:100000},17),{light:-3,encounter:99992})
+assert.deepEqual(D({light:5,encounter:100000},17,{capped:false}),{light:-12,encounter:99983})
+assert.equal(S({light:0,encounter:0}),null)
+assert.equal(S({light:-1,encounter:-1}),'light-ended')
+assert.equal(S({light:0,encounter:-1}),'encounter-timer')
