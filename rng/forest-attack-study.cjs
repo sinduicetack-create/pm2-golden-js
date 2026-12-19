@@ -76,7 +76,7 @@ function prepareTrial(id,stats,source,draw){
  const foe=opponent(id,draw)
  const thresholdDraw=Array.isArray(profiles[id-1][5])?foe.resolve-profiles[id-1][5][0]+1:0
  const cost=attackGate(id,draw(100),source.moral,source.faith,source.sin??0,source.attackCount??0,thresholdDraw)
- const hero={hp:stats.hp,mp:stats.mp,resolve:stats.will,skill:stats.pSkill,attack:stats.pAtk,
+ const hero={hp:stats.hp,maxHp:stats.maxHp??stats.hp,mp:stats.mp,resolve:stats.will,skill:stats.pSkill,attack:stats.pAtk,
   defence:stats.pDef,magic:stats.pMSkill,power:stats.pMAtk,ward:stats.pMDef,critical:3}
  const trial={id,hero,foe,cost,turn:0,status:cost.branch==='fight'?0:4,gold:source.gold,bags:source.bag?.length??0,log:[]}
  return trial
@@ -90,24 +90,40 @@ function settle(t,draw){
  return t
 }
 function runTrialRound(state,action,draw){
- if(state.status||!['attack','spell'].includes(action))throw Error('Invalid turn')
+ if(state.status||!['attack','spell','pill','bomb'].includes(action))throw Error('Invalid turn')
  const t=structuredClone(state)
  const spell=action==='spell'
  if(spell&&t.hero.mp<10)throw Error('MP')
- if(spell)t.hero.mp-=10
+ // The original checks MP >= 10 even when expenditure is waived.
+ if(spell&&!t.hero.freeMagic)t.hero.mp-=10
  t.log=[]
- for(const side of ['opponent','player']){
-  const [attacker,target]=side==='opponent'?[t.hero,t.foe]:[t.foe,t.hero]
-  // All nine ordinary East Forest encounters begin with zero opponent MP.
-  if(side==='player')draw(100)
-  const result=strike(attacker,target,side==='opponent'&&spell,draw)
-  t.log.push({side,...result})
-  if(!result.hit)continue
-  const {hp,resolve,status}=hitResult(side,target.hp,target.resolve,result.damage,t.foe.escape,draw)
-  target.hp=hp
-  target.resolve=resolve
-  if(status){t.status=status;break}
+ function hit(side,target,damage){
+  const {hp,resolve,status}=hitResult(side,target.hp,target.resolve,damage,t.foe.escape,draw)
+  Object.assign(target,{hp,resolve})
+  if(status)t.status=status
  }
+ if(action==='pill'){
+  const gained=Math.min(t.hero.maxHp-t.hero.hp,19+draw(41))
+  t.hero.hp+=gained
+  t.log.push({item:16,gained})
+ }else if(action==='bomb'){
+  const damage=draw(80)
+  t.foe.hp=Math.max(0,t.foe.hp-damage)
+  t.log.push({item:17,damage})
+  // 50:1F4F subtracts the bomb roll directly, then 1FA2 calls the ordinary
+  // post-hit routine, still reading the previous successful strike's scratch word.
+  hit('opponent',t.foe,t.lastDamage??0)
+ }else{
+  const result=strike(t.hero,t.foe,spell,draw)
+  t.log.push({side:'opponent',...result})
+  if(result.hit){t.lastDamage=result.damage;hit('opponent',t.foe,result.damage)}
+ }
+ if(t.status)return t
+ // All nine ordinary East Forest encounters begin with zero opponent MP.
+ draw(100)
+ const result=strike(t.foe,t.hero,false,draw)
+ t.log.push({side:'player',...result})
+ if(result.hit)hit('player',t.hero,result.damage)
  if(!t.status&&++t.turn>=20)t.status=4
  return t
 }

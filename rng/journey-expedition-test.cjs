@@ -103,3 +103,12 @@ assert.equal(defeated.gold,beforeCombat.gold)
 assert.equal(defeated.seed,beforeCombat.seed)
 assert.equal(defeated.stamina,beforeCombat.stamina)
 assert.deepEqual(load(save(defeated)),defeated)
+
+// Synthetic consumable fixture: only one pill removed, no career HP write.
+const pillTrip=act({...act(create('QA',true),'expedition-east'),bag:[16,17,16]},'east-attack:4:1')
+assert.throws(()=>act({...pillTrip,bag:[17]},'forest-pill'))
+const pillUsed=act(pillTrip,'forest-pill')
+assert.deepEqual(pillTrip.bag,[16,17,16])
+assert.deepEqual(pillUsed.bag,[17,16])
+assert.equal(pillUsed.stamina,pillTrip.stamina)
+assert.equal(pillUsed.seed,pillTrip.seed)

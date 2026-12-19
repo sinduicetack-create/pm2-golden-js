@@ -508,6 +508,9 @@ function paintForestCombat(s){
   (battle?'｜對手生命 '+battle.foe.hp+'・意志 '+battle.foe.resolve:'')
  $('forestHit').hidden=$('forestSpell').hidden=!battle
  $('forestSpell').disabled=hero.mp<10
+ const pills=s.departure.bag?.filter(id=>id===16).length??0
+ $('forestPill').hidden=!battle||pills===0
+ $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
   const description={1:'獲勝',2:'戰倒，必須返家',3:'失去鬥志，退出戰鬥',4:'對方撤退或戰鬥時間結束'}[lastBattle.status]
@@ -517,7 +520,7 @@ function paintForestCombat(s){
   $('forestContinue').focus()
  }else{
   $('forestCombatLog').textContent=battle.log.length?battle.log.map(r=>
-   (r.side==='opponent'?'我方':'對手')+'：'+(r.hit?'傷害 '+r.damage+(r.critical?'（會心）':''):'未命中')).join('；'):'選擇行動。'
+   r.item===16?'快癒丸：回復 '+r.gained+' 生命':(r.side==='opponent'?'我方':'對手')+'：'+(r.hit?'傷害 '+r.damage+(r.critical?'（會心）':''):'未命中')).join('；'):'選擇行動。'
   if(document.activeElement===$('forestAttack')||document.activeElement===$('forestSpell')&&$('forestSpell').disabled)$('forestHit').focus()
  }
 }
@@ -541,6 +544,7 @@ function forestCombatAction(action){
  }
  $('forestHit').onclick=()=>forestCombatAction('forest-hit')
  $('forestSpell').onclick=()=>forestCombatAction('forest-spell')
+ $('forestPill').onclick=()=>forestCombatAction('forest-pill')
  $('forestContinue').onclick=()=>forestCombatAction('forest-battle-continue')
  $('forestDialog').oncancel=e=>{
   const trip=adventureLab?.departure?.expedition

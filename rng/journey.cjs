@@ -180,7 +180,7 @@ function forestAttack(s,day,id){
  const e=s.expedition, v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0,'沒有足夠生命參戰。')
  const draw=forestDraw(s)
- const trial=prepareTrial(id,{hp:v.hp,mp:v.mp,will:v.resolve,pSkill:s.fightHidden,pAtk:s.swordHidden,
+ const trial=prepareTrial(id,{hp:v.hp,maxHp:v.maxHp,mp:v.mp,will:v.resolve,pSkill:s.fightHidden,pAtk:s.swordHidden,
   pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden??0},s,draw)
  e.vitals=v
  e.battle=trial
@@ -252,9 +252,15 @@ function act(old,a,presentation){
   },s)
  }
  case 'expedition-combat':{
-  check(a==='forest-hit'||a==='forest-spell')
+  const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill'}
+  check(Object.hasOwn(action,a))
   const draw=forestDraw(s)
-  s.expedition.battle=runTrialRound(s.expedition.battle,a==='forest-hit'?'attack':'spell',draw)
+  if(a==='forest-pill'){
+   const i=s.bag?.indexOf(16)??-1
+   check(i>=0,'行囊沒有快癒丸。')
+   s.bag.splice(i,1)
+  }
+  s.expedition.battle=runTrialRound(s.expedition.battle,action[a],draw)
   return concludeForestRound(s,draw)
  }
  case 'expedition': {

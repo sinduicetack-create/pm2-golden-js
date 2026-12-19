@@ -70,10 +70,20 @@ def fight_hook(u,a,size,_):
  if size!=5 or u.mem_read(a,1)[0]!=0x9a:return
  if ip==0xe5d:fighter.set(0x7c93,sample(stack(u)+1)-1)
  if ip==0x150c:fighter.set(0x789d,spell)
+ if ip in (0x1fcc,0x2050):
+  ident=stack(u)
+  fighter.set(0x7861,int(ident==selected_item))
+  fighter.set(0x7867,3)
+ if ip==0x20fc:fighter.set(0x789f,0)
+ if ip==0x2143:consumed.append(stack(u))
+ if ip==0x1e97:
+  low,high=stack(u),stack(u,2)
+  assert (low,high)==(20,60)
+  fighter.set(0x7861,low-1+sample(high-low+1))
  if ip in (0x2161,0x2183,0x21b1):
   variance.call(0xe0c,stack(u),stack(u,2))
   fighter.set(0x7861,variance.get(0x7861))
- if ip in (0x18c6,0x1602,0x1b18,0x1af5,0x1d8b,0x1dbe):fighter.set(0x7c93,sample(stack(u)))
+ if ip in (0x18c6,0x1602,0x1b18,0x1af5,0x1d8b,0x1dbe,0x1f46):fighter.set(0x7c93,sample(stack(u)))
  if ip==0x15f2:fighter.set(0x7861,100) # 119:0F56 when foe MP is zero
  if 0x32f4<=ip<0x4078:fighter.set(0x7861,1)
  u.reg_write(UC_X86_REG_IP,ip+5)
@@ -122,6 +132,49 @@ for band in range(3):
      args=dict(id=ident,hero=hero,foe=foe,turn=turn,status=0)
      words=[fighter.get(x) for x in (0x7db7,0x7db9,0x7dbb,0x9cab,0x9cd5,0x9ca7,0x9c93)]
      cases.append(['round',[args,'spell' if spell else 'attack'],stream,words])
+
+# Original spell validates the 10 MP floor before skipping expenditure.
+# At the valid MP boundary, exercise the waiver branch; do not infer flag provenance.
+spell=1
+for band in range(3):
+ for mp in (10,17):
+  stream=[]
+  fighter.call(0x32d7,3)
+  names=['skill','attack','defence','magic','ward','resolve','escape','critical','hp','amount']
+  foe=dict(zip(names,[fighter.get(x) for x in (0x9cc3,0x9cc5,0x9cc7,0x9ccf,0x9cd3,0x9cd5,0x9cd7,0x9cd9,0x9cdb,0x9cdf)]))
+  hero=dict(hp=40,mp=mp,resolve=50,skill=40,attack=55,defence=30,magic=40,power=55,ward=25,critical=3,freeMagic=True)
+  for off,v in [(0x7db7,40),(0x7db9,mp),(0x7dbb,50),(0x7d3f,40),(0x7d41,55),(0x7d43,30),(0x7d45,40),(0x7d47,55),(0x7d49,25),(0x9ca1,3),(0x9ca7,0),(0x9c93,0),(0x9cab,foe['hp']),(0x9cad,0),(0x9cd5,foe['resolve']),(0x8a8d,1)]:
+   fighter.set(off,v)
+  stream=[];round_count.clear()
+  fighter.call(0x1485)
+  assert fighter.get(0x7db9)==mp
+  words=[fighter.get(x) for x in (0x7db7,0x7db9,0x7dbb,0x9cab,0x9cd5,0x9ca7,0x9c93)]
+  cases.append(['round',[dict(id=3,hero=hero,foe=foe,turn=0,status=0),'spell'],stream,words])
+fighter.set(0x8a8d,0)
+
+# Use the original item selector and application with isolated menu input.
+# No UI or guest inventory mutation is performed; verify original removal slot.
+spell=2
+for band in range(3):
+ for selected_item in (16,17):
+  for old_damage in (0,9,30):
+   for foe_hp in (10,40,100):
+    for hero_hp in (5,25,50):
+     consumed=[]
+     hero=dict(maxHp=50,hp=hero_hp,mp=20,resolve=50,skill=40,attack=55,defence=30,magic=40,power=55,ward=25,critical=3)
+     stream=[]
+     fighter.call(0x32d7,3)
+     names=['skill','attack','defence','magic','ward','resolve','escape','critical','hp','amount']
+     foe=dict(zip(names,[fighter.get(x) for x in (0x9cc3,0x9cc5,0x9cc7,0x9ccf,0x9cd3,0x9cd5,0x9cd7,0x9cd9,0x9cdb,0x9cdf)]))
+     foe['hp']=foe_hp;foe['resolve']=20
+     for off,v in [(0x7db3,50),(0x7db7,hero_hp),(0x7db9,20),(0x7dbb,50),(0x7d3f,40),(0x7d41,55),(0x7d43,30),(0x7d45,40),(0x7d47,55),(0x7d49,25),(0x9ca1,3),(0x9ca7,0),(0x9c93,0),(0x9c97,old_damage),(0x9c99,0),(0x9cab,foe_hp),(0x9cad,0),(0x9cd5,20),(0x7e89+6,selected_item)]:
+      fighter.set(off,v)
+     stream=[];round_count.clear()
+     fighter.call(0x1485)
+     assert consumed==[3]
+     args=dict(id=3,hero=hero,foe=foe,turn=0,status=0,lastDamage=old_damage)
+     words=[fighter.get(x) for x in (0x7db7,0x7db9,0x7dbb,0x9cab,0x9cd5,0x9ca7,0x9c93)]
+     cases.append(['round',[args,'pill' if selected_item==16 else 'bomb'],stream,words])
 
 # Segment 50's actual post-fight dispatch, with only the round result injected.
 after=n.Oracle(50)

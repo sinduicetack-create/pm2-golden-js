@@ -271,6 +271,27 @@ const locations={
   assert.equal(await p.evaluate(()=>Journey.save(current)),preWin)
   assert.equal(await p.evaluate(()=>adventureLab.departure.bag.filter(id=>id===19).length),1)
   console.log('Synthetic QA: physical victory, 502G/item 19 awarded once, and map input resumed.')
+  // Isolated QA inventory; regular shop acquisition is not connected.
+  await p.evaluate(()=>run(()=>Journey.create('QA',true)))
+  await p.tap('#adventurePlan');await here('4,60')
+  await p.tap('#forestTalk')
+  await p.evaluate(()=>{
+   const walk=adventureLab,rolls=[99,1,1,2,3]
+   walk.departure.bag=[16,17,16]
+   Object.assign(walk.departure,{fightHidden:200,defenseHidden:80})
+   walk.departure.expedition.vitals={maxHp:50,maxMp:17,hp:5,mp:17,resolve:700}
+   walk.clock.encounter=-1
+   walk.probe.draw=()=>rolls.shift()
+  })
+  await p.clock.runFor(96)
+  await p.tap('#forestAttack')
+  assert.match(await p.textContent('#forestPill'),/2/)
+  await p.tap('#forestPill')
+  assert.match(await p.textContent('#forestCombatLog'),/回復/)
+  assert.deepEqual(await p.evaluate(()=>adventureLab.departure.bag),[17,16])
+  assert(await p.evaluate(()=>adventureLab.departure.expedition.battle.hero.hp>5))
+  assert.equal(await p.evaluate(()=>current.bag?.length??0),0)
+  console.log('Synthetic QA: pill heals only temporary HP and consumes only one staged bag item.')
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}
