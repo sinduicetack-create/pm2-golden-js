@@ -33,3 +33,23 @@ for(const [job,expected] of Object.entries({nursery:{0:0,1:2,3:4},farm:{0:2,3:0,
   state=updated
  }
 }
+
+const {jobClipStep}=require('./job-presentation.cjs')
+for(const [job,days] of Object.entries(require('./job-animation-sequences.json'))){
+ let timers=[0,0,0,0]
+ for(const [passed,burden,values,variant,expectedDraws,expectedTimers] of days){
+  const draws=[]
+  const result=jobClipStep(job,timers,passed,burden>=10,(lo,hi)=>{
+   assert.equal(lo,1);return values[draws.push(hi)-1]
+  })
+  assert.deepEqual(draws,expectedDraws)
+  assert.deepEqual(result,{variant,timers:expectedTimers})
+  timers=result.timers
+ }
+}
+const daily=[]
+daily.allDays=true
+const dailyState=J.act(s,'nursery',daily)
+assert.equal(daily.length,dailyState.work)
+assert.equal(new Set(daily.map(x=>x.date.day)).size,daily.length)
+assert.equal(J.save(dailyState),J.save(J.act(s,'nursery')))

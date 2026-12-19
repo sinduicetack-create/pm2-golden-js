@@ -12,7 +12,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {appearance}=require('./physique.cjs')
-const {jobOpeningVariant,repeatRange}=require('./job-presentation.cjs')
+const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
@@ -66,20 +66,26 @@ function schedule(s,job,presentation){
  const rate=job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  delete s.lastSeason
- const opening=s.gold
+ const opening=s.gold,presentationDays=presentation?.allDays===true
+ let jobTimers=[0,0,0,0],representativeShown=false
+ const pushScene=scene=>presentation.push(presentationDays?{...scene,date:{...s.date}}:scene)
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
   if(job==='free'){s.stress=freeActionDay(s.stress,0).stress;continue}
   if(info.holiday)continue
   s.week=info.week
-  const show=Array.isArray(presentation)&&!presentation.length
-  if(!['science','poetry'].includes(job)&&!Object.hasOwn(repeatRange,job)&&show)presentation.push({kind:job})
+  const show=Array.isArray(presentation)&&(!presentation.length||presentationDays)
+  if(!['science','poetry'].includes(job)&&!Object.hasOwn(repeatRange,job)&&show&&!representativeShown){pushScene({kind:job});representativeShown=true}
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(job==='church')church(s,draw)
   if(show&&Object.hasOwn(repeatRange,job)){
-   presentation.push({kind:job,variant:jobOpeningVariant(job,s.ok,!!s.flag10,draw.seed())})
+   if(presentationDays){
+    const clip=jobClipStep(job,jobTimers,s.ok,!!s.flag10,clock(draw.seed()))
+    jobTimers=clip.timers
+    pushScene({kind:job,variant:clip.variant})
+   }else pushScene({kind:job,variant:jobOpeningVariant(job,s.ok,!!s.flag10,draw.seed())})
   }
   if(tier&&job!=='science'){
    const passed=lesson(s,tier,draw)
@@ -88,7 +94,7 @@ function schedule(s,job,presentation){
    // The old save shape has only boolean burden flags, not the exact word.
    if(job==='poetry'&&show){
     const variant=passed?0:(s.preparedBodyBurden>=30||!s.flag10)?1:s.flag90?2:undefined
-    presentation.push({kind:job,variant,unverified:variant===undefined})
+    pushScene({kind:job,variant,unverified:variant===undefined})
    }
   }
   if(job==='science'){
@@ -97,7 +103,7 @@ function schedule(s,job,presentation){
    const rolls=[a,b,...Array.from({length:5},()=>draw(1,3))]
    if(half+b>=a)for(const x of tier.statChangeInputs)rolls.push(draw(1,x.max-x.min+1))
    const r=scienceDay(s,rolls,tier,s.week)
-   if(Array.isArray(presentation)&&!presentation.length)presentation.push({kind:'science',variant:r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
+   if(show)pushScene({kind:'science',variant:r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }

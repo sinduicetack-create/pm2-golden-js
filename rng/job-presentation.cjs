@@ -9,4 +9,26 @@ function jobOpeningVariant(job,passed,hasBurden,seed){
  if(passed)return scale(second,1,2)-1
  return hasBurden?4:2
 }
-module.exports={jobOpeningVariant,repeatRange}
+// Ordinary native dispatcher with 9AF3 at 0/1: remember animation-only
+// timers for successive attendance days of this period. All are 16-bit words.
+function jobClipStep(job,prior,passed,hasBurden,draw){
+ if(!Object.hasOwn(repeatRange,job))throw Error('unsupported animation')
+ let [repeat,success,fail,failHold]=prior
+ const wrap=x=>x&65535
+ if(!failHold){
+  draw(1,2)
+  fail=success
+  failHold=job==='farm'?2:job==='nursery'?(fail===0?1:3):(fail===0?1:2)
+ }
+ if(!repeat){
+  success=draw(1,2)-1
+  repeat=draw(1,repeatRange[job])+Number(job!=='nursery')
+ }
+ repeat=wrap(repeat-1)
+ let variant
+ if(passed){failHold=0;variant=success}
+ else if(hasBurden)variant=4
+ else {failHold=wrap(failHold-1);variant=2+fail}
+ return {variant,timers:[repeat,success,fail,failHold]}
+}
+module.exports={jobOpeningVariant,jobClipStep,repeatRange}

@@ -144,21 +144,37 @@ function stopActivityAnimation(){
  animationEpoch++
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
+ $('activitySkip').hidden=true
 }
+$('activitySkip').onclick=stopActivityAnimation
+$('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
 function takeAction(state,action){
  const scene=[]
- const result=run(()=>Journey.act(state,action,scene))
- if(result&&scene.length&&!scene[0].unverified&&outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-  void playActivity(scene[0])
+ const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(show&&$('activityDaily').checked)scene.allDays=true
+ const result=run(()=>Journey.act(state,action,show?scene:undefined))
+ if(!result||!scene.length)return
+ const plan=scene.filter(entry=>!entry.unverified)
+ if(!scene.allDays){if(plan.length)void playActivity(plan[0]);return}
+ const epoch=animationEpoch
+ $('activitySkip').hidden=!plan.length
+ function sequence(i){
+  if(epoch!==animationEpoch||document.hidden)return
+  if(i===plan.length){$('activitySkip').hidden=true;return}
+  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length])
+ }
+ sequence(0)
 }
-async function playActivity(scene){
+async function playActivity(scene,complete,index){
  const epoch=animationEpoch,disc=outfitDisc
- if(!disc||document.hidden||!Object.hasOwn(activityNames,scene.kind))return
+ if(!disc||document.hidden)return
+ if(!Object.hasOwn(activityNames,scene.kind)){complete?.();return}
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
-  if(!clip||epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
+  if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
+  if(!clip){complete?.();return}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
-  $('activityCaption').textContent=activityNames[scene.kind]+(scene.preview?'（預覽）':'')
+  $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
   frame.dataset.activity=scene.kind
   frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
   let n=0
@@ -169,9 +185,10 @@ async function playActivity(scene){
    canvas.dataset.frame=String(n)
    frame.hidden=false
    if(++n<clip.frames.length)animationTimer=setTimeout(next,clip.frameMs)
+   else if(complete)animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete()},clip.frameMs)
   }
   next()
- }catch{} // Unsupported local asset leaves the gameplay state unaffected.
+ }catch{if(epoch===animationEpoch&&!document.hidden)complete?.()} // Unsupported local asset leaves gameplay unaffected.
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
 function run(fn){

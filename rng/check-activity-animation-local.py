@@ -88,7 +88,7 @@ def inspect(segment,setup,loop,variant=0):
     if not all(re.fullmatch(r'(SCHOOL|JOB)\\[A-Z0-9]+\.DAT',s) for s in backdrop+sum(([im,mask] for _,im,mask in atlases.values()),[])):
         raise ValueError(('unexpected resource',backdrop,atlases))
     return {'src':f'{segment}:{loop:04X}','backdrop':backdrop[-1],'atlases':atlases,'frames':frames,'delays':delays}
-def job_dispatch(segment,run,renderer,passed,burden,returned):
+def job_dispatch(segment,run,renderer,passed,burden,returned,prior=None):
     # Execute the original daily presentation dispatcher, not the five-frame renderer.
     v=a.Oracle(segment)
     base,size,_=seg[segment]
@@ -110,11 +110,12 @@ def job_dispatch(segment,run,renderer,passed,burden,returned):
             called.append(arg)
             u.reg_write(UC_X86_REG_SP,sp+4);u.reg_write(UC_X86_REG_IP,ret)
     v.u.hook_add(UC_HOOK_CODE,hook)
-    for word,value in [(0x9ad9,passed),(0x7dbf,burden),(0x9be1,0),(0x9bdf,0),(0x9be3,0),(0x9be5,0),(0x9af3,0)]:
+    words=(0x9be1,0x9bdf,0x9be3,0x9be5)
+    for word,value in [(0x9ad9,passed),(0x7dbf,burden),(0x9af3,0),*zip(words,prior or [0,0,0,0])]:
         v.set(word,value)
     v.call(run)
-    assert len(called)==1 and len(used)==3,(called,used)
-    return called[0],used
+    assert len(called)==1,(called,used)
+    return called[0],used,[v.get(x) for x in words]
 
 def main():
     data={}
@@ -148,16 +149,31 @@ def main():
             extracted[id]=variants
             print(id,'verified original dispatch and distinct clips:',limit)
         starts={'nursery':(33,0xc5c,0xd32,3),'farm':(35,0xc4a,0xd19,2),'church':(36,0xd13,0xdf6,2)}
+        sequences={}
         for id,(k,run,loop,cap) in starts.items():
             for result in (0,1):
                 for burden in (0,9,10,90):
                     for first in (1,2):
                         for second in (1,2):
                             for third in range(1,cap+1):
-                                chosen,used=job_dispatch(k,run,loop,result,burden,[first,second,third])
+                                chosen,used,_=job_dispatch(k,run,loop,result,burden,[first,second,third])
                                 assert used==[2,2,cap]
                                 assert chosen==(second-1 if result else 4 if burden>=10 else 2)
             print(id,'isolated first attended day dispatch verified')
+            tape=[
+                (1,0,[1,2,cap]),(0,0,[2,1,1]),(0,0,[2,1,1]),(1,0,[2,1,cap]),
+                (0,10,[1,2,1]),(0,0,[2,1,1]),(0,0,[1,2,cap]),(0,0,[2,1,1]),
+                (1,90,[1,2,cap]),(0,0,[2,1,cap]),(1,0,[1,2,1]),(0,0,[1,1,1])
+            ]
+            prior=[0,0,0,0]
+            sequences[id]=[]
+            for passed,burden,rng in tape:
+                clip,used,prior=job_dispatch(k,run,loop,passed,burden,rng,prior)
+                sequences[id].append([passed,burden,rng,clip,used,prior])
+        sequence_out=root/'rng/job-animation-sequences.json'
+        payload=(json.dumps(sequences,separators=(',',':'))+'\n').encode('ascii')
+        if '--write' in sys.argv:sequence_out.write_bytes(payload)
+        else:assert sequence_out.read_bytes()==payload
         variant_out=root/'rng/activity-variants-oracle.json'
         if '--write' in sys.argv:
             variant_out.write_bytes((json.dumps(extracted,separators=(',',':'))+'\n').encode('ascii'))
