@@ -40,3 +40,67 @@ $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
  try{if(f.size>1500000)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
 }
+
+// Files remain in this tab and are never part of the replay.
+const music=new Audio(),voice=new Audio()
+music.loop=true
+let urls=[],wanted=false,serial=0
+function stop(){
+ wanted=false;music.pause();voice.pause()
+}
+function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
+function resume(){
+ if(wanted&&!document.hidden&&voice.paused)music.play().catch(warn)
+}
+voice.onended=resume
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){music.pause();voice.pause()}else resume()
+})
+$('files').onchange=async e=>{
+ const files=Array.from(e.target.files)
+ const ticket=++serial
+ stop()
+ for(const a of [music,voice]){a.removeAttribute('src');a.load()}
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[]
+ $('preview').hidden=true;$('preview').removeAttribute('src')
+ $('decoded').textContent=''
+ for(const id of ['tracks','voices'])$(id).replaceChildren()
+ try{
+  if(files.length>400)throw Error('請分批選取')
+  for(const f of files){
+   if(ticket!==serial)return
+   const name=f.name
+   if(/\.txt$/i.test(name)){
+    if(f.size>262144)throw Error('文字預覽上限 256 KiB')
+    const bytes=await f.arrayBuffer()
+    if(ticket!==serial)return
+    $('decoded').textContent+=name+'\n'+new TextDecoder('big5',{fatal:true}).decode(bytes)+'\n'
+   }else if(/^F001\.bmp$/i.test(name)){
+    const head=new DataView(await f.slice(0,54).arrayBuffer())
+    if(ticket!==serial)return
+    if(f.size!==11062||head.getUint16(0)!==0x424d||head.getUint32(2,true)!==f.size)throw Error('F001 格式不符')
+    const url=URL.createObjectURL(f.slice(0,f.size,'image/bmp'));urls.push(url)
+    $('preview').src=url;await $('preview').decode()
+    if(ticket!==serial)return
+    $('preview').hidden=false
+   }else if(/\.(m4a|wav)$/i.test(name)){
+    const url=URL.createObjectURL(f);urls.push(url)
+    $(/\.wav$/i.test(name)?'voices':'tracks').add(new Option(name,url))
+   }else throw Error('不支援的格式')
+  }
+  $('assetStatus').textContent='已選取 '+files.length+' 個本機檔案'
+ }catch(err){if(ticket===serial)warn(err)}
+}
+$('play').onclick=()=>{
+ if(!$('tracks').value)return
+ voice.pause();wanted=true
+ if(music.src!==$('tracks').value)music.src=$('tracks').value
+ resume()
+}
+$('tracks').onchange=()=>{if(wanted)$('play').click()}
+$('stop').onclick=()=>{stop();music.currentTime=0}
+$('say').onclick=()=>{
+ if(!$('voices').value)return
+ music.pause();voice.src=$('voices').value
+ voice.play().catch(e=>{warn(e);resume()})
+}
