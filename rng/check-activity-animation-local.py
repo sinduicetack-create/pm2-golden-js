@@ -98,6 +98,25 @@ def main():
         except Exception as exc:
             print(id,'UNVERIFIED',repr(exc))
     assert len(data)==len(rows),set(x[0] for x in rows)-data.keys()
+    if '--check-dispatch' in sys.argv:
+        dispatch={
+            'nursery':[(0xce6,0),(0xcf5,1),(0xd06,4),(0xd1d,2),(0xd2c,3)],
+            'farm':[(0xccd,0),(0xcdc,1),(0xced,4),(0xd04,2),(0xd13,3)],
+            'church':[(0xdaa,0),(0xdb9,1),(0xdca,4),(0xde1,2),(0xdf0,3)]
+        }
+        for id,k,init,loop in rows:
+            if id not in dispatch and id!='poetry':continue
+            base,size,_=seg[k]
+            for caller,v in dispatch.get(id,[]):
+                assert b[base+caller-4:base+caller+1]==bytes([0x6a,v,0x90,0x0e,0xe8])
+                assert caller+3+unpack_from('<h',b,base+caller+1)[0]==loop
+            limit=3 if id=='poetry' else 5
+            if id=='poetry':
+                assert b[base+0xee8:base+0xf0e]==bytes.fromhex('83 3e d9 9a 00 74 04 6a 00 eb 16 83 3e bd 7d 1e 7c 02 eb 0b 83 3e bf 7d 1e 7c 04 6a 02 eb 02 6a 01 90 0e e8 03 00')
+            variants=[inspect(k,init,loop,v) for v in range(limit)]
+            assert all(len(v['frames'])==5 for v in variants)
+            assert len({json.dumps(v['frames']) for v in variants})==limit
+            print(id,'verified original dispatch and distinct clips:',limit)
     out=root/'rng/activity-animation-oracle.json'
     if '--write' in sys.argv:
         out.write_bytes((json.dumps(data,separators=(',',':'))+'\n').encode('ascii'))
