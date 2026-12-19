@@ -49,6 +49,21 @@ const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).h
    assert.equal((await state()).gold,212)
    await p.close();p=await open()
   }
+  if(mode==='normal'){
+   await click('new')
+   await click('town')
+   assert.equal(await p.locator('#mystery').count(),0)
+   await click('back')
+   await p.keyboard.press('Control+z')
+   await click('town');await click('mystery')
+   await checkpoint('hidden shop')
+   await click('grant1')
+   assert.equal((await state()).gold,1500)
+   await click('town')
+   assert.equal(await p.locator('#mystery').count(),0)
+   await click('back')
+   await p.close();p=await open()
+  }
   await click(touch?'lab':'new')
   for(let i=0;i<27;i++)await click(['nursery','farm','science'][i]||'free')
   await checkpoint('September');await click('continue')

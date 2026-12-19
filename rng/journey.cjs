@@ -7,7 +7,7 @@ const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {next,scale}=require('./core.cjs')
-const {debitWalletRaw}=require('./wallet.cjs')
+const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church}=require('./activities.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
@@ -96,6 +96,9 @@ function act(old,a){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='town'||a==='town-z'){
+   s.phase='town';s.special=a==='town-z';return s
+  }
   if(!a.startsWith('month:'))return schedule(s,a)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
@@ -103,6 +106,17 @@ function act(old,a){
    try{return schedule(state,job)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
+ case 'town':
+  if(a==='back'){s.phase='plan';delete s.special;return s}
+  check(s.special&&a==='mystery')
+  delete s.special
+  s.seed=next(s.seed);s.phase='mystery'
+  return s
+ case 'mystery':
+  check(['back','grant1','grant10'].includes(a))
+  if(a!=='back')s.gold=creditWallet(s.gold,a==='grant1'?1000:10000)
+  s.phase='plan'
+  return s
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':

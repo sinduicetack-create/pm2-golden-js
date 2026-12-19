@@ -1,10 +1,15 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
-const labels={...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
-let current
+const labels={town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
+let current,shortcut=false
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&current?.phase==='plan'&&!e.target.matches('input,textarea,select,[contenteditable]')){
+  e.preventDefault();shortcut=true
+ }
+})
 function render(s){
- current=s
+ current=s;shortcut=false
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
@@ -12,7 +17,9 @@ function render(s){
  const p=s.queue[0],q=s.prompt,r=s.awards.at(-1)
  let text,options
  switch(s.phase){
- case 'plan':text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free'];break
+ case 'plan':text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town'];break
+ case 'town':text='街上 · 一般商店尚未開放';options=s.special?['mystery','back']:['back'];break
+ case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['grant1','grant10','back'];break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter','skip'];break
  case 'battle':text='第 '+q.stage+' 輪　對手 '+q.opponent+'　回合 '+(q.turn+1)+'\n我方 HP '+q.hp+'　MP '+q.mp+'　對手 HP '+q.opponentHp;options=q.mp>=10?['hit','spell']:['hit'];break
@@ -21,7 +28,7 @@ function render(s){
  $('calendar').textContent=Journey.notices(s).join('　')
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
- const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a));return b}))
+ const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a==='town'&&shortcut?'town-z':a));return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'){
