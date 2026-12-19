@@ -732,6 +732,7 @@ module.exports={initializeHarvestOpponent}
 },
 "./journey.cjs":function(module,exports,require){
 'use strict'
+const {stock,price,purchase}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -841,10 +842,19 @@ function act(old,a){
  }
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
+  if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
+  if(a==='donate'){
+   check(s.gold>=100,'持有金額不足')
+   s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
+  }
   check(s.special&&a==='mystery')
   delete s.special
   s.seed=next(s.seed);s.phase='mystery'
   return s
+ case 'arms':
+  if(a==='back'){s.phase='town';return s}
+  check(/^buy[1-9][0-9]?$/.test(a))
+  return purchase(s,Number(a.slice(3)))
  case 'mystery':
   check(['back','grant1','grant10'].includes(a))
   if(a!=='back')s.gold=creditWallet(s.gold,a==='grant1'?1000:10000)
@@ -893,7 +903,27 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course}
+module.exports={create,act,save,load,notices,courseNames,course,stock,price}
+
+},
+"./town.cjs":function(module,exports,require){
+'use strict'
+// 83:1B07 + 74*i. Only numeric shop IDs and base prices retained.
+const stock=[[1,15],[2,40],[3,130],[4,250],[5,500],[6,1200],[7,2000],[11,98],[12,498],[13,980],[14,2980],[15,4480]]
+const {debitWalletFloor}=require('./wallet.cjs')
+function price(id,word){
+ const row=stock.find(([k])=>k===id)
+ if(!row||!Number.isInteger(word))throw Error('商品或折扣欄位錯誤')
+ const percent=Math.min(50,Math.max(0,Math.trunc(word/100)*5))
+ return row[1]-Math.trunc(row[1]*percent/100)
+}
+function purchase(s,id){
+ const cost=price(id,s.discountWord??0)
+ if(s.gold<cost)throw Error('持有金額不足')
+ if((s.bag?.length??0)>=50)throw Error('行囊已滿')
+ return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
+}
+module.exports={stock,price,purchase}
 
 },
 "./activities.cjs":function(module,exports,require){
@@ -1073,7 +1103,8 @@ module.exports={scienceDay}
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
-const labels={town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
+const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'}
+const labels={arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&current?.phase==='plan'&&!e.target.matches('input,textarea,select,[contenteditable]')){
@@ -1090,7 +1121,13 @@ function render(s){
  let text,options
  switch(s.phase){
  case 'plan':text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town'];break
- case 'town':text='街上 · 一般商店尚未開放';options=s.special?['mystery','back']:['back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','donate',...(s.special?['mystery']:[]),'back'];break
+ case 'arms':
+  text='武器屋 · 點選即購買，目前僅入袋，尚未套用裝備效果'
+  options=Journey.stock.map(([id])=>{
+   labels['buy'+id]=items[id]+' '+Journey.price(id,s.discountWord??0)+'G'
+   return 'buy'+id
+  }).concat('back');break
  case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['grant1','grant10','back'];break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter','skip'];break
@@ -1130,6 +1167,7 @@ function render(s){
   submit.onclick=()=>run(()=>Journey.act(s,action()))
   panel.append(cost,submit);preview()
  }
+ if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]).join('、')
  const last=s.log.at(-1)
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
 }

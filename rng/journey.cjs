@@ -1,4 +1,5 @@
 'use strict'
+const {stock,price,purchase}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -108,10 +109,19 @@ function act(old,a){
  }
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
+  if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
+  if(a==='donate'){
+   check(s.gold>=100,'持有金額不足')
+   s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
+  }
   check(s.special&&a==='mystery')
   delete s.special
   s.seed=next(s.seed);s.phase='mystery'
   return s
+ case 'arms':
+  if(a==='back'){s.phase='town';return s}
+  check(/^buy[1-9][0-9]?$/.test(a))
+  return purchase(s,Number(a.slice(3)))
  case 'mystery':
   check(['back','grant1','grant10'].includes(a))
   if(a!=='back')s.gold=creditWallet(s.gold,a==='grant1'?1000:10000)
@@ -160,4 +170,4 @@ function notices(s){
  }
  return events
 }
-module.exports={create,act,save,load,notices,courseNames,course}
+module.exports={create,act,save,load,notices,courseNames,course,stock,price}
