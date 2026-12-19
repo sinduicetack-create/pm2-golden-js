@@ -35,11 +35,20 @@ const locations={
    for(const bad of ['RPGN4','../PM2WIN.EXE','__proto__']){
     if((await outfitDisc.adventureMap(bad))!==null)throw Error('Unexpected expedition map alias')
    }
+   const east=await outfitDisc.adventureMap('RPGE')
+   let walker=Expedition.beginExpedition('RPGE')
+   const route=['east','east','east','east','east','east','north','north','west','south']
+   for(const dir of route){
+    const result=Expedition.expeditionTerrainStep(walker,dir,east.attributes)
+    if(!result.dx&&!result.dy||result.code!==null)throw Error('Ordinary woodland path did not match')
+    walker=result.state
+   }
+   if(walker.cameraX+walker.column!==9||walker.cameraY+walker.row!==59)throw Error('Incorrect expedition route destination')
    if(before!==Journey.save(current))throw Error('Read-only map load changed gameplay')
    return data
   },locations)
   assert.deepEqual(result,Object.fromEntries(Object.entries(expected).map(([key,values])=>[key,[...values,locations[key][2]]])))
   assert.deepEqual(bad,[])
-  console.log('Six original expedition map layers and static viewports verified in offline Edge.')
+  console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

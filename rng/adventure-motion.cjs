@@ -14,8 +14,11 @@ function beginExpedition(region){
 // It does not decide collisions, resource costs, return-to-castle, or event transitions.
 function shiftExpeditionCamera(s,direction){
  if(!Object.hasOwn(directions,direction)||!Object.hasOwn(sizes,s.region))throw Error('Unknown expedition direction or map')
+ return shiftOffset(s,...directions[direction])
+}
+function shiftOffset(s,dx,dy,facing){
  let {cameraX,cameraY,column,row}=s
- const [dx,dy,facing]=directions[direction], [width,height]=sizes[s.region]
+ const [width,height]=sizes[s.region]
  const x=cameraX+column+dx,y=cameraY+row+dy
  if(x<0||x>=width||y<0||y>=height)throw Error('Expedition step leaves the map')
  column+=dx;row+=dy
@@ -25,4 +28,27 @@ function shiftExpeditionCamera(s,direction){
  if(cameraY+24<height&&row>17){cameraY++;row--}
  return {...s,cameraX,cameraY,column,row,facing}
 }
-module.exports={beginExpedition,shiftExpeditionCamera}
+function expeditionTerrainStep(s,direction,attributes){
+ if(!Object.hasOwn(directions,direction)||!Object.hasOwn(sizes,s.region))throw Error('Unknown expedition direction or map')
+ const [width,height]=sizes[s.region]
+ if(attributes?.length!==width*height)throw Error('Incorrect expedition attribute layer size')
+ const [dx,dy,heading]=directions[direction]
+ const x=s.cameraX+s.column,y=s.cameraY+s.row+2
+ const pair=(xx,yy)=>xx>=0&&xx+1<width&&yy>=0&&yy<height?[attributes[yy*width+xx],attributes[yy*width+xx+1]]:[0,0]
+ let horizontal=s.lastHorizontal===3?3:2,vertical=s.lastVertical===1?1:0
+ if(dx)horizontal=heading
+ else vertical=heading
+ const hx=horizontal===2?-1:1,vy=vertical===0?-1:1
+ // Native tries straight, then two offsets; the order differs by axis.
+ const attempts=dx?[[dx,0],[dx,vy],[dx,-vy]]:[[0,dy],[-hx,dy],[hx,dy]]
+ for(const [mx,my] of attempts){
+  const terrain=pair(x+mx,y+my)
+  if(terrain.includes(0))continue
+  const code=[7,4,5].find(k=>terrain.includes(k))??null
+  const state=shiftOffset({...s,lastHorizontal:horizontal,lastVertical:vertical},mx,my,heading)
+  return {state,dx:mx,dy:my,code,forcedDirection:code===4?horizontal:code===5?vertical:null}
+ }
+ return {state:{...s,facing:heading,lastHorizontal:horizontal,lastVertical:vertical},dx:0,dy:0,
+  code:pair(x,y).includes(7)?7:null,forcedDirection:null}
+}
+module.exports={beginExpedition,shiftExpeditionCamera,expeditionTerrainStep}

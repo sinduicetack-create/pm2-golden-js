@@ -77,3 +77,58 @@ for(const [mode,region,before,expected] of JSON.parse(fs.readFileSync(0,"utf8"))
 console.log(n+" original departures and camera moves matched.")
 '''
 subprocess.run(['node','-e',node],cwd=root,input=json.dumps(cases),text=True,check=True)
+
+
+# Stop when the untouched original dispatcher accepts a position or reaches the blocked path.
+from random import Random
+from struct import pack
+from unicorn.x86_const import UC_X86_REG_BP
+
+walker = native.Oracle(31)
+walker.set(0x4b12, 200)
+walker.set(0x4b14, 100)
+walker.set(0x4b30, 0)
+walker.set(0x4b32, 0x5000)
+picked = []
+def watch_move(vm, address, length, _):
+    ip = address - native.CODE
+    if ip == 0x1928:
+        ret,cs,dx,dy = unpack('<HHhh', vm.mem_read(native.STACK + vm.reg_read(UC_X86_REG_SP), 8))
+        code = (7 if ret in (0x10f5,0x1272,0x13e4,0x1560,0x16d7)
+                else 4 if ret == 0x178b else 5 if ret == 0x17ca else None)
+        picked.append([dx,dy,code])
+        walker.stop(vm,address,length,None)
+    elif ip == 0x1844:
+        picked.append([0,0,7 if 7 in patches[5:7] else None])
+        walker.stop(vm,address,length,None)
+walker.u.hook_add(UC_HOOK_CODE,watch_move)
+r = Random(913)
+terrain_cases = []
+for dir, name in enumerate(('north','south','west','east')):
+    for horizontal in (2,3):
+        for vertical in (0,1):
+            for _ in range(60):
+                walker.u.reg_write(UC_X86_REG_BP,0xefc0)
+                for address,value in ((0x4b16,10),(0x4b18,10),(0x4b1a,8),(0x4b1c,8),(0x4b1e,dir),(0x4b40,horizontal),(0x4b42,vertical)):
+                    walker.set(address,value)
+                patches = r.choices([0,0,0,1,2,3,4,5,6,7],k=12)
+                for y in range(3):
+                    walker.u.mem_write(0x50000+2*((19+y)*200+17),pack('<4H',*patches[y*4:y*4+4]))
+                picked.clear()
+                walker.call(0x1048)
+                assert len(picked)==1
+                terrain_cases.append([name,horizontal,vertical,patches,picked[0]])
+
+node_test = '''
+const assert=require("node:assert/strict"), fs=require("node:fs")
+const {expeditionTerrainStep:step}=require("./rng/adventure-motion.cjs")
+const attr=new Uint16Array(20000)
+const tests=JSON.parse(fs.readFileSync(0,"utf8"))
+for(const [direction,lastHorizontal,lastVertical,patch,expected] of tests){
+ for(let y=0;y<3;y++)attr.set(patch.slice(4*y,4*y+4),(19+y)*200+17)
+ const {dx,dy,code}=step({region:"RPGE",cameraX:10,cameraY:10,column:8,row:8,lastHorizontal,lastVertical},direction,attr)
+ assert.deepEqual([dx,dy,code],expected,JSON.stringify([direction,lastHorizontal,lastVertical,patch]))
+}
+console.log(tests.length+" original collision decisions matched.")
+'''
+subprocess.run(['node','-e',node_test],cwd=root,input=json.dumps(terrain_cases),text=True,check=True)

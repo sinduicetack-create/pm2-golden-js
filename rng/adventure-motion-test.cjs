@@ -1,6 +1,6 @@
 'use strict'
 const assert=require('node:assert/strict')
-const {beginExpedition,shiftExpeditionCamera:shift}=require('./adventure-motion.cjs')
+const {beginExpedition,shiftExpeditionCamera:shift,expeditionTerrainStep:step}=require('./adventure-motion.cjs')
 const east=beginExpedition('RPGE')
 assert.deepEqual(east,{region:'RPGE',area:1,cameraX:0,cameraY:50,column:4,row:10,facing:3})
 assert.deepEqual(shift(east,'east'),{...east,column:5})
@@ -11,3 +11,19 @@ assert.deepEqual(shift({...east,row:4},'north'),{...east,cameraY:49,row:4,facing
 assert.throws(()=>beginExpedition('RPGN2'))
 assert.throws(()=>shift({...east,column:0},'west'))
 assert.throws(()=>shift(east,'__proto__'))
+
+const attr=new Uint16Array(20000).fill(1)
+const cell=(x,y,value)=>attr[y*200+x]=value
+assert.deepEqual(step(east,'east',attr).dx,1)
+cell(6,62,0)
+assert.deepEqual([step(east,'east',attr).dx,step(east,'east',attr).dy],[1,-1])
+cell(6,61,0);cell(6,63,0)
+assert.deepEqual([step(east,'east',attr).dx,step(east,'east',attr).dy],[0,0])
+cell(4,62,7)
+assert.equal(step(east,'east',attr).code,7)
+cell(6,62,4)
+assert.equal(step(east,'east',attr).forcedDirection,3)
+cell(5,62,5)
+assert.equal(step(east,'east',attr).code,4)
+cell(5,62,7)
+assert.equal(step(east,'east',attr).code,7)
