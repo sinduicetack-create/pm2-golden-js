@@ -17,6 +17,7 @@ document.addEventListener('keydown',e=>{
 })
 function render(s){
  current=s;shortcut=false
+ refreshOutfitArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
@@ -261,7 +262,32 @@ $('say').onclick=()=>{
 }
 
 // The original ISO remains a user-owned File; only selected extents become local objects.
-let discLoad=0,discURLs=[]
+let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
+const wardrobePictures=new Map()
+async function refreshOutfitArt(){
+ const id=current?.outfit??43
+ const visible=outfitDisc&&['plan','wardrobe','seasonal'].includes(current?.phase)
+ if(visible&&outfitKey===id)return
+ const token=++outfitToken
+ const frame=$('wardrobeArt')
+ outfitKey=visible?id:null
+ frame.hidden=true
+ if(!visible)return
+ try{
+  if(!wardrobePictures.has(id))wardrobePictures.set(id,outfitDisc.outfitArt(id))
+  const pic=await wardrobePictures.get(id)
+  if(token!==outfitToken||!pic)return
+  const canvas=$('outfitCanvas')
+  canvas.width=pic.width;canvas.height=pic.height
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  canvas.dataset.outfit=String(id)
+  $('outfitCaption').textContent=outfits[id]+'衣片'
+  frame.hidden=false
+ }catch(e){
+  if(token===outfitToken){frame.hidden=true;wardrobePictures.delete(id);outfitKey=null}
+ }
+}
+
 $('discFile').onchange=async e=>{
  const ticket=++discLoad,file=e.target.files[0]
  e.target.value=''
@@ -270,6 +296,7 @@ $('discFile').onchange=async e=>{
  for(const id of ['tracks','voices']){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
+ outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
  scenePCM='';discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
  const status=$('discStatus')
@@ -285,6 +312,7 @@ $('discFile').onchange=async e=>{
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
+  outfitDisc=disc;refreshOutfitArt()
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url

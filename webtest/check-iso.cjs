@@ -29,6 +29,29 @@ if(!process.argv[2])throw Error('Read-only path to Golden PM1+2 ISO required')
   const reads=await p.evaluate(()=>window.readSizes)
   assert(Math.max(...reads)<=262144)
   assert(reads.reduce((a,b)=>a+b,0)<128000)
+  async function outfitPixels(id){
+   await p.locator('#wardrobeArt').waitFor()
+   await p.waitForFunction(v=>document.querySelector('#outfitCanvas').dataset.outfit===v,String(id))
+   return p.locator('#outfitCanvas').evaluate(c=>{
+    const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+    let sum=0,opaque=0
+    for(let i=0;i<rgba.length;i+=4){
+     if(rgba[i+3])opaque++
+     sum=(Math.imul(sum,31)+rgba[i]+rgba[i+1]*3+rgba[i+2]*5+rgba[i+3])|0
+    }
+    if(!opaque||opaque===c.width*c.height)throw Error('Wardrobe mask not applied')
+    return [c.width,c.height,sum]
+   })
+  }
+  const ordinary=await outfitPixels(43)
+  await p.tap('#town');await p.tap('#clothes');await p.tap('#buy44');await p.tap('#buy45')
+  await p.tap('#back');await p.tap('#back');await p.tap('#wardrobe')
+  await p.tap('#wear44');const summer=await outfitPixels(44)
+  await p.tap('#wear45');const winter=await outfitPixels(45)
+  await p.tap('#wear43');assert.deepEqual(await outfitPixels(43),ordinary)
+  assert.equal(new Set([ordinary[2],summer[2],winter[2]]).size,3)
+  await p.tap('#back')
+  console.log('Original wardrobe bitmaps and masks:',ordinary,summer,winter)
   await p.locator('#mediaTools summary').tap()
   await p.locator('#tracks').selectOption({label:'光碟 PCM · G07'})
   await p.tap('#play')

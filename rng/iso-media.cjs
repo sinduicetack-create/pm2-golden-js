@@ -62,20 +62,28 @@ async function openGoldenISO(file){
   return file.slice(r.start,r.start+r.size,mime)
  }
  // Only the whitelisted media are reachable via this API; executables are never read or loaded.
- return {portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function outfitArt(id){
+  const stem={43:'D001',44:'D012',45:'D034'}[id]
+  if(!stem)return null
+  const files=await Promise.all(['','M'].map(s=>asset('DATA/DRESS/'+stem+s+'.DAT','application/octet-stream',131072)))
+  if(files.some(f=>!f))return null
+  return Promise.all(files.map(f=>f.arrayBuffer())).then(([a,b])=>dressedArt(a,b))
+ }
+ return {outfitArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
 function indexedBMP(data){
  const d=new DataView(data)
  if(d.byteLength<54||d.getUint16(0)!==0x424d||d.getUint32(2,true)!==d.byteLength
-  ||d.getUint32(14,true)!==40||d.getUint16(26,true)!==1||d.getUint16(28,true)!==8||d.getUint32(30,true)!==0)throw Error('原版肖像格式不符')
+  ||d.getUint32(14,true)!==40||d.getUint16(26,true)!==1||![1,4,8].includes(d.getUint16(28,true))||d.getUint32(30,true)!==0)throw Error('原版肖像格式不符')
  const width=d.getInt32(18,true),rawHeight=d.getInt32(22,true),height=Math.abs(rawHeight)
- const offset=d.getUint32(10,true),palette=d.getUint32(46,true)||256,row=Math.ceil(width/4)*4
- if(width<1||width>640||height<1||height>480||palette>256||offset<54+palette*4||offset+row*height>d.byteLength)throw Error('原版肖像尺寸無效')
+ const bpp=d.getUint16(28,true),offset=d.getUint32(10,true),palette=d.getUint32(46,true)||(1<<bpp),row=Math.ceil(width*bpp/32)*4
+ if(width<1||width>640||height<1||height>480||palette>(1<<bpp)||offset<54+palette*4||offset+row*height>d.byteLength)throw Error('原版肖像尺寸無效')
  const rgba=new Uint8ClampedArray(width*height*4)
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-  const ink=d.getUint8(offset+(rawHeight<0?y:height-y-1)*row+x)
+  const bit=x*bpp
+  const ink=(d.getUint8(offset+(rawHeight<0?y:height-y-1)*row+(bit>>3))>>(8-bpp-(bit&7)))&((1<<bpp)-1)
   if(ink>=palette)throw Error('原版肖像色盤無效')
   const p=54+ink*4,n=(y*width+x)*4
   rgba[n]=d.getUint8(p+2);rgba[n+1]=d.getUint8(p+1);rgba[n+2]=d.getUint8(p);rgba[n+3]=255
@@ -87,4 +95,47 @@ async function waveOK(blob){
  const d=await read(blob,0,12)
  return ascii(d,0,4)==='RIFF'&&ascii(d,8,4)==='WAVE'&&d.getUint32(4,true)+8<=blob.size
 }
-module.exports={openGoldenISO,indexedBMP,waveOK}
+// The original DAT is a size-prefixed LZSS stream; output is bounded before decode.
+function unpackDat(data){
+ const d=new DataView(data)
+ if(d.byteLength<5)throw Error('衣片資料不完整')
+ const n=d.getUint32(0,true)
+ if(n<54||n>262144)throw Error('衣片資料尺寸無效')
+ const dst=new Uint8Array(n),ring=new Uint8Array(4096)
+ let input=4,k=0,head=0xfee
+ function get(){
+  if(input>=d.byteLength)throw Error('衣片資料不完整')
+  return d.getUint8(input++)
+ }
+ function put(byte){dst[k++]=byte;ring[head]=byte;head=(head+1)&4095}
+ while(k<n){
+  const flags=get()
+  for(let bit=1;bit<=128&&k<n;bit<<=1){
+   if(flags&bit)put(get())
+   else {
+    const lo=get(),hi=get(),offset=lo|(hi&0xf0)<<4,len=(hi&15)+3
+    if(k+len>n)throw Error('衣片資料超出邊界')
+    for(let i=0;i<len;i++)put(ring[(offset+i)&4095])
+   }
+  }
+ }
+ return dst.buffer
+}
+function dressedArt(image,mask){
+ const pic=indexedBMP(unpackDat(image)),m=indexedBMP(unpackDat(mask))
+ if(pic.width!==m.width||pic.height!==m.height)throw Error('衣片和遮罩尺寸不同')
+ let x0=pic.width,y0=pic.height,x1=0,y1=0
+ for(let y=0;y<pic.height;y++)for(let x=0;x<pic.width;x++){
+  const i=(y*pic.width+x)*4
+  if(m.rgba[i]||m.rgba[i+1]||m.rgba[i+2])pic.rgba.fill(0,i,i+4)
+  else {x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}
+ }
+ if(x0>=x1||y0>=y1)throw Error('衣片沒有可見像素')
+ const width=x1-x0,height=y1-y0,rgba=new Uint8ClampedArray(width*height*4)
+ for(let y=0;y<height;y++){
+  const i=((y+y0)*pic.width+x0)*4
+  rgba.set(pic.rgba.subarray(i,i+width*4),y*width*4)
+ }
+ return {width,height,rgba}
+}
+module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt}

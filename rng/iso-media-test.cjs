@@ -1,6 +1,6 @@
 'use strict'
 const assert=require('node:assert/strict')
-const {openGoldenISO,indexedBMP,waveOK}=require('./iso-media.cjs')
+const {openGoldenISO,indexedBMP,waveOK,unpackDat}=require('./iso-media.cjs')
 const S=2048
 const im=Buffer.alloc(S*24)
 function pair(x,p,v,n=4){x['writeUInt'+(n*8)+'LE'](v,p);x['writeUInt'+(n*8)+'BE'](v,p+n)}
@@ -30,3 +30,13 @@ bmp.writeUInt32LE(2,46);bmp[58]=12;bmp[59]=34;bmp[60]=56;bmp[62]=1
  await assert.rejects(()=>openGoldenISO(new Blob([im])),/不一致/)
  await assert.rejects(()=>openGoldenISO(new Blob([])),/ISO 9660/)
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+// Synthetic literal DAT, no original assets in the source tree.
+const literal=[...bmp]
+const stream=Buffer.concat([Buffer.from([66,0,0,0]),...Array.from({length:9},(_,i)=>
+ Buffer.from([255,...literal.slice(i*8,i*8+8)]))])
+const arrayBuffer=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)
+assert.deepEqual(Buffer.from(unpackDat(arrayBuffer(stream))),bmp)
+assert.throws(()=>unpackDat(arrayBuffer(stream.subarray(0,12))))
+const oversized=Buffer.from(stream);oversized.writeUInt32LE(262145,0)
+assert.throws(()=>unpackDat(arrayBuffer(oversized)))
