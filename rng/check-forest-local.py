@@ -184,6 +184,37 @@ for x,y in [(107,84),(121,80),(164,25),(101,56),(76,26),(54,49),(112,34),(114,13
   cases.append(['forestLanding',[x,y,facing],0,landing])
  assert dest
  cases.append(['forestPassage',[x,y],0,dest])
+# Observe actual region return and follow the main switch to the next far call.
+from unicorn.x86_const import UC_X86_REG_SI
+from rel import reloc
+from ne import b as binary,seg
+routes=n.Oracle(46)
+main=n.Oracle(5)
+targets={i-1:(m,k) for i,t,f,m,k in reloc(5) if i and binary[seg[5][0]+i-1]==0x9a}
+def capture_code(u,a,size,_):
+ global code
+ code=u.reg_read(UC_X86_REG_AX)
+ routes.stop(u,a,size,None)
+def capture_call(u,a,size,_):
+ global observed
+ ip=a-n.CODE
+ if ip not in targets:return
+ dest,offset=targets[ip]
+ arg=struct.unpack('<H',u.mem_read(n.STACK+u.reg_read(UC_X86_REG_SP),2))[0] if dest in (50,51) else None
+ observed=[code,dest,offset,arg]
+ main.stop(u,a,size,None)
+routes.u.hook_add(UC_HOOK_CODE,capture_code,begin=n.CODE+0x810,end=n.CODE+0x810)
+main.u.hook_add(UC_HOOK_CODE,capture_call)
+for kind,entry,field,ids in [('enemy',0x412,0x9f35,range(1,10)),('event',0x55f,0x9f37,range(1,26)),('story',0x6e0,0x9f39,[29,31])]:
+ for ident in ids:
+  code=observed=None
+  routes.set(field,ident)
+  routes.call(entry)
+  assert code
+  main.u.reg_write(UC_X86_REG_SI,code)
+  main.call(0x2a3)
+  assert observed
+  cases.append(['forestRoute',[kind,ident],0,observed])
 js="""const f=require('./rng/forest-events.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,r,result] of cases){

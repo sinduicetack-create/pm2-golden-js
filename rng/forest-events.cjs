@@ -122,3 +122,17 @@ function forestLanding(x,y,incoming){
  return {cameraX,cameraY,column:column+shift,row,facing}
 }
 module.exports.forestLanding=forestLanding
+
+// Only routes reachable from the East Forest branches studied here.
+function forestRoute(kind,id){
+ if(!Number.isInteger(id))throw RangeError('forest route')
+ if(kind==='enemy'&&id>=1&&id<=9)return [0x87+id,50,0x13e,id]
+ if(kind==='event'&&id>=1&&id<=25){
+  if(id===7)return [0xaa,80,0x618,null]
+  return [0x90+id,51,0x207,id]
+ }
+ if(kind==='story'&&id===29)return [0x1a,71,0xab,null]
+ if(kind==='story'&&id===31)return [0x1c,72,0xb34,null]
+ throw RangeError('forest route')
+}
+module.exports.forestRoute=forestRoute

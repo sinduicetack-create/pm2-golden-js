@@ -489,8 +489,11 @@ function observeForest(s){
  if(r.timer)s.clock.encounter=r.delay
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
   pickup:r.item?'物品 #'+r.item:'拾金 '+r.gold+'G',none:'未拾得'}
+ const [kind,id]=r.branch.split(':')
+ const route=id?Expedition.forestRoute(kind,Number(id)):null
+ const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
  $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
-  (label[r.branch]??r.branch.replace('enemy:','對手 #').replace('event:','地區事件 #'))
+  (label[r.branch]??r.branch.replace('enemy:','對手 #').replace('event:','地區事件 #'))+suffix
 }
 function runAdventureLight(session){
  if(adventureLab!==session)return

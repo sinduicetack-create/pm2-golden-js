@@ -97,6 +97,13 @@ const locations={
   await p.evaluate(()=>{adventureLab.clock.encounter=-1;adventureLab.probe.draw=()=>1})
   await p.clock.runFor(96)
   assert.match(await p.textContent('#forestSignal'),/計時回傳 1/)
+  await p.evaluate(()=>{
+   const rolls=[99,1,1]
+   adventureLab.clock.encounter=-1
+   adventureLab.probe.draw=()=>rolls.shift()
+  })
+  await p.clock.runFor(96)
+  assert.match(await p.textContent('#forestSignal'),/對手 #1 · 分派碼 0x88/)
   await p.evaluate(()=>{adventureLab.clock.encounter=500;adventureLab.probe.steps=79;adventureLab.probe.draw=n=>n})
   await p.tap('[data-walk=east]');await here('5,60')
   await p.clock.runFor(96)
