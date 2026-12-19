@@ -15,60 +15,67 @@ from rel import reloc
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_IP, UC_X86_REG_AX, UC_X86_REG_SI
 
-desert=native.Oracle(47)
-phase_trace=[]
-def trace_desert(vm,address,length,_):
-    ip=address-native.CODE
-    if ip==0x4a5:
-        desert.set(0x7863,remaining_light)
-        vm.reg_write(UC_X86_REG_IP,ip+5)
-    elif ip==0x82d:
-        desert.set(0x7cef,desert.get(0x7cef)+1)
-        phase_trace.append('advance')
-        vm.reg_write(UC_X86_REG_IP,ip+5)
-    elif ip in (0x838,0x843):
-        vm.reg_write(UC_X86_REG_IP,ip+5)
-    elif ip in (0x10c,0x528,0x78a):
-        phase_trace.append({0x10c:'hold',0x528:'switch',0x78a:'return'}[ip])
-        desert.stop(vm,address,length,None)
-desert.u.hook_add(UC_HOOK_CODE,trace_desert)
-phase_cases=[]
-for day,hi in [(3,12),(11,12),(12,12),(28,29),(29,29)]:
-    for phase in (1,2,3,4):
-        for remaining_light in (0,1,400):
-            phase_trace.clear()
-            for addr,value in [(0x7cef,day),(0x996f,hi),(0x9c1f,phase),(0x9c21,0),(0x9c1b,0)]:
-                desert.set(addr,value)
-            desert.call(0x4a5)
-            phase_cases.append([day,hi,phase,remaining_light,desert.get(0x7cef),desert.get(0x9c1f),phase_trace[:]])
-node_phases='''
-const fs=require("node:fs"),assert=require("node:assert/strict")
-const {expeditionForestPhase}=require("./rng/adventure-clock.cjs")
-const cases=JSON.parse(fs.readFileSync(0,"utf8"))
-for(const [day,hi,phase,remaining,expectedDay,expectedPhase,trace] of cases){
- const actual=expeditionForestPhase(day,hi,phase,remaining)
- assert.deepEqual([actual.day,actual.phase,actual.action],[expectedDay,expectedPhase,trace.at(-1)])
- assert.equal(actual.day!==day,trace.includes('advance'))
-}
-console.log(cases.length+" original West Desert light and calendar dispatcher cases matched.")
-'''
-subprocess.run(['node','-e',node_phases],cwd=root,input=json.dumps(phase_cases),text=True,check=True)
-# Select west and follow the main switch to the original region handler.
-departure=native.Oracle(15)
-main=native.Oracle(5)
 def stop_at(vm,address,length,oracle):
  oracle.stop(vm,address,length,None)
-departure.u.hook_add(UC_HOOK_CODE,stop_at,departure,begin=native.CODE+0x3f7,end=native.CODE+0x3f7)
-departure.set(0x996b,1)
-departure.call(0x391)
-code=departure.u.reg_read(UC_X86_REG_AX)
-assert code==0x57
-main.u.hook_add(UC_HOOK_CODE,stop_at,main,begin=native.CODE+0x616,end=native.CODE+0x616)
-main.u.reg_write(UC_X86_REG_SI,code)
-main.call(0x2a3)
-assert main.u.reg_read(UC_X86_REG_IP)==0x616
-assert any(i==0x617 and m==47 and k==0x7d for i,t,f,m,k in reloc(5))
-print('West route 0x57 -> 47:007D matched')
+# Map regional instruction offsets to equivalent west dispatcher boundaries.
+for seg,start,translate in [
+ (47,0x4a5,{}),
+ (48,0x4a3,{0x4a3:0x4a5,0x82b:0x82d,0x836:0x838,0x841:0x843,0x526:0x528,0x788:0x78a}),
+ (49,0x559,{0x559:0x4a5,0x8e9:0x82d,0x8f4:0x838,0x8ff:0x843,0x111:0x10c,0x5e4:0x528,0x846:0x78a})]:
+ desert=native.Oracle(seg)
+ phase_trace=[]
+ def trace_desert(vm,address,length,_):
+     ip=address-native.CODE
+     ip=translate.get(ip,ip)
+     if ip==0x4a5:
+         desert.set(0x7863,remaining_light)
+         vm.reg_write(UC_X86_REG_IP,address-native.CODE+5)
+     elif ip==0x82d:
+         desert.set(0x7cef,desert.get(0x7cef)+1)
+         phase_trace.append('advance')
+         vm.reg_write(UC_X86_REG_IP,address-native.CODE+5)
+     elif ip in (0x838,0x843):
+         vm.reg_write(UC_X86_REG_IP,address-native.CODE+5)
+     elif ip in (0x10c,0x528,0x78a):
+         phase_trace.append({0x10c:'hold',0x528:'switch',0x78a:'return'}[ip])
+         desert.stop(vm,address,length,None)
+ desert.u.hook_add(UC_HOOK_CODE,trace_desert)
+ phase_cases=[]
+ for day,hi in [(3,12),(11,12),(12,12),(28,29),(29,29)]:
+     for phase in (1,2,3,4):
+         for remaining_light in (0,1,400):
+             phase_trace.clear()
+             for addr,value in [(0x7cef,day),(0x996f,hi),(0x9c1f,phase),(0x9c21,0),(0x9c1b,0)]:
+                 desert.set(addr,value)
+             desert.call(start)
+             phase_cases.append([day,hi,phase,remaining_light,desert.get(0x7cef),desert.get(0x9c1f),phase_trace[:]])
+ node_phases='''
+ const fs=require("node:fs"),assert=require("node:assert/strict")
+ const {expeditionForestPhase}=require("./rng/adventure-clock.cjs")
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"))
+ for(const [day,hi,phase,remaining,expectedDay,expectedPhase,trace] of cases){
+  const actual=expeditionForestPhase(day,hi,phase,remaining)
+  assert.deepEqual([actual.day,actual.phase,actual.action],[expectedDay,expectedPhase,trace.at(-1)])
+  assert.equal(actual.day!==day,trace.includes('advance'))
+ }
+ console.log(cases.length+" original region light and calendar dispatcher cases matched.")
+ '''
+ subprocess.run(['node','-e',node_phases],cwd=root,input=json.dumps(phase_cases),text=True,check=True)
+ # Select west and follow the main switch to the original region handler.
+ departure=native.Oracle(15)
+ main=native.Oracle(5)
+ departure.u.hook_add(UC_HOOK_CODE,stop_at,departure,begin=native.CODE+0x3f7,end=native.CODE+0x3f7)
+ departure.set(0x996b,seg-46)
+ departure.call(0x391)
+ code=departure.u.reg_read(UC_X86_REG_AX)
+ assert code==0x57+seg-47
+ target=0x616+7*(seg-47)
+ main.u.hook_add(UC_HOOK_CODE,stop_at,main,begin=native.CODE+target,end=native.CODE+target)
+ main.u.reg_write(UC_X86_REG_SI,code)
+ main.call(0x2a3)
+ assert main.u.reg_read(UC_X86_REG_IP)==target
+ assert any(i==target+1 and m==seg and k==0x7d for i,t,f,m,k in reloc(5))
+ print(f'Route {code:#x} -> {seg}:007D matched')
 from struct import unpack
 from unicorn.x86_const import UC_X86_REG_SP
 move=native.Oracle(31)

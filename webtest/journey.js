@@ -460,7 +460,7 @@ let adventureLab=null
 function refreshAdventureAvailability(){
  const allowed=!!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
  $('adventureOpen').hidden=!allowed
- $('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
+ $('adventureSouth').hidden=$('adventureNorth').hidden=$('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
  if($('ruins').open)$('ruins').close()
@@ -623,7 +623,7 @@ function runAdventureLight(session){
   // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
-  if(!session.west)observeForest(session)
+  if(session.east)observeForest(session)
   if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
@@ -645,25 +645,25 @@ function runAdventureLight(session){
 document.addEventListener('visibilitychange',()=>{
  if(adventureLab)adventureLab.lastTick=Math.floor(performance.now()/16)
 })
-async function openAdventureLab(planned,west=false){
- const region=west?'RPGW':'RPGE'
- const title=west?'西部沙漠':'東部森林'
+async function openAdventureLab(planned,area='east'){
+ const [region,title]={east:['RPGE','東部森林'],west:['RPGW','西部沙漠'],south:['RPGS','南部'],north:['RPGN1','北部'] }[area]
+ const west=area==='west',east=area==='east'
  const disc=outfitDisc
  if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
  const origin=current
  let departure
  if(planned){
-  try{departure=Journey.act(current,west?'expedition-west':'expedition-east')}
+  try{departure=Journey.act(current,'expedition-'+area)}
   catch(e){$('error').textContent=e.message;return}
  }
  const budget=Expedition.expeditionLightTicks((departure??current).date.month)
- const session={west,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
+ const session={west,east,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
  $('adventureTitle').textContent=title+'・移動驗證'
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
- $('forestTalk').closest('p').hidden=west
- $('forestObserve').closest('label').hidden=west
+ $('forestTalk').closest('p').hidden=!east
+ $('forestObserve').closest('label').hidden=!east
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
@@ -679,6 +679,7 @@ async function openAdventureLab(planned,west=false){
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
+   else if(!east)warning='僅開放首張地圖探索與返家，未接區域事件。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
@@ -692,7 +693,9 @@ async function openAdventureLab(planned,west=false){
  }
 }
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
-$('adventureWest').onclick=()=>void openAdventureLab(true,true)
+$('adventureWest').onclick=()=>void openAdventureLab(true,'west')
+$('adventureSouth').onclick=()=>void openAdventureLab(true,'south')
+$('adventureNorth').onclick=()=>void openAdventureLab(true,'north')
 function finishRuins(action){
  const s=adventureLab
  if(!s?.encounter?.ruins)return
@@ -783,6 +786,7 @@ async function walkAdventure(direction){
    return
   }
   if(move.code===7){
+   if(!session.east)return paintAdventureLab(session,'此區域事件尚未開放。')
    const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){
     const handler=Expedition.forestTerrain(x,y)

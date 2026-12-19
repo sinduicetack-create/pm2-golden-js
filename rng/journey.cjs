@@ -244,7 +244,7 @@ function act(old,a,presentation){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
-  if(a==='expedition-east'||a==='expedition-west')return departExpedition(s,a.slice(11))
+  if(/^expedition-(east|west|south|north)$/.test(a))return departExpedition(s,a.slice(11))
   if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')

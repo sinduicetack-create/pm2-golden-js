@@ -17,7 +17,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・移動驗證</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
@@ -1013,7 +1013,7 @@ function act(old,a,presentation){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
-  if(a==='expedition-east'||a==='expedition-west')return departExpedition(s,a.slice(11))
+  if(/^expedition-(east|west|south|north)$/.test(a))return departExpedition(s,a.slice(11))
   if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
@@ -3275,7 +3275,7 @@ let adventureLab=null
 function refreshAdventureAvailability(){
  const allowed=!!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
  $('adventureOpen').hidden=!allowed
- $('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
+ $('adventureSouth').hidden=$('adventureNorth').hidden=$('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
  if($('ruins').open)$('ruins').close()
@@ -3438,7 +3438,7 @@ function runAdventureLight(session){
   // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
-  if(!session.west)observeForest(session)
+  if(session.east)observeForest(session)
   if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
@@ -3460,25 +3460,25 @@ function runAdventureLight(session){
 document.addEventListener('visibilitychange',()=>{
  if(adventureLab)adventureLab.lastTick=Math.floor(performance.now()/16)
 })
-async function openAdventureLab(planned,west=false){
- const region=west?'RPGW':'RPGE'
- const title=west?'西部沙漠':'東部森林'
+async function openAdventureLab(planned,area='east'){
+ const [region,title]={east:['RPGE','東部森林'],west:['RPGW','西部沙漠'],south:['RPGS','南部'],north:['RPGN1','北部'] }[area]
+ const west=area==='west',east=area==='east'
  const disc=outfitDisc
  if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
  const origin=current
  let departure
  if(planned){
-  try{departure=Journey.act(current,west?'expedition-west':'expedition-east')}
+  try{departure=Journey.act(current,'expedition-'+area)}
   catch(e){$('error').textContent=e.message;return}
  }
  const budget=Expedition.expeditionLightTicks((departure??current).date.month)
- const session={west,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
+ const session={west,east,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
  $('adventureTitle').textContent=title+'・移動驗證'
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
- $('forestTalk').closest('p').hidden=west
- $('forestObserve').closest('label').hidden=west
+ $('forestTalk').closest('p').hidden=!east
+ $('forestObserve').closest('label').hidden=!east
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
@@ -3494,6 +3494,7 @@ async function openAdventureLab(planned,west=false){
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
+   else if(!east)warning='僅開放首張地圖探索與返家，未接區域事件。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
@@ -3507,7 +3508,9 @@ async function openAdventureLab(planned,west=false){
  }
 }
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
-$('adventureWest').onclick=()=>void openAdventureLab(true,true)
+$('adventureWest').onclick=()=>void openAdventureLab(true,'west')
+$('adventureSouth').onclick=()=>void openAdventureLab(true,'south')
+$('adventureNorth').onclick=()=>void openAdventureLab(true,'north')
 function finishRuins(action){
  const s=adventureLab
  if(!s?.encounter?.ruins)return
@@ -3598,6 +3601,7 @@ async function walkAdventure(direction){
    return
   }
   if(move.code===7){
+   if(!session.east)return paintAdventureLab(session,'此區域事件尚未開放。')
    const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){
     const handler=Expedition.forestTerrain(x,y)
@@ -3686,4 +3690,3 @@ if(privateMedia){
  void loadGolden(()=>DiscMedia.openGoldenPack(JSON.parse(privateMedia.textContent)))
 }
 </script></html>
-
