@@ -13,14 +13,25 @@ cases = [
     ([20,28,41,69], 41, 0, skills, (3,38)),
     ([17,28,41,69], 329, 0, [15,2,*skills[2:]], (7,63)),
 ]
-for ratings,moral,sin,skills0,want in cases:
+def inspect(ratings, moral, sin, skills0, shop_xp=0):
     v=oracle.Oracle(86)
     for i,n in enumerate(ratings): v.set(0x7d37+2*i,n)
     for i,n in enumerate(skills0): v.set(0x7d3f+2*i,n)
     v.set(0x7d2d,moral)
     v.set(0x7d31,sin)
+    v.set(0x8951,shop_xp)
     for address in range(0x9c2f,0x9c6b,2): v.set(address,0)
     for routine in (0x135,0x113f,0x174,0x223): v.call(routine)
-    got=tuple(v.get(address) for address in (0x9c33,0x9c35))
-    print(ratings,got,flush=True)
-    assert got == want
+    return tuple(v.get(a) for a in (0x9c33,0x9c35,0x9c47,0x9c49))
+
+if __name__=='__main__':
+    import json
+    for ratings,moral,sin,skills0,want in cases:
+        got=inspect(ratings,moral,sin,skills0)[:2]
+        assert got == want, (ratings, got, want)
+    matrix=json.loads(Path(__file__).with_name('career-boundaries-oracle.json').read_text(encoding='utf-8'))
+    for rating, xp, group, code in matrix['rows']:
+        got=inspect([rating,28,41,69],41,0,skills,xp)
+        want=(group,code,2,xp)
+        assert got == want, (rating,xp,got,want)
+    print(f"{len(cases)} existing + {len(matrix['rows'])} matrix cases matched original isolated instructions")

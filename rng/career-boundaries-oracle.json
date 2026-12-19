@@ -1,0 +1,11 @@
+{
+  "evidence": "Original Golden PM2, isolated NE instructions only. No ending screen tested in these cases.",
+  "rowFormat": ["first rating", "raw experience 8951", "career group (9c33)", "occupation code (9c35)"],
+  "fixedRatingsAfterFirst": [28, 41, 69],
+  "rows": [
+    [18,0,7,63], [18,9,7,63], [18,10,7,63], [18,11,7,63],
+    [19,0,7,63], [19,9,7,63], [19,10,7,63], [19,11,7,63],
+    [20,0,3,38], [20,9,3,38], [20,10,3,24], [20,11,3,24],
+    [21,0,3,38], [21,9,3,38], [21,10,3,24], [21,11,3,24]
+  ]
+}
