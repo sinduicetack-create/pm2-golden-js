@@ -480,7 +480,12 @@ function showForestEncounter(s,id){
  for(const [i,key] of ['forestGreet','forestIgnore','forestAttack'].entries())$(key).textContent=talk.buttons[i]
  $('forestActions').hidden=false
  $('forestAnswer').hidden=true
- s.encounter={talk,pass}
+ s.encounter={talk,pass,id}
+ $('forestCombat').hidden=true
+ const trip=s.departure
+ const available=!!trip&&!trip.weapon&&!trip.armor
+ $('forestAttack').disabled=!available
+ $('forestAttackHint').textContent=available?'戰鬥試作：目前只支援未裝備武器、防具的一般遭遇。':'只有排定出發且未裝備武器、防具時可試作戰鬥。'
  $('forestDialog').showModal()
 }
 function answerForest(key){
@@ -493,7 +498,55 @@ function answerForest(key){
 }
 $('forestGreet').onclick=()=>answerForest('talk')
 $('forestIgnore').onclick=()=>answerForest('pass')
-$('forestBack').onclick=()=>$('forestDialog').close()
+function paintForestCombat(s){
+ const {battle,lastBattle,vitals}=s.departure.expedition
+ const hero=battle?.hero??vitals
+ $('forestActions').hidden=true
+ $('forestAnswer').hidden=true
+ $('forestCombat').hidden=false
+ $('forestMeters').textContent='生命 '+hero.hp+'・魔力 '+hero.mp+'・意志 '+hero.resolve+
+  (battle?'｜對手生命 '+battle.foe.hp+'・意志 '+battle.foe.resolve:'')
+ $('forestHit').hidden=$('forestSpell').hidden=!battle
+ $('forestSpell').disabled=hero.mp<10
+ $('forestContinue').hidden=!lastBattle
+ if(lastBattle){
+  const description={1:'獲勝',2:'戰倒，必須返家',3:'失去鬥志，退出戰鬥',4:'對方撤退或戰鬥時間結束'}[lastBattle.status]
+  $('forestCombatLog').textContent=description+(lastBattle.delta?'・獲得 '+lastBattle.delta+'G':'')+
+   (lastBattle.item?'・取得道具 #'+lastBattle.item:'')
+  $('forestContinue').textContent=lastBattle.status===2?'返家並結束本期':'繼續探索'
+  $('forestContinue').focus()
+ }else{
+  $('forestCombatLog').textContent=battle.log.length?battle.log.map(r=>
+   (r.side==='opponent'?'我方':'對手')+'：'+(r.hit?'傷害 '+r.damage+(r.critical?'（會心）':''):'未命中')).join('；'):'選擇行動。'
+  if(document.activeElement===$('forestAttack')||document.activeElement===$('forestSpell')&&$('forestSpell').disabled)$('forestHit').focus()
+ }
+}
+function forestCombatAction(action){
+ const s=adventureLab
+ if(!s?.encounter||!s.departure)return
+ try{
+  const next=Journey.act(s.departure,action)
+  s.departure=next
+  if(action==='forest-battle-continue'){
+   if(next.phase==='expedition')$('forestDialog').close()
+   else run(()=>next)
+  }else paintForestCombat(s)
+ }catch(e){
+  $(s.departure.expedition?.battle||s.departure.expedition?.lastBattle?'forestCombatLog':'forestAttackHint').textContent=e.message
+ }
+}
+ $('forestAttack').onclick=()=>{
+  const s=adventureLab
+  if(s?.encounter&&!$('forestAttack').disabled)forestCombatAction('east-attack:'+s.day+':'+s.encounter.id)
+ }
+ $('forestHit').onclick=()=>forestCombatAction('forest-hit')
+ $('forestSpell').onclick=()=>forestCombatAction('forest-spell')
+ $('forestContinue').onclick=()=>forestCombatAction('forest-battle-continue')
+ $('forestDialog').oncancel=e=>{
+  const trip=adventureLab?.departure?.expedition
+  if(trip?.battle||trip?.lastBattle)e.preventDefault()
+ }
+ $('forestBack').onclick=()=>$('forestDialog').close()
 $('forestDialog').onclose=()=>{
  const s=adventureLab
  if(!s?.encounter)return
@@ -601,6 +654,7 @@ $('adventureOpen').onclick=()=>void openAdventureLab(false)
 $('adventurePlan').onclick=()=>void openAdventureLab(true)
 $('adventureClose').onclick=()=>{
  const s=adventureLab
+ if(s?.encounter)return
  if(s?.departure&&s.map&&current===s.origin){
   run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
  }else endAdventureLab()

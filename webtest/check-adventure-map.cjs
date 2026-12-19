@@ -210,6 +210,67 @@ const locations={
    const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
    return [s.gold,s.eastChests,s.log.at(-1).delta,s.bag.filter(id=>id===104).length]
   }),[initialGold+470,[1,3,2],250,1])
+  // Trigger one ordinary encounter without altering the daughter's attributes.
+  const preFight=await p.evaluate(()=>Journey.save(current))
+  await p.tap('#adventurePlan');await here('4,60')
+  await p.tap('#forestTalk')
+  await p.evaluate(()=>{
+   const rolls=[99,1,1,2,3]
+   adventureLab.clock.encounter=-1
+   adventureLab.probe.draw=()=>rolls.shift()
+  })
+  await p.clock.runFor(96)
+  assert(await p.isEnabled('#forestAttack'))
+  await p.tap('#forestAttack')
+  assert(await p.isVisible('#forestCombat'))
+  const fightLight=await p.evaluate(()=>adventureLab.clock.light)
+  await p.keyboard.press('Escape');await p.keyboard.press('ArrowRight')
+  await p.clock.runFor(1024)
+  assert(await p.isVisible('#forestDialog'));await here('4,60')
+  assert.equal(await p.evaluate(()=>adventureLab.clock.light),fightLight)
+  assert.equal(await p.evaluate(()=>Journey.save(current)),preFight)
+  let moves=0
+  while(await p.isVisible('#forestHit')&&moves<20){
+   const spell=await p.isEnabled('#forestSpell')
+   await p.tap(spell?'#forestSpell':'#forestHit')
+   moves++
+  }
+  assert(moves>0)
+  assert(await p.isVisible('#forestContinue'))
+  const terminal=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle.status)
+  await p.tap('#forestContinue')
+  if(terminal===2)assert(await p.locator('#adventureLab').isHidden())
+  else{
+   await p.clock.runFor(96)
+   assert(await p.locator('#forestDialog').isHidden())
+   await p.tap('#adventureClose')
+  }
+  assert.equal(await p.evaluate(()=>current.attackCount),1)
+  assert(await p.evaluate(()=>Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))===Journey.save(current)))
+  console.log('Forest combat: '+moves+' turns, terminal '+terminal+', modal and persisted return verified.')
+  // A separate synthetic fixture tests physical victory, loot and resuming the map.
+  await p.evaluate(()=>run(()=>Journey.create('QA',true)))
+  const preWin=await p.evaluate(()=>Journey.save(current))
+  await p.tap('#adventurePlan');await here('4,60')
+  await p.tap('#forestTalk')
+  await p.evaluate(()=>{
+   Object.assign(adventureLab.departure,{fightHidden:200,swordHidden:250,defenseHidden:80})
+   const rolls=[99,1,5,2,3]
+   adventureLab.clock.encounter=-1
+   adventureLab.probe.draw=()=>rolls.shift()
+  })
+  await p.clock.runFor(96)
+  await p.tap('#forestAttack')
+  await p.tap('#forestHit')
+  assert.deepEqual(await p.evaluate(()=>adventureLab.departure.expedition.lastBattle),{status:1,delta:502,item:19,turn:0})
+  assert.match(await p.textContent('#forestCombatLog'),/502G/)
+  await p.tap('#forestContinue')
+  await p.clock.runFor(96)
+  assert(await p.locator('#forestDialog').isHidden())
+  await p.tap('[data-walk=east]');await here('5,60')
+  assert.equal(await p.evaluate(()=>Journey.save(current)),preWin)
+  assert.equal(await p.evaluate(()=>adventureLab.departure.bag.filter(id=>id===19).length),1)
+  console.log('Synthetic QA: physical victory, 502G/item 19 awarded once, and map input resumed.')
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}

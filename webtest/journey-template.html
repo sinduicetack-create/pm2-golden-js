@@ -27,10 +27,15 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p><label><input type="checkbox" id="forestTalk" disabled>途中遇人可對話（模擬遭遇）</label></p>
 <dialog id="forestDialog" aria-labelledby="forestPerson">
 <h2 id="forestPerson"></h2><p id="forestIntro"></p>
-<div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button><p><small>攻擊與戰鬥尚未開放</small></p></div>
+<div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button><p><small id="forestAttackHint"></small></p></div>
+<div id="forestCombat" hidden>
+<p id="forestMeters"></p><p id="forestCombatLog" role="status"></p>
+<button id="forestHit">普通攻擊</button> <button id="forestSpell">魔法（10 MP）</button>
+<button id="forestContinue" hidden>繼續</button>
+</div>
 <div id="forestAnswer" hidden><p id="forestReply"></p><button id="forestBack">繼續探索</button></div>
 </dialog>
-<label><input type="checkbox" id="forestObserve">觀察事件候選（模擬抽樣，不開戰、不入帳）</label>
+<label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
 <button id="adventureClose">回到驗證前的行程</button>
 </section>
