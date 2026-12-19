@@ -170,3 +170,62 @@ for status in (1,2,3,4):
  post.call(0xdbd)
  assert post.get(0x8aa7)==int(status in (1,4))
 print('Event 34: eight approach checks and four controlled post-combat checks passed')
+# 75:0778 through the original menu, payment and map-return dispatch.
+story=native.Oracle(75)
+wallet=native.Oracle(119)
+def control(vm,a,size,_):
+ global offered,combat
+ ip=a-native.CODE
+ if ip==0x113b:return story.stop(vm,a,size,None)
+ if ip in (0x7e0,0x7e5,0xdad,0x103b):
+  if ip==0xdad:
+   combat=True
+   story.set(0x9c93,status)
+  vm.reg_write(UC_X86_REG_SP,vm.reg_read(UC_X86_REG_SP)+2)
+  vm.reg_write(UC_X86_REG_IP,ip+3)
+ if size==5 and vm.mem_read(a,1)[0]==0x9a:
+  args=unpack('<5H',vm.mem_read(native.STACK+vm.reg_read(UC_X86_REG_SP),10))
+  if ip in (0x79a,0x10c0):move.call(0x2a26,*args)
+  if ip in (0x9f1,0xad6,0xbd0):
+   wallet.call(0xff0 if ip==0xbd0 else 0x1040,args[0])
+   story.set(0x7861,wallet.get(0x7861))
+  if ip==0xb73:
+   offered=True
+   story.set(0x789d,choice)
+  vm.reg_write(UC_X86_REG_IP,ip+5)
+story.u.hook_add(UC_HOOK_CODE,control)
+cases=[]
+for visit in (1,2,3):
+ for gold in (199,200,201):
+  for choice,status in [(0,0),(1,0),(2,1),(2,2),(2,3),(2,4)]:
+   offered=combat=False
+   for off,v in [(0x8a2b,visit-1),(0x8acd,0),(0x8aa7,0),(0x996b,1),(0x9c93,0)]:story.set(off,v)
+   move.set(0x4b1a,96)
+   wallet.set(0x7d59,gold);wallet.set(0x7d5b,0)
+   story.call(0x778)
+   cases.append([[gold,choice,status],{'offered':offered,'combat':combat,'gold':wallet.get(0x7d59)+65536*wallet.get(0x7d5b),'column':move.get(0x4b1a),'cleared':bool(story.get(0x8aa7)),'pass':bool(story.get(0x8acd)),'route':story.u.reg_read(UC_X86_REG_AX)}])
+script="""
+const rows=JSON.parse(require('fs').readFileSync(0,'utf8'))
+for(const [args,expected] of rows)require('node:assert/strict').deepEqual(require('./rng/adventure-motion.cjs').ruinsResult(...args),expected)
+console.log(rows.length+' event 34 dispatch cases matched')
+"""
+subprocess.run(['node','-e',script],cwd=root,input=json.dumps(cases),text=True,check=True)
+rounds=native.Oracle(75)
+def duel(vm,a,size,_):
+ ip=a-native.CODE
+ if ip in (0x19e6,0x19ea,0x1a0c,0x1a10):
+  if ip in (0x19e6,0x1a0c):actions.append(ip)
+  vm.reg_write(UC_X86_REG_SP,vm.reg_read(UC_X86_REG_SP)+2)
+  vm.reg_write(UC_X86_REG_IP,ip+3)
+ elif size==5 and vm.mem_read(a,1)[0]==0x9a:vm.reg_write(UC_X86_REG_IP,ip+5)
+rounds.u.hook_add(UC_HOOK_CODE,duel)
+for kind,count,result in [(20,20,4),(7,60,3)]:
+ actions=[]
+ rounds.set(0x9cb3,kind);rounds.set(0x9ca7,0);rounds.set(0x9c93,0)
+ try:rounds.call(0x19de)
+ except AssertionError:
+  assert kind==7 and len(actions)>60 and not rounds.stopped
+  rounds.u.emu_start(native.CODE+rounds.u.reg_read(UC_X86_REG_IP),native.CODE+native.RET+1,count=3000)
+  assert rounds.stopped
+ assert rounds.get(0x9c93)==result and rounds.get(0x9ca7)==count and actions==[0x19e6,0x1a0c]*count
+print('75:19DE round limits passed (actions stubbed)')

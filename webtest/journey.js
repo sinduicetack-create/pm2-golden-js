@@ -463,6 +463,7 @@ function refreshAdventureAvailability(){
  $('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
@@ -677,7 +678,7 @@ async function openAdventureLab(planned,west=false){
   session.map=await disc.adventureMap(region)
   if(adventureLab===session){
    let warning=''
-   if(west)warning='沙漠可探索及返家，尚未開放遭遇與拾物。'
+   if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
@@ -692,6 +693,22 @@ async function openAdventureLab(planned,west=false){
 }
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
 $('adventureWest').onclick=()=>void openAdventureLab(true,true)
+function finishRuins(action){
+ const s=adventureLab
+ if(!s?.encounter?.ruins)return
+ const at=s.encounter.at
+ const passed=action==='west-pay'
+ const result=Expedition.ruinsResult(s.departure.gold,passed?0:1)
+ s.departure=Journey.act(s.departure,action)
+ s.walker={...at,column:(action==='west-out'?98:result.column)-at.cameraX,facing:passed?2:3}
+ s.encounter=null
+ if($('ruins').open)$('ruins').close()
+ s.lastTick=Math.floor(performance.now()/16)
+ void paintAdventureLab(s,(passed?'已付 200G，進入遺跡。':'已離開遺跡。')+'持有 '+s.departure.gold+'G')
+}
+$('ruinsPay').onclick=()=>finishRuins('west-pay')
+$('ruinsLeave').onclick=()=>finishRuins('west-leave')
+$('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
@@ -730,6 +747,19 @@ async function walkAdventure(direction){
   }
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7&&session.west){
+   if(Expedition.ruinsGate(x,y)){
+     session.encounter={ruins:true,at:w}
+     if(session.departure.expedition.insideRuins)return finishRuins('west-out')
+     const gold=session.departure.gold
+     $('ruinsPrompt').textContent='持有 '+gold+'G。'+(gold<200?'不足 200G，必須離開。':'付 200G 可通過這次入口。')
+     $('ruinsPay').hidden=$('ruinsFight').hidden=gold<200
+     $('ruins').showModal()
+     return
+   }
+   if(x===95&&y>=35&&y<=38&&session.departure.expedition.insideRuins){
+    session.walker=w
+    return paintAdventureLab(session,'前方是遺跡出口。')
+   }
    const id=Expedition.westChest(x,y,w.facing,move.dx,move.dy,[])
    if(id){
     if(session.departure.westChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')

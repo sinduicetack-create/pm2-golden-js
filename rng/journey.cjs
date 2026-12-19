@@ -9,7 +9,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
-const {westGold}=require('./adventure-motion.cjs')
+const {westGold,ruinsResult}=require('./adventure-motion.cjs')
 const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
@@ -290,7 +290,25 @@ function act(old,a,presentation){
    }
    return s
   }
+  if(a==='west-pay'||a==='west-leave'||a==='west-out'){
+   check(s.lab&&s.expedition.region==='west')
+   const inside=!!s.expedition.insideRuins
+   check(inside===(a==='west-out'))
+   if(inside)delete s.expedition.insideRuins
+   else{
+    const gate=ruinsResult(s.gold,a==='west-pay'?0:1)
+    check(a!=='west-pay'||gate.offered)
+    if(gate.pass){
+     s.expedition.insideRuins=true
+     s.expedition.loot=(s.expedition.loot??0)-200
+     s.gold=gate.gold
+    }
+    s.ruinsVisits=(s.ruinsVisits??0)+1
+   }
+   return s
+  }
   if(a==='west-item:1'){
+   check(s.expedition.insideRuins)
    check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(1))
    check((s.bag?.length??0)<50,'行囊已滿')
    s.westChests=[...(s.westChests??[]),1]

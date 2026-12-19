@@ -68,3 +68,15 @@ function westGold(id){
  return [800,600,350][id-2]
 }
 Object.assign(module.exports,{westChest,westGold})
+
+function ruinsGate(x,y){return x===96&&y>=35&&y<=38}
+// 75:0778. Status is supplied only by the isolated post-battle verifier.
+function ruinsResult(gold,choice,status=0){
+ if(!Number.isInteger(gold)||![0,1,2].includes(choice))throw RangeError('ruins choice')
+ const offered=gold>=200,combat=offered&&choice===2
+ if(combat&&![1,2,3,4].includes(status))throw RangeError('missing dragon result')
+ const paid=offered&&choice===0,cleared=combat&&(status===1||status===4)
+ const pass=paid||cleared,home=combat&&status===2
+ return {offered,combat,gold:gold-(paid?200:0),column:home?95:pass?93:97,cleared,pass,route:home?173:87}
+}
+Object.assign(module.exports,{ruinsGate,ruinsResult})

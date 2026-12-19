@@ -38,6 +38,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 </dialog>
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
+<dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight" disabled>向龍挑戰（尚未開放）</button></dialog>
 <dialog id="westExit"><p>已抵達沙漠出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
 </section>
@@ -777,7 +778,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
-const {westGold}=require('./adventure-motion.cjs')
+const {westGold,ruinsResult}=require('./adventure-motion.cjs')
 const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
@@ -1058,7 +1059,25 @@ function act(old,a,presentation){
    }
    return s
   }
+  if(a==='west-pay'||a==='west-leave'||a==='west-out'){
+   check(s.lab&&s.expedition.region==='west')
+   const inside=!!s.expedition.insideRuins
+   check(inside===(a==='west-out'))
+   if(inside)delete s.expedition.insideRuins
+   else{
+    const gate=ruinsResult(s.gold,a==='west-pay'?0:1)
+    check(a!=='west-pay'||gate.offered)
+    if(gate.pass){
+     s.expedition.insideRuins=true
+     s.expedition.loot=(s.expedition.loot??0)-200
+     s.gold=gate.gold
+    }
+    s.ruinsVisits=(s.ruinsVisits??0)+1
+   }
+   return s
+  }
   if(a==='west-item:1'){
+   check(s.expedition.insideRuins)
    check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(1))
    check((s.bag?.length??0)<50,'行囊已滿')
    s.westChests=[...(s.westChests??[]),1]
@@ -2394,6 +2413,18 @@ function westGold(id){
 }
 Object.assign(module.exports,{westChest,westGold})
 
+function ruinsGate(x,y){return x===96&&y>=35&&y<=38}
+// 75:0778. Status is supplied only by the isolated post-battle verifier.
+function ruinsResult(gold,choice,status=0){
+ if(!Number.isInteger(gold)||![0,1,2].includes(choice))throw RangeError('ruins choice')
+ const offered=gold>=200,combat=offered&&choice===2
+ if(combat&&![1,2,3,4].includes(status))throw RangeError('missing dragon result')
+ const paid=offered&&choice===0,cleared=combat&&(status===1||status===4)
+ const pass=paid||cleared,home=combat&&status===2
+ return {offered,combat,gold:gold-(paid?200:0),column:home?95:pass?93:97,cleared,pass,route:home?173:87}
+}
+Object.assign(module.exports,{ruinsGate,ruinsResult})
+
 },
 "./adventure-clock.cjs":function(module,exports,require){
 'use strict'
@@ -3247,6 +3278,7 @@ function refreshAdventureAvailability(){
  $('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
@@ -3461,7 +3493,7 @@ async function openAdventureLab(planned,west=false){
   session.map=await disc.adventureMap(region)
   if(adventureLab===session){
    let warning=''
-   if(west)warning='沙漠可探索及返家，尚未開放遭遇與拾物。'
+   if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
@@ -3476,6 +3508,22 @@ async function openAdventureLab(planned,west=false){
 }
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
 $('adventureWest').onclick=()=>void openAdventureLab(true,true)
+function finishRuins(action){
+ const s=adventureLab
+ if(!s?.encounter?.ruins)return
+ const at=s.encounter.at
+ const passed=action==='west-pay'
+ const result=Expedition.ruinsResult(s.departure.gold,passed?0:1)
+ s.departure=Journey.act(s.departure,action)
+ s.walker={...at,column:(action==='west-out'?98:result.column)-at.cameraX,facing:passed?2:3}
+ s.encounter=null
+ if($('ruins').open)$('ruins').close()
+ s.lastTick=Math.floor(performance.now()/16)
+ void paintAdventureLab(s,(passed?'已付 200G，進入遺跡。':'已離開遺跡。')+'持有 '+s.departure.gold+'G')
+}
+$('ruinsPay').onclick=()=>finishRuins('west-pay')
+$('ruinsLeave').onclick=()=>finishRuins('west-leave')
+$('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
@@ -3514,6 +3562,19 @@ async function walkAdventure(direction){
   }
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7&&session.west){
+   if(Expedition.ruinsGate(x,y)){
+     session.encounter={ruins:true,at:w}
+     if(session.departure.expedition.insideRuins)return finishRuins('west-out')
+     const gold=session.departure.gold
+     $('ruinsPrompt').textContent='持有 '+gold+'G。'+(gold<200?'不足 200G，必須離開。':'付 200G 可通過這次入口。')
+     $('ruinsPay').hidden=$('ruinsFight').hidden=gold<200
+     $('ruins').showModal()
+     return
+   }
+   if(x===95&&y>=35&&y<=38&&session.departure.expedition.insideRuins){
+    session.walker=w
+    return paintAdventureLab(session,'前方是遺跡出口。')
+   }
    const id=Expedition.westChest(x,y,w.facing,move.dx,move.dy,[])
    if(id){
     if(session.departure.westChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')
