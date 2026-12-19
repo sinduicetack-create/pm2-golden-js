@@ -13,7 +13,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><nav id="actions"></nav><button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><figure id="activityAnimation" hidden><figcaption>科學課</figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><article id="notes"></article></section>
 <div id="error" role="alert"></div></main>
 <footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
 <p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
@@ -798,7 +798,7 @@ function clock(seed){
  draw.seed=()=>seed
  return draw
 }
-function schedule(s,job){
+function schedule(s,job,presentation){
  const tier=course(job,s.log)
  check(tier||['farm','church','free','nursery'].includes(job))
  const draw=clock(s.seed),[p,...queue]=s.queue
@@ -823,6 +823,7 @@ function schedule(s,job){
    const rolls=[a,b,...Array.from({length:5},()=>draw(1,3))]
    if(half+b>=a)for(const x of tier.statChangeInputs)rolls.push(draw(1,x.max-x.min+1))
    const r=scienceDay(s,rolls,tier,s.week)
+   if(Array.isArray(presentation)&&!presentation.length)presentation.push({kind:'science',variant:r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }
@@ -854,7 +855,7 @@ function battle(s){
  }catch(e){if(!(e instanceof Pause))throw e;s.prompt=e.ctx}
  return s
 }
-function act(old,a){
+function act(old,a,presentation){
  check(typeof a==='string'&&old.history.length<512)
  let s=structuredClone(old)
  s.history.push(a)
@@ -870,11 +871,11 @@ function act(old,a){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
-  if(!a.startsWith('month:'))return schedule(s,a)
+  if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
   return jobs.reduce((state,job,i)=>{
-   try{return schedule(state,job)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
+   try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
  case 'town':
@@ -955,7 +956,7 @@ function load(raw){
  check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
  const {daughter,lab,history}=doc.state
  check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
- const s=history.reduce(act,create(daughter,lab,doc.state.blood))
+ const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood))
  check(save(s)===JSON.stringify(doc),'重演結果不同，未讀入')
  return s
 }
@@ -1341,7 +1342,14 @@ async function openGoldenISO(file){
   if(layers.some(p=>p.some(x=>!x)))return null
   return composeStanding(layers)
  }
- return {outfitArt,portraitArt,specialPortrait,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function scienceAnimation(variant,rolls){
+  if(![0,1,2].includes(variant))return null
+  const blobs=await Promise.all(['T001','T001M','T001BG'].map(stem=>asset('DATA/SCHOOL/'+stem+'.DAT','application/octet-stream',131072)))
+  if(blobs.some(x=>!x))return null
+  const [atlas,mask,bg]=await Promise.all(blobs.map(f=>f.arrayBuffer()))
+  return scienceFrames(atlas,mask,bg,variant,rolls)
+ }
+ return {outfitArt,portraitArt,specialPortrait,scienceAnimation,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -1434,7 +1442,27 @@ function cropLayer(pic){
  }
  return {width,height,rgba}
 }
-module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding}
+// 52:0EF4,1058,1150 and 30:14D4. The source cells are 40x80.
+function scienceFrames(atlas,mask,bg,variant,rolls=[1,1,1,1,1]){
+ if(!Array.isArray(rolls)||rolls.length!==5||rolls.some(v=>![1,2,3].includes(v)))throw Error("Invalid presentation rolls")
+ const src=maskedLayer(atlas,mask),base=indexedBMP(unpackDat(bg))
+ if(src.width!==520||src.height!==80||base.width!==320||base.height!==128)throw Error('科學課動畫尺寸不符')
+ const active=[[0,1,0,1,0],[3,3,4,4,3],[5,6,5,6,5]][variant]
+ let third=0
+ const frames=active.map((student,k)=>{
+  const rgba=base.rgba.slice()
+  const positions=[[7+k%2,112],[9+k%2,176],[11+third,8],[student,240]]
+  for(const [tile,x0] of positions)for(let y=0;y<80;y++)for(let x=0;x<40;x++){
+   const s=(y*520+tile*40+x)*4,d=((y+34)*320+x+x0)*4
+   if(src.rgba[s+3])rgba.set(src.rgba.subarray(s,s+4),d)
+  }
+  if(rolls[k]!==1)third^=1
+  return {width:320,height:128,rgba}
+ })
+ // 12 original countdown units; default speed 2 and a 16 ms timer unit.
+ return {frames,frameMs:192}
+}
+module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames}
 
 },
 "./physique.cjs":function(module,exports,require){
@@ -1571,7 +1599,7 @@ function render(s){
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
- const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a==='town'&&shortcut?'town-z':a));return b}))
+ const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>takeAction(s,a==='town'&&shortcut?'town-z':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -1598,7 +1626,7 @@ function render(s){
     return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':'')
    }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
   }
-  submit.onclick=()=>run(()=>Journey.act(s,action()))
+  submit.onclick=()=>takeAction(s,action())
   panel.append(cost,submit);preview()
  }
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -1631,11 +1659,45 @@ function render(s){
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
 }
+let animationEpoch=0,animationTimer=0
+function stopActivityAnimation(){
+ animationEpoch++
+ clearTimeout(animationTimer)
+ $('activityAnimation').hidden=true
+}
+function takeAction(state,action){
+ const scene=[]
+ const result=run(()=>Journey.act(state,action,scene))
+ if(result&&scene.length&&outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  void playActivity(scene[0])
+}
+async function playActivity(scene){
+ const epoch=animationEpoch,disc=outfitDisc
+ if(!disc||document.hidden||scene.kind!=='science')return
+ try{
+  const clip=await disc.scienceAnimation(scene.variant,scene.rolls)
+  if(!clip||epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
+  const canvas=$('activityCanvas'),frame=$('activityAnimation')
+  let n=0
+  function next(){
+   if(epoch!==animationEpoch||document.hidden)return
+   const pic=clip.frames[n]
+   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+   canvas.dataset.frame=String(n)
+   frame.hidden=false
+   if(++n<clip.frames.length)animationTimer=setTimeout(next,clip.frameMs)
+  }
+  next()
+ }catch{} // Unsupported local asset leaves the gameplay state unaffected.
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
 function run(fn){
+ stopActivityAnimation()
  $('error').textContent=''
  try{const s=fn();render(s)
  try{localStorage.setItem(key,Journey.save(s));$('notice').textContent='已存入此瀏覽器'}catch{$('notice').textContent='本機儲存失敗，請匯出 JSON'}}
- catch(e){$('error').textContent=e.message}
+ catch(e){$('error').textContent=e.message;return null}
+ return current
 }
 for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
@@ -1808,6 +1870,7 @@ $('discFile').onchange=async e=>{
  for(const id of ['tracks','voices']){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
+ stopActivityAnimation()
  outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
  scenePCM='';discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true

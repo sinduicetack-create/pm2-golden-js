@@ -88,7 +88,14 @@ async function openGoldenISO(file){
   if(layers.some(p=>p.some(x=>!x)))return null
   return composeStanding(layers)
  }
- return {outfitArt,portraitArt,specialPortrait,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function scienceAnimation(variant,rolls){
+  if(![0,1,2].includes(variant))return null
+  const blobs=await Promise.all(['T001','T001M','T001BG'].map(stem=>asset('DATA/SCHOOL/'+stem+'.DAT','application/octet-stream',131072)))
+  if(blobs.some(x=>!x))return null
+  const [atlas,mask,bg]=await Promise.all(blobs.map(f=>f.arrayBuffer()))
+  return scienceFrames(atlas,mask,bg,variant,rolls)
+ }
+ return {outfitArt,portraitArt,specialPortrait,scienceAnimation,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -181,4 +188,24 @@ function cropLayer(pic){
  }
  return {width,height,rgba}
 }
-module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding}
+// 52:0EF4,1058,1150 and 30:14D4. The source cells are 40x80.
+function scienceFrames(atlas,mask,bg,variant,rolls=[1,1,1,1,1]){
+ if(!Array.isArray(rolls)||rolls.length!==5||rolls.some(v=>![1,2,3].includes(v)))throw Error("Invalid presentation rolls")
+ const src=maskedLayer(atlas,mask),base=indexedBMP(unpackDat(bg))
+ if(src.width!==520||src.height!==80||base.width!==320||base.height!==128)throw Error('科學課動畫尺寸不符')
+ const active=[[0,1,0,1,0],[3,3,4,4,3],[5,6,5,6,5]][variant]
+ let third=0
+ const frames=active.map((student,k)=>{
+  const rgba=base.rgba.slice()
+  const positions=[[7+k%2,112],[9+k%2,176],[11+third,8],[student,240]]
+  for(const [tile,x0] of positions)for(let y=0;y<80;y++)for(let x=0;x<40;x++){
+   const s=(y*520+tile*40+x)*4,d=((y+34)*320+x+x0)*4
+   if(src.rgba[s+3])rgba.set(src.rgba.subarray(s,s+4),d)
+  }
+  if(rolls[k]!==1)third^=1
+  return {width:320,height:128,rgba}
+ })
+ // 12 original countdown units; default speed 2 and a 16 ms timer unit.
+ return {frames,frameMs:192}
+}
+module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames}

@@ -57,7 +57,7 @@ function clock(seed){
  draw.seed=()=>seed
  return draw
 }
-function schedule(s,job){
+function schedule(s,job,presentation){
  const tier=course(job,s.log)
  check(tier||['farm','church','free','nursery'].includes(job))
  const draw=clock(s.seed),[p,...queue]=s.queue
@@ -82,6 +82,7 @@ function schedule(s,job){
    const rolls=[a,b,...Array.from({length:5},()=>draw(1,3))]
    if(half+b>=a)for(const x of tier.statChangeInputs)rolls.push(draw(1,x.max-x.min+1))
    const r=scienceDay(s,rolls,tier,s.week)
+   if(Array.isArray(presentation)&&!presentation.length)presentation.push({kind:'science',variant:r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }
@@ -113,7 +114,7 @@ function battle(s){
  }catch(e){if(!(e instanceof Pause))throw e;s.prompt=e.ctx}
  return s
 }
-function act(old,a){
+function act(old,a,presentation){
  check(typeof a==='string'&&old.history.length<512)
  let s=structuredClone(old)
  s.history.push(a)
@@ -129,11 +130,11 @@ function act(old,a){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
-  if(!a.startsWith('month:'))return schedule(s,a)
+  if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
   return jobs.reduce((state,job,i)=>{
-   try{return schedule(state,job)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
+   try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
  case 'town':
@@ -214,7 +215,7 @@ function load(raw){
  check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
  const {daughter,lab,history}=doc.state
  check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
- const s=history.reduce(act,create(daughter,lab,doc.state.blood))
+ const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood))
  check(save(s)===JSON.stringify(doc),'重演結果不同，未讀入')
  return s
 }

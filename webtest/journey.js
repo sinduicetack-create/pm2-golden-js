@@ -76,7 +76,7 @@ function render(s){
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
- const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>run(()=>Journey.act(s,a==='town'&&shortcut?'town-z':a));return b}))
+ const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>takeAction(s,a==='town'&&shortcut?'town-z':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -103,7 +103,7 @@ function render(s){
     return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':'')
    }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
   }
-  submit.onclick=()=>run(()=>Journey.act(s,action()))
+  submit.onclick=()=>takeAction(s,action())
   panel.append(cost,submit);preview()
  }
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -136,11 +136,45 @@ function render(s){
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
 }
+let animationEpoch=0,animationTimer=0
+function stopActivityAnimation(){
+ animationEpoch++
+ clearTimeout(animationTimer)
+ $('activityAnimation').hidden=true
+}
+function takeAction(state,action){
+ const scene=[]
+ const result=run(()=>Journey.act(state,action,scene))
+ if(result&&scene.length&&outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  void playActivity(scene[0])
+}
+async function playActivity(scene){
+ const epoch=animationEpoch,disc=outfitDisc
+ if(!disc||document.hidden||scene.kind!=='science')return
+ try{
+  const clip=await disc.scienceAnimation(scene.variant,scene.rolls)
+  if(!clip||epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
+  const canvas=$('activityCanvas'),frame=$('activityAnimation')
+  let n=0
+  function next(){
+   if(epoch!==animationEpoch||document.hidden)return
+   const pic=clip.frames[n]
+   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+   canvas.dataset.frame=String(n)
+   frame.hidden=false
+   if(++n<clip.frames.length)animationTimer=setTimeout(next,clip.frameMs)
+  }
+  next()
+ }catch{} // Unsupported local asset leaves the gameplay state unaffected.
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
 function run(fn){
+ stopActivityAnimation()
  $('error').textContent=''
  try{const s=fn();render(s)
  try{localStorage.setItem(key,Journey.save(s));$('notice').textContent='已存入此瀏覽器'}catch{$('notice').textContent='本機儲存失敗，請匯出 JSON'}}
- catch(e){$('error').textContent=e.message}
+ catch(e){$('error').textContent=e.message;return null}
+ return current
 }
 for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
@@ -313,6 +347,7 @@ $('discFile').onchange=async e=>{
  for(const id of ['tracks','voices']){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
+ stopActivityAnimation()
  outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
  scenePCM='';discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
