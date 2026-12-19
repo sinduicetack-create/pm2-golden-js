@@ -61,8 +61,25 @@ async function openGoldenISO(file){
   if(!r.size||r.size>cap||r.start+r.size>file.size)throw Error('光碟檔案無效：'+path)
   return file.slice(r.start,r.start+r.size,mime)
  }
- // Only the whitelisted media are reachable via this API; executables are never read or loaded.
- return goldenMedia(asset)
+ // The executable is never run. For expeditions only, read bounded map resources by alias.
+ let adventure
+ const adventureMap=async name=>{
+  const maps=require('./adventure-map.cjs')
+  if(!Object.hasOwn(maps.sizes,name))return null
+  if(!adventure)adventure=(async()=>{
+   const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
+   try{return await maps.openExpeditionResources(original)}
+   catch(error){
+    // This specific Golden ISO has a stale program extent in both directory trees.
+    // Do not scan arbitrary images, accept raw executables, or execute either slice.
+    if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
+    const start=265995*SECTOR
+    return maps.openExpeditionResources(file.slice(start,start+exe.size))
+   }
+  })()
+  return (await adventure)(name)
+ }
+ return {...goldenMedia(asset),adventureMap}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){

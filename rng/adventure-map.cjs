@@ -1,0 +1,71 @@
+'use strict'
+// Read only the six expedition maps, from the owner's Golden Edition NE resources.
+const sizes=Object.freeze({RPGE:[200,100],RPGW:[200,100],RPGS:[160,160],RPGN1:[160,80],RPGN2:[160,96],RPGN3:[40,104]})
+const kinds=Object.freeze({ATTR:0xff01,CHIP:0xff02,MASK:0xff04})
+const cap=32768
+async function read(blob,offset,count){
+ if(!Number.isSafeInteger(offset)||offset<0||count<1||offset+count>blob.size)throw Error('Invalid expedition resource offset')
+ return new DataView(await blob.slice(offset,offset+count).arrayBuffer())
+}
+function cstr(view,at,limit){
+ let out=''
+ while(at<limit){
+  const n=view.getUint8(at++)
+  if(!n)return [out,at]
+  if(n<0x20||n>0x7e)throw Error('Invalid expedition resource name')
+  out+=String.fromCharCode(n)
+ }
+ throw Error('Unterminated expedition resource name')
+}
+async function openExpeditionResources(exe){
+ const mz=await read(exe,0,64)
+ if(mz.getUint16(0,true)!==0x5a4d)throw Error('Invalid Golden Edition program header')
+ const h=mz.getUint32(60,true),ne=await read(exe,h,64)
+ if(ne.getUint16(0,true)!==0x454e)throw Error('Expedition maps need the original Win16 edition')
+ const rel=ne.getUint16(0x24,true),end=ne.getUint16(0x26,true)
+ if(rel<64||end-rel<2||end-rel>cap)throw Error('Invalid expedition resource directory')
+ const t=await read(exe,h+rel,end-rel),shift=t.getUint16(0,true)
+ if(shift>16)throw Error('Invalid expedition resource alignment')
+ const scale=2**shift,table=new Map()
+ for(let p=2;;){
+  if(p+2>t.byteLength)throw Error('Unterminated expedition resource directory')
+  const type=t.getUint16(p,true)
+  if(!type)break
+  if(p+8>t.byteLength)throw Error('Truncated expedition resource type')
+  const count=t.getUint16(p+2,true);p+=8
+  if(p+12*count>t.byteLength)throw Error('Truncated expedition resource table')
+  for(let i=0;i<count;i++,p+=12){
+   const key=type+':'+t.getUint16(p+6,true)
+   if(table.has(key))throw Error('Duplicate expedition resource')
+   table.set(key,[t.getUint16(p,true)*scale,t.getUint16(p+2,true)*scale])
+  }
+ }
+ const nt=table.get(0x800f+':'+0x8001)
+ if(!nt||nt[1]>cap)throw Error('Missing expedition resource aliases')
+ const names=await read(exe,...nt),aliases=new Map()
+ for(let p=0;;){
+  if(p+2>names.byteLength)throw Error('Unterminated expedition alias directory')
+  const length=names.getUint16(p,true)
+  if(!length)break
+  if(length<8||p+length>names.byteLength)throw Error('Invalid expedition alias record')
+  const type=names.getUint16(p+2,true),id=names.getUint16(p+4,true)
+  const [kind,start]=cstr(names,p+6,p+length),[region]=cstr(names,start,p+length)
+  p+=length
+  if(!Object.hasOwn(kinds,kind)||!Object.hasOwn(sizes,region))continue
+  const key=kind+'/'+region,row=table.get(type+':'+id)
+  if(!row||type!==kinds[kind]||aliases.has(key))throw Error('Incorrect expedition alias')
+  aliases.set(key,row)
+ }
+ return async region=>{
+  if(!Object.hasOwn(sizes,region))return null
+  const [width,height]=sizes[region],bytes=width*height*2
+  const layers=await Promise.all(Object.keys(kinds).map(async kind=>{
+   const row=aliases.get(kind+'/'+region)
+   if(!row||row[1]!==Math.ceil(bytes/scale)*scale)throw Error('Incorrect expedition map size')
+   const data=await read(exe,row[0],bytes)
+   return Uint16Array.from({length:width*height},(_,i)=>data.getUint16(i*2,true))
+  }))
+  return {region,width,height,attributes:layers[0],tiles:layers[1],masks:layers[2]}
+ }
+}
+module.exports={openExpeditionResources,sizes}

@@ -1426,8 +1426,25 @@ async function openGoldenISO(file){
   if(!r.size||r.size>cap||r.start+r.size>file.size)throw Error('光碟檔案無效：'+path)
   return file.slice(r.start,r.start+r.size,mime)
  }
- // Only the whitelisted media are reachable via this API; executables are never read or loaded.
- return goldenMedia(asset)
+ // The executable is never run. For expeditions only, read bounded map resources by alias.
+ let adventure
+ const adventureMap=async name=>{
+  const maps=require('./adventure-map.cjs')
+  if(!Object.hasOwn(maps.sizes,name))return null
+  if(!adventure)adventure=(async()=>{
+   const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
+   try{return await maps.openExpeditionResources(original)}
+   catch(error){
+    // This specific Golden ISO has a stale program extent in both directory trees.
+    // Do not scan arbitrary images, accept raw executables, or execute either slice.
+    if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
+    const start=265995*SECTOR
+    return maps.openExpeditionResources(file.slice(start,start+exe.size))
+   }
+  })()
+  return (await adventure)(name)
+ }
+ return {...goldenMedia(asset),adventureMap}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -1946,6 +1963,80 @@ function tavernDay(s,draw){
  if(s.ok){s.wins=add16(s.wins,1);s.wage=add16(s.wage,s.rate)}
 }
 module.exports={tavernDay,tavernRate,tavernAvailable}
+
+},
+"./adventure-map.cjs":function(module,exports,require){
+'use strict'
+// Read only the six expedition maps, from the owner's Golden Edition NE resources.
+const sizes=Object.freeze({RPGE:[200,100],RPGW:[200,100],RPGS:[160,160],RPGN1:[160,80],RPGN2:[160,96],RPGN3:[40,104]})
+const kinds=Object.freeze({ATTR:0xff01,CHIP:0xff02,MASK:0xff04})
+const cap=32768
+async function read(blob,offset,count){
+ if(!Number.isSafeInteger(offset)||offset<0||count<1||offset+count>blob.size)throw Error('Invalid expedition resource offset')
+ return new DataView(await blob.slice(offset,offset+count).arrayBuffer())
+}
+function cstr(view,at,limit){
+ let out=''
+ while(at<limit){
+  const n=view.getUint8(at++)
+  if(!n)return [out,at]
+  if(n<0x20||n>0x7e)throw Error('Invalid expedition resource name')
+  out+=String.fromCharCode(n)
+ }
+ throw Error('Unterminated expedition resource name')
+}
+async function openExpeditionResources(exe){
+ const mz=await read(exe,0,64)
+ if(mz.getUint16(0,true)!==0x5a4d)throw Error('Invalid Golden Edition program header')
+ const h=mz.getUint32(60,true),ne=await read(exe,h,64)
+ if(ne.getUint16(0,true)!==0x454e)throw Error('Expedition maps need the original Win16 edition')
+ const rel=ne.getUint16(0x24,true),end=ne.getUint16(0x26,true)
+ if(rel<64||end-rel<2||end-rel>cap)throw Error('Invalid expedition resource directory')
+ const t=await read(exe,h+rel,end-rel),shift=t.getUint16(0,true)
+ if(shift>16)throw Error('Invalid expedition resource alignment')
+ const scale=2**shift,table=new Map()
+ for(let p=2;;){
+  if(p+2>t.byteLength)throw Error('Unterminated expedition resource directory')
+  const type=t.getUint16(p,true)
+  if(!type)break
+  if(p+8>t.byteLength)throw Error('Truncated expedition resource type')
+  const count=t.getUint16(p+2,true);p+=8
+  if(p+12*count>t.byteLength)throw Error('Truncated expedition resource table')
+  for(let i=0;i<count;i++,p+=12){
+   const key=type+':'+t.getUint16(p+6,true)
+   if(table.has(key))throw Error('Duplicate expedition resource')
+   table.set(key,[t.getUint16(p,true)*scale,t.getUint16(p+2,true)*scale])
+  }
+ }
+ const nt=table.get(0x800f+':'+0x8001)
+ if(!nt||nt[1]>cap)throw Error('Missing expedition resource aliases')
+ const names=await read(exe,...nt),aliases=new Map()
+ for(let p=0;;){
+  if(p+2>names.byteLength)throw Error('Unterminated expedition alias directory')
+  const length=names.getUint16(p,true)
+  if(!length)break
+  if(length<8||p+length>names.byteLength)throw Error('Invalid expedition alias record')
+  const type=names.getUint16(p+2,true),id=names.getUint16(p+4,true)
+  const [kind,start]=cstr(names,p+6,p+length),[region]=cstr(names,start,p+length)
+  p+=length
+  if(!Object.hasOwn(kinds,kind)||!Object.hasOwn(sizes,region))continue
+  const key=kind+'/'+region,row=table.get(type+':'+id)
+  if(!row||type!==kinds[kind]||aliases.has(key))throw Error('Incorrect expedition alias')
+  aliases.set(key,row)
+ }
+ return async region=>{
+  if(!Object.hasOwn(sizes,region))return null
+  const [width,height]=sizes[region],bytes=width*height*2
+  const layers=await Promise.all(Object.keys(kinds).map(async kind=>{
+   const row=aliases.get(kind+'/'+region)
+   if(!row||row[1]!==Math.ceil(bytes/scale)*scale)throw Error('Incorrect expedition map size')
+   const data=await read(exe,row[0],bytes)
+   return Uint16Array.from({length:width*height},(_,i)=>data.getUint16(i*2,true))
+  }))
+  return {region,width,height,attributes:layers[0],tiles:layers[1],masks:layers[2]}
+ }
+}
+module.exports={openExpeditionResources,sizes}
 
 },
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
