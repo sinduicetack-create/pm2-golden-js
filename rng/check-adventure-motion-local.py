@@ -207,3 +207,44 @@ for(const [kind,...v] of tests){
 console.log(tests.length+" original expedition clock decisions matched.")
 '''
 subprocess.run(['node','-e',js_clock],cwd=root,input=json.dumps(timings),text=True,check=True)
+
+
+# Early return finishes every remaining calendar day in the original reserved period.
+sequence=[]
+country_return=native.Oracle(14)
+seg14,_,_=seg[14]
+stubs={i-1:(m,n) for i,t,f,m,n in reloc(14) if i and b[seg14+i-1]==0x9a}
+def take_return_stub(vm,address,length,_):
+    ip=address-native.CODE
+    target=stubs.get(ip)
+    if target==(14,0x1930):
+        sequence.append(('greeting',country_return.get(0x7cef)))
+    if target==(114,0x1a):
+        day=country_return.get(0x7cef)+1
+        country_return.set(0x7cef,day)
+        sequence.append(('next',day))
+    if target==(114,0xd):
+        sequence.append(('redraw',country_return.get(0x7cef)))
+    if target:
+        vm.reg_write(UC_X86_REG_IP,ip+5)
+country_return.u.hook_add(UC_HOOK_CODE,take_return_stub)
+return_cases=[]
+for lo,hi,year,month in [(1,10,1210,5),(11,20,1210,5),(21,31,1210,5),(22,29,1216,2),(18,31,1211,12),(18,27,1211,9),(28,30,1211,9)]:
+    for day in range(lo,hi+1):
+        sequence.clear()
+        country_return.set(0x996f,hi)
+        country_return.set(0x7cef,day)
+        country_return.call(0x173f)
+        assert country_return.get(0x7cef)==hi
+        expected=([('greeting',day)] if day<hi else [])+[x for d in range(day+1,hi+1) for x in [('next',d),('redraw',d)]]
+        assert sequence==expected,(day,hi,sequence)
+        return_cases.append([dict(year=year,month=month,day=day),dict(year=year,month=month,lo=lo,hi=hi),[d for label,d in sequence if label=='next']])
+node_return='''
+const fs=require("node:fs"),assert=require("node:assert/strict")
+const {expeditionReturnDates}=require("./rng/adventure-return.cjs")
+const cases=JSON.parse(fs.readFileSync(0,"utf8"))
+for(const [date,period,expected] of cases)
+ assert.deepEqual(expeditionReturnDates(date,period).map(d=>d.day),expected)
+console.log(cases.length+" native early-return day loops matched.")
+'''
+subprocess.run(['node','-e',node_return],cwd=root,input=json.dumps(return_cases),text=True,check=True)
