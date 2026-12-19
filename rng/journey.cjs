@@ -4,6 +4,7 @@ const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
 const {farmDay}=require('./farm-day.cjs')
+const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
@@ -75,10 +76,11 @@ function clock(seed){
 }
 function schedule(s,job,presentation){
  const tier=course(job,s.log)
- check(tier||['farm','church','free','nursery'].includes(job))
+ check(tier||['farm','church','free','nursery','job43'].includes(job))
+ if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
- const rate=job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
+ const rate=job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  delete s.lastSeason
  const opening=s.gold,presentationDays=presentation?.allDays===true
@@ -95,6 +97,7 @@ function schedule(s,job,presentation){
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(job==='church')church(s,draw)
+  if(job==='job43')tavernDay(s,draw)
   if(show&&Object.hasOwn(repeatRange,job)){
    if(presentationDays){
     const clip=jobClipStep(job,jobTimers,s.ok,!!s.flag10,clock(draw.seed()))
@@ -122,9 +125,10 @@ function schedule(s,job,presentation){
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }
- if(job==='nursery'||job==='farm'||job==='church'){
+ if(['nursery','farm','church','job43'].includes(job)){
   s=step(s,'settle',[]).state
   if(job==='church')s.churchExp=(s.churchExp??0)+Number(s.wins>0)
+  else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
  s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work})
@@ -323,4 +327,4 @@ function notices(s){
  }
  return events
 }
-module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}

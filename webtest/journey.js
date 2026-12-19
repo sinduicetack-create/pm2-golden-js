@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
-const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -21,7 +21,7 @@ function render(s){
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
- $('info').textContent='體力 '+s.stamina+'　疲勞 '+s.stress+'　智力 '+s.intelligence+'　感受 '+s.sense+'\n戰士評價 '+s.warrior+'　魔法評價 '+s.magic
+ $('info').textContent='體力 '+s.stamina+'　疲勞 '+s.stress+'　智力 '+s.intelligence+'　感受 '+s.sense+'　談話 '+Math.max(0,Math.min(100,s.conversationHidden))+'\n戰士評價 '+s.warrior+'　魔法評價 '+s.magic
  const proportions=Journey.appearance(s)
  $('info').textContent+='\n身高 '+(proportions.height/100).toFixed(2)+' cm　體重 '+(proportions.weight/100).toFixed(2)+' kg'
  $('info').textContent+='\n服裝 '+outfits[s.outfit??43]
@@ -52,7 +52,7 @@ function render(s){
  case 'castle-guard':{
   const v=s.castleVisit
   const name=v.person==='knight'?'近衛騎士':Journey.castleVisitors[v.person]?.name??'守衛'
-  const total=v.person?s.castleRelations[v.person]:s.guardRelationship
+  const total=v.person?(s.castleRelations?.[v.person]??0):s.guardRelationship
   text=v.result==='refused'?name+'覺得禮儀不足，拒絕交談。':v.result==='full'?name+'已沒有更多人際關係可提升。':'與'+name+'交談。人際關係 '+(v.gain>=0?'+':'')+v.gain+'（累計 '+total+'）'
   if(v.person==='knight')text=v.result==='refused'?'談話能力不足，近衛騎士拒絕交談。':'近衛騎士的會面：感受 +'+v.sense+'，社交評價 −'+v.socialCost+'。'
   options=['back'];break
@@ -117,7 +117,7 @@ function render(s){
    select.id='period'+i
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
-   for(const id of ['free','nursery','farm','church',...Object.keys(Journey.courseNames)])select.add(new Option(labels[id],id))
+   for(const id of ['free','nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[]),...Object.keys(Journey.courseNames)])select.add(new Option(labels[id],id))
    panel.append(span,select)
    select.onchange=preview
    return select
