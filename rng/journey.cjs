@@ -13,6 +13,7 @@ const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs
 const {careerInput,career63}=require('./career-ending.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
+const {castleGuard,castleRoster,guardAllowed}=require('./castle.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -149,6 +150,7 @@ function act(old,a,presentation){
   }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='wardrobe'){s.phase='wardrobe';return s}
+  if(a==='castle'){s.phase='castle';return s}
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
@@ -172,6 +174,16 @@ function act(old,a,presentation){
   delete s.special
   s.seed=next(s.seed);s.phase='mystery'
   return s
+ case 'castle':
+  if(a==='back'){s.phase='plan';return s}
+  check(a==='castle-guard'&&guardAllowed(s),'先換回平常衣服並卸下裝備')
+  s.castleVisit=castleGuard(Math.max(0,Math.min(100,s.mannerHidden)),s.temperament,s.guardRelationship??0)
+  s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
+  s.phase='castle-guard'
+  return s
+ case 'castle-guard':
+  check(a==='back')
+  delete s.castleVisit;s.phase='plan';return s
  case 'church-visit':
   if(a==='back'){s.phase='town';return s}
   check(a==='donate'&&s.gold>=100,'捐獻金額不足')
@@ -262,4 +274,4 @@ function notices(s){
  }
  return events
 }
-module.exports={homeTrack,sceneTrack,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}

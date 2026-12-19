@@ -10,7 +10,7 @@ const inline=readFileSync(path.join(__dirname,'martial.html'),'utf8').replace(/^
 const offline=['nursery-bundle.js','martial-ui.js'].reduce((doc,name)=>
  doc.replace('<script src="'+name+'"></script>',()=>'<script>\n'+readFileSync(path.join(__dirname,name),'utf8').replace(/<\/script/ig,'<\\/script')+'\n</script>'),inline);
 writeFileSync(path.join(__dirname,'PM2-Martial-Offline.html'),offline);
-const modules=[...names,'journey','town','activities','monthly-rival-ratings','farm-day','science-day','career-ending','iso-media','physique','job-presentation','scene-music']
+const modules=[...names,'journey','town','activities','monthly-rival-ratings','farm-day','science-day','career-ending','iso-media','physique','job-presentation','scene-music','castle']
 const units=modules.map(n=>JSON.stringify('./'+n+'.cjs')+':function(module,exports,require){\n'+readFileSync(path.join(__dirname,'../rng',n+'.cjs'),'utf8')+'\n}')
 for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-wages-static','wardrobe-catalog','wardrobe-portrait-oracle','activity-animation-oracle','activity-variants-oracle']){
  const data=JSON.parse(readFileSync(path.join(__dirname,'../rng',n+'.json'),'utf8').replace(/^\uFEFF/,''))

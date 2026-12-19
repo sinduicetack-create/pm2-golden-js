@@ -270,7 +270,7 @@ function composeActivity(recipe,bg,atlases){
  return {frames,frameMs:(recipe.delays[0]??12)*16}
 }
 function personalPaths(){
- const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['VOICE/T001.WAV',['audio/wav',2097152]],...['G04','G05','G06','G07','G10','G11'].map(id=>['BGM/'+id+'.WAV',['audio/wav',33554432]])])
+ const map=new Map([['MDATA/RES/F001.BMP',['image/bmp',131072]],['VOICE/T001.WAV',['audio/wav',2097152]],...['G04','G05','G06','G07','G09','G10','G11'].map(id=>['BGM/'+id+'.WAV',['audio/wav',33554432]])])
  const add=p=>map.set(p,['application/octet-stream',131072])
  const pair=(dir,stem)=>{add('DATA/'+dir+'/'+stem+'.DAT');add('DATA/'+dir+'/'+stem+'M.DAT')}
  for(const row of require('./wardrobe-portrait-oracle.json'))for(const {body,outfits} of row.forms){
