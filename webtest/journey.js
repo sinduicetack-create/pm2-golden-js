@@ -407,19 +407,20 @@ const festivalCache=new Map()
 async function refreshFestivalArt(){
  const phase={ 'festival-lobby':'lobby','festival-arena':'arena','battle':'battle' }[current?.phase]
  const canvas=$('festivalArt'),disc=outfitDisc
- const key=disc&&phase?phase:null
+ const opponent=phase==='battle'?current?.prompt?.opponent:null
+ const key=disc&&phase?(opponent?phase+'-'+opponent:phase):null
  if(key===festivalCurrent)return
  festivalCurrent=key
  const epoch=++festivalEpoch
  canvas.hidden=true
  if(!key)return
  try{
-  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(key))
+  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(phase,opponent))
   const pic=await festivalCache.get(key)
   if(epoch!==festivalEpoch||!pic)return
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
-  canvas.dataset.scene=key;canvas.hidden=false
+  canvas.dataset.scene=phase;canvas.dataset.opponent=opponent??'';canvas.hidden=false
  }catch{if(epoch===festivalEpoch)festivalCache.delete(key)}
 }
 

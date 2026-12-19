@@ -132,7 +132,7 @@ function goldenMedia(asset){
   }
   return tracks
  }
- async function festivalArt(phase){
+ async function festivalArt(phase,opponent){
   if(!['lobby','arena','battle'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
@@ -147,9 +147,25 @@ function goldenMedia(asset){
   const scene=indexedBMP(unpackDat(base)),overlay=mask?maskedLayer(picture,mask):indexedBMP(unpackDat(picture))
   if(scene.width!==640||scene.height!==480||overlay.width!==w||overlay.height!==h)
    throw Error('Unexpected original tournament layer dimensions')
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const src=(y*w+x)*4
-   if(overlay.rgba[src+3])scene.rgba.set(overlay.rgba.subarray(src,src+4),((y+y0)*scene.width+x+x0)*4)
+  const overlayAt=(layer,left,top)=>{
+   for(let y=0;y<layer.height;y++)for(let x=0;x<layer.width;x++){
+    const src=(y*layer.width+x)*4
+    if(layer.rgba[src+3])scene.rgba.set(layer.rgba.subarray(src,src+4),((y+top)*scene.width+x+left)*4)
+   }
+  }
+  overlayAt(overlay,x0,y0)
+  const face=phase==='battle'&&require('./martial-portraits.json')[opponent]
+  if(face){
+   const [frame,frameMask,portrait]=await Promise.all([readDat('SSFACE'),readDat('SSFACEM'),
+    asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)])
+   if(frame&&frameMask&&portrait){
+    const border=maskedLayer(frame,frameMask),head=indexedBMP(unpackDat(await portrait.arrayBuffer()))
+    if(border.width!==128||border.height!==140||head.width!==96||head.height!==104)
+     throw Error('Unexpected original contestant portrait dimensions')
+    // 120:311F–315B renders the enemy frame and portrait; player's layer is still separate.
+    overlayAt(border,0,126)
+    overlayAt(head,16,144)
+   }
   }
   return scene
  }
@@ -328,7 +344,8 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','SSFACE','SSFACEM'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of Object.values(require('./martial-portraits.json')))add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
  for(const key of [...Object.values(require('./activity-animation-oracle.json')),...Object.values(require('./activity-variants-oracle.json')).flat()]){
   for(const file of [key.backdrop,...Object.values(key.atlases).flatMap(a=>a.slice(1))]){

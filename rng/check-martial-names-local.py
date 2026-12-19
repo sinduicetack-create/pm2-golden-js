@@ -27,3 +27,20 @@ for entrant in range(2, 19):
     actual[str(entrant)] = b[base + offset:end].decode('cp950')
 assert actual == json.loads((root / 'rng/martial-names.json').read_text(encoding='utf-8'))
 print('All 17 native entrant names matched.')
+
+# The native opponent initializer jumps through 116:1C60 and sets DS:9CB5.
+from struct import unpack_from
+
+base, size, _ = seg[116]
+art = {}
+assets = __import__('runpy').run_path(str(root / 'rng/check-activity-animation-local.py'), run_name='manifest')['names']
+for entrant in range(2, 19):
+    entry = unpack_from('<H', b, base + 0x1C60 + (entrant - 2) * 2)[0]
+    prologue = b[base + entry:base + entry + 12]
+    assert prologue[6:10] == bytes.fromhex('c706b59c')
+    rid = unpack_from('<H', prologue, 10)[0]
+    name = assets[rid]
+    assert name.startswith('FACE\\F') and name.endswith('.DAT')
+    art[str(entrant)] = name[5:-4]
+assert art == json.loads((root / 'rng/martial-portraits.json').read_text(encoding='utf-8'))
+print('All 17 native opponent portrait selections matched.')

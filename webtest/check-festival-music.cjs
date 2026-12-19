@@ -42,11 +42,24 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    await p.tap('#festival-fight');await track('G23')
    await p.locator('#festivalArt').waitFor()
    const battleArt=await sample('battle')
-   assert.deepEqual(battleArt,[640,480,640*480,8434050]) // Pillow RGB composition reference
+   assert.deepEqual(battleArt.slice(0,3),[640,480,640*480])
+   assert.notEqual(battleArt[3],8434050) // Original base without opponent.
+   const firstID=await p.evaluate(()=>current.prompt.opponent)
+   assert.equal(await p.locator('#festivalArt').getAttribute('data-opponent'),String(firstID))
    assert.notEqual(battleArt[3],arenaArt[3])
    const firstRival=await p.evaluate(()=>Journey.martialNames[current.prompt.opponent])
    assert(firstRival && (await p.locator('body').textContent()).includes(firstRival))
-   for(let i=0;i<60&&await p.locator('#hit').count();i++)await p.tap('#hit')
+   const rivals=new Set([firstID])
+   for(let i=0;i<60&&await p.locator('#hit').count();i++){
+    await p.tap('#hit')
+    const now=await p.evaluate(()=>current.prompt?.opponent)
+    if(now&&!rivals.has(now)){
+     await p.waitForFunction(id=>{const c=document.querySelector('#festivalArt');return !c.hidden&&c.dataset.opponent===String(id)},now)
+     assert.notEqual((await sample('battle'))[3],battleArt[3])
+     rivals.add(now)
+    }
+   }
+   assert.equal(rivals.size,lab?4:1)
    assert(await p.locator('#return').isVisible())
    assert.equal(await p.locator('#festivalArt').isVisible(),false)
    assert(await p.evaluate(()=>music.paused))
