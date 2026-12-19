@@ -1,0 +1,13 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {beginExpedition,shiftExpeditionCamera:shift}=require('./adventure-motion.cjs')
+const east=beginExpedition('RPGE')
+assert.deepEqual(east,{region:'RPGE',area:1,cameraX:0,cameraY:50,column:4,row:10,facing:3})
+assert.deepEqual(shift(east,'east'),{...east,column:5})
+assert.deepEqual(shift({...east,column:22},'east'),{...east,cameraX:1,column:22})
+assert.deepEqual(shift({...east,cameraX:1,column:4},'west'),{...east,column:4,facing:2})
+assert.deepEqual(shift({...east,row:17},'south'),{...east,cameraY:51,row:17,facing:1})
+assert.deepEqual(shift({...east,row:4},'north'),{...east,cameraY:49,row:4,facing:0})
+assert.throws(()=>beginExpedition('RPGN2'))
+assert.throws(()=>shift({...east,column:0},'west'))
+assert.throws(()=>shift(east,'__proto__'))
