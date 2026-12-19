@@ -12,6 +12,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {appearance}=require('./physique.cjs')
+const {jobOpeningVariant,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
@@ -73,10 +74,13 @@ function schedule(s,job,presentation){
   if(info.holiday)continue
   s.week=info.week
   const show=Array.isArray(presentation)&&!presentation.length
-  if(!['science','poetry'].includes(job)&&show)presentation.push({kind:job})
+  if(!['science','poetry'].includes(job)&&!Object.hasOwn(repeatRange,job)&&show)presentation.push({kind:job})
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(job==='church')church(s,draw)
+  if(show&&Object.hasOwn(repeatRange,job)){
+   presentation.push({kind:job,variant:jobOpeningVariant(job,s.ok,!!s.flag10,draw.seed())})
+  }
   if(tier&&job!=='science'){
    const passed=lesson(s,tier,draw)
    // 53:0EE8 selects the ordinary clip from success, unless a prepared

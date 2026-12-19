@@ -21,3 +21,15 @@ test({...f,preparedBodyBurden:29,flag10:true,flag90:true},2)
 test({...f,preparedBodyBurden:30,flag10:true,flag90:true},1)
 test({...f,preparedBodyBurden:29,flag10:true,flag90:false},undefined)
 console.log('Poetry appearance follows verified outcomes without changing replay state')
+
+for(const [job,expected] of Object.entries({nursery:{0:0,1:2,3:4},farm:{0:2,3:0,5:4},church:{0:0,2:1,5:2}})){
+ let state=J.create('Test')
+ for(let i=0;i<=Math.max(...Object.keys(expected).map(Number));i++){
+  const output=[]
+  const updated=J.act(state,job,output)
+  if(Object.hasOwn(expected,i))assert.deepEqual(output,[{kind:job,variant:expected[i]}])
+  assert.equal(J.save(updated),J.save(J.act(state,job)))
+  assert.equal(J.save(updated),J.save(J.load(J.save(updated))))
+  state=updated
+ }
+}
