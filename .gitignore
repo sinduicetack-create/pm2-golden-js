@@ -18,3 +18,7 @@ node_modules/
 /rng/controlled/
 /private-artifacts/
 *.log
+*.m4a
+*.flac
+*.ogg
+*.webm
