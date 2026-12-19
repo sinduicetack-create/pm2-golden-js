@@ -1,0 +1,33 @@
+{
+  "evidence": "isolated-original",
+  "scope": "month event chooses an event ID; no GUI activation",
+  "events": [
+    {
+      "branch": "crossesHigh",
+      "event": 5
+    },
+    {
+      "branch": "alreadyHigh",
+      "event": 0
+    },
+    {
+      "branch": "crossesLowBad",
+      "event": 2
+    },
+    {
+      "branch": "lowRecovered",
+      "event": 4
+    },
+    {
+      "branch": "sickTakesPrecedence",
+      "event": 1
+    }
+  ],
+  "eventLabel": {
+    "1": "\u5973\u5b69\u751f\u75c5\u4e86\u3002",
+    "2": "\u5973\u5b69\u8b8a\u58de\u4e86\u3002",
+    "3": "\u5973\u5b69\u5f88\u5065\u5eb7\u3002",
+    "4": "\u5973\u5b69\u8b8a\u4e56\u4e86\u3002",
+    "5": "\u5973\u5b69\u52a0\u5165\u4e0d\u826f\u5e6b\u6d3e\u4e86\u3002"
+  }
+}

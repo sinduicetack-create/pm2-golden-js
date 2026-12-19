@@ -1,0 +1,225 @@
+{
+  "field": "DS:7D35",
+  "entries": [
+    {
+      "source": "育幼院",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 3,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "旅館",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 2,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "農場",
+      "type": "job",
+      "someDailyStatInputsRandom": false,
+      "condition": "normal attended workday before outcome",
+      "delta": 3,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "教堂",
+      "type": "job",
+      "someDailyStatInputsRandom": false,
+      "condition": "normal attended workday before outcome",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "餐廳",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 2,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "伐木場",
+      "type": "job",
+      "someDailyStatInputsRandom": false,
+      "condition": "normal attended workday before outcome",
+      "delta": 4,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "美髮師‧莎拉",
+      "type": "job",
+      "someDailyStatInputsRandom": false,
+      "condition": "normal attended workday before outcome",
+      "delta": 3,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "工地",
+      "type": "job",
+      "someDailyStatInputsRandom": false,
+      "condition": "normal attended workday before outcome",
+      "delta": 3,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "狩獵區",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 3,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "墓園",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 5,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "家庭教師",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 7,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "酒店",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 5,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "酒家",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 12,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "大夜總會",
+      "type": "job",
+      "someDailyStatInputsRandom": true,
+      "condition": "normal attended workday before outcome",
+      "delta": 8,
+      "clamp": null,
+      "evidence": "isolated-original-instructions",
+      "note": "null means not verified at whole-day boundary"
+    },
+    {
+      "source": "科學",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "詩詞",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "神學",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "軍學",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "劍術",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "格鬥術",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "魔法",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "禮儀",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "繪畫",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    },
+    {
+      "source": "舞蹈",
+      "type": "class",
+      "condition": "paid course attendance; not Sunday/early abort",
+      "delta": 1,
+      "clamp": null,
+      "evidence": "isolated-original-instructions"
+    }
+  ]
+}

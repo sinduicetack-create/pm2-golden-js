@@ -1,0 +1,234 @@
+{
+  "periods": [
+    {
+      "work": 8,
+      "wins": 6,
+      "subtotal": 24,
+      "bonus": 0,
+      "paid": 24,
+      "days": [
+        {
+          "after": {
+            "week": 0,
+            "rate": 4,
+            "ok": 0
+          }
+        },
+        {
+          "after": {
+            "week": 1,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 2,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 3,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 4,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 5,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 6,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 0,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 1,
+            "rate": 4,
+            "ok": 0
+          }
+        },
+        {
+          "after": {
+            "week": 2,
+            "rate": 4,
+            "ok": 0
+          }
+        }
+      ]
+    },
+    {
+      "work": 9,
+      "wins": 8,
+      "subtotal": 32,
+      "bonus": 0,
+      "paid": 32,
+      "days": [
+        {
+          "after": {
+            "week": 3,
+            "rate": 4,
+            "ok": 0
+          }
+        },
+        {
+          "after": {
+            "week": 4,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 5,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 6,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 0,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 1,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 2,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 3,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 4,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 5,
+            "rate": 4,
+            "ok": 1
+          }
+        }
+      ]
+    },
+    {
+      "work": 7,
+      "wins": 7,
+      "subtotal": 28,
+      "bonus": 14,
+      "paid": 42,
+      "days": [
+        {
+          "after": {
+            "week": 6,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 0,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 1,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 2,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 3,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 4,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 5,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 6,
+            "rate": 4,
+            "ok": 1
+          }
+        },
+        {
+          "after": {
+            "week": 0,
+            "rate": 4,
+            "ok": 1
+          }
+        }
+      ]
+    }
+  ]
+}

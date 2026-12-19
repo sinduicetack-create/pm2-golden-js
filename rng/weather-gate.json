@@ -1,0 +1,2373 @@
+{
+  "scope": "original gate after higher-priority events; forced test draw; excludes entire month event dispatcher",
+  "vectors": [
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [
+        "7:0202"
+      ],
+      "event": "cold"
+    },
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [
+        "7:0202"
+      ],
+      "event": "cold"
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 1,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 2,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 3,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 4,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 5,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": "heat"
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": "heat"
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 6,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": "heat"
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [
+        "7:01D3"
+      ],
+      "event": "heat"
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 7,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 8,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 9,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 10,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [
+        "7:0202"
+      ],
+      "event": "cold"
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [
+        "7:0202"
+      ],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [
+        "7:0202"
+      ],
+      "event": "cold"
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 11,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 0,
+      "reset": [
+        0,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 0,
+      "usedCold": 1,
+      "reset": [
+        0,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 0,
+      "reset": [
+        1,
+        0
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 1,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 2,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 3,
+      "calls": [],
+      "event": null
+    },
+    {
+      "month": 12,
+      "usedHeat": 1,
+      "usedCold": 1,
+      "reset": [
+        1,
+        1
+      ],
+      "roll": 4,
+      "calls": [],
+      "event": null
+    }
+  ]
+}

@@ -1,0 +1,445 @@
+{
+  "evidence": "original-machine-code-in-isolation",
+  "scope": "Win16 original rate, day result, full period credit and experience; injected draws, display calls stubbed; not a full native GUI run",
+  "cases": [
+    {
+      "id": "allSuccess",
+      "days": [
+        {
+          "worked": 1,
+          "outcome": 1,
+          "scores": [
+            93,
+            50
+          ],
+          "fatigue": 8,
+          "subtotal": 35
+        },
+        {
+          "worked": 2,
+          "outcome": 1,
+          "scores": [
+            96,
+            50
+          ],
+          "fatigue": 16,
+          "subtotal": 70
+        },
+        {
+          "worked": 3,
+          "outcome": 1,
+          "scores": [
+            99,
+            50
+          ],
+          "fatigue": 24,
+          "subtotal": 105
+        },
+        {
+          "worked": 4,
+          "outcome": 1,
+          "scores": [
+            102,
+            50
+          ],
+          "fatigue": 32,
+          "subtotal": 140
+        },
+        {
+          "worked": 5,
+          "outcome": 1,
+          "scores": [
+            105,
+            50
+          ],
+          "fatigue": 40,
+          "subtotal": 175
+        },
+        {
+          "worked": 6,
+          "outcome": 1,
+          "scores": [
+            108,
+            50
+          ],
+          "fatigue": 48,
+          "subtotal": 210
+        },
+        {
+          "worked": 7,
+          "outcome": 1,
+          "scores": [
+            111,
+            50
+          ],
+          "fatigue": 56,
+          "subtotal": 245
+        }
+      ],
+      "dailyG": 35,
+      "subtotal": 245,
+      "paid": 367,
+      "xpAfter": 1,
+      "cabaretXpAfter": 23,
+      "walletWrites": [
+        {
+          "segment": 119,
+          "ip": "0FC7",
+          "word": "7D59",
+          "value": 867
+        },
+        {
+          "segment": 119,
+          "ip": "0FCB",
+          "word": "7D5B",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "oneFailure",
+      "days": [
+        {
+          "worked": 1,
+          "outcome": 1,
+          "scores": [
+            93,
+            50
+          ],
+          "fatigue": 8,
+          "subtotal": 35
+        },
+        {
+          "worked": 2,
+          "outcome": 1,
+          "scores": [
+            96,
+            50
+          ],
+          "fatigue": 16,
+          "subtotal": 70
+        },
+        {
+          "worked": 3,
+          "outcome": 1,
+          "scores": [
+            99,
+            50
+          ],
+          "fatigue": 24,
+          "subtotal": 105
+        },
+        {
+          "worked": 4,
+          "outcome": 0,
+          "scores": [
+            102,
+            18
+          ],
+          "fatigue": 32,
+          "subtotal": 105
+        },
+        {
+          "worked": 5,
+          "outcome": 1,
+          "scores": [
+            105,
+            50
+          ],
+          "fatigue": 40,
+          "subtotal": 140
+        },
+        {
+          "worked": 6,
+          "outcome": 1,
+          "scores": [
+            108,
+            50
+          ],
+          "fatigue": 48,
+          "subtotal": 175
+        },
+        {
+          "worked": 7,
+          "outcome": 1,
+          "scores": [
+            111,
+            50
+          ],
+          "fatigue": 56,
+          "subtotal": 210
+        }
+      ],
+      "dailyG": 35,
+      "subtotal": 210,
+      "paid": 210,
+      "xpAfter": 1,
+      "cabaretXpAfter": 23,
+      "walletWrites": [
+        {
+          "segment": 119,
+          "ip": "0FC7",
+          "word": "7D59",
+          "value": 710
+        },
+        {
+          "segment": 119,
+          "ip": "0FCB",
+          "word": "7D5B",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "days": [
+        {
+          "worked": 1,
+          "outcome": 0,
+          "scores": [
+            93,
+            12
+          ],
+          "fatigue": 38,
+          "subtotal": 0
+        },
+        {
+          "worked": 2,
+          "outcome": 0,
+          "scores": [
+            96,
+            4
+          ],
+          "fatigue": 46,
+          "subtotal": 0
+        },
+        {
+          "worked": 3,
+          "outcome": 0,
+          "scores": [
+            99,
+            0
+          ],
+          "fatigue": 54,
+          "subtotal": 0
+        },
+        {
+          "worked": 4,
+          "outcome": 0,
+          "scores": [
+            102,
+            0
+          ],
+          "fatigue": 62,
+          "subtotal": 0
+        },
+        {
+          "worked": 5,
+          "outcome": 0,
+          "scores": [
+            105,
+            0
+          ],
+          "fatigue": 70,
+          "subtotal": 0
+        },
+        {
+          "worked": 6,
+          "outcome": 0,
+          "scores": [
+            108,
+            0
+          ],
+          "fatigue": 78,
+          "subtotal": 0
+        },
+        {
+          "worked": 7,
+          "outcome": 0,
+          "scores": [
+            111,
+            0
+          ],
+          "fatigue": 86,
+          "subtotal": 0
+        }
+      ],
+      "dailyG": 35,
+      "subtotal": 0,
+      "paid": 0,
+      "xpAfter": 0,
+      "cabaretXpAfter": 23,
+      "walletWrites": []
+    }
+  ],
+  "experienceSwitch": [
+    {
+      "cabaretXp": 0,
+      "nightclubXp": 0,
+      "rates": [
+        45,
+        35
+      ]
+    },
+    {
+      "cabaretXp": 90,
+      "nightclubXp": 0,
+      "rates": [
+        93,
+        35
+      ]
+    },
+    {
+      "cabaretXp": 0,
+      "nightclubXp": 90,
+      "rates": [
+        45,
+        72
+      ]
+    },
+    {
+      "cabaretXp": 90,
+      "nightclubXp": 90,
+      "rates": [
+        93,
+        72
+      ]
+    }
+  ],
+  "matchedOutcomePair": [
+    {
+      "7CE1": 100,
+      "7CE3": 100,
+      "7CE5": 100,
+      "7CE7": 100,
+      "7CD1": 100,
+      "8A65": 100,
+      "8A69": 100,
+      "7D23": 100,
+      "7D25": 100,
+      "7D27": 0,
+      "7D29": 0,
+      "7D2B": 70,
+      "7D2D": 100,
+      "7D2F": 100,
+      "7D31": 11,
+      "7D33": 100,
+      "7D35": 8,
+      "9AD1": 0,
+      "9AD3": 0,
+      "9AD5": 0,
+      "9AD9": 0,
+      "9ADF": 93,
+      "9AE1": 0,
+      "7D4D": 30,
+      "894D": 100,
+      "8969": 100,
+      "896B": 100,
+      "6194": 35,
+      "6196": 135,
+      "6198": 101,
+      "619A": 101,
+      "619C": 70,
+      "619E": 30,
+      "61A0": 1,
+      "7D59": 100,
+      "7D5B": 100,
+      "9AE9": 0,
+      "9A97": 0,
+      "9A99": 0,
+      "9A9B": 0,
+      "9A9D": 0,
+      "9A9F": 0,
+      "9AA1": 0,
+      "9AA3": 0,
+      "9AA5": 0,
+      "9AA7": 0,
+      "9AA9": 0,
+      "9AAB": 0,
+      "9AAD": 0,
+      "9AAF": 0,
+      "9AB1": 0,
+      "9AB3": 0,
+      "9AB5": 0,
+      "9AB7": 0,
+      "9AB9": 0,
+      "9ABB": 0,
+      "9ABD": 0,
+      "9ABF": 0,
+      "9AC1": 0,
+      "9AC3": 0,
+      "9AC5": 0,
+      "9AC7": 0,
+      "9AC9": 0,
+      "9ACB": 0,
+      "9ACD": 0
+    },
+    {
+      "7CE1": 100,
+      "7CE3": 100,
+      "7CE5": 100,
+      "7CE7": 100,
+      "7CD1": 100,
+      "8A65": 100,
+      "8A69": 100,
+      "7D23": 100,
+      "7D25": 100,
+      "7D27": 0,
+      "7D29": 0,
+      "7D2B": 70,
+      "7D2D": 100,
+      "7D2F": 100,
+      "7D31": 11,
+      "7D33": 100,
+      "7D35": 8,
+      "9AD1": 0,
+      "9AD3": 0,
+      "9AD5": 0,
+      "9AD9": 0,
+      "9ADF": 93,
+      "9AE1": 0,
+      "7D4D": 30,
+      "894D": 100,
+      "8969": 100,
+      "896B": 100,
+      "6194": 35,
+      "6196": 100,
+      "6198": 101,
+      "619A": 100,
+      "619C": 70,
+      "619E": 29,
+      "61A0": 0,
+      "7D59": 100,
+      "7D5B": 100,
+      "9AE9": 0,
+      "9A97": 0,
+      "9A99": 0,
+      "9A9B": 0,
+      "9A9D": 0,
+      "9A9F": 0,
+      "9AA1": 0,
+      "9AA3": 0,
+      "9AA5": 0,
+      "9AA7": 0,
+      "9AA9": 0,
+      "9AAB": 0,
+      "9AAD": 0,
+      "9AAF": 0,
+      "9AB1": 0,
+      "9AB3": 0,
+      "9AB5": 0,
+      "9AB7": 0,
+      "9AB9": 0,
+      "9ABB": 0,
+      "9ABD": 0,
+      "9ABF": 0,
+      "9AC1": 0,
+      "9AC3": 0,
+      "9AC5": 0,
+      "9AC7": 0,
+      "9AC9": 0,
+      "9ACB": 0,
+      "9ACD": 0
+    }
+  ]
+}

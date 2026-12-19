@@ -1,0 +1,7959 @@
+{
+  "scope": "original bracket pairing/propagation and NPC fights; player match results supplied; reward numeric slices with UI calls omitted",
+  "bracket": [
+    {
+      "seed": 1,
+      "selector": 0,
+      "losingStage": 0,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        8,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          8,
+          100,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          true
+        ],
+        [
+          4,
+          1,
+          12,
+          104,
+          true
+        ]
+      ],
+      "champion": 1,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                8
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52
+      ],
+      "totalCalls": 1017
+    },
+    {
+      "seed": 1,
+      "selector": 0,
+      "losingStage": 1,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        8,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          8,
+          100,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                8
+              ],
+              "winner": 8,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                8,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 109
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                11
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 240
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 87
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        109,
+        52,
+        240,
+        87
+      ],
+      "totalCalls": 1453
+    },
+    {
+      "seed": 1,
+      "selector": 0,
+      "losingStage": 2,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        8,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          8,
+          100,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                8
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                11
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 171
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 93
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52,
+        171,
+        93
+      ],
+      "totalCalls": 1281
+    },
+    {
+      "seed": 1,
+      "selector": 0,
+      "losingStage": 3,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        8,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          8,
+          100,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                8
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 94
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52,
+        94
+      ],
+      "totalCalls": 1111
+    },
+    {
+      "seed": 1,
+      "selector": 0,
+      "losingStage": 4,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        8,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          8,
+          100,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          true
+        ],
+        [
+          4,
+          1,
+          12,
+          104,
+          false
+        ]
+      ],
+      "champion": 12,
+      "runnerUp": 1,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                8
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                1
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52
+      ],
+      "totalCalls": 1017
+    },
+    {
+      "seed": 1,
+      "selector": 1,
+      "losingStage": 0,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        17,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          true
+        ],
+        [
+          4,
+          1,
+          12,
+          104,
+          true
+        ]
+      ],
+      "champion": 1,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                17
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52
+      ],
+      "totalCalls": 1017
+    },
+    {
+      "seed": 1,
+      "selector": 1,
+      "losingStage": 1,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        17,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          17,
+          109,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                17
+              ],
+              "winner": 17,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                17,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 74
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                11
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 185
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 74
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        38,
+        74,
+        185,
+        74
+      ],
+      "totalCalls": 1336
+    },
+    {
+      "seed": 1,
+      "selector": 1,
+      "losingStage": 2,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        17,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                17
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                11
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 171
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 93
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52,
+        171,
+        93
+      ],
+      "totalCalls": 1281
+    },
+    {
+      "seed": 1,
+      "selector": 1,
+      "losingStage": 3,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        17,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                17
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 94
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52,
+        94
+      ],
+      "totalCalls": 1111
+    },
+    {
+      "seed": 1,
+      "selector": 1,
+      "losingStage": 4,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        17,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          true
+        ],
+        [
+          4,
+          1,
+          12,
+          104,
+          false
+        ]
+      ],
+      "champion": 12,
+      "runnerUp": 1,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                17
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                1
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52
+      ],
+      "totalCalls": 1017
+    },
+    {
+      "seed": 1,
+      "selector": 2,
+      "losingStage": 0,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        18,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          true
+        ],
+        [
+          4,
+          1,
+          12,
+          104,
+          true
+        ]
+      ],
+      "champion": 1,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                18
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52
+      ],
+      "totalCalls": 1017
+    },
+    {
+      "seed": 1,
+      "selector": 2,
+      "losingStage": 1,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        18,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          18,
+          110,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                18
+              ],
+              "winner": 18,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                18,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 74
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                11
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 185
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 74
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        38,
+        74,
+        185,
+        74
+      ],
+      "totalCalls": 1336
+    },
+    {
+      "seed": 1,
+      "selector": 2,
+      "losingStage": 2,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        18,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                18
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                11
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 171
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 93
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52,
+        171,
+        93
+      ],
+      "totalCalls": 1281
+    },
+    {
+      "seed": 1,
+      "selector": 2,
+      "losingStage": 3,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        18,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 12,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                18
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 94
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52,
+        94
+      ],
+      "totalCalls": 1111
+    },
+    {
+      "seed": 1,
+      "selector": 2,
+      "losingStage": 4,
+      "initial": [
+        4,
+        5,
+        3,
+        10,
+        14,
+        7,
+        6,
+        12,
+        9,
+        15,
+        2,
+        16,
+        1,
+        18,
+        11,
+        13
+      ],
+      "playerMatches": [
+        [
+          1,
+          7,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          11,
+          103,
+          true
+        ],
+        [
+          3,
+          2,
+          15,
+          107,
+          true
+        ],
+        [
+          4,
+          1,
+          12,
+          104,
+          false
+        ]
+      ],
+      "champion": 12,
+      "runnerUp": 1,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                5
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 95
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                3,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 149
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                14,
+                7
+              ],
+              "winner": 7,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 60
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                6,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 68
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                9,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 22
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                2,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 32
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                1,
+                18
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                11,
+                13
+              ],
+              "winner": 11,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 90
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                4,
+                10
+              ],
+              "winner": 10,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 89
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                7,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 35
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                15,
+                16
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 245
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                1,
+                11
+              ],
+              "winner": 1,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                10,
+                12
+              ],
+              "winner": 12,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 52
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                1
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        95,
+        149,
+        60,
+        68,
+        22,
+        32,
+        90,
+        89,
+        35,
+        245,
+        52
+      ],
+      "totalCalls": 1017
+    },
+    {
+      "seed": 305419896,
+      "selector": 0,
+      "losingStage": 0,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        5,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          5,
+          97,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          true
+        ],
+        [
+          4,
+          1,
+          16,
+          108,
+          true
+        ]
+      ],
+      "champion": 1,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                5,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41
+      ],
+      "totalCalls": 901
+    },
+    {
+      "seed": 305419896,
+      "selector": 0,
+      "losingStage": 1,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        5,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          5,
+          97,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                5,
+                1
+              ],
+              "winner": 5,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                5
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 152
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 160
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        38,
+        41,
+        152,
+        160
+      ],
+      "totalCalls": 1251
+    },
+    {
+      "seed": 305419896,
+      "selector": 0,
+      "losingStage": 2,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        5,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          5,
+          97,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                5,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 152
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 196
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41,
+        152,
+        196
+      ],
+      "totalCalls": 1249
+    },
+    {
+      "seed": 305419896,
+      "selector": 0,
+      "losingStage": 3,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        5,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          5,
+          97,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          false
+        ]
+      ],
+      "champion": 6,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                5,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 6,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 134
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41,
+        134
+      ],
+      "totalCalls": 1035
+    },
+    {
+      "seed": 305419896,
+      "selector": 0,
+      "losingStage": 4,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        5,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          5,
+          97,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          true
+        ],
+        [
+          4,
+          1,
+          16,
+          108,
+          false
+        ]
+      ],
+      "champion": 16,
+      "runnerUp": 1,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                5,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                1
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41
+      ],
+      "totalCalls": 901
+    },
+    {
+      "seed": 305419896,
+      "selector": 1,
+      "losingStage": 0,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        17,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          true
+        ],
+        [
+          4,
+          1,
+          16,
+          108,
+          true
+        ]
+      ],
+      "champion": 1,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                17,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41
+      ],
+      "totalCalls": 901
+    },
+    {
+      "seed": 305419896,
+      "selector": 1,
+      "losingStage": 1,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        17,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          17,
+          109,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                17,
+                1
+              ],
+              "winner": 17,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                17
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 29
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 39
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 147
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 99
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        29,
+        39,
+        147,
+        99
+      ],
+      "totalCalls": 1174
+    },
+    {
+      "seed": 305419896,
+      "selector": 1,
+      "losingStage": 2,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        17,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                17,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 152
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 196
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41,
+        152,
+        196
+      ],
+      "totalCalls": 1249
+    },
+    {
+      "seed": 305419896,
+      "selector": 1,
+      "losingStage": 3,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        17,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          false
+        ]
+      ],
+      "champion": 6,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                17,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 6,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 134
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41,
+        134
+      ],
+      "totalCalls": 1035
+    },
+    {
+      "seed": 305419896,
+      "selector": 1,
+      "losingStage": 4,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        17,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          17,
+          109,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          true
+        ],
+        [
+          4,
+          1,
+          16,
+          108,
+          false
+        ]
+      ],
+      "champion": 16,
+      "runnerUp": 1,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                17,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                1
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41
+      ],
+      "totalCalls": 901
+    },
+    {
+      "seed": 305419896,
+      "selector": 2,
+      "losingStage": 0,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        18,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          true
+        ],
+        [
+          4,
+          1,
+          16,
+          108,
+          true
+        ]
+      ],
+      "champion": 1,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                18,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41
+      ],
+      "totalCalls": 901
+    },
+    {
+      "seed": 305419896,
+      "selector": 2,
+      "losingStage": 1,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        18,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          18,
+          110,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                18,
+                1
+              ],
+              "winner": 18,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                18
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 29
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 39
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 147
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 99
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        29,
+        39,
+        147,
+        99
+      ],
+      "totalCalls": 1174
+    },
+    {
+      "seed": 305419896,
+      "selector": 2,
+      "losingStage": 2,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        18,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          false
+        ]
+      ],
+      "champion": 15,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                18,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 152
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                15
+              ],
+              "winner": 15,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 196
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41,
+        152,
+        196
+      ],
+      "totalCalls": 1249
+    },
+    {
+      "seed": 305419896,
+      "selector": 2,
+      "losingStage": 3,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        18,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          false
+        ]
+      ],
+      "champion": 6,
+      "runnerUp": 16,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                18,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 6,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 134
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41,
+        134
+      ],
+      "totalCalls": 1035
+    },
+    {
+      "seed": 305419896,
+      "selector": 2,
+      "losingStage": 4,
+      "initial": [
+        12,
+        7,
+        13,
+        11,
+        9,
+        16,
+        4,
+        3,
+        8,
+        14,
+        10,
+        6,
+        15,
+        2,
+        18,
+        1
+      ],
+      "playerMatches": [
+        [
+          1,
+          8,
+          18,
+          110,
+          true
+        ],
+        [
+          2,
+          4,
+          15,
+          107,
+          true
+        ],
+        [
+          3,
+          2,
+          6,
+          98,
+          true
+        ],
+        [
+          4,
+          1,
+          16,
+          108,
+          false
+        ]
+      ],
+      "champion": 16,
+      "runnerUp": 1,
+      "stages": [
+        {
+          "stage": 1,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                7
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 38
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                13,
+                11
+              ],
+              "winner": 11,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 58
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                9,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 26
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                4,
+                3
+              ],
+              "winner": 4,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 166
+            },
+            {
+              "pairNumber": 5,
+              "ids": [
+                8,
+                14
+              ],
+              "winner": 8,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 37
+            },
+            {
+              "pairNumber": 6,
+              "ids": [
+                10,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 104
+            },
+            {
+              "pairNumber": 7,
+              "ids": [
+                15,
+                2
+              ],
+              "winner": 15,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 53
+            },
+            {
+              "pairNumber": 8,
+              "ids": [
+                18,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 2,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                11
+              ],
+              "winner": 12,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 59
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                16,
+                4
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": false,
+              "npcDraws": 48
+            },
+            {
+              "pairNumber": 3,
+              "ids": [
+                8,
+                6
+              ],
+              "winner": 6,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 191
+            },
+            {
+              "pairNumber": 4,
+              "ids": [
+                15,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 3,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                12,
+                16
+              ],
+              "winner": 16,
+              "winnerSide": 2,
+              "controlledPlayerResult": false,
+              "npcDraws": 41
+            },
+            {
+              "pairNumber": 2,
+              "ids": [
+                6,
+                1
+              ],
+              "winner": 1,
+              "winnerSide": 2,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        },
+        {
+          "stage": 4,
+          "pairs": [
+            {
+              "pairNumber": 1,
+              "ids": [
+                16,
+                1
+              ],
+              "winner": 16,
+              "winnerSide": 1,
+              "controlledPlayerResult": true,
+              "npcDraws": 0
+            }
+          ]
+        }
+      ],
+      "npcCallsPerMatch": [
+        38,
+        58,
+        26,
+        166,
+        37,
+        104,
+        53,
+        59,
+        48,
+        191,
+        41
+      ],
+      "totalCalls": 901
+    }
+  ],
+  "placeRewards": [
+    [
+      20,
+      0,
+      0,
+      11,
+      10,
+      3000,
+      true
+    ],
+    [
+      20,
+      0,
+      0,
+      11,
+      100,
+      3000,
+      false
+    ],
+    [
+      20,
+      0,
+      0,
+      200,
+      100,
+      3000,
+      true
+    ],
+    [
+      20,
+      0,
+      0,
+      100,
+      100,
+      3000,
+      true
+    ],
+    [
+      20,
+      0,
+      140,
+      11,
+      10,
+      3000,
+      false
+    ],
+    [
+      20,
+      0,
+      140,
+      11,
+      100,
+      3000,
+      false
+    ],
+    [
+      20,
+      0,
+      140,
+      200,
+      100,
+      3000,
+      false
+    ],
+    [
+      20,
+      0,
+      140,
+      100,
+      100,
+      3000,
+      false
+    ],
+    [
+      20,
+      160,
+      0,
+      11,
+      10,
+      3000,
+      true
+    ],
+    [
+      20,
+      160,
+      0,
+      11,
+      100,
+      3000,
+      true
+    ],
+    [
+      20,
+      160,
+      0,
+      200,
+      100,
+      3000,
+      true
+    ],
+    [
+      20,
+      160,
+      0,
+      100,
+      100,
+      3000,
+      true
+    ],
+    [
+      20,
+      160,
+      140,
+      11,
+      10,
+      3000,
+      true
+    ],
+    [
+      20,
+      160,
+      140,
+      11,
+      100,
+      3000,
+      true
+    ],
+    [
+      20,
+      160,
+      140,
+      200,
+      100,
+      3000,
+      true
+    ],
+    [
+      20,
+      160,
+      140,
+      100,
+      100,
+      3000,
+      true
+    ],
+    [
+      10,
+      0,
+      0,
+      11,
+      10,
+      1000,
+      true
+    ],
+    [
+      10,
+      0,
+      0,
+      11,
+      100,
+      1000,
+      false
+    ],
+    [
+      10,
+      0,
+      0,
+      200,
+      100,
+      1000,
+      true
+    ],
+    [
+      10,
+      0,
+      0,
+      100,
+      100,
+      1000,
+      true
+    ],
+    [
+      10,
+      0,
+      140,
+      11,
+      10,
+      1000,
+      false
+    ],
+    [
+      10,
+      0,
+      140,
+      11,
+      100,
+      1000,
+      false
+    ],
+    [
+      10,
+      0,
+      140,
+      200,
+      100,
+      1000,
+      false
+    ],
+    [
+      10,
+      0,
+      140,
+      100,
+      100,
+      1000,
+      false
+    ],
+    [
+      10,
+      160,
+      0,
+      11,
+      10,
+      1000,
+      true
+    ],
+    [
+      10,
+      160,
+      0,
+      11,
+      100,
+      1000,
+      true
+    ],
+    [
+      10,
+      160,
+      0,
+      200,
+      100,
+      1000,
+      true
+    ],
+    [
+      10,
+      160,
+      0,
+      100,
+      100,
+      1000,
+      true
+    ],
+    [
+      10,
+      160,
+      140,
+      11,
+      10,
+      1000,
+      true
+    ],
+    [
+      10,
+      160,
+      140,
+      11,
+      100,
+      1000,
+      true
+    ],
+    [
+      10,
+      160,
+      140,
+      200,
+      100,
+      1000,
+      true
+    ],
+    [
+      10,
+      160,
+      140,
+      100,
+      100,
+      1000,
+      true
+    ]
+  ],
+  "matchRewards": [
+    [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      2450,
+      0,
+      2450
+    ],
+    [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      99800,
+      0,
+      99800
+    ],
+    [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      99999,
+      0,
+      99999
+    ],
+    [
+      [
+        22,
+        0,
+        0,
+        0
+      ],
+      2450,
+      22,
+      2472
+    ],
+    [
+      [
+        22,
+        0,
+        0,
+        0
+      ],
+      99800,
+      22,
+      99822
+    ],
+    [
+      [
+        22,
+        0,
+        0,
+        0
+      ],
+      99999,
+      22,
+      99999
+    ],
+    [
+      [
+        23,
+        25,
+        27,
+        30
+      ],
+      2450,
+      30,
+      2480
+    ],
+    [
+      [
+        23,
+        25,
+        27,
+        30
+      ],
+      99800,
+      30,
+      99830
+    ],
+    [
+      [
+        23,
+        25,
+        27,
+        30
+      ],
+      99999,
+      30,
+      99999
+    ],
+    [
+      [
+        300,
+        301,
+        0,
+        0
+      ],
+      2450,
+      300,
+      2750
+    ],
+    [
+      [
+        300,
+        301,
+        0,
+        0
+      ],
+      99800,
+      300,
+      99999
+    ],
+    [
+      [
+        300,
+        301,
+        0,
+        0
+      ],
+      99999,
+      300,
+      99999
+    ],
+    [
+      [
+        280,
+        23,
+        31,
+        178
+      ],
+      2450,
+      280,
+      2730
+    ],
+    [
+      [
+        280,
+        23,
+        31,
+        178
+      ],
+      99800,
+      280,
+      99999
+    ],
+    [
+      [
+        280,
+        23,
+        31,
+        178
+      ],
+      99999,
+      280,
+      99999
+    ],
+    [
+      [
+        999,
+        0,
+        0,
+        0
+      ],
+      2450,
+      300,
+      2750
+    ],
+    [
+      [
+        999,
+        0,
+        0,
+        0
+      ],
+      99800,
+      300,
+      99999
+    ],
+    [
+      [
+        999,
+        0,
+        0,
+        0
+      ],
+      99999,
+      300,
+      99999
+    ]
+  ]
+}

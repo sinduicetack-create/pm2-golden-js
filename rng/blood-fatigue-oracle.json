@@ -1,0 +1,233 @@
+{
+  "scope": "12:06B6 isolated original guest instructions, not a month run",
+  "cases": [
+    {
+      "blood": "A",
+      "fatigueBefore": 0,
+      "fatigueAfter": 2,
+      "moralityAfter": 41,
+      "sensitivityAfter": 13,
+      "guestWrites": [
+        [
+          "1000",
+          "06CC",
+          "7D2D",
+          41
+        ],
+        [
+          "1000",
+          "06D1",
+          "7D35",
+          2
+        ]
+      ]
+    },
+    {
+      "blood": "A",
+      "fatigueBefore": 1,
+      "fatigueAfter": 3,
+      "moralityAfter": 41,
+      "sensitivityAfter": 13,
+      "guestWrites": [
+        [
+          "1000",
+          "06CC",
+          "7D2D",
+          41
+        ],
+        [
+          "1000",
+          "06D1",
+          "7D35",
+          3
+        ]
+      ]
+    },
+    {
+      "blood": "A",
+      "fatigueBefore": 7,
+      "fatigueAfter": 9,
+      "moralityAfter": 41,
+      "sensitivityAfter": 13,
+      "guestWrites": [
+        [
+          "1000",
+          "06CC",
+          "7D2D",
+          41
+        ],
+        [
+          "1000",
+          "06D1",
+          "7D35",
+          9
+        ]
+      ]
+    },
+    {
+      "blood": "B",
+      "fatigueBefore": 0,
+      "fatigueAfter": 0,
+      "moralityAfter": 38,
+      "sensitivityAfter": 13,
+      "guestWrites": [
+        [
+          "1000",
+          "06D8",
+          "7D35",
+          65534
+        ],
+        [
+          "1000",
+          "06E4",
+          "7D35",
+          0
+        ]
+      ]
+    },
+    {
+      "blood": "B",
+      "fatigueBefore": 1,
+      "fatigueAfter": 0,
+      "moralityAfter": 38,
+      "sensitivityAfter": 13,
+      "guestWrites": [
+        [
+          "1000",
+          "06D8",
+          "7D35",
+          65535
+        ],
+        [
+          "1000",
+          "06E4",
+          "7D35",
+          0
+        ]
+      ]
+    },
+    {
+      "blood": "B",
+      "fatigueBefore": 7,
+      "fatigueAfter": 5,
+      "moralityAfter": 38,
+      "sensitivityAfter": 13,
+      "guestWrites": [
+        [
+          "1000",
+          "06D8",
+          "7D35",
+          5
+        ]
+      ]
+    },
+    {
+      "blood": "O",
+      "fatigueBefore": 0,
+      "fatigueAfter": 0,
+      "moralityAfter": 38,
+      "sensitivityAfter": 13,
+      "guestWrites": []
+    },
+    {
+      "blood": "O",
+      "fatigueBefore": 1,
+      "fatigueAfter": 1,
+      "moralityAfter": 38,
+      "sensitivityAfter": 13,
+      "guestWrites": []
+    },
+    {
+      "blood": "O",
+      "fatigueBefore": 7,
+      "fatigueAfter": 7,
+      "moralityAfter": 38,
+      "sensitivityAfter": 13,
+      "guestWrites": []
+    },
+    {
+      "blood": "AB",
+      "fatigueBefore": 0,
+      "fatigueAfter": 0,
+      "moralityAfter": 38,
+      "sensitivityAfter": 15,
+      "guestWrites": [
+        [
+          "1000",
+          "06EE",
+          "7D33",
+          15
+        ]
+      ]
+    },
+    {
+      "blood": "AB",
+      "fatigueBefore": 1,
+      "fatigueAfter": 1,
+      "moralityAfter": 38,
+      "sensitivityAfter": 15,
+      "guestWrites": [
+        [
+          "1000",
+          "06EE",
+          "7D33",
+          15
+        ]
+      ]
+    },
+    {
+      "blood": "AB",
+      "fatigueBefore": 7,
+      "fatigueAfter": 7,
+      "moralityAfter": 38,
+      "sensitivityAfter": 15,
+      "guestWrites": [
+        [
+          "1000",
+          "06EE",
+          "7D33",
+          15
+        ]
+      ]
+    }
+  ],
+  "moralityBounds": [
+    {
+      "initial": 996,
+      "afterBlood": 999,
+      "afterGenericClamp": 999
+    },
+    {
+      "initial": 997,
+      "afterBlood": 1000,
+      "afterGenericClamp": 999
+    },
+    {
+      "initial": 998,
+      "afterBlood": 1001,
+      "afterGenericClamp": 999
+    },
+    {
+      "initial": 999,
+      "afterBlood": 1002,
+      "afterGenericClamp": 999
+    }
+  ],
+  "moralFaithMax": [
+    [
+      998,
+      19,
+      998
+    ],
+    [
+      10,
+      20,
+      20
+    ],
+    [
+      40,
+      41,
+      41
+    ]
+  ]
+}

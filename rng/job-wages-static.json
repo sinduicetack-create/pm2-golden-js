@@ -1,0 +1,223 @@
+{
+  "evidence": "static-inference",
+  "experienceStarts": [
+    0,
+    10,
+    30,
+    60,
+    90
+  ],
+  "scope": "14 normal wage initialization sites; events/extra pay/eligibility/stats not yet represented",
+  "entries": [
+    {
+      "segment": 33,
+      "baseInstruction": "043A",
+      "name": "\u80b2\u5e7c\u9662",
+      "baseG": 4,
+      "experienceAddress": "8951",
+      "normalRateByExperience": [
+        4,
+        5,
+        5,
+        6,
+        8
+      ],
+      "originalRun": "base 4G and tier 10 at 5G only"
+    },
+    {
+      "segment": 34,
+      "baseInstruction": "046C",
+      "name": "\u65c5\u9928",
+      "baseG": 8,
+      "experienceAddress": "8953",
+      "normalRateByExperience": [
+        8,
+        9,
+        11,
+        13,
+        16
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 35,
+      "baseInstruction": "042E",
+      "name": "\u8fb2\u5834",
+      "baseG": 10,
+      "experienceAddress": "8955",
+      "normalRateByExperience": [
+        10,
+        12,
+        14,
+        17,
+        20
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 36,
+      "baseInstruction": "0485",
+      "name": "\u6559\u5802",
+      "baseG": 1,
+      "experienceAddress": "8957",
+      "normalRateByExperience": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 37,
+      "baseInstruction": "04B3",
+      "name": "\u9910\u5ef3",
+      "baseG": 8,
+      "experienceAddress": "8959",
+      "normalRateByExperience": [
+        8,
+        9,
+        11,
+        13,
+        16
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 38,
+      "baseInstruction": "045A",
+      "name": "\u4f10\u6728\u5834",
+      "baseG": 12,
+      "experienceAddress": "895B",
+      "normalRateByExperience": [
+        12,
+        14,
+        17,
+        20,
+        24
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 38,
+      "baseInstruction": "1415",
+      "name": "\u7f8e\u9aee\u5e2b\u2027\u838e\u62c9",
+      "baseG": 20,
+      "experienceAddress": "895D",
+      "normalRateByExperience": [
+        20,
+        24,
+        28,
+        34,
+        41
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 39,
+      "baseInstruction": "0460",
+      "name": "\u5de5\u5730",
+      "baseG": 18,
+      "experienceAddress": "895F",
+      "normalRateByExperience": [
+        18,
+        21,
+        25,
+        31,
+        37
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 40,
+      "baseInstruction": "047F",
+      "name": "\u72e9\u7375\u5340",
+      "baseG": 8,
+      "experienceAddress": "8961",
+      "normalRateByExperience": [
+        8,
+        9,
+        11,
+        13,
+        16
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 41,
+      "baseInstruction": "054F",
+      "name": "\u5893\u5712",
+      "baseG": 8,
+      "experienceAddress": "8963",
+      "normalRateByExperience": [
+        8,
+        9,
+        11,
+        13,
+        16
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 42,
+      "baseInstruction": "03A2",
+      "name": "\u5bb6\u5ead\u6559\u5e2b",
+      "baseG": 20,
+      "experienceAddress": "8965",
+      "normalRateByExperience": [
+        20,
+        24,
+        28,
+        34,
+        41
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 43,
+      "baseInstruction": "03F5",
+      "name": "\u9152\u5e97",
+      "baseG": 12,
+      "experienceAddress": "8967",
+      "normalRateByExperience": [
+        12,
+        14,
+        17,
+        20,
+        24
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 44,
+      "baseInstruction": "0471",
+      "name": "\u9152\u5bb6",
+      "baseG": 45,
+      "experienceAddress": "8969",
+      "normalRateByExperience": [
+        45,
+        54,
+        64,
+        77,
+        93
+      ],
+      "originalRun": "not verified"
+    },
+    {
+      "segment": 45,
+      "baseInstruction": "047D",
+      "name": "\u5927\u591c\u7e3d\u6703",
+      "baseG": 35,
+      "experienceAddress": "896B",
+      "normalRateByExperience": [
+        35,
+        42,
+        50,
+        60,
+        72
+      ],
+      "originalRun": "not verified"
+    }
+  ]
+}

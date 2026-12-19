@@ -1,0 +1,268 @@
+{
+  "evidence": "original NE real RNG in isolation",
+  "scope": "gameplay 33:05BC to result; display-only external calls skipped, not native whole-day RNG order",
+  "cases": [
+    {
+      "seed": 48,
+      "input": {
+        "week": 1,
+        "stress": 6,
+        "stamina": 25,
+        "sense": 13,
+        "charm": 10,
+        "hidden": 0,
+        "a": 0,
+        "b": 0,
+        "rate": 5,
+        "experience": 10,
+        "work": 0,
+        "wins": 0,
+        "wage": 0
+      },
+      "calls": [
+        {
+          "ordinal": 1,
+          "site": "33:05C8",
+          "seedBefore": 48,
+          "seedAfter": 1089382897,
+          "lo": 1,
+          "hi": 2,
+          "value": 2
+        },
+        {
+          "ordinal": 2,
+          "site": "33:0643",
+          "seedBefore": 1089382897,
+          "seedAfter": 3639254246,
+          "lo": 0,
+          "hi": 9,
+          "value": 6
+        }
+      ],
+      "output": {
+        "score": 19,
+        "ok": 0,
+        "wage": 0,
+        "hidden": 1,
+        "sense": 14,
+        "charm": 9,
+        "stress": 9,
+        "work": 1,
+        "wins": 0
+      }
+    },
+    {
+      "seed": 63,
+      "input": {
+        "week": 1,
+        "stress": 6,
+        "stamina": 25,
+        "sense": 13,
+        "charm": 10,
+        "hidden": 0,
+        "a": 0,
+        "b": 0,
+        "rate": 5,
+        "experience": 10,
+        "work": 0,
+        "wins": 0,
+        "wage": 0
+      },
+      "calls": [
+        {
+          "ordinal": 1,
+          "site": "33:05C8",
+          "seedBefore": 63,
+          "seedAfter": 1429815052,
+          "lo": 1,
+          "hi": 2,
+          "value": 2
+        },
+        {
+          "ordinal": 2,
+          "site": "33:0643",
+          "seedBefore": 1429815052,
+          "seedAfter": 1279767933,
+          "lo": 0,
+          "hi": 9,
+          "value": 5
+        }
+      ],
+      "output": {
+        "score": 20,
+        "ok": 1,
+        "wage": 5,
+        "hidden": 1,
+        "sense": 14,
+        "charm": 9,
+        "stress": 9,
+        "work": 1,
+        "wins": 1
+      }
+    },
+    {
+      "seed": 7,
+      "input": {
+        "week": 1,
+        "stress": 6,
+        "stamina": 25,
+        "sense": 13,
+        "charm": 10,
+        "hidden": 0,
+        "a": 1,
+        "b": 10,
+        "rate": 5,
+        "experience": 10,
+        "work": 0,
+        "wins": 0,
+        "wage": 0
+      },
+      "calls": [
+        {
+          "ordinal": 1,
+          "site": "33:05C8",
+          "seedBefore": 7,
+          "seedAfter": 158868340,
+          "lo": 1,
+          "hi": 2,
+          "value": 1
+        },
+        {
+          "ordinal": 2,
+          "site": "33:0643",
+          "seedBefore": 158868340,
+          "seedAfter": 2071244549,
+          "lo": 0,
+          "hi": 9,
+          "value": 9
+        },
+        {
+          "ordinal": 3,
+          "site": "33:10E0",
+          "seedBefore": 2071244549,
+          "seedAfter": 2839396874,
+          "lo": 1,
+          "hi": 100,
+          "value": 33
+        },
+        {
+          "ordinal": 4,
+          "site": "33:110B",
+          "seedBefore": 2839396874,
+          "seedAfter": 476854291,
+          "lo": 1,
+          "hi": 100,
+          "value": 23
+        }
+      ],
+      "output": {
+        "score": 0,
+        "ok": 0,
+        "wage": 0,
+        "hidden": 0,
+        "sense": 14,
+        "charm": 9,
+        "stress": 9,
+        "work": 1,
+        "wins": 0
+      }
+    },
+    {
+      "seed": 7,
+      "input": {
+        "week": 1,
+        "stress": 6,
+        "stamina": 25,
+        "sense": 13,
+        "charm": 10,
+        "hidden": 0,
+        "a": 1,
+        "b": 30,
+        "rate": 5,
+        "experience": 10,
+        "work": 0,
+        "wins": 0,
+        "wage": 0
+      },
+      "calls": [
+        {
+          "ordinal": 1,
+          "site": "33:05C8",
+          "seedBefore": 7,
+          "seedAfter": 158868340,
+          "lo": 1,
+          "hi": 2,
+          "value": 1
+        },
+        {
+          "ordinal": 2,
+          "site": "33:0643",
+          "seedBefore": 158868340,
+          "seedAfter": 2071244549,
+          "lo": 0,
+          "hi": 9,
+          "value": 9
+        },
+        {
+          "ordinal": 3,
+          "site": "33:10E0",
+          "seedBefore": 2071244549,
+          "seedAfter": 2839396874,
+          "lo": 1,
+          "hi": 100,
+          "value": 33
+        },
+        {
+          "ordinal": 4,
+          "site": "33:1127",
+          "seedBefore": 2839396874,
+          "seedAfter": 476854291,
+          "lo": 1,
+          "hi": 100,
+          "value": 23
+        }
+      ],
+      "output": {
+        "score": 0,
+        "ok": 0,
+        "wage": 0,
+        "hidden": 0,
+        "sense": 14,
+        "charm": 9,
+        "stress": 9,
+        "work": 1,
+        "wins": 0
+      }
+    },
+    {
+      "seed": 7,
+      "input": {
+        "week": 0,
+        "stress": 6,
+        "stamina": 25,
+        "sense": 13,
+        "charm": 10,
+        "hidden": 0,
+        "a": 0,
+        "b": 0,
+        "rate": 5,
+        "experience": 10,
+        "work": 0,
+        "wins": 0,
+        "wage": 0
+      },
+      "calls": [],
+      "output": {
+        "score": 0,
+        "ok": 0,
+        "wage": 0,
+        "hidden": 0,
+        "sense": 13,
+        "charm": 10,
+        "stress": 6,
+        "work": 0,
+        "wins": 0
+      }
+    }
+  ]
+}

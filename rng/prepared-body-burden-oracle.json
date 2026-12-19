@@ -1,0 +1,1941 @@
+{
+  "scope": "original guest windows no GUI, no save writes. Previous bytes are not normalized at import or battle entry.",
+  "monthBody": [
+    {
+      "stamina": 0,
+      "fatigue": 0,
+      "afterBloodFatigue": 2,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 2,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          2
+        ]
+      ]
+    },
+    {
+      "stamina": 0,
+      "fatigue": 0,
+      "afterBloodFatigue": 0,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 0,
+      "fatigue": 0,
+      "afterBloodFatigue": 0,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 0,
+      "fatigue": 0,
+      "afterBloodFatigue": 0,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 10,
+      "afterBloodFatigue": 12,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -38
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 10,
+      "afterBloodFatigue": 8,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -42
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 10,
+      "afterBloodFatigue": 10,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -40
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 10,
+      "afterBloodFatigue": 10,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -40
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 50,
+      "afterBloodFatigue": 52,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 2,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          2
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 50,
+      "afterBloodFatigue": 48,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -2
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 50,
+      "afterBloodFatigue": 50,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 50,
+      "afterBloodFatigue": 50,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 59,
+      "afterBloodFatigue": 61,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 11,
+      "mental": 0,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          11
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 59,
+      "afterBloodFatigue": 57,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 7,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          7
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 59,
+      "afterBloodFatigue": 59,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 9,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          9
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 59,
+      "afterBloodFatigue": 59,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 9,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          9
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 60,
+      "afterBloodFatigue": 62,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 12,
+      "mental": 0,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          12
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 60,
+      "afterBloodFatigue": 58,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 8,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          8
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 60,
+      "afterBloodFatigue": 60,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 10,
+      "mental": 0,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          10
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 60,
+      "afterBloodFatigue": 60,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 10,
+      "mental": 0,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          10
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 139,
+      "afterBloodFatigue": 141,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 91,
+      "mental": 76,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          91
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 139,
+      "afterBloodFatigue": 137,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 87,
+      "mental": 72,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          87
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 139,
+      "afterBloodFatigue": 139,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 89,
+      "mental": 74,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          89
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 139,
+      "afterBloodFatigue": 139,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 89,
+      "mental": 74,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          89
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 140,
+      "afterBloodFatigue": 142,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 92,
+      "mental": 77,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          92
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 140,
+      "afterBloodFatigue": 138,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 88,
+      "mental": 73,
+      "bodyFlags10and90": [
+        1,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          88
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 140,
+      "afterBloodFatigue": 140,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 90,
+      "mental": 75,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          90
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 140,
+      "afterBloodFatigue": 140,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 90,
+      "mental": 75,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          90
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 149,
+      "afterBloodFatigue": 151,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 86,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          101
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 149,
+      "afterBloodFatigue": 147,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 97,
+      "mental": 82,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          97
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 149,
+      "afterBloodFatigue": 149,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 99,
+      "mental": 84,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          99
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 149,
+      "afterBloodFatigue": 149,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 99,
+      "mental": 84,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          99
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 150,
+      "afterBloodFatigue": 152,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 87,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          102
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 150,
+      "afterBloodFatigue": 148,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 98,
+      "mental": 83,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          98
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 150,
+      "afterBloodFatigue": 150,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 85,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 150,
+      "afterBloodFatigue": 150,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 85,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 151,
+      "afterBloodFatigue": 153,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 88,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          103
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 151,
+      "afterBloodFatigue": 149,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 99,
+      "mental": 84,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          99
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 151,
+      "afterBloodFatigue": 151,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 86,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          101
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 151,
+      "afterBloodFatigue": 151,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 86,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          101
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 250,
+      "afterBloodFatigue": 252,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 100,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          202
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 250,
+      "afterBloodFatigue": 248,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 100,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          198
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 250,
+      "afterBloodFatigue": 250,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 100,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          200
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 50,
+      "fatigue": 250,
+      "afterBloodFatigue": 250,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 100,
+      "mental": 100,
+      "bodyFlags10and90": [
+        1,
+        1
+      ],
+      "writes": [
+        [
+          "072C",
+          200
+        ],
+        [
+          "0A6E",
+          100
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 999,
+      "afterBloodFatigue": 1001,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 2,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          2
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 999,
+      "afterBloodFatigue": 997,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -2
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 999,
+      "afterBloodFatigue": 999,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 999,
+      "afterBloodFatigue": 999,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 1000,
+      "afterBloodFatigue": 1002,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 3,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          3
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 1000,
+      "afterBloodFatigue": 998,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -1
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 1000,
+      "afterBloodFatigue": 1000,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 1,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          1
+        ]
+      ]
+    },
+    {
+      "stamina": 999,
+      "fatigue": 1000,
+      "afterBloodFatigue": 1000,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 1,
+      "mental": 100,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          1
+        ]
+      ]
+    },
+    {
+      "stamina": 32767,
+      "fatigue": -1,
+      "afterBloodFatigue": 1,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -32766
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 32767,
+      "fatigue": -1,
+      "afterBloodFatigue": 0,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -32767
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 32767,
+      "fatigue": -1,
+      "afterBloodFatigue": -1,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -32768
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": 32767,
+      "fatigue": -1,
+      "afterBloodFatigue": -1,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 0,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          -32768
+        ],
+        [
+          "0A5B",
+          0
+        ]
+      ]
+    },
+    {
+      "stamina": -2,
+      "fatigue": 1,
+      "afterBloodFatigue": 3,
+      "morale": 35,
+      "faith": 65,
+      "blood": 0,
+      "priorBurden": 67,
+      "burden": 5,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          5
+        ]
+      ]
+    },
+    {
+      "stamina": -2,
+      "fatigue": 1,
+      "afterBloodFatigue": 0,
+      "morale": 35,
+      "faith": 65,
+      "blood": 1,
+      "priorBurden": 67,
+      "burden": 2,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          2
+        ]
+      ]
+    },
+    {
+      "stamina": -2,
+      "fatigue": 1,
+      "afterBloodFatigue": 1,
+      "morale": 35,
+      "faith": 65,
+      "blood": 2,
+      "priorBurden": 67,
+      "burden": 3,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          3
+        ]
+      ]
+    },
+    {
+      "stamina": -2,
+      "fatigue": 1,
+      "afterBloodFatigue": 1,
+      "morale": 35,
+      "faith": 65,
+      "blood": 3,
+      "priorBurden": 67,
+      "burden": 3,
+      "mental": 0,
+      "bodyFlags10and90": [
+        0,
+        0
+      ],
+      "writes": [
+        [
+          "072C",
+          3
+        ]
+      ]
+    }
+  ],
+  "separatedBattle": [
+    {
+      "stamina": 80,
+      "currentFatigue": 0,
+      "storedBurden": 60,
+      "HP": 20,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 0,
+      "storedBurden": 60,
+      "HP": 35,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 0,
+      "storedBurden": 60,
+      "HP": 10,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 80,
+      "currentFatigue": 25,
+      "storedBurden": 60,
+      "HP": 20,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 25,
+      "storedBurden": 60,
+      "HP": 35,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 25,
+      "storedBurden": 60,
+      "HP": 10,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 80,
+      "currentFatigue": 140,
+      "storedBurden": 60,
+      "HP": 20,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 140,
+      "storedBurden": 60,
+      "HP": 35,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 140,
+      "storedBurden": 60,
+      "HP": 10,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 80,
+      "currentFatigue": 999,
+      "storedBurden": 60,
+      "HP": 20,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 999,
+      "storedBurden": 60,
+      "HP": 35,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 999,
+      "storedBurden": 60,
+      "HP": 10,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 80,
+      "currentFatigue": 0,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 0,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 0,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 80,
+      "currentFatigue": 25,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 25,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 25,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 80,
+      "currentFatigue": 140,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 140,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 140,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 80,
+      "currentFatigue": 999,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 95,
+      "currentFatigue": 999,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 999,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 20,
+      "currentFatigue": 0,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 35,
+      "currentFatigue": 0,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 10,
+      "currentFatigue": 0,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 20,
+      "currentFatigue": 25,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 35,
+      "currentFatigue": 25,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 10,
+      "currentFatigue": 25,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 20,
+      "currentFatigue": 140,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 35,
+      "currentFatigue": 140,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 10,
+      "currentFatigue": 140,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 20,
+      "currentFatigue": 999,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 35,
+      "currentFatigue": 999,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 10,
+      "currentFatigue": 999,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 75,
+      "currentFatigue": 0,
+      "storedBurden": 0,
+      "HP": 75,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 90,
+      "currentFatigue": 0,
+      "storedBurden": 0,
+      "HP": 90,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 65,
+      "currentFatigue": 0,
+      "storedBurden": 0,
+      "HP": 65,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 75,
+      "currentFatigue": 25,
+      "storedBurden": 0,
+      "HP": 75,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 90,
+      "currentFatigue": 25,
+      "storedBurden": 0,
+      "HP": 90,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 65,
+      "currentFatigue": 25,
+      "storedBurden": 0,
+      "HP": 65,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 75,
+      "currentFatigue": 140,
+      "storedBurden": 0,
+      "HP": 75,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 90,
+      "currentFatigue": 140,
+      "storedBurden": 0,
+      "HP": 90,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 65,
+      "currentFatigue": 140,
+      "storedBurden": 0,
+      "HP": 65,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 75,
+      "currentFatigue": 999,
+      "storedBurden": 0,
+      "HP": 75,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 90,
+      "currentFatigue": 999,
+      "storedBurden": 0,
+      "HP": 90,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 65,
+      "currentFatigue": 999,
+      "storedBurden": 0,
+      "HP": 65,
+      "burdenWrites": []
+    }
+  ],
+  "rawEntryEdges": [
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": -32768,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": -1,
+      "HP": 71,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": 0,
+      "HP": 70,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": 99,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": 100,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": 101,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": 999,
+      "HP": 0,
+      "burdenWrites": []
+    },
+    {
+      "stamina": 70,
+      "currentFatigue": 18,
+      "storedBurden": 32767,
+      "HP": 0,
+      "burdenWrites": []
+    }
+  ],
+  "resetWindows": [
+    {
+      "segment": 12,
+      "entry": "1828",
+      "writes": [
+        [
+          "1828",
+          0
+        ]
+      ]
+    },
+    {
+      "segment": 114,
+      "entry": "01E1",
+      "writes": [
+        [
+          "050B",
+          0
+        ]
+      ]
+    }
+  ],
+  "GNX": [
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": -1,
+      "loaderWrites": [
+        [
+          "25DF",
+          -1
+        ]
+      ]
+    },
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": 0,
+      "loaderWrites": [
+        [
+          "25DF",
+          0
+        ]
+      ]
+    },
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": 1,
+      "loaderWrites": [
+        [
+          "25DF",
+          1
+        ]
+      ]
+    },
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": 99,
+      "loaderWrites": [
+        [
+          "25DF",
+          99
+        ]
+      ]
+    },
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": 100,
+      "loaderWrites": [
+        [
+          "25DF",
+          100
+        ]
+      ]
+    },
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": 101,
+      "loaderWrites": [
+        [
+          "25DF",
+          101
+        ]
+      ]
+    },
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": 999,
+      "loaderWrites": [
+        [
+          "25DF",
+          999
+        ]
+      ]
+    },
+    {
+      "writer": "21:130F",
+      "gnxOffset": "00D4",
+      "input": 32767,
+      "loaderWrites": [
+        [
+          "25DF",
+          32767
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": -1,
+      "loaderWrites": [
+        [
+          "25DF",
+          -1
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": 0,
+      "loaderWrites": [
+        [
+          "25DF",
+          0
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": 1,
+      "loaderWrites": [
+        [
+          "25DF",
+          1
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": 99,
+      "loaderWrites": [
+        [
+          "25DF",
+          99
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": 100,
+      "loaderWrites": [
+        [
+          "25DF",
+          100
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": 101,
+      "loaderWrites": [
+        [
+          "25DF",
+          101
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": 999,
+      "loaderWrites": [
+        [
+          "25DF",
+          999
+        ]
+      ]
+    },
+    {
+      "writer": "21:293B",
+      "gnxOffset": "00D4",
+      "input": 32767,
+      "loaderWrites": [
+        [
+          "25DF",
+          32767
+        ]
+      ]
+    }
+  ]
+}

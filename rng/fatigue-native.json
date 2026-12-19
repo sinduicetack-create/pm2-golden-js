@@ -1,0 +1,331 @@
+{
+  "native": [
+    {
+      "case": 965,
+      "class": "poetry",
+      "attendanceDays": 1,
+      "before": 1,
+      "after": 3,
+      "gold": 930,
+      "evidence": "native-ui"
+    },
+    {
+      "case": 966,
+      "class": "theology",
+      "attendanceDays": 3,
+      "before": 3,
+      "after": 5,
+      "gold": 850,
+      "evidence": "native-ui"
+    },
+    {
+      "case": 963,
+      "class": "poetry",
+      "attendanceDays": 7,
+      "before": 7,
+      "after": 9,
+      "gold": 690,
+      "evidence": "native-ui"
+    },
+    {
+      "case": 964,
+      "class": "sword",
+      "attendanceDays": 7,
+      "before": 7,
+      "after": 9,
+      "gold": 690,
+      "evidence": "native-ui"
+    },
+    {
+      "case": 967,
+      "class": "theology",
+      "blood": "B",
+      "attendanceDays": 3,
+      "before": 3,
+      "after": 1,
+      "gold": 850,
+      "evidence": "native-ui"
+    }
+  ],
+  "watch": "native guest CPU CS/IP plus original exact bytes",
+  "writesA": [
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:0FFE",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "0FFE",
+      "operation": "sub word ptr [0x7d59], ax",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:1002",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1002",
+      "operation": "sbb word ptr [0x7d5b], dx",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:0FFE",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "0FFE",
+      "operation": "sub word ptr [0x7d59], ax",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:1002",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1002",
+      "operation": "sbb word ptr [0x7d5b], dx",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:0FFE",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "0FFE",
+      "operation": "sub word ptr [0x7d59], ax",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:1002",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1002",
+      "operation": "sbb word ptr [0x7d5b], dx",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "1257:06D1",
+      "targetDS": "15D7",
+      "segment": 12,
+      "offset": "06D1",
+      "operation": "add word ptr [0x7d35], 2",
+      "fatigue": 5,
+      "morality": 41
+    },
+    {
+      "guestCSIP": "1257:06D1",
+      "targetDS": "15D7",
+      "segment": 12,
+      "offset": "06D1",
+      "operation": "add word ptr [0x7d35], 2",
+      "fatigue": 5,
+      "morality": 41
+    }
+  ],
+  "writesB": [
+    {
+      "guestCSIP": "15AF:1034",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1034",
+      "operation": "sub word ptr [0x7d59], ax",
+      "fatigue": 0,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:1038",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1038",
+      "operation": "sbb word ptr [0x7d5b], dx",
+      "fatigue": 0,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:0FFE",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "0FFE",
+      "operation": "sub word ptr [0x7d59], ax",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:1002",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1002",
+      "operation": "sbb word ptr [0x7d5b], dx",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:0FFE",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "0FFE",
+      "operation": "sub word ptr [0x7d59], ax",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:1002",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1002",
+      "operation": "sbb word ptr [0x7d5b], dx",
+      "fatigue": 2,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "13A7:073F",
+      "targetDS": "15D7",
+      "segment": 54,
+      "offset": "073F",
+      "operation": "inc word ptr [0x7d35]",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:0FFE",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "0FFE",
+      "operation": "sub word ptr [0x7d59], ax",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "15AF:1002",
+      "targetDS": "15D7",
+      "segment": 119,
+      "offset": "1002",
+      "operation": "sbb word ptr [0x7d5b], dx",
+      "fatigue": 3,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "1257:06D8",
+      "targetDS": "15D7",
+      "segment": 12,
+      "offset": "06D8",
+      "operation": "sub word ptr [0x7d35], 2",
+      "fatigue": 1,
+      "morality": 38
+    },
+    {
+      "guestCSIP": "1257:06D8",
+      "targetDS": "15D7",
+      "segment": 12,
+      "offset": "06D8",
+      "operation": "sub word ptr [0x7d35], 2",
+      "fatigue": 1,
+      "morality": 38
+    }
+  ],
+  "walletMatches": [
+    "119:0FFE",
+    "119:1002",
+    "119:1034",
+    "119:1038"
+  ]
+}

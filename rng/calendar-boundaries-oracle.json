@@ -1,0 +1,78 @@
+{
+  "evidence": "isolated-original",
+  "cases": [
+    {
+      "id": "cross-year",
+      "before": [
+        1210,
+        12,
+        31
+      ],
+      "after": [
+        1211,
+        1,
+        1
+      ],
+      "week": 6,
+      "season": 4,
+      "age": 10,
+      "newYear": true,
+      "ageEvent": 0
+    },
+    {
+      "id": "birthday",
+      "before": [
+        1211,
+        1,
+        1
+      ],
+      "after": [
+        1211,
+        1,
+        2
+      ],
+      "week": 0,
+      "season": 4,
+      "age": 11,
+      "newYear": false,
+      "ageEvent": 0
+    },
+    {
+      "id": "spring",
+      "before": [
+        1211,
+        2,
+        28
+      ],
+      "after": [
+        1211,
+        3,
+        1
+      ],
+      "week": 2,
+      "season": 1,
+      "age": 11,
+      "newYear": false,
+      "ageEvent": 0
+    },
+    {
+      "id": "birth-new-file",
+      "before": [
+        1210,
+        1,
+        1
+      ],
+      "after": [
+        1210,
+        1,
+        2
+      ],
+      "week": 6,
+      "season": 4,
+      "age": 10,
+      "newYear": false,
+      "ageEvent": 1
+    }
+  ],
+  "scope": "original date, seasonal flag and age routines, not the surrounding event UI"
+}

@@ -1,0 +1,1887 @@
+{
+  "courses": [
+    {
+      "name": "\u79d1\u5b78",
+      "segment": 52,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "52:09CC",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 30,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 1,
+              "max": 4
+            },
+            {
+              "field": "7D2F",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 0
+            },
+            {
+              "field": "7CDB",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "entry": "52:06B6",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 1,
+              "7D2F": 0,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 4,
+              "7D2F": 0,
+              "7CDB": 0
+            }
+          }
+        },
+        {
+          "fee": 40,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 2,
+              "max": 6
+            },
+            {
+              "field": "7D2F",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7CDB",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "52:06E2",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 2,
+              "7D2F": 0,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 6,
+              "7D2F": -1,
+              "7CDB": -1
+            }
+          }
+        },
+        {
+          "fee": 50,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 3,
+              "max": 8
+            },
+            {
+              "field": "7D2F",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 2
+            },
+            {
+              "field": "7CDB",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "52:0702",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 3,
+              "7D2F": 0,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 8,
+              "7D2F": -2,
+              "7CDB": -1
+            }
+          }
+        },
+        {
+          "fee": 60,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 4,
+              "max": 12
+            },
+            {
+              "field": "7D2F",
+              "operation": "subtract-with-floor",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7CDB",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "52:0722",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 4,
+              "7D2F": -1,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 12,
+              "7D2F": -3,
+              "7CDB": -1
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "52:0EA3",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u8a69\u8a5e",
+      "segment": 53,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "53:075B",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 40,
+          "statChangeInputs": [
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "53:045E",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D33": 1,
+              "7D27": 0,
+              "7CDF": 0,
+              "7D29": 0
+            },
+            "upper": {
+              "7D33": 1,
+              "7D27": 1,
+              "7CDF": 1,
+              "7D29": 1
+            }
+          }
+        },
+        {
+          "fee": 60,
+          "statChangeInputs": [
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 0,
+              "max": 2
+            },
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "53:047E",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D33": 1,
+              "7D27": 0,
+              "7CDF": 0,
+              "7D29": 0
+            },
+            "upper": {
+              "7D33": 2,
+              "7D27": 2,
+              "7CDF": 1,
+              "7D29": 1
+            }
+          }
+        },
+        {
+          "fee": 80,
+          "statChangeInputs": [
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 1,
+              "max": 4
+            },
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 0,
+              "max": 3
+            },
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "53:049E",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D33": 1,
+              "7D27": 0,
+              "7CDF": 0,
+              "7D29": 0
+            },
+            "upper": {
+              "7D33": 4,
+              "7D27": 3,
+              "7CDF": 1,
+              "7D29": 1
+            }
+          }
+        },
+        {
+          "fee": 100,
+          "statChangeInputs": [
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 2,
+              "max": 5
+            },
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 0,
+              "max": 4
+            },
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "53:04BE",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D33": 2,
+              "7D27": 0,
+              "7CDF": 0,
+              "7D29": 0
+            },
+            "upper": {
+              "7D33": 5,
+              "7D27": 4,
+              "7CDF": 1,
+              "7D29": 1
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "53:0D3E",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u795e\u5b78",
+      "segment": 54,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "54:0755",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 40,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7D2F",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7CDB",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "54:0465",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 1,
+              "7D2F": 1,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 1,
+              "7D2F": 2,
+              "7CDB": 1
+            }
+          }
+        },
+        {
+          "fee": 60,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7D2F",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7CDB",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "54:0485",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 1,
+              "7D2F": 1,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 1,
+              "7D2F": 3,
+              "7CDB": 1
+            }
+          }
+        },
+        {
+          "fee": 80,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7D2F",
+              "operation": "add",
+              "min": 1,
+              "max": 4
+            },
+            {
+              "field": "7CDB",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "54:04A5",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 1,
+              "7D2F": 1,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 2,
+              "7D2F": 4,
+              "7CDB": 1
+            }
+          }
+        },
+        {
+          "fee": 90,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7D2F",
+              "operation": "add",
+              "min": 1,
+              "max": 5
+            },
+            {
+              "field": "7CDB",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "54:04C5",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 1,
+              "7D2F": 1,
+              "7CDB": 0
+            },
+            "upper": {
+              "7D27": 3,
+              "7D2F": 5,
+              "7CDB": 1
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "54:0D11",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u8ecd\u5b78",
+      "segment": 55,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "55:06F5",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 50,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D33",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "55:041C",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 1,
+              "7CD1": 0,
+              "7D33": 0
+            },
+            "upper": {
+              "7D27": 2,
+              "7CD1": 1,
+              "7D33": -1
+            }
+          }
+        },
+        {
+          "fee": 70,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 2,
+              "max": 3
+            },
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D33",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "55:0430",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 2,
+              "7CD1": 0,
+              "7D33": 0
+            },
+            "upper": {
+              "7D27": 3,
+              "7CD1": 1,
+              "7D33": -1
+            }
+          }
+        },
+        {
+          "fee": 90,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 3,
+              "max": 4
+            },
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D33",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "55:0444",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 3,
+              "7CD1": 0,
+              "7D33": 0
+            },
+            "upper": {
+              "7D27": 4,
+              "7CD1": 1,
+              "7D33": -1
+            }
+          }
+        },
+        {
+          "fee": 110,
+          "statChangeInputs": [
+            {
+              "field": "7D27",
+              "operation": "add",
+              "min": 4,
+              "max": 5
+            },
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D33",
+              "operation": "subtract-with-floor",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "55:0458",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7D27": 4,
+              "7CD1": 0,
+              "7D33": 0
+            },
+            "upper": {
+              "7D27": 5,
+              "7CD1": 1,
+              "7D33": -1
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "55:0C3F",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u528d\u8853",
+      "segment": 56,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "56:06A3",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 40,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7CD3",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "entry": "56:0409",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 0,
+              "7CD3": 1
+            },
+            "upper": {
+              "7CD1": 1,
+              "7CD3": 1
+            }
+          }
+        },
+        {
+          "fee": 70,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7CD3",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            }
+          ],
+          "entry": "56:0429",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 0,
+              "7CD3": 1
+            },
+            "upper": {
+              "7CD1": 1,
+              "7CD3": 2
+            }
+          }
+        },
+        {
+          "fee": 130,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7CD3",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "entry": "56:0449",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 0,
+              "7CD3": 1
+            },
+            "upper": {
+              "7CD1": 1,
+              "7CD3": 3
+            }
+          }
+        },
+        {
+          "fee": 190,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7CD3",
+              "operation": "add",
+              "min": 1,
+              "max": 4
+            }
+          ],
+          "entry": "56:0469",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 0,
+              "7CD3": 1
+            },
+            "upper": {
+              "7CD1": 1,
+              "7CD3": 4
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "56:0CB7",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u683c\u9b25\u8853",
+      "segment": 57,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "57:06D6",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 30,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7CD5",
+              "operation": "add",
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "entry": "57:0430",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 1,
+              "7CD5": 0
+            },
+            "upper": {
+              "7CD1": 1,
+              "7CD5": 0
+            }
+          }
+        },
+        {
+          "fee": 40,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7CD5",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "57:0450",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 1,
+              "7CD5": 0
+            },
+            "upper": {
+              "7CD1": 1,
+              "7CD5": 1
+            }
+          }
+        },
+        {
+          "fee": 50,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7CD5",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "57:0464",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 1,
+              "7CD5": 0
+            },
+            "upper": {
+              "7CD1": 2,
+              "7CD5": 1
+            }
+          }
+        },
+        {
+          "fee": 60,
+          "statChangeInputs": [
+            {
+              "field": "7CD1",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7CD5",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "57:0478",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD1": 1,
+              "7CD5": 0
+            },
+            "upper": {
+              "7CD1": 3,
+              "7CD5": 1
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "57:0C15",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u9b54\u6cd5",
+      "segment": 58,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "58:067A",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 60,
+          "statChangeInputs": [
+            {
+              "field": "7CD7",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7CD9",
+              "operation": "add",
+              "min": 0,
+              "max": 2
+            }
+          ],
+          "entry": "58:03E0",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD7": 1,
+              "7CD9": 0
+            },
+            "upper": {
+              "7CD7": 1,
+              "7CD9": 2
+            }
+          }
+        },
+        {
+          "fee": 70,
+          "statChangeInputs": [
+            {
+              "field": "7CD7",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7CD9",
+              "operation": "add",
+              "min": 0,
+              "max": 3
+            }
+          ],
+          "entry": "58:0400",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD7": 1,
+              "7CD9": 0
+            },
+            "upper": {
+              "7CD7": 2,
+              "7CD9": 3
+            }
+          }
+        },
+        {
+          "fee": 80,
+          "statChangeInputs": [
+            {
+              "field": "7CD7",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7CD9",
+              "operation": "add",
+              "min": 0,
+              "max": 4
+            }
+          ],
+          "entry": "58:0420",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD7": 1,
+              "7CD9": 0
+            },
+            "upper": {
+              "7CD7": 3,
+              "7CD9": 4
+            }
+          }
+        },
+        {
+          "fee": 90,
+          "statChangeInputs": [
+            {
+              "field": "7CD7",
+              "operation": "add",
+              "min": 2,
+              "max": 4
+            },
+            {
+              "field": "7CD9",
+              "operation": "add",
+              "min": 0,
+              "max": 5
+            }
+          ],
+          "entry": "58:0440",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CD7": 2,
+              "7CD9": 0
+            },
+            "upper": {
+              "7CD7": 4,
+              "7CD9": 5
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "58:0BB9",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u79ae\u5100",
+      "segment": 59,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "59:0713",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 40,
+          "statChangeInputs": [
+            {
+              "field": "7CDD",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "entry": "59:0455",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDD": 1,
+              "7D29": 1
+            },
+            "upper": {
+              "7CDD": 1,
+              "7D29": 1
+            }
+          }
+        },
+        {
+          "fee": 50,
+          "statChangeInputs": [
+            {
+              "field": "7CDD",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            }
+          ],
+          "entry": "59:0475",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDD": 1,
+              "7D29": 1
+            },
+            "upper": {
+              "7CDD": 2,
+              "7D29": 2
+            }
+          }
+        },
+        {
+          "fee": 60,
+          "statChangeInputs": [
+            {
+              "field": "7CDD",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "entry": "59:0495",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDD": 1,
+              "7D29": 1
+            },
+            "upper": {
+              "7CDD": 3,
+              "7D29": 3
+            }
+          }
+        },
+        {
+          "fee": 70,
+          "statChangeInputs": [
+            {
+              "field": "7CDD",
+              "operation": "add",
+              "min": 2,
+              "max": 4
+            },
+            {
+              "field": "7D29",
+              "operation": "add",
+              "min": 1,
+              "max": 4
+            }
+          ],
+          "entry": "59:04B5",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDD": 2,
+              "7D29": 1
+            },
+            "upper": {
+              "7CDD": 4,
+              "7D29": 4
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "59:0C48",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u7e6a\u756b",
+      "segment": 60,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "60:061C",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 40,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "60:039C",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 1,
+              "7D33": 0
+            },
+            "upper": {
+              "7CDF": 1,
+              "7D33": 1
+            }
+          }
+        },
+        {
+          "fee": 50,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "60:03B0",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 1,
+              "7D33": 0
+            },
+            "upper": {
+              "7CDF": 2,
+              "7D33": 1
+            }
+          }
+        },
+        {
+          "fee": 60,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "60:03C4",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 1,
+              "7D33": 0
+            },
+            "upper": {
+              "7CDF": 3,
+              "7D33": 1
+            }
+          }
+        },
+        {
+          "fee": 80,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 2,
+              "max": 4
+            },
+            {
+              "field": "7D33",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            }
+          ],
+          "entry": "60:03E4",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 2,
+              "7D33": 0
+            },
+            "upper": {
+              "7CDF": 4,
+              "7D33": 1
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "60:0BBC",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    },
+    {
+      "name": "\u821e\u8e48",
+      "segment": 61,
+      "normalPaidAttendanceFatigue": 1,
+      "walletDebit": "61:06C6",
+      "tierThresholdInputs": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "tiers": [
+        {
+          "fee": 50,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D2B",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D23",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "entry": "61:0412",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 0,
+              "7D2B": 0,
+              "7D23": 1
+            },
+            "upper": {
+              "7CDF": 1,
+              "7D2B": 1,
+              "7D23": 1
+            }
+          }
+        },
+        {
+          "fee": 70,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "field": "7D2B",
+              "operation": "add",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "field": "7D23",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "entry": "61:0420",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 1,
+              "7D2B": 0,
+              "7D23": 1
+            },
+            "upper": {
+              "7CDF": 1,
+              "7D2B": 1,
+              "7D23": 1
+            }
+          }
+        },
+        {
+          "fee": 90,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7D2B",
+              "operation": "add",
+              "min": 0,
+              "max": 2
+            },
+            {
+              "field": "7D23",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "entry": "61:0440",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 1,
+              "7D2B": 0,
+              "7D23": 1
+            },
+            "upper": {
+              "7CDF": 2,
+              "7D2B": 2,
+              "7D23": 1
+            }
+          }
+        },
+        {
+          "fee": 110,
+          "statChangeInputs": [
+            {
+              "field": "7CDF",
+              "operation": "add",
+              "min": 1,
+              "max": 3
+            },
+            {
+              "field": "7D2B",
+              "operation": "add",
+              "min": 1,
+              "max": 2
+            },
+            {
+              "field": "7D23",
+              "operation": "add",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "entry": "61:045A",
+          "isolatedGainEndpoints": {
+            "lower": {
+              "7CDF": 1,
+              "7D2B": 1,
+              "7D23": 1
+            },
+            "upper": {
+              "7CDF": 3,
+              "7D2B": 2,
+              "7D23": 1
+            }
+          }
+        }
+      ],
+      "decision": {
+        "routine": "61:0C5E",
+        "normalBranches": [
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              12,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              13,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              24,
+              12
+            ],
+            "passed": true
+          },
+          {
+            "stamina": 25,
+            "fatigue": 26,
+            "rolls": [
+              25,
+              12
+            ],
+            "passed": false
+          }
+        ],
+        "scope": "shared body; special status routines excluded"
+      },
+      "scope": "tuition+fatigue executed; gain ranges from setup and stat writes; not full game"
+    }
+  ],
+  "evidence": "original machine code in isolation plus static range association"
+}

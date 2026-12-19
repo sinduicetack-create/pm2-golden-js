@@ -1,0 +1,117 @@
+{
+  "evidence": "original executed arithmetic; winter screen verified, summer candidate for July",
+  "cases": [
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 0,
+      "loss": 0,
+      "after": 0
+    },
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 1,
+      "loss": 0,
+      "after": 1
+    },
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 2,
+      "loss": 0,
+      "after": 2
+    },
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 3,
+      "loss": 1,
+      "after": 2
+    },
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 19,
+      "loss": 6,
+      "after": 13
+    },
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 25,
+      "loss": 8,
+      "after": 17
+    },
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 99,
+      "loss": 33,
+      "after": 66
+    },
+    {
+      "case": "summer",
+      "site": "61:1544",
+      "before": 999,
+      "loss": 333,
+      "after": 666
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 0,
+      "loss": 0,
+      "after": 0
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 1,
+      "loss": 0,
+      "after": 1
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 2,
+      "loss": 0,
+      "after": 2
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 3,
+      "loss": 1,
+      "after": 2
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 19,
+      "loss": 6,
+      "after": 13
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 25,
+      "loss": 8,
+      "after": 17
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 99,
+      "loss": 33,
+      "after": 66
+    },
+    {
+      "case": "winter",
+      "site": "61:1A89",
+      "before": 999,
+      "loss": 333,
+      "after": 666
+    }
+  ]
+}

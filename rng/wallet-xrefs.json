@@ -1,0 +1,809 @@
+{
+  "scope": "All statically relocated executable far calls to these exact entries; direct wallet instruction candidates (indirect stores and bulk copy not covered)",
+  "calls": {
+    "rate": [
+      "4:13FC",
+      "4:14D1",
+      "8:2E48",
+      "32:13F9",
+      "33:045A",
+      "34:048C",
+      "35:044E",
+      "36:04A5",
+      "37:04D3",
+      "38:047A",
+      "38:1435",
+      "39:0480",
+      "40:049F",
+      "41:056F",
+      "42:03C2",
+      "43:0415",
+      "44:0491",
+      "45:049D"
+    ],
+    "credit": [
+      "3:0159",
+      "3:013D",
+      "6:0B21",
+      "6:0A34",
+      "6:1A1A",
+      "12:176B",
+      "23:0F90",
+      "23:0F0E",
+      "23:1015",
+      "24:0661",
+      "24:04AE",
+      "25:0B87",
+      "25:0AE3",
+      "25:0A3F",
+      "26:0EF4",
+      "26:0E4A",
+      "26:0DA0",
+      "33:07EA",
+      "33:084C",
+      "34:088E",
+      "34:082C",
+      "35:07DD",
+      "35:083F",
+      "36:07CA",
+      "36:082C",
+      "37:0944",
+      "37:08E2",
+      "38:085B",
+      "38:07F9",
+      "38:1814",
+      "38:17B2",
+      "39:087B",
+      "39:0819",
+      "40:088A",
+      "40:0828",
+      "41:0AC9",
+      "41:0A43",
+      "42:07B4",
+      "42:0752",
+      "43:086C",
+      "43:080A",
+      "44:0884",
+      "44:0822",
+      "45:092E",
+      "45:08CC",
+      "46:0D84",
+      "46:1A26",
+      "47:0D86",
+      "47:19AE",
+      "48:0D84",
+      "48:16E2",
+      "49:0E42",
+      "49:230F",
+      "50:084B",
+      "50:134A",
+      "51:1558",
+      "62:1E08",
+      "63:1D02",
+      "64:066E",
+      "64:0486",
+      "67:117D",
+      "71:03A6",
+      "71:0BB3",
+      "73:0888",
+      "73:1081",
+      "73:1C6A",
+      "74:0F28",
+      "74:0E17",
+      "75:164A",
+      "79:03A9",
+      "79:042F",
+      "79:0D84",
+      "80:05ED",
+      "83:0B5A",
+      "83:0B33",
+      "120:25B7"
+    ],
+    "debitFloor": [
+      "3:21E0",
+      "18:2F38",
+      "18:300A",
+      "19:30E8",
+      "19:3016",
+      "52:09CC",
+      "53:075B",
+      "54:0755",
+      "55:06F5",
+      "56:06A3",
+      "57:06D6",
+      "58:067A",
+      "59:0713",
+      "60:061C",
+      "61:06C6",
+      "62:04EE",
+      "62:117B",
+      "75:0BD0",
+      "76:1580",
+      "83:115D",
+      "83:25BB",
+      "83:2D5A",
+      "83:3604",
+      "83:39BA",
+      "83:407F",
+      "84:07A2",
+      "118:0383",
+      "118:0E3B",
+      "118:102F",
+      "119:02B8",
+      "121:0C24"
+    ],
+    "debitNoFloor": [
+      "8:40E8"
+    ],
+    "bonusPercent": [
+      "3:1E79",
+      "6:0F67",
+      "6:0F3F",
+      "6:0F17",
+      "6:0EEF",
+      "6:0EC7",
+      "6:0E9F",
+      "6:0E77",
+      "6:0E4F",
+      "6:0E27",
+      "6:0DFF",
+      "12:17E6",
+      "12:17C0",
+      "12:17AC",
+      "12:1795",
+      "25:0E0C",
+      "33:078F",
+      "34:07D1",
+      "35:0782",
+      "36:076F",
+      "37:086B",
+      "38:079E",
+      "38:1757",
+      "39:07BE",
+      "40:07CD",
+      "41:09C4",
+      "42:06F7",
+      "43:078B",
+      "44:07C7",
+      "45:0871",
+      "79:032A",
+      "83:079B",
+      "83:0983",
+      "83:0DF4",
+      "83:22F0",
+      "83:2A82",
+      "83:3915",
+      "83:3F81",
+      "121:0A78"
+    ],
+    "duplicateCredit": [],
+    "duplicateDebitFloor": [],
+    "duplicateDebitNoFloor": []
+  },
+  "wallet": [
+    {
+      "site": "12:0285",
+      "instruction": "add word ptr [0x7d59], ax",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:0289",
+      "instruction": "adc word ptr [0x7d5b], dx",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:029E",
+      "instruction": "mov word ptr [0x7d5b], 1",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:02A4",
+      "instruction": "mov word ptr [0x7d59], 0x869f",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:02BC",
+      "instruction": "sub word ptr [0x7d59], ax",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:02C0",
+      "instruction": "sbb word ptr [0x7d5b], dx",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:02D4",
+      "instruction": "mov word ptr [0x7d5b], 0",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:02DA",
+      "instruction": "mov word ptr [0x7d59], 0",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:02F2",
+      "instruction": "sub word ptr [0x7d59], ax",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "12:02F6",
+      "instruction": "sbb word ptr [0x7d5b], dx",
+      "category": "duplicate money helper implementations"
+    },
+    {
+      "site": "114:0465",
+      "instruction": "mov word ptr [0x7d5b], 0",
+      "category": "state initialization reset"
+    },
+    {
+      "site": "114:046B",
+      "instruction": "mov word ptr [0x7d59], 0",
+      "category": "state initialization reset"
+    },
+    {
+      "site": "119:0FC7",
+      "instruction": "add word ptr [0x7d59], ax",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:0FCB",
+      "instruction": "adc word ptr [0x7d5b], dx",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:0FE0",
+      "instruction": "mov word ptr [0x7d5b], 1",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:0FE6",
+      "instruction": "mov word ptr [0x7d59], 0x869f",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:0FFE",
+      "instruction": "sub word ptr [0x7d59], ax",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:1002",
+      "instruction": "sbb word ptr [0x7d5b], dx",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:1016",
+      "instruction": "mov word ptr [0x7d5b], 0",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:101C",
+      "instruction": "mov word ptr [0x7d59], 0",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:1034",
+      "instruction": "sub word ptr [0x7d59], ax",
+      "category": "shared wallet credit/debit helpers"
+    },
+    {
+      "site": "119:1038",
+      "instruction": "sbb word ptr [0x7d5b], dx",
+      "category": "shared wallet credit/debit helpers"
+    }
+  ],
+  "classifiedCalls": {
+    "rate": [
+      {
+        "site": "4:13FC",
+        "category": "table formatting / wage display path (static inference)"
+      },
+      {
+        "site": "4:14D1",
+        "category": "table formatting / wage display path (static inference)"
+      },
+      {
+        "site": "8:2E48",
+        "category": "rate query using experience override test value; not wage initialization"
+      },
+      {
+        "site": "32:13F9",
+        "category": "unpaid housework experience tier; calculated wage not used"
+      },
+      {
+        "site": "33:045A",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "34:048C",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "35:044E",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "36:04A5",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "37:04D3",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "38:047A",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "38:1435",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "39:0480",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "40:049F",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "41:056F",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "42:03C2",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "43:0415",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "44:0491",
+        "category": "paid-job rate initialization"
+      },
+      {
+        "site": "45:049D",
+        "category": "paid-job rate initialization"
+      }
+    ],
+    "credit": [
+      {
+        "site": "3:0159",
+        "category": "Mystery Shop debug money grant"
+      },
+      {
+        "site": "3:013D",
+        "category": "Mystery Shop debug money grant"
+      },
+      {
+        "site": "6:0B21",
+        "category": "scripted event credit (subtype still unverified)"
+      },
+      {
+        "site": "6:0A34",
+        "category": "scripted event credit (subtype still unverified)"
+      },
+      {
+        "site": "6:1A1A",
+        "category": "scripted event credit (subtype still unverified)"
+      },
+      {
+        "site": "12:176B",
+        "category": "initial new-game funds, 500G"
+      },
+      {
+        "site": "23:0F90",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "23:0F0E",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "23:1015",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "24:0661",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "24:04AE",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "25:0B87",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "25:0AE3",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "25:0A3F",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "26:0EF4",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "26:0E4A",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "26:0DA0",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "33:07EA",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "33:084C",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "34:088E",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "34:082C",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "35:07DD",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "35:083F",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "36:07CA",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "36:082C",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "37:0944",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "37:08E2",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "38:085B",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "38:07F9",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "38:1814",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "38:17B2",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "39:087B",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "39:0819",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "40:088A",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "40:0828",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "41:0AC9",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "41:0A43",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "42:07B4",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "42:0752",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "43:086C",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "43:080A",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "44:0884",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "44:0822",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "45:092E",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "45:08CC",
+        "category": "paid-job settlement (full or partial success branch)"
+      },
+      {
+        "site": "46:0D84",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "46:1A26",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "47:0D86",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "47:19AE",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "48:0D84",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "48:16E2",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "49:0E42",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "49:230F",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "50:084B",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "50:134A",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "51:1558",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "62:1E08",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "63:1D02",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "64:066E",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "64:0486",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "67:117D",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "71:03A6",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "71:0BB3",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "73:0888",
+        "category": "adventure or encounter (subtype still unverified)"
+      },
+      {
+        "site": "73:1081",
+        "category": "adventure or encounter (subtype still unverified)"
+      },
+      {
+        "site": "73:1C6A",
+        "category": "adventure or encounter (subtype still unverified)"
+      },
+      {
+        "site": "74:0F28",
+        "category": "adventure or encounter (subtype still unverified)"
+      },
+      {
+        "site": "74:0E17",
+        "category": "adventure or encounter (subtype still unverified)"
+      },
+      {
+        "site": "75:164A",
+        "category": "adventure or encounter (subtype still unverified)"
+      },
+      {
+        "site": "79:03A9",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "79:042F",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "79:0D84",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "80:05ED",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "83:0B5A",
+        "category": "town/shop asset disposition (static inference)"
+      },
+      {
+        "site": "83:0B33",
+        "category": "town/shop asset disposition (static inference)"
+      },
+      {
+        "site": "120:25B7",
+        "category": "competition prize (static inference)"
+      }
+    ],
+    "debitFloor": [
+      {
+        "site": "3:21E0",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "18:2F38",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "18:300A",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "19:30E8",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "19:3016",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "52:09CC",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "53:075B",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "54:0755",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "55:06F5",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "56:06A3",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "57:06D6",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "58:067A",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "59:0713",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "60:061C",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "61:06C6",
+        "category": "tuition / class payment"
+      },
+      {
+        "site": "62:04EE",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "62:117B",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "75:0BD0",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "76:1580",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "83:115D",
+        "category": "town/shop spending (subtype still unverified)"
+      },
+      {
+        "site": "83:25BB",
+        "category": "town/shop spending (subtype still unverified)"
+      },
+      {
+        "site": "83:2D5A",
+        "category": "town/shop spending (subtype still unverified)"
+      },
+      {
+        "site": "83:3604",
+        "category": "town/shop spending (subtype still unverified)"
+      },
+      {
+        "site": "83:39BA",
+        "category": "town/shop spending (subtype still unverified)"
+      },
+      {
+        "site": "83:407F",
+        "category": "town/shop spending (subtype still unverified)"
+      },
+      {
+        "site": "84:07A2",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "118:0383",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "118:0E3B",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "118:102F",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "119:02B8",
+        "category": "unclassified; requires caller/branch trace"
+      },
+      {
+        "site": "121:0C24",
+        "category": "unclassified; requires caller/branch trace"
+      }
+    ],
+    "debitNoFloor": [
+      {
+        "site": "8:40E8",
+        "category": "unclassified; requires caller/branch trace"
+      }
+    ]
+  }
+}

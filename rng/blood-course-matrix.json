@@ -1,0 +1,1602 @@
+[
+  {
+    "course": "科學",
+    "segment": 52,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "科學",
+    "segment": 52,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "科學",
+    "segment": 52,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "科學",
+    "segment": 52,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "詩詞",
+    "segment": 53,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "native-ui for the specific observed count only"
+  },
+  {
+    "course": "詩詞",
+    "segment": 53,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "詩詞",
+    "segment": 53,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "詩詞",
+    "segment": 53,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "神學",
+    "segment": 54,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "native-ui for the specific observed count only"
+  },
+  {
+    "course": "神學",
+    "segment": 54,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "native-ui for the specific observed count only"
+  },
+  {
+    "course": "神學",
+    "segment": 54,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "神學",
+    "segment": 54,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "軍學",
+    "segment": 55,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "軍學",
+    "segment": 55,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "軍學",
+    "segment": 55,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "軍學",
+    "segment": 55,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "劍術",
+    "segment": 56,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "native-ui for the specific observed count only"
+  },
+  {
+    "course": "劍術",
+    "segment": 56,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "劍術",
+    "segment": 56,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "劍術",
+    "segment": 56,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "格鬥術",
+    "segment": 57,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "格鬥術",
+    "segment": 57,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "格鬥術",
+    "segment": 57,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "格鬥術",
+    "segment": 57,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "魔法",
+    "segment": 58,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "魔法",
+    "segment": 58,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "魔法",
+    "segment": 58,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "魔法",
+    "segment": 58,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "禮儀",
+    "segment": 59,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "禮儀",
+    "segment": 59,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "禮儀",
+    "segment": 59,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "禮儀",
+    "segment": 59,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "繪畫",
+    "segment": 60,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "繪畫",
+    "segment": 60,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "繪畫",
+    "segment": 60,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "繪畫",
+    "segment": 60,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "舞蹈",
+    "segment": 61,
+    "initial": {
+      "bloodType": "A",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          9,
+          3,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "舞蹈",
+    "segment": 61,
+    "initial": {
+      "bloodType": "B",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          5,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "舞蹈",
+    "segment": 61,
+    "initial": {
+      "bloodType": "O",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          0
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  },
+  {
+    "course": "舞蹈",
+    "segment": 61,
+    "initial": {
+      "bloodType": "AB",
+      "fatigue": 0,
+      "monthlySchedule": "paidClass",
+      "partition": "onePeriod"
+    },
+    "attendanceSamples": [
+      {
+        "n": 1,
+        "endOfClass": 1,
+        "expectedCleanup": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 3,
+        "endOfClass": 3,
+        "expectedCleanup": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "n": 7,
+        "endOfClass": 7,
+        "expectedCleanup": [
+          7,
+          0,
+          2
+        ]
+      }
+    ],
+    "evidence": "composed isolated stages; no full original UI run"
+  }
+]

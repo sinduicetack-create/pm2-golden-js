@@ -1,0 +1,112 @@
+{
+  "scope": "native view waiting on the same date, no gameplay inputs and no scheduled days run; report the first 9 seconds of this capture",
+  "originalDate": [
+    1210,
+    1,
+    2
+  ],
+  "first3s": 4,
+  "first9s": 14,
+  "medianMs": 609,
+  "signature": "all commits linked to original 9:18AE via far return on guest stack",
+  "calls": [
+    {
+      "ms": 594.314,
+      "seed": 1156035334,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 1204.325,
+      "seed": 3533694015,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 1820.539,
+      "seed": 3486216972,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 2428.894,
+      "seed": 2154068349,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 3036.071,
+      "seed": 1690516706,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 3645.162,
+      "seed": 2725017291,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 4252.793,
+      "seed": 990147080,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 4861.527,
+      "seed": 2977565609,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 5470.305,
+      "seed": 2956716030,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 6079.863,
+      "seed": 1247964055,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 6689.185,
+      "seed": 3443411012,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 7311.084,
+      "seed": 600944149,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 7914.624,
+      "seed": 2513793114,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    },
+    {
+      "ms": 8522.495,
+      "seed": 3876564643,
+      "caller": "9:18AE",
+      "returnOffset": "18B3",
+      "stackOffset": 57178
+    }
+  ]
+}

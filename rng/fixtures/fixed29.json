@@ -1,0 +1,263 @@
+[
+  {
+    "day": 3,
+    "before": {
+      "week": 0
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 4,
+    "before": {
+      "week": 1
+    },
+    "after": {
+      "ok": 1
+    }
+  },
+  {
+    "day": 5,
+    "before": {
+      "week": 2
+    },
+    "after": {
+      "ok": 1
+    }
+  },
+  {
+    "day": 6,
+    "before": {
+      "week": 3
+    },
+    "after": {
+      "ok": 1
+    }
+  },
+  {
+    "day": 7,
+    "before": {
+      "week": 4
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 8,
+    "before": {
+      "week": 5
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 9,
+    "before": {
+      "week": 6
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 10,
+    "before": {
+      "week": 0
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 11,
+    "before": {
+      "week": 1
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 12,
+    "before": {
+      "week": 2
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 13,
+    "before": {
+      "week": 3
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 14,
+    "before": {
+      "week": 4
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 15,
+    "before": {
+      "week": 5
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 16,
+    "before": {
+      "week": 6
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 17,
+    "before": {
+      "week": 0
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 18,
+    "before": {
+      "week": 1
+    },
+    "after": {
+      "ok": 1
+    }
+  },
+  {
+    "day": 19,
+    "before": {
+      "week": 2
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 20,
+    "before": {
+      "week": 3
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 21,
+    "before": {
+      "week": 4
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 22,
+    "before": {
+      "week": 5
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 23,
+    "before": {
+      "week": 6
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 24,
+    "before": {
+      "week": 0
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 25,
+    "before": {
+      "week": 1
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 26,
+    "before": {
+      "week": 2
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 27,
+    "before": {
+      "week": 3
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 28,
+    "before": {
+      "week": 4
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 29,
+    "before": {
+      "week": 5
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 30,
+    "before": {
+      "week": 6
+    },
+    "after": {
+      "ok": 0
+    }
+  },
+  {
+    "day": 31,
+    "before": {
+      "week": 0
+    },
+    "after": {
+      "ok": 0
+    }
+  }
+]

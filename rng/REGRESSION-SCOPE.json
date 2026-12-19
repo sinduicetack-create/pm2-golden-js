@@ -1,0 +1,9 @@
+{
+  "fixtures": [
+    {"id":"month-slices-84-days","evidence":"isolated-original","covers":{"days":84,"dailyFatigue":true,"normalDecision":true,"monthEndCleanup":false},"note":"No monthly blood-type cleanup, tuition, growth, or scenario events."},
+    {"id":"settlement-116-days","evidence":"native-ui derived settlement trace","covers":{"days":116,"settlement":true,"monthEndCleanup":false},"note":"Original activity periods only; relevant only to observed nursery settlement cases."},
+    {"id":"blood-month-close","evidence":"isolated-original","covers":{"dailyFatigue":false,"monthEndCleanup":true,"postBloodStateThresholds":true}}
+  ],
+  "matrixAxes":{"bloodType":["A","B","O","AB"],"monthlySchedule":["paidWorkOrClass","restOnly","notSubmitted"],"partition":["onePeriod","10+remainder","threePeriods"]},
+  "globalGameModelChanged":false
+}

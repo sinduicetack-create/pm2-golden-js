@@ -1,0 +1,981 @@
+{
+  "scope": "original isolated instruction windows and both GNX roundtrips; no live UI or save edits",
+  "labels": {
+    "1340": "武鬥會的獲勝數",
+    "134F": "女兒的繪畫分數",
+    "135E": "帕特雷西亞年齡",
+    "1726": "意識到對手存在"
+  },
+  "routeTargets": [
+    [
+      0,
+      "045F"
+    ],
+    [
+      1,
+      "027F"
+    ],
+    [
+      2,
+      "0332"
+    ],
+    [
+      3,
+      "03DC"
+    ],
+    [
+      4,
+      "045F"
+    ]
+  ],
+  "resultWrites": [
+    [
+      0,
+      -1,
+      0,
+      []
+    ],
+    [
+      0,
+      0,
+      0,
+      []
+    ],
+    [
+      0,
+      1,
+      1,
+      [
+        [
+          "02F2",
+          2,
+          1
+        ]
+      ]
+    ],
+    [
+      0,
+      2,
+      0,
+      []
+    ],
+    [
+      0,
+      3,
+      0,
+      []
+    ],
+    [
+      0,
+      4,
+      0,
+      []
+    ],
+    [
+      0,
+      65535,
+      0,
+      []
+    ],
+    [
+      1,
+      -1,
+      1,
+      []
+    ],
+    [
+      1,
+      0,
+      1,
+      []
+    ],
+    [
+      1,
+      1,
+      2,
+      [
+        [
+          "02F2",
+          2,
+          2
+        ]
+      ]
+    ],
+    [
+      1,
+      2,
+      1,
+      []
+    ],
+    [
+      1,
+      3,
+      1,
+      []
+    ],
+    [
+      1,
+      4,
+      1,
+      []
+    ],
+    [
+      1,
+      65535,
+      1,
+      []
+    ],
+    [
+      3,
+      -1,
+      3,
+      []
+    ],
+    [
+      3,
+      0,
+      3,
+      []
+    ],
+    [
+      3,
+      1,
+      4,
+      [
+        [
+          "02F2",
+          2,
+          4
+        ]
+      ]
+    ],
+    [
+      3,
+      2,
+      3,
+      []
+    ],
+    [
+      3,
+      3,
+      3,
+      []
+    ],
+    [
+      3,
+      4,
+      3,
+      []
+    ],
+    [
+      3,
+      65535,
+      3,
+      []
+    ],
+    [
+      4,
+      -1,
+      4,
+      []
+    ],
+    [
+      4,
+      0,
+      4,
+      []
+    ],
+    [
+      4,
+      1,
+      5,
+      [
+        [
+          "02F2",
+          2,
+          5
+        ]
+      ]
+    ],
+    [
+      4,
+      2,
+      4,
+      []
+    ],
+    [
+      4,
+      3,
+      4,
+      []
+    ],
+    [
+      4,
+      4,
+      4,
+      []
+    ],
+    [
+      4,
+      65535,
+      4,
+      []
+    ],
+    [
+      32767,
+      -1,
+      32767,
+      []
+    ],
+    [
+      32767,
+      0,
+      32767,
+      []
+    ],
+    [
+      32767,
+      1,
+      32768,
+      [
+        [
+          "02F2",
+          2,
+          32768
+        ]
+      ]
+    ],
+    [
+      32767,
+      2,
+      32767,
+      []
+    ],
+    [
+      32767,
+      3,
+      32767,
+      []
+    ],
+    [
+      32767,
+      4,
+      32767,
+      []
+    ],
+    [
+      32767,
+      65535,
+      32767,
+      []
+    ],
+    [
+      32768,
+      -1,
+      32768,
+      []
+    ],
+    [
+      32768,
+      0,
+      32768,
+      []
+    ],
+    [
+      32768,
+      1,
+      32769,
+      [
+        [
+          "02F2",
+          2,
+          32769
+        ]
+      ]
+    ],
+    [
+      32768,
+      2,
+      32768,
+      []
+    ],
+    [
+      32768,
+      3,
+      32768,
+      []
+    ],
+    [
+      32768,
+      4,
+      32768,
+      []
+    ],
+    [
+      32768,
+      65535,
+      32768,
+      []
+    ],
+    [
+      65534,
+      -1,
+      65534,
+      []
+    ],
+    [
+      65534,
+      0,
+      65534,
+      []
+    ],
+    [
+      65534,
+      1,
+      65535,
+      [
+        [
+          "02F2",
+          2,
+          65535
+        ]
+      ]
+    ],
+    [
+      65534,
+      2,
+      65534,
+      []
+    ],
+    [
+      65534,
+      3,
+      65534,
+      []
+    ],
+    [
+      65534,
+      4,
+      65534,
+      []
+    ],
+    [
+      65534,
+      65535,
+      65534,
+      []
+    ],
+    [
+      65535,
+      -1,
+      65535,
+      []
+    ],
+    [
+      65535,
+      0,
+      65535,
+      []
+    ],
+    [
+      65535,
+      1,
+      0,
+      [
+        [
+          "02F2",
+          2,
+          0
+        ]
+      ]
+    ],
+    [
+      65535,
+      2,
+      65535,
+      []
+    ],
+    [
+      65535,
+      3,
+      65535,
+      []
+    ],
+    [
+      65535,
+      4,
+      65535,
+      []
+    ],
+    [
+      65535,
+      65535,
+      65535,
+      []
+    ]
+  ],
+  "martialResets": [
+    [
+      0,
+      0,
+      0,
+      [
+        [
+          "05CD",
+          2,
+          0
+        ]
+      ]
+    ],
+    [
+      0,
+      1,
+      0,
+      []
+    ],
+    [
+      0,
+      2,
+      0,
+      []
+    ],
+    [
+      0,
+      3,
+      0,
+      []
+    ],
+    [
+      4,
+      0,
+      0,
+      [
+        [
+          "05CD",
+          2,
+          0
+        ]
+      ]
+    ],
+    [
+      4,
+      1,
+      4,
+      []
+    ],
+    [
+      4,
+      2,
+      4,
+      []
+    ],
+    [
+      4,
+      3,
+      4,
+      []
+    ],
+    [
+      65535,
+      0,
+      0,
+      [
+        [
+          "05CD",
+          2,
+          0
+        ]
+      ]
+    ],
+    [
+      65535,
+      1,
+      65535,
+      []
+    ],
+    [
+      65535,
+      2,
+      65535,
+      []
+    ],
+    [
+      65535,
+      3,
+      65535,
+      []
+    ]
+  ],
+  "positiveReader": [
+    [
+      0,
+      "0719"
+    ],
+    [
+      1,
+      "06E1"
+    ],
+    [
+      3,
+      "06E1"
+    ],
+    [
+      4,
+      "06E1"
+    ],
+    [
+      32767,
+      "06E1"
+    ],
+    [
+      32768,
+      "0719"
+    ],
+    [
+      65535,
+      "0719"
+    ]
+  ],
+  "gnx": [
+    {
+      "source": "21:130F",
+      "offset": "0E20",
+      "value": 0,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "source": "21:130F",
+      "offset": "0E20",
+      "value": 1,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "source": "21:130F",
+      "offset": "0E20",
+      "value": 4,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "source": "21:130F",
+      "offset": "0E20",
+      "value": 32767,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          32767
+        ]
+      ]
+    },
+    {
+      "source": "21:130F",
+      "offset": "0E20",
+      "value": 32768,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          32768
+        ]
+      ]
+    },
+    {
+      "source": "21:130F",
+      "offset": "0E20",
+      "value": 65535,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          65535
+        ]
+      ]
+    },
+    {
+      "source": "21:293B",
+      "offset": "0E20",
+      "value": 0,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "source": "21:293B",
+      "offset": "0E20",
+      "value": 1,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "source": "21:293B",
+      "offset": "0E20",
+      "value": 4,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "source": "21:293B",
+      "offset": "0E20",
+      "value": 32767,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          32767
+        ]
+      ]
+    },
+    {
+      "source": "21:293B",
+      "offset": "0E20",
+      "value": 32768,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          32768
+        ]
+      ]
+    },
+    {
+      "source": "21:293B",
+      "offset": "0E20",
+      "value": 65535,
+      "loaderWrites": [
+        [
+          "267A",
+          2,
+          65535
+        ]
+      ]
+    }
+  ],
+  "resolveThenRecord": [
+    {
+      "status": 0,
+      "playerHP": 30,
+      "opponentHP": 30,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 0,
+      "playerHP": 30,
+      "opponentHP": 31,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 0,
+      "playerHP": 31,
+      "opponentHP": 30,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 0,
+      "playerHP": 0,
+      "opponentHP": 0,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 0,
+      "playerHP": 32767,
+      "opponentHP": 32768,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 0,
+      "playerHP": 65535,
+      "opponentHP": 0,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 1,
+      "playerHP": 30,
+      "opponentHP": 30,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 1,
+      "playerHP": 30,
+      "opponentHP": 31,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 1,
+      "playerHP": 31,
+      "opponentHP": 30,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 1,
+      "playerHP": 0,
+      "opponentHP": 0,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 1,
+      "playerHP": 32767,
+      "opponentHP": 32768,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 1,
+      "playerHP": 65535,
+      "opponentHP": 0,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 2,
+      "playerHP": 30,
+      "opponentHP": 30,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 2,
+      "playerHP": 30,
+      "opponentHP": 31,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 2,
+      "playerHP": 31,
+      "opponentHP": 30,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 2,
+      "playerHP": 0,
+      "opponentHP": 0,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 2,
+      "playerHP": 32767,
+      "opponentHP": 32768,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 2,
+      "playerHP": 65535,
+      "opponentHP": 0,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 3,
+      "playerHP": 30,
+      "opponentHP": 30,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 3,
+      "playerHP": 30,
+      "opponentHP": 31,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 3,
+      "playerHP": 31,
+      "opponentHP": 30,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 3,
+      "playerHP": 0,
+      "opponentHP": 0,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 3,
+      "playerHP": 32767,
+      "opponentHP": 32768,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 3,
+      "playerHP": 65535,
+      "opponentHP": 0,
+      "resultCode": 2,
+      "winsAfter": 3
+    },
+    {
+      "status": 4,
+      "playerHP": 30,
+      "opponentHP": 30,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 4,
+      "playerHP": 30,
+      "opponentHP": 31,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 4,
+      "playerHP": 31,
+      "opponentHP": 30,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 4,
+      "playerHP": 0,
+      "opponentHP": 0,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 4,
+      "playerHP": 32767,
+      "opponentHP": 32768,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 4,
+      "playerHP": 65535,
+      "opponentHP": 0,
+      "resultCode": 1,
+      "winsAfter": 4
+    },
+    {
+      "status": 5,
+      "playerHP": 30,
+      "opponentHP": 30,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 5,
+      "playerHP": 30,
+      "opponentHP": 31,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 5,
+      "playerHP": 31,
+      "opponentHP": 30,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 5,
+      "playerHP": 0,
+      "opponentHP": 0,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 5,
+      "playerHP": 32767,
+      "opponentHP": 32768,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 5,
+      "playerHP": 65535,
+      "opponentHP": 0,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 65535,
+      "playerHP": 30,
+      "opponentHP": 30,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 65535,
+      "playerHP": 30,
+      "opponentHP": 31,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 65535,
+      "playerHP": 31,
+      "opponentHP": 30,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 65535,
+      "playerHP": 0,
+      "opponentHP": 0,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 65535,
+      "playerHP": 32767,
+      "opponentHP": 32768,
+      "resultCode": 33842,
+      "winsAfter": 3
+    },
+    {
+      "status": 65535,
+      "playerHP": 65535,
+      "opponentHP": 0,
+      "resultCode": 33842,
+      "winsAfter": 3
+    }
+  ]
+}

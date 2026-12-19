@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM2 武鬥大會｜本機數值試作</title>
+<style>
+:root{color-scheme:dark light;font:16px/1.6 system-ui} body{margin:0;background:#201b24;color:#f5e9d9} main{max-width:42rem;margin:auto;padding:1.25rem} p{margin:.6rem 0} section{border:1px solid #806b73;border-radius:.65rem;padding:1rem;margin:1rem 0;background:#2c2430} button,input{font:inherit;padding:.6rem .8rem} button{min-height:44px;margin:.2rem;border:1px solid #9d8389;border-radius:.45rem;cursor:pointer} button:disabled{opacity:.5} input{width:9rem} small{color:#dac5c9} li{margin:.35rem 0}
+</style><main>
+<h1>武鬥大會 · 本機數值試作</h1>
+<p>16 人單淘汰。你操作女兒，其他比賽由 NPC 對打決定。使用測試數值，不含原版圖片、音樂或存檔。</p>
+<label>開賽種子 <input id="seed" type="number" min="0" max="4294967295" value="1"></label>
+<button id="start" type="button">開始／重開</button>
+<section aria-live="polite"><p id="state">尚未開賽</p><p id="panel"></p>
+<button id="attack" type="button" disabled>攻擊</button><button id="magic" type="button" disabled>使用魔法（10 MP）</button></section>
+<section id="results" hidden><h2>本屆賽果</h2><p id="award"></p><ol id="history"></ol></section>
+<small>本頁只驗證武鬥數值與籤表，未接育成主線或 iPad Safari 驗收。</small>
+</main><script src="nursery-bundle.js"></script><script src="martial-ui.js"></script></html>

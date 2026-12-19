@@ -1,0 +1,544 @@
+{
+  "evidence": "static-inference",
+  "scope": "candidate literal writes, not indirect destinations or restored state",
+  "directWriteCandidates": {
+    "morality": [
+      {
+        "site": "2:0024",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "2:0288",
+        "instruction": "mov word ptr [0x7d2d], 0x190"
+      },
+      {
+        "site": "2:02AE",
+        "instruction": "mov word ptr [0x7d2d], 0x1f4"
+      },
+      {
+        "site": "2:02EF",
+        "instruction": "mov word ptr [0x7d2d], 0x12c"
+      },
+      {
+        "site": "2:031C",
+        "instruction": "mov word ptr [0x7d2d], 0x1f4"
+      },
+      {
+        "site": "2:0342",
+        "instruction": "mov word ptr [0x7d2d], 0x12c"
+      },
+      {
+        "site": "2:0B2A",
+        "instruction": "mov word ptr [0x7d2d], 0x1e"
+      },
+      {
+        "site": "2:0B5C",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "2:0C97",
+        "instruction": "mov word ptr [0x7d2d], 0x32"
+      },
+      {
+        "site": "2:0CE4",
+        "instruction": "mov word ptr [0x7d2d], 0x31"
+      },
+      {
+        "site": "2:11BA",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "2:11DB",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "2:11F5",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "2:1216",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "2:1242",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "2:1262",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "2:1432",
+        "instruction": "mov word ptr [0x7d2d], 0x1e"
+      },
+      {
+        "site": "2:1446",
+        "instruction": "mov word ptr [0x7d2d], 0x64"
+      },
+      {
+        "site": "2:1486",
+        "instruction": "mov word ptr [0x7d2d], 0x64"
+      },
+      {
+        "site": "2:14F8",
+        "instruction": "mov word ptr [0x7d2d], 0x1e"
+      },
+      {
+        "site": "2:1506",
+        "instruction": "mov word ptr [0x7d2d], 0x1e"
+      },
+      {
+        "site": "2:157C",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "2:158A",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "2:1598",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "2:15A6",
+        "instruction": "mov word ptr [0x7d2d], 0x1d"
+      },
+      {
+        "site": "6:1873",
+        "instruction": "sub word ptr [0x7d2d], ax"
+      },
+      {
+        "site": "6:187E",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "6:1A05",
+        "instruction": "sub word ptr [0x7d2d], ax"
+      },
+      {
+        "site": "6:1A10",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "12:06CC",
+        "instruction": "add word ptr [0x7d2d], 3"
+      },
+      {
+        "site": "12:16EA",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "12:1A73",
+        "instruction": "mov word ptr [0x7d2d], ax"
+      },
+      {
+        "site": "13:03D9",
+        "instruction": "sub word ptr [0x7d2d], 0x14"
+      },
+      {
+        "site": "13:03E6",
+        "instruction": "sub word ptr [0x7d2d], 0x1e"
+      },
+      {
+        "site": "13:04EB",
+        "instruction": "sub word ptr [0x7d2d], 0x64"
+      },
+      {
+        "site": "13:0694",
+        "instruction": "add word ptr [0x7d2d], 0x14"
+      },
+      {
+        "site": "13:06A1",
+        "instruction": "add word ptr [0x7d2d], 0x1e"
+      },
+      {
+        "site": "13:0785",
+        "instruction": "add word ptr [0x7d2d], 0x64"
+      },
+      {
+        "site": "13:08FB",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "36:05AB",
+        "instruction": "inc word ptr [0x7d2d]"
+      },
+      {
+        "site": "42:052E",
+        "instruction": "inc word ptr [0x7d2d]"
+      },
+      {
+        "site": "44:05A2",
+        "instruction": "sub word ptr [0x7d2d], 3"
+      },
+      {
+        "site": "44:05AE",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "50:05A2",
+        "instruction": "sub word ptr [0x7d2d], 0xf"
+      },
+      {
+        "site": "50:05AE",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "62:1DEE",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "67:1183",
+        "instruction": "sub word ptr [0x7d2d], 0x1e"
+      },
+      {
+        "site": "67:118F",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "74:0CA9",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      },
+      {
+        "site": "81:076C",
+        "instruction": "add word ptr [0x7d2d], 0x64"
+      },
+      {
+        "site": "114:03E1",
+        "instruction": "mov word ptr [0x7d2d], 0"
+      }
+    ],
+    "fatigue": [
+      {
+        "site": "2:003C",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "12:06D1",
+        "instruction": "add word ptr [0x7d35], 2"
+      },
+      {
+        "site": "12:06D8",
+        "instruction": "sub word ptr [0x7d35], 2"
+      },
+      {
+        "site": "12:06E4",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "12:1702",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "13:03F3",
+        "instruction": "sub word ptr [0x7d35], 0x28"
+      },
+      {
+        "site": "13:04C6",
+        "instruction": "sub word ptr [0x7d35], 0xa"
+      },
+      {
+        "site": "13:06AE",
+        "instruction": "add word ptr [0x7d35], 0x28"
+      },
+      {
+        "site": "13:0760",
+        "instruction": "add word ptr [0x7d35], 0xa"
+      },
+      {
+        "site": "13:092F",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "18:309B",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "18:30B3",
+        "instruction": "sub word ptr [0x7d35], 0x14"
+      },
+      {
+        "site": "18:32E6",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "18:3338",
+        "instruction": "sub word ptr [0x7d35], ax"
+      },
+      {
+        "site": "18:3408",
+        "instruction": "add word ptr [0x7d35], 5"
+      },
+      {
+        "site": "19:3179",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "19:3191",
+        "instruction": "sub word ptr [0x7d35], 0x14"
+      },
+      {
+        "site": "19:3392",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "19:33E4",
+        "instruction": "sub word ptr [0x7d35], ax"
+      },
+      {
+        "site": "19:34B4",
+        "instruction": "add word ptr [0x7d35], 5"
+      },
+      {
+        "site": "27:1C9B",
+        "instruction": "add word ptr [0x7d35], 0xa"
+      },
+      {
+        "site": "32:1560",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "33:05EE",
+        "instruction": "add word ptr [0x7d35], 3"
+      },
+      {
+        "site": "34:062B",
+        "instruction": "add word ptr [0x7d35], 2"
+      },
+      {
+        "site": "35:05D3",
+        "instruction": "add word ptr [0x7d35], 3"
+      },
+      {
+        "site": "36:05C1",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "37:068F",
+        "instruction": "add word ptr [0x7d35], 2"
+      },
+      {
+        "site": "38:05FD",
+        "instruction": "add word ptr [0x7d35], 4"
+      },
+      {
+        "site": "38:15B6",
+        "instruction": "add word ptr [0x7d35], 3"
+      },
+      {
+        "site": "39:0602",
+        "instruction": "add word ptr [0x7d35], 3"
+      },
+      {
+        "site": "40:05DD",
+        "instruction": "add word ptr [0x7d35], 3"
+      },
+      {
+        "site": "41:071C",
+        "instruction": "add word ptr [0x7d35], 5"
+      },
+      {
+        "site": "42:0556",
+        "instruction": "add word ptr [0x7d35], 7"
+      },
+      {
+        "site": "43:05B9",
+        "instruction": "add word ptr [0x7d35], 5"
+      },
+      {
+        "site": "44:05F7",
+        "instruction": "add word ptr [0x7d35], 0xc"
+      },
+      {
+        "site": "45:0686",
+        "instruction": "add word ptr [0x7d35], 8"
+      },
+      {
+        "site": "52:00C2",
+        "instruction": "sub word ptr [0x7d35], 5"
+      },
+      {
+        "site": "52:00D2",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "52:09B6",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "53:0745",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "54:073F",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "55:06DF",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "56:068D",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "57:06C0",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "58:0664",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "59:06FD",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "60:0606",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "61:06B0",
+        "instruction": "inc word ptr [0x7d35]"
+      },
+      {
+        "site": "61:1394",
+        "instruction": "sub word ptr [0x7d35], 5"
+      },
+      {
+        "site": "61:13A0",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "61:18D9",
+        "instruction": "sub word ptr [0x7d35], 5"
+      },
+      {
+        "site": "61:18E5",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "69:08FA",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "69:1106",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "69:1A4F",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "69:226E",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "77:0F87",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "77:1CAF",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "78:05EB",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "83:395A",
+        "instruction": "sub word ptr [0x7d35], ax"
+      },
+      {
+        "site": "83:3E77",
+        "instruction": "sub word ptr [0x7d35], ax"
+      },
+      {
+        "site": "83:3E82",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "84:05FC",
+        "instruction": "sub word ptr [0x7d35], ax"
+      },
+      {
+        "site": "84:0607",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "114:03F9",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "118:0629",
+        "instruction": "sub word ptr [0x7d35], 0xa"
+      },
+      {
+        "site": "118:0630",
+        "instruction": "sub word ptr [0x7d35], 5"
+      },
+      {
+        "site": "118:0640",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "118:0932",
+        "instruction": "sub word ptr [0x7d35], 2"
+      },
+      {
+        "site": "118:0943",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "118:0E74",
+        "instruction": "sub word ptr [0x7d35], 2"
+      },
+      {
+        "site": "118:0E80",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "118:103A",
+        "instruction": "sub word ptr [0x7d35], 0xb"
+      },
+      {
+        "site": "118:1046",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "119:043E",
+        "instruction": "sub word ptr [0x7d35], 3"
+      },
+      {
+        "site": "119:0449",
+        "instruction": "sub word ptr [0x7d35], 6"
+      },
+      {
+        "site": "119:046F",
+        "instruction": "mov word ptr [0x7d35], 0"
+      },
+      {
+        "site": "119:0624",
+        "instruction": "sub word ptr [0x7d35], 3"
+      },
+      {
+        "site": "119:0636",
+        "instruction": "sub word ptr [0x7d35], 6"
+      },
+      {
+        "site": "119:0666",
+        "instruction": "sub word ptr [0x7d35], 2"
+      },
+      {
+        "site": "119:067A",
+        "instruction": "mov word ptr [0x7d35], 0"
+      }
+    ]
+  },
+  "namedReaders": [
+    {
+      "site": "12:073F",
+      "use": "compares morality with faith; takes the greater to calculate a downstream state signal"
+    }
+  ]
+}

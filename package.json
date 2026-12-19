@@ -1,0 +1,12 @@
+{
+  "name": "pm2-golden-js",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node webtest/build-nursery.cjs",
+    "test": "node rng/run-regression.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
