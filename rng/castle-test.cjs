@@ -14,3 +14,15 @@ for(let i=0;i<11;i++){
 assert.equal(s.date.day,2)
 assert.equal(J.sceneTrack(s),'G07')
 console.log('Guard gain, cap, free return and replay checked')
+
+const {castleVisitors,castleAudience}=require('./castle.cjs')
+const roles=Object.keys(castleVisitors)
+assert.equal(roles.length,6)
+for(const key of roles){
+ const ref=castleVisitors[key]
+ assert.deepEqual(castleAudience(key,ref.manners-1,999,0),{result:'refused',gain:0})
+ assert.deepEqual(castleAudience(key,ref.manners,999,ref.cap-1),{result:'talked',gain:1})
+ assert.deepEqual(castleAudience(key,ref.manners,999,ref.cap),{result:'full',gain:0})
+ const state=J.act(J.act(J.create('Test'),'castle'),'castle-'+key)
+ assert.equal(J.save(J.load(J.save(state))),J.save(state))
+}

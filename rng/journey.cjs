@@ -13,7 +13,7 @@ const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs
 const {careerInput,career63}=require('./career-ending.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
-const {castleGuard,castleRoster,guardAllowed}=require('./castle.cjs')
+const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience}=require('./castle.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -176,7 +176,17 @@ function act(old,a,presentation){
   return s
  case 'castle':
   if(a==='back'){s.phase='plan';return s}
-  check(a==='castle-guard'&&guardAllowed(s),'先換回平常衣服並卸下裝備')
+  const person=a.slice('castle-'.length)
+  check(a.startsWith('castle-')&&(person==='guard'||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'先換回平常衣服並卸下裝備')
+  if(person!=='guard'){
+   const stats=castleVisitors[person],total=s.castleRelations?.[person]??0
+   const value=stats.field.endsWith('Hidden')?Math.max(0,Math.min(100,s[stats.field])):s[stats.field]
+   const detail=castleAudience(person,Math.max(0,Math.min(100,s.mannerHidden)),value,total)
+   s.castleRelations={...s.castleRelations,[person]:total+detail.gain}
+   s.castleVisit={...detail,person}
+   s.phase='castle-guard'
+   return s
+  }
   s.castleVisit=castleGuard(Math.max(0,Math.min(100,s.mannerHidden)),s.temperament,s.guardRelationship??0)
   s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
   s.phase='castle-guard'
@@ -274,4 +284,4 @@ function notices(s){
  }
  return events
 }
-module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
