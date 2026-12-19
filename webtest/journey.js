@@ -99,6 +99,7 @@ function render(s){
  }
  if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>items[id]).join('、')
  const last=s.log.at(-1)
+ refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
 }
 function run(fn){
@@ -120,17 +121,68 @@ $('read').onchange=async e=>{
 // Files remain in this tab and are never part of the replay.
 const music=new Audio(),voice=new Audio()
 music.loop=true
-let urls=[],wanted=false,serial=0
+let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM='',sceneA='',sceneSerial=0,voiceSuspended=false
+function refreshSceneAudio(){
+ const button=$('sceneAudio')
+ button.setAttribute('aria-pressed',String(sceneEnabled))
+ button.textContent=sceneEnabled?'關閉場景配樂':'啟用場景配樂'
+ if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
+ if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
+ const winter=current?.phase==='plan'&&[1,2,12].includes(current.date.month)&&!(current.age===18&&current.monthClosed)
+ const url=winter&&(sceneA||scenePCM)
+ $('sceneAudioStatus').textContent=url?(sceneA?'冬季育成 · A 音色 G07':'冬季育成 · 光碟 PCM G07')
+  :winter?'等待 G07 素材':'此場景尚未接配樂'
+ if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
+ wanted='scene'
+ if(music.getAttribute('src')!==url)music.src=url
+ resume()
+}
+$('sceneAudio').onclick=()=>{
+ sceneEnabled=!sceneEnabled
+ if(wanted==='manual'||!sceneEnabled)stop()
+ refreshSceneAudio()
+}
+$('sceneA').onchange=async e=>{
+ const n=++sceneSerial,file=e.target.files[0]
+ e.target.value=''
+ if(!file)return
+ const status=$('sceneAStatus')
+ try{
+  if(!/^G07\.m4a$/i.test(file.name)||file.size<20||file.size>32*1024*1024)throw Error('請選擇本機 A 音色的 G07.m4a')
+  const box=new Uint8Array(await file.slice(4,8).arrayBuffer())
+  if(String.fromCharCode(...box)!=='ftyp')throw Error('不是可辨識的 M4A 容器')
+  if(n!==sceneSerial)return
+  const old=sceneA
+  sceneA=URL.createObjectURL(file.slice(0,file.size,'audio/mp4'))
+  refreshSceneAudio()
+  if(old)URL.revokeObjectURL(old)
+  status.textContent='已選取 G07.m4a（標示由使用者提供）'
+ }catch(err){if(n===sceneSerial)status.textContent=err.message}
+}
+music.addEventListener('error',()=>{
+ if(wanted==='scene'&&sceneA&&music.getAttribute('src')===sceneA){
+  const failed=sceneA;sceneA='';URL.revokeObjectURL(failed)
+  $('sceneAStatus').textContent='A 音色檔無法播放；若已載入光碟配樂，改用 PCM。'
+  refreshSceneAudio()
+ }
+})
 function stop(){
- wanted=false;music.pause();voice.pause()
+ wanted=false;voiceSuspended=false;music.pause();voice.pause()
 }
 function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
 function resume(){
- if(wanted&&!document.hidden&&voice.paused)music.play().catch(warn)
+ if(wanted&&!document.hidden&&voice.paused&&!voiceSuspended&&music.paused){
+  const source=music.getAttribute('src')
+  music.play().catch(err=>{
+   if(!wanted||source!==music.getAttribute('src')||err.name==='AbortError')return
+   warn(err)
+   if(wanted==='scene')$('sceneAudioStatus').textContent='無法自動播放，請重新點選啟用場景配樂'
+  })
+ }
 }
 voice.onended=resume
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){music.pause();voice.pause()}else resume()
+ if(document.hidden){voiceSuspended=!voice.paused;music.pause();voice.pause()}else if(voiceSuspended){voiceSuspended=false;voice.play().catch(()=>resume())}else resume()
 })
 $('files').onchange=async e=>{
  const files=Array.from(e.target.files)
@@ -165,19 +217,19 @@ $('files').onchange=async e=>{
    }else throw Error('不支援的格式')
   }
   $('assetStatus').textContent='已選取 '+files.length+' 個本機檔案'
- }catch(err){if(ticket===serial)warn(err)}
+ }catch(err){if(ticket===serial)warn(err)}finally{if(ticket===serial)refreshSceneAudio()}
 }
 $('play').onclick=()=>{
  if(!$('tracks').value)return
- voice.pause();wanted=true
+ voice.pause();voiceSuspended=false;wanted='manual';refreshSceneAudio()
  if(music.src!==$('tracks').value)music.src=$('tracks').value
  resume()
 }
-$('tracks').onchange=()=>{if(wanted)$('play').click()}
-$('stop').onclick=()=>{stop();music.currentTime=0}
+$('tracks').onchange=()=>{if(wanted==='manual')$('play').click()}
+$('stop').onclick=()=>{stop();music.currentTime=0;sceneEnabled=false;refreshSceneAudio()}
 $('say').onclick=()=>{
  if(!$('voices').value)return
- music.pause();voice.src=$('voices').value
+ voiceSuspended=false;music.pause();voice.src=$('voices').value
  voice.play().catch(e=>{warn(e);resume()})
 }
 
@@ -191,7 +243,7 @@ $('discFile').onchange=async e=>{
  for(const id of ['tracks','voices']){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
- discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[]
+ scenePCM='';discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
  const status=$('discStatus')
  status.textContent='正在分段讀取…'
@@ -208,9 +260,10 @@ $('discFile').onchange=async e=>{
   canvas.hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
-   opt.dataset.disc='true';discURLs.push(url);$(select).add(opt)
+   opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
   }
-  if(hasMusic)add('tracks','光碟 PCM · G07',pcm)
+  if(hasMusic)scenePCM=add('tracks','光碟 PCM · G07',pcm)
+  refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
    +(hasVoice?' T001 語音可試播。':' T001 語音不是可播放 WAV；可在素材檢查區選擇已備份的語音。')
