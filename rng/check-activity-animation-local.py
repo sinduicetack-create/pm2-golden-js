@@ -104,6 +104,7 @@ def main():
             'farm':[(0xccd,0),(0xcdc,1),(0xced,4),(0xd04,2),(0xd13,3)],
             'church':[(0xdaa,0),(0xdb9,1),(0xdca,4),(0xde1,2),(0xdf0,3)]
         }
+        extracted={}
         for id,k,init,loop in rows:
             if id not in dispatch and id!='poetry':continue
             base,size,_=seg[k]
@@ -116,7 +117,12 @@ def main():
             variants=[inspect(k,init,loop,v) for v in range(limit)]
             assert all(len(v['frames'])==5 for v in variants)
             assert len({json.dumps(v['frames']) for v in variants})==limit
+            extracted[id]=variants
             print(id,'verified original dispatch and distinct clips:',limit)
+        variant_out=root/'rng/activity-variants-oracle.json'
+        if '--write' in sys.argv:
+            variant_out.write_bytes((json.dumps(extracted,separators=(',',':'))+'\n').encode('ascii'))
+        else:assert json.dumps(extracted,sort_keys=True)==json.dumps(json.loads(variant_out.read_text(encoding='ascii')),sort_keys=True)
     out=root/'rng/activity-animation-oracle.json'
     if '--write' in sys.argv:
         out.write_bytes((json.dumps(data,separators=(',',':'))+'\n').encode('ascii'))

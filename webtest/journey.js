@@ -148,18 +148,19 @@ function stopActivityAnimation(){
 function takeAction(state,action){
  const scene=[]
  const result=run(()=>Journey.act(state,action,scene))
- if(result&&scene.length&&outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ if(result&&scene.length&&!scene[0].unverified&&outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
   void playActivity(scene[0])
 }
 async function playActivity(scene){
  const epoch=animationEpoch,disc=outfitDisc
  if(!disc||document.hidden||!Object.hasOwn(activityNames,scene.kind))return
  try{
-  const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind)
+  const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(!clip||epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=activityNames[scene.kind]+(scene.preview?'（預覽）':'')
   frame.dataset.activity=scene.kind
+  frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
   let n=0
   function next(){
    if(epoch!==animationEpoch||document.hidden)return

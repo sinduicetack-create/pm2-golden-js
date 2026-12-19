@@ -104,10 +104,11 @@ function goldenMedia(asset){
   const [atlas,mask,bg]=await Promise.all(blobs.map(f=>f.arrayBuffer()))
   return scienceFrames(atlas,mask,bg,variant,rolls)
  }
- async function activityAnimation(id){
+ async function activityAnimation(id,variant){
   const items=require('./activity-animation-oracle.json')
   if(typeof id!=='string'||!Object.hasOwn(items,id))return null
-  const recipe=items[id]
+  const recipe=variant===undefined?items[id]:require('./activity-variants-oracle.json')[id]?.[variant]
+  if(!recipe)return null
   const read=async file=>{
    const path=spritePath(file)
    if(!path)return null
@@ -277,7 +278,7 @@ function personalPaths(){
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
- for(const key of Object.values(require('./activity-animation-oracle.json'))){
+ for(const key of [...Object.values(require('./activity-animation-oracle.json')),...Object.values(require('./activity-variants-oracle.json')).flat()]){
   for(const file of [key.backdrop,...Object.values(key.atlases).flatMap(a=>a.slice(1))]){
    const p=spritePath(file);if(p)add(p)
   }

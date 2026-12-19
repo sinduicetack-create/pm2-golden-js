@@ -27,6 +27,7 @@ function lesson(s,t,draw){
  }
  s.work++;s.wins+=Number(pass);s.stress=i16(s.stress+1)
  s.gold=debitWalletFloor(s.gold,t.fee)
+ return pass
 }
 function church(s,draw){
  s.faith=i16(s.faith+2);s.moral=i16(s.moral+1)

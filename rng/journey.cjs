@@ -72,11 +72,21 @@ function schedule(s,job,presentation){
   if(job==='free'){s.stress=freeActionDay(s.stress,0).stress;continue}
   if(info.holiday)continue
   s.week=info.week
-  if(job!=='science'&&Array.isArray(presentation)&&!presentation.length)presentation.push({kind:job})
+  const show=Array.isArray(presentation)&&!presentation.length
+  if(!['science','poetry'].includes(job)&&show)presentation.push({kind:job})
   if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(job==='church')church(s,draw)
-  if(tier&&job!=='science')lesson(s,tier,draw)
+  if(tier&&job!=='science'){
+   const passed=lesson(s,tier,draw)
+   // 53:0EE8 selects the ordinary clip from success, unless a prepared
+   // mental burden of at least 30 overrides a failure with clip 2.
+   // The old save shape has only boolean burden flags, not the exact word.
+   if(job==='poetry'&&show){
+    const variant=passed?0:(s.preparedBodyBurden>=30||!s.flag10)?1:s.flag90?2:undefined
+    presentation.push({kind:job,variant,unverified:variant===undefined})
+   }
+  }
   if(job==='science'){
    check(s.gold>=tier.fee,'學費不足，整期未套用')
    const half=Math.trunc(s.stamina/2),a=draw(0,s.stress),b=draw(0,half)
