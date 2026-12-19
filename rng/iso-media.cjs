@@ -71,7 +71,16 @@ async function openGoldenISO(file){
   if(files.some(f=>!f))return null
   return Promise.all(files.map(f=>f.arrayBuffer())).then(([a,b])=>dressedArt(a,b))
  }
- return {outfitArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function portraitArt(id,age=10,form='medium'){
+  const row=standingPortrait(id,age,form)
+  if(!row?.dress)return null // Do not draw the body alone when no outfit layer exists.
+  const ab=async (path)=>{const f=await asset('DATA/'+path+'.DAT','application/octet-stream',131072);return f?.arrayBuffer()}
+  const layers=await Promise.all(['GIRL/'+row.body,'GIRL/'+row.body+'B','DRESS/'+row.dress]
+   .map(stem=>Promise.all([ab(stem),ab(stem+'M')])))
+  if(layers.some(p=>p.some(x=>!x)))return null
+  return composeStanding(layers)
+ }
+ return {outfitArt,portraitArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -123,14 +132,38 @@ function unpackDat(data){
  }
  return dst.buffer
 }
-function dressedArt(image,mask){
+function standingPortrait(id,age,form){
+ if(!Number.isInteger(id)||!Number.isInteger(age)||!['slim','medium','heavy'].includes(form))return null
+ const group=require('./wardrobe-portrait-oracle.json')[Math.max(10,Math.min(17,age))-10]
+ const row=group.forms[form==='heavy'?1:0]
+ if(!Object.hasOwn(row.outfits,id))return null
+ return {body:row.body,dress:row.outfits[id]}
+}
+function maskedLayer(image,mask){
  const pic=indexedBMP(unpackDat(image)),m=indexedBMP(unpackDat(mask))
- if(pic.width!==m.width||pic.height!==m.height)throw Error('衣片和遮罩尺寸不同')
+ if(pic.width!==m.width||pic.height!==m.height)throw Error('原版圖層與遮罩尺寸不同')
+ for(let i=0;i<pic.rgba.length;i+=4)if(m.rgba[i]||m.rgba[i+1]||m.rgba[i+2])pic.rgba.fill(0,i,i+4)
+ return pic
+}
+function composeStanding(layers){
+ if(layers.length!==3)throw Error('立繪需要三層')
+ const decoded=layers.map(([image,mask])=>maskedLayer(image,mask))
+ const {width,height}=decoded[0]
+ const pic={width,height,rgba:new Uint8ClampedArray(width*height*4)}
+ for(const layer of decoded){
+  if(layer.width!==width||layer.height!==height)throw Error('立繪圖層尺寸不同')
+  for(let i=0;i<layer.rgba.length;i+=4)if(layer.rgba[i+3]){
+   pic.rgba.set(layer.rgba.subarray(i,i+4),i)
+  }
+ }
+ return cropLayer(pic)
+}
+function dressedArt(image,mask){return cropLayer(maskedLayer(image,mask))}
+function cropLayer(pic){
  let x0=pic.width,y0=pic.height,x1=0,y1=0
  for(let y=0;y<pic.height;y++)for(let x=0;x<pic.width;x++){
   const i=(y*pic.width+x)*4
-  if(m.rgba[i]||m.rgba[i+1]||m.rgba[i+2])pic.rgba.fill(0,i,i+4)
-  else {x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}
+  if(pic.rgba[i+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}
  }
  if(x0>=x1||y0>=y1)throw Error('衣片沒有可見像素')
  const width=x1-x0,height=y1-y0,rgba=new Uint8ClampedArray(width*height*4)
@@ -140,4 +173,4 @@ function dressedArt(image,mask){
  }
  return {width,height,rgba}
 }
-module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt}
+module.exports={openGoldenISO,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding}

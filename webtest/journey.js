@@ -268,25 +268,31 @@ $('say').onclick=()=>{
 // The original ISO remains a user-owned File; only selected extents become local objects.
 let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
 const wardrobePictures=new Map()
+$('bodyPreview').onchange=refreshOutfitArt
 async function refreshOutfitArt(){
  const id=current?.outfit??43
- const key=id+':'+(current?.age??10)
+ const form=$('bodyPreview').value
+ const key=id+':'+(current?.age??10)+':'+form
  const visible=outfitDisc&&['plan','wardrobe','seasonal'].includes(current?.phase)
  if(visible&&outfitKey===key)return
  const token=++outfitToken
  const frame=$('wardrobeArt')
  outfitKey=visible?key:null
  frame.hidden=true
+ $('discPortrait').hidden=!outfitDisc
  if(!visible)return
  try{
-  if(!wardrobePictures.has(key))wardrobePictures.set(key,outfitDisc.outfitArt(id,current.age))
+  if(!wardrobePictures.has(key))wardrobePictures.set(key,outfitDisc.portraitArt(id,current.age,form))
   const pic=await wardrobePictures.get(key)
-  if(token!==outfitToken||!pic)return
+  if(token!==outfitToken)return
+  if(!pic){frame.hidden=true;return}
   const canvas=$('outfitCanvas')
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.dataset.outfit=String(id)
-  $('outfitCaption').textContent=outfits[id]+'衣片'
+  canvas.dataset.body=form
+  $('outfitCaption').textContent=current.age+' 歲・'+outfits[id]
+  $('discPortrait').hidden=true
   frame.hidden=false
  }catch(e){
   if(token===outfitToken){frame.hidden=true;wardrobePictures.delete(key);outfitKey=null}
