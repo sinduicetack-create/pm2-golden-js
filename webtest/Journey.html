@@ -9,7 +9,11 @@ h1,h2{font-family:serif;margin:0}h1{font-size:26px}h2{font-size:clamp(23px,4vw,3
 button,input,label,select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
 button,label{cursor:pointer;touch-action:manipulation}button:hover,label:hover,button[aria-pressed=true]{background:#e0ecdf}nav button{background:#22574e;color:white;flex:1 1 135px}nav button:hover{background:#397566}
 article{border-top:1px solid #bbb6a3;margin:22px 0;padding-top:14px}#status{color:#88422c}#info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}#name{width:10em}#read{width:1px;position:absolute;opacity:0}label:focus-within{outline:2px solid}#error{color:#a32716}
-details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}#planner select{width:100%;margin:4px 0 10px}#planner{margin-top:20px}#notes{white-space:pre-line}#discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}#wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}#wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}</style>
+details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}#planner select{width:100%;margin:4px 0 10px}#planner{margin-top:20px}#notes{white-space:pre-line}#discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}#wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}#wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}#forestDialog{width:min(92vw,460px);background:#fffaf0;color:#213d38;border:2px solid #396358;border-radius:12px;padding:20px}
+#forestDialog::backdrop{background:#10261e85}
+#forestDialog button{margin:3px 0}
+#forestDialog button:disabled{opacity:.55;cursor:default}
+</style>
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
@@ -20,6 +24,12 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <canvas id="adventureCanvas" width="448" height="384" aria-label="東部森林地圖" style="width:min(100%,448px);height:auto;image-rendering:pixelated"></canvas>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
+<p><label><input type="checkbox" id="forestTalk" disabled>途中遇人可對話（模擬遭遇）</label></p>
+<dialog id="forestDialog" aria-labelledby="forestPerson">
+<h2 id="forestPerson"></h2><p id="forestIntro"></p>
+<div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button><p><small>攻擊與戰鬥尚未開放</small></p></div>
+<div id="forestAnswer" hidden><p id="forestReply"></p><button id="forestBack">繼續探索</button></div>
+</dialog>
 <label><input type="checkbox" id="forestObserve">觀察事件候選（模擬抽樣，不開戰、不入帳）</label>
 <p hidden id="forestSignal"></p>
 <button id="adventureClose">回到驗證前的行程</button>
@@ -1485,19 +1495,20 @@ async function openGoldenISO(file){
   return file.slice(r.start,r.start+r.size,mime)
  }
  // The executable is never run. For expeditions only, read bounded map resources by alias.
- let adventure
+ let adventure,expeditionFile
  const adventureMap=async name=>{
   const maps=require('./adventure-map.cjs')
   if(!Object.hasOwn(maps.sizes,name))return null
   if(!adventure)adventure=(async()=>{
    const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
-   try{return await maps.openExpeditionResources(original)}
+   try{expeditionFile=original;return await maps.openExpeditionResources(original)}
    catch(error){
     // This specific Golden ISO has a stale program extent in both directory trees.
     // Do not scan arbitrary images, accept raw executables, or execute either slice.
     if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
     const start=265995*SECTOR
-    return maps.openExpeditionResources(file.slice(start,start+exe.size))
+    expeditionFile=file.slice(start,start+exe.size)
+    return maps.openExpeditionResources(expeditionFile)
    }
   })()
   return (await adventure)(name)
@@ -1552,7 +1563,12 @@ async function openGoldenISO(file){
   }
   return {width,height,rgba}
  }
- return {...goldenMedia(asset),adventureMap,adventureView}
+ const forestReader=async()=>{
+  if(!adventure)await adventureMap('RPGE')
+  await adventure
+  return require('./adventure-map.cjs').encounterReader(expeditionFile)
+ }
+ return {...goldenMedia(asset),adventureMap,adventureView,forestReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -2146,6 +2162,29 @@ async function openExpeditionResources(exe){
 }
 module.exports={openExpeditionResources,sizes}
 
+// Bounded, read-only access to the known Golden Edition text segment.
+async function encounterReader(exe){
+ const part=await read(exe,462336,16526)
+ const hash=await crypto.subtle.digest('SHA-256',part.buffer)
+ if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==
+  'ae80c6bdb6f55aa34e9e7319fdf59062a8c90ebae00a78e5bc2f5b77f2aa0334')throw Error('不支援此版本的遭遇資料')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ function line(at,index=0){
+  for(let i=0;i<=index;i++){
+   const end=bytes.indexOf(0,at)
+   if(end<at||end-at>256)throw Error('無法讀取遭遇對話')
+   if(i===index)return decoder.decode(bytes.subarray(at,end))
+   at=end+1
+  }
+ }
+ return (id,phase,action,roll)=>{
+  const r=require('./forest-events.cjs').encounterChoice(id,phase,action,roll)
+  return {name:line(r.name),intro:line(r.base,r.intro),reply:r.reply===null?null:line(r.base,r.reply),
+   response:action===0?line(r.intro?0x47:0x3e):line(0x57),buttons:line(0x23).split(',')}
+ }
+}
+module.exports.encounterReader=encounterReader
+
 },
 "./adventure-motion.cjs":function(module,exports,require){
 'use strict'
@@ -2394,6 +2433,19 @@ function forestRoute(kind,id){
  throw RangeError('forest route')
 }
 module.exports.forestRoute=forestRoute
+
+// Offsets only. The player supplies segment 50 and all dialogue strings.
+const people=[0x22ba,0x24b8,0x2624,0x2780,0x291c,0x2b2b,0x2d61,0x2f59,0x3115]
+const greetings=[0x22c6,0x24c2,0x262a,0x2788,0x2933,0x2b31,0x2d73,0x2f5f,0x312d]
+function encounterChoice(id,phase,action,roll){
+ if(!Number.isInteger(id)||id<1||id>9||![1,2,3,4].includes(phase)||
+    ![0,1,2].includes(action)||![1,2,3].includes(roll))throw RangeError('encounter input')
+ const day=phase===1||phase===4
+ const reply=action===0?1+roll:id===2?5:4+roll
+ return {name:people[id-1],base:greetings[id-1],intro:day?0:1,
+  reply:action===2?null:reply,exit:action===2?null:0x56}
+}
+module.exports.encounterChoice=encounterChoice
 
 },
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
@@ -2859,6 +2911,7 @@ function refreshAdventureAvailability(){
  $('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true
  if(reveal&&current)$('game').hidden=false
@@ -2878,11 +2931,41 @@ async function paintAdventureLab(session,message=''){
  }catch{if(adventureLab===session)$('adventureStatus').textContent='無法顯示原盤地形。'}
  finally{session.busy=false}
 }
-$('forestObserve').onchange=()=>{
+function showForestEncounter(s,id){
+ const phase=s.night?2:1,draw=s.probe.draw
+ const talk=s.readEncounter(id,phase,0,draw(3))
+ const pass=s.readEncounter(id,phase,1,id===2?1:draw(3))
+ $('forestPerson').textContent=talk.name
+ $('forestIntro').textContent=talk.intro
+ for(const [i,key] of ['forestGreet','forestIgnore','forestAttack'].entries())$(key).textContent=talk.buttons[i]
+ $('forestActions').hidden=false
+ $('forestAnswer').hidden=true
+ s.encounter={talk,pass}
+ $('forestDialog').showModal()
+}
+function answerForest(key){
+ const r=adventureLab?.encounter?.[key]
+ if(!r)return
+ $('forestActions').hidden=true
+ $('forestReply').textContent=r.response+'\n'+r.reply
+ $('forestAnswer').hidden=false
+ $('forestBack').focus()
+}
+$('forestGreet').onclick=()=>answerForest('talk')
+$('forestIgnore').onclick=()=>answerForest('pass')
+$('forestBack').onclick=()=>$('forestDialog').close()
+$('forestDialog').onclose=()=>{
+ const s=adventureLab
+ if(!s?.encounter)return
+ s.encounter=null
+ s.lastTick=Math.floor(performance.now()/16)
+}
+$('forestTalk').onchange=$('forestObserve').onchange=()=>{
  const s=adventureLab
  if(!s)return
- const enabled=$('forestObserve').checked
- $('forestSignal').hidden=!enabled
+ const enabled=$('forestObserve').checked||$('forestTalk').checked
+ $('forestSignal').hidden=!$('forestObserve').checked
+ if(enabled&&s.probe)return
  $('forestSignal').textContent='等待判定。觀測進度不寫入存檔。'
  s.probe=enabled?{draw:Expedition.previewDraw(s.origin.seed),steps:0}:null
  s.clock.encounter=enabled?Expedition.expeditionEncounterTicks(s.probe.draw(1080)):0x7fffffff
@@ -2898,6 +2981,7 @@ function observeForest(s){
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
   pickup:r.item?'物品 #'+r.item:'拾金 '+r.gold+'G',none:'未拾得'}
  const [kind,id]=r.branch.split(':')
+ if(kind==='enemy'&&s.readEncounter&&$('forestTalk').checked)showForestEncounter(s,Number(id))
  const route=id?Expedition.forestRoute(kind,Number(id)):null
  const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
  $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
@@ -2908,7 +2992,7 @@ function runAdventureLight(session){
  const now=Math.floor(performance.now()/16)
  const elapsed=now-session.lastTick
  session.lastTick=now
- if(!document.hidden&&!session.busy&&elapsed>0){
+ if(!document.hidden&&!session.busy&&!session.encounter&&elapsed>0){
   // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
@@ -2947,6 +3031,7 @@ async function openAdventureLab(planned){
  const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
+ $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
@@ -2959,7 +3044,12 @@ async function openAdventureLab(planned){
  try{
   session.map=await disc.adventureMap('RPGE')
   if(adventureLab===session){
-   await paintAdventureLab(session)
+   let warning=''
+   try{session.readEncounter=await disc.forestReader()}
+   catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
+   if(adventureLab!==session)return
+   $('forestTalk').disabled=!session.readEncounter
+   await paintAdventureLab(session,warning)
    session.lastTick=Math.floor(performance.now()/16)
    runAdventureLight(session)
   }
@@ -2977,7 +3067,7 @@ $('adventureClose').onclick=()=>{
 }
 async function walkAdventure(direction){
  const session=adventureLab
- if(!session?.map||session.busy)return
+ if(!session?.map||session.busy||session.encounter)return
  let w=session.walker
  // 31:17DD continues at 0FEA along the last heading of the indicated axis.
  for(let i=0;i<256;i++){
@@ -3022,7 +3112,7 @@ async function walkAdventure(direction){
 }
 $('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.walk;if(move)void walkAdventure(move)}
 document.addEventListener('keydown',e=>{
- if(!adventureLab||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
+ if(!adventureLab||adventureLab.encounter||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
  const map={ArrowUp:'north',ArrowDown:'south',ArrowLeft:'west',ArrowRight:'east'}
  if(e.key==='Escape'){e.preventDefault();if(!adventureLab.departure)endAdventureLab();return}
  if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}

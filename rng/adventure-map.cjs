@@ -69,3 +69,26 @@ async function openExpeditionResources(exe){
  }
 }
 module.exports={openExpeditionResources,sizes}
+
+// Bounded, read-only access to the known Golden Edition text segment.
+async function encounterReader(exe){
+ const part=await read(exe,462336,16526)
+ const hash=await crypto.subtle.digest('SHA-256',part.buffer)
+ if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==
+  'ae80c6bdb6f55aa34e9e7319fdf59062a8c90ebae00a78e5bc2f5b77f2aa0334')throw Error('不支援此版本的遭遇資料')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ function line(at,index=0){
+  for(let i=0;i<=index;i++){
+   const end=bytes.indexOf(0,at)
+   if(end<at||end-at>256)throw Error('無法讀取遭遇對話')
+   if(i===index)return decoder.decode(bytes.subarray(at,end))
+   at=end+1
+  }
+ }
+ return (id,phase,action,roll)=>{
+  const r=require('./forest-events.cjs').encounterChoice(id,phase,action,roll)
+  return {name:line(r.name),intro:line(r.base,r.intro),reply:r.reply===null?null:line(r.base,r.reply),
+   response:action===0?line(r.intro?0x47:0x3e):line(0x57),buttons:line(0x23).split(',')}
+ }
+}
+module.exports.encounterReader=encounterReader

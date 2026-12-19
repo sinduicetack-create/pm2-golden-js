@@ -9,7 +9,11 @@ h1,h2{font-family:serif;margin:0}h1{font-size:26px}h2{font-size:clamp(23px,4vw,3
 button,input,label,select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
 button,label{cursor:pointer;touch-action:manipulation}button:hover,label:hover,button[aria-pressed=true]{background:#e0ecdf}nav button{background:#22574e;color:white;flex:1 1 135px}nav button:hover{background:#397566}
 article{border-top:1px solid #bbb6a3;margin:22px 0;padding-top:14px}#status{color:#88422c}#info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}#name{width:10em}#read{width:1px;position:absolute;opacity:0}label:focus-within{outline:2px solid}#error{color:#a32716}
-details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}#planner select{width:100%;margin:4px 0 10px}#planner{margin-top:20px}#notes{white-space:pre-line}#discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}#wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}#wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}</style>
+details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}#planner select{width:100%;margin:4px 0 10px}#planner{margin-top:20px}#notes{white-space:pre-line}#discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}#wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}#wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}#forestDialog{width:min(92vw,460px);background:#fffaf0;color:#213d38;border:2px solid #396358;border-radius:12px;padding:20px}
+#forestDialog::backdrop{background:#10261e85}
+#forestDialog button{margin:3px 0}
+#forestDialog button:disabled{opacity:.55;cursor:default}
+</style>
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
@@ -20,6 +24,12 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <canvas id="adventureCanvas" width="448" height="384" aria-label="東部森林地圖" style="width:min(100%,448px);height:auto;image-rendering:pixelated"></canvas>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
+<p><label><input type="checkbox" id="forestTalk" disabled>途中遇人可對話（模擬遭遇）</label></p>
+<dialog id="forestDialog" aria-labelledby="forestPerson">
+<h2 id="forestPerson"></h2><p id="forestIntro"></p>
+<div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button><p><small>攻擊與戰鬥尚未開放</small></p></div>
+<div id="forestAnswer" hidden><p id="forestReply"></p><button id="forestBack">繼續探索</button></div>
+</dialog>
 <label><input type="checkbox" id="forestObserve">觀察事件候選（模擬抽樣，不開戰、不入帳）</label>
 <p hidden id="forestSignal"></p>
 <button id="adventureClose">回到驗證前的行程</button>

@@ -136,3 +136,16 @@ function forestRoute(kind,id){
  throw RangeError('forest route')
 }
 module.exports.forestRoute=forestRoute
+
+// Offsets only. The player supplies segment 50 and all dialogue strings.
+const people=[0x22ba,0x24b8,0x2624,0x2780,0x291c,0x2b2b,0x2d61,0x2f59,0x3115]
+const greetings=[0x22c6,0x24c2,0x262a,0x2788,0x2933,0x2b31,0x2d73,0x2f5f,0x312d]
+function encounterChoice(id,phase,action,roll){
+ if(!Number.isInteger(id)||id<1||id>9||![1,2,3,4].includes(phase)||
+    ![0,1,2].includes(action)||![1,2,3].includes(roll))throw RangeError('encounter input')
+ const day=phase===1||phase===4
+ const reply=action===0?1+roll:id===2?5:4+roll
+ return {name:people[id-1],base:greetings[id-1],intro:day?0:1,
+  reply:action===2?null:reply,exit:action===2?null:0x56}
+}
+module.exports.encounterChoice=encounterChoice

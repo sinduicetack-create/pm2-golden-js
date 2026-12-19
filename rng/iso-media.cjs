@@ -62,19 +62,20 @@ async function openGoldenISO(file){
   return file.slice(r.start,r.start+r.size,mime)
  }
  // The executable is never run. For expeditions only, read bounded map resources by alias.
- let adventure
+ let adventure,expeditionFile
  const adventureMap=async name=>{
   const maps=require('./adventure-map.cjs')
   if(!Object.hasOwn(maps.sizes,name))return null
   if(!adventure)adventure=(async()=>{
    const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
-   try{return await maps.openExpeditionResources(original)}
+   try{expeditionFile=original;return await maps.openExpeditionResources(original)}
    catch(error){
     // This specific Golden ISO has a stale program extent in both directory trees.
     // Do not scan arbitrary images, accept raw executables, or execute either slice.
     if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
     const start=265995*SECTOR
-    return maps.openExpeditionResources(file.slice(start,start+exe.size))
+    expeditionFile=file.slice(start,start+exe.size)
+    return maps.openExpeditionResources(expeditionFile)
    }
   })()
   return (await adventure)(name)
@@ -129,7 +130,12 @@ async function openGoldenISO(file){
   }
   return {width,height,rgba}
  }
- return {...goldenMedia(asset),adventureMap,adventureView}
+ const forestReader=async()=>{
+  if(!adventure)await adventureMap('RPGE')
+  await adventure
+  return require('./adventure-map.cjs').encounterReader(expeditionFile)
+ }
+ return {...goldenMedia(asset),adventureMap,adventureView,forestReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){

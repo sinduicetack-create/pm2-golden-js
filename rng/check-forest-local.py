@@ -215,6 +215,35 @@ for kind,entry,field,ids in [('enemy',0x412,0x9f35,range(1,10)),('event',0x55f,0
   main.call(0x2a3)
   assert observed
   cases.append(['forestRoute',[kind,ident],0,observed])
+# Run setup, original dialogue selection and return. Stop before attack effects.
+person=n.Oracle(50)
+def dialogue(u,a,size,_):
+ ip=a-n.CODE
+ if ip in (0x9b6,0x4f3):
+  result['exit']=u.reg_read(UC_X86_REG_AX) if ip==0x9b6 else None
+  return person.stop(u,a,size,None)
+ if ip==0x349:person.set(0x789d,action)
+ if ip==0x328:
+  result['name']=person.get(0x9cb9)
+  result['base']=person.get(0x62a2)
+ if ip in (0x328,0x3d5,0x4ac):
+  ptr=struct.unpack('<H',u.mem_read(n.STACK+u.reg_read(UC_X86_REG_SP)+8,2))[0]
+  start=seg[50][0]+result['base']
+  assert result['base']<=ptr<0x32d7
+  result['intro' if ip==0x328 else 'reply']=binary[start:seg[50][0]+ptr].count(bytes([0]))
+ if size==5 and u.mem_read(a,1)[0]==0x9a:
+  if 0x32f4<=ip<0x4078:person.set(0x7861,roll)
+  if ip==0xe5d:person.set(0x7c93,1)
+  u.reg_write(UC_X86_REG_IP,ip+5)
+person.u.hook_add(UC_HOOK_CODE,dialogue)
+for ident in range(1,10):
+ for phase in range(1,5):
+  for action in range(3):
+   for roll in range(1,4):
+    result=dict(reply=None)
+    person.set(0x7863,0);person.set(0x787b,phase)
+    person.call(0x13e,ident)
+    cases.append(['encounterChoice',[ident,phase,action,roll],0,result])
 js="""const f=require('./rng/forest-events.cjs'),a=require('node:assert/strict')
 const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
 for(const [key,args,r,result] of cases){

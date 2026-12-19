@@ -46,3 +46,19 @@ a.deepEqual(forestRoute('event',7),[0xaa,80,0x618,null])
 a.deepEqual(forestRoute('event',8),[0x98,51,0x207,8])
 a.deepEqual(forestRoute('story',31),[0x1c,72,0xb34,null])
 a.throws(()=>forestRoute('enemy',10))
+
+const {encounterChoice}=require('./forest-events.cjs')
+for(let id=1;id<=9;id++){
+ for(const phase of [1,2,3,4]){
+  for(let roll=1;roll<=3;roll++){
+   const talk=encounterChoice(id,phase,0,roll)
+   a.equal(talk.intro,[1,4].includes(phase)?0:1)
+   a.equal(talk.reply,roll+1)
+   a.equal(talk.exit,0x56)
+   a.equal(encounterChoice(id,phase,1,roll).reply,id===2?5:roll+4)
+   a.equal(encounterChoice(id,phase,2,roll).exit,null)
+  }
+ }
+}
+a.throws(()=>encounterChoice(10,1,0,1))
+a.throws(()=>encounterChoice(1,1,0,0))

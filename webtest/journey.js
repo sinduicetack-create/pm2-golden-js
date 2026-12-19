@@ -451,6 +451,7 @@ function refreshAdventureAvailability(){
  $('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true
  if(reveal&&current)$('game').hidden=false
@@ -470,11 +471,41 @@ async function paintAdventureLab(session,message=''){
  }catch{if(adventureLab===session)$('adventureStatus').textContent='無法顯示原盤地形。'}
  finally{session.busy=false}
 }
-$('forestObserve').onchange=()=>{
+function showForestEncounter(s,id){
+ const phase=s.night?2:1,draw=s.probe.draw
+ const talk=s.readEncounter(id,phase,0,draw(3))
+ const pass=s.readEncounter(id,phase,1,id===2?1:draw(3))
+ $('forestPerson').textContent=talk.name
+ $('forestIntro').textContent=talk.intro
+ for(const [i,key] of ['forestGreet','forestIgnore','forestAttack'].entries())$(key).textContent=talk.buttons[i]
+ $('forestActions').hidden=false
+ $('forestAnswer').hidden=true
+ s.encounter={talk,pass}
+ $('forestDialog').showModal()
+}
+function answerForest(key){
+ const r=adventureLab?.encounter?.[key]
+ if(!r)return
+ $('forestActions').hidden=true
+ $('forestReply').textContent=r.response+'\n'+r.reply
+ $('forestAnswer').hidden=false
+ $('forestBack').focus()
+}
+$('forestGreet').onclick=()=>answerForest('talk')
+$('forestIgnore').onclick=()=>answerForest('pass')
+$('forestBack').onclick=()=>$('forestDialog').close()
+$('forestDialog').onclose=()=>{
+ const s=adventureLab
+ if(!s?.encounter)return
+ s.encounter=null
+ s.lastTick=Math.floor(performance.now()/16)
+}
+$('forestTalk').onchange=$('forestObserve').onchange=()=>{
  const s=adventureLab
  if(!s)return
- const enabled=$('forestObserve').checked
- $('forestSignal').hidden=!enabled
+ const enabled=$('forestObserve').checked||$('forestTalk').checked
+ $('forestSignal').hidden=!$('forestObserve').checked
+ if(enabled&&s.probe)return
  $('forestSignal').textContent='等待判定。觀測進度不寫入存檔。'
  s.probe=enabled?{draw:Expedition.previewDraw(s.origin.seed),steps:0}:null
  s.clock.encounter=enabled?Expedition.expeditionEncounterTicks(s.probe.draw(1080)):0x7fffffff
@@ -490,6 +521,7 @@ function observeForest(s){
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
   pickup:r.item?'物品 #'+r.item:'拾金 '+r.gold+'G',none:'未拾得'}
  const [kind,id]=r.branch.split(':')
+ if(kind==='enemy'&&s.readEncounter&&$('forestTalk').checked)showForestEncounter(s,Number(id))
  const route=id?Expedition.forestRoute(kind,Number(id)):null
  const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
  $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
@@ -500,7 +532,7 @@ function runAdventureLight(session){
  const now=Math.floor(performance.now()/16)
  const elapsed=now-session.lastTick
  session.lastTick=now
- if(!document.hidden&&!session.busy&&elapsed>0){
+ if(!document.hidden&&!session.busy&&!session.encounter&&elapsed>0){
   // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
@@ -539,6 +571,7 @@ async function openAdventureLab(planned){
  const session={walker:Expedition.beginExpedition('RPGE'),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
  adventureLab=session
+ $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
@@ -551,7 +584,12 @@ async function openAdventureLab(planned){
  try{
   session.map=await disc.adventureMap('RPGE')
   if(adventureLab===session){
-   await paintAdventureLab(session)
+   let warning=''
+   try{session.readEncounter=await disc.forestReader()}
+   catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
+   if(adventureLab!==session)return
+   $('forestTalk').disabled=!session.readEncounter
+   await paintAdventureLab(session,warning)
    session.lastTick=Math.floor(performance.now()/16)
    runAdventureLight(session)
   }
@@ -569,7 +607,7 @@ $('adventureClose').onclick=()=>{
 }
 async function walkAdventure(direction){
  const session=adventureLab
- if(!session?.map||session.busy)return
+ if(!session?.map||session.busy||session.encounter)return
  let w=session.walker
  // 31:17DD continues at 0FEA along the last heading of the indicated axis.
  for(let i=0;i<256;i++){
@@ -614,7 +652,7 @@ async function walkAdventure(direction){
 }
 $('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.walk;if(move)void walkAdventure(move)}
 document.addEventListener('keydown',e=>{
- if(!adventureLab||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
+ if(!adventureLab||adventureLab.encounter||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
  const map={ArrowUp:'north',ArrowDown:'south',ArrowLeft:'west',ArrowRight:'east'}
  if(e.key==='Escape'){e.preventDefault();if(!adventureLab.departure)endAdventureLab();return}
  if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}

@@ -70,6 +70,45 @@ const locations={
    return changed
   })
   assert(welcome>30)
+  const checked=await p.evaluate(()=>{
+   const names=new Set()
+   for(let id=1;id<=9;id++)for(let phase=1;phase<=4;phase++)for(let action=0;action<2;action++)for(let roll=1;roll<=3;roll++){
+    const v=adventureLab.readEncounter(id,phase,action,roll)
+    if(!v.name||!v.intro||!v.reply||!v.response||v.buttons.length!==3||JSON.stringify(v).includes('%s'))throw Error('Invalid local encounter text')
+    names.add(v.name)
+   }
+   return names.size
+  })
+  assert.equal(checked,9)
+  await p.tap('#forestTalk')
+  for(const [id,button] of [[1,'forestGreet'],[2,'forestIgnore']]){
+   await p.evaluate(id=>{
+    const rolls=[99,1,id,2,3]
+    adventureLab.clock.encounter=-1
+    adventureLab.probe.draw=()=>rolls.shift()
+   },id)
+   await p.clock.runFor(96)
+   assert(await p.isVisible('#forestDialog'))
+   assert(await p.isDisabled('#forestAttack'))
+   assert(await p.evaluate(()=>document.querySelector('#forestDialog').scrollWidth<=document.querySelector('#forestDialog').clientWidth))
+   const light=await p.evaluate(()=>adventureLab.clock.light)
+   await p.keyboard.press('ArrowRight')
+   await p.clock.runFor(8000)
+   assert.equal(await p.evaluate(()=>adventureLab.clock.light),light)
+   await here('4,60')
+   await p.tap('#'+button)
+   assert(await p.isVisible('#forestReply'))
+   assert(await p.evaluate(({id,button})=>{
+    const r=adventureLab.readEncounter(id,1,button==='forestGreet'?0:1,2)
+    return document.querySelector('#forestPerson').textContent===r.name&&document.querySelector('#forestReply').textContent.endsWith(r.reply)
+   },{id,button}))
+   await p.tap('#forestBack')
+   await p.clock.runFor(60)
+   assert.equal(await p.evaluate(()=>!!adventureLab.encounter),false)
+   assert.equal(await p.evaluate(()=>Journey.save(current)),beforeLab)
+  }
+  await p.tap('#forestTalk')
+  await p.locator('[data-walk=east]').focus()
   await p.keyboard.press('ArrowRight');await here('5,60')
   await p.tap('[data-walk=east]');await here('6,60')
   await p.tap('[data-walk=north]');await p.waitForFunction(()=>!adventureLab.busy);await here('6,59')
