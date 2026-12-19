@@ -19,10 +19,29 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    const track=async id=>p.waitForFunction(t=>sceneAudioStatus.textContent.endsWith(t)&&!music.paused&&music.currentTime>0.1,id)
    await p.tap('#continue');await p.tap('#enter')
    assert.match(await p.locator('#date').textContent(),/1210 \/ 10 \/ 1/)
-   await track('G06');await p.tap('#festival-arena');await track('G22')
+   function sample(name){
+    return p.locator('#festivalArt').evaluate((c,scene)=>{
+     if(c.hidden||c.dataset.scene!==scene)throw Error('wrong festival art')
+     const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+     let opaque=0,hash=1
+     for(let i=0;i<d.length;i+=4){opaque+=d[i+3]===255;hash=(31*hash+d[i]+3*d[i+1]+5*d[i+2])|0}
+     return [c.width,c.height,opaque,hash]
+    },name)
+   }
+   await track('G06')
+   await p.locator('#festivalArt').waitFor()
+   const lobbyArt=await sample('lobby')
+   assert.deepEqual(lobbyArt.slice(0,3),[280,128,280*128])
+   await p.tap('#festival-arena');await track('G22')
+   await p.locator('#festivalArt').waitFor()
+   const arenaArt=await sample('arena')
+   assert.deepEqual(arenaArt.slice(0,2),[280,90])
+   assert(arenaArt[2]>0&&arenaArt[2]<280*90)
+   assert.notEqual(lobbyArt[3],arenaArt[3])
    const saved=await p.evaluate(()=>Journey.save(current))
    assert.equal(await p.evaluate(text=>Journey.save(Journey.load(text)),saved),saved)
    await p.tap('#festival-fight');await track('G23')
+   assert.equal(await p.locator('#festivalArt').isVisible(),false)
    for(let i=0;i<60&&await p.locator('#hit').count();i++)await p.tap('#hit')
    assert(await p.locator('#return').isVisible())
    assert(await p.evaluate(()=>music.paused))

@@ -132,26 +132,66 @@ function goldenMedia(asset){
   }
   return tracks
  }
- return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function festivalArt(phase){
+  if(!['lobby','arena'].includes(phase))return null
+  const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
+  if(phase==='lobby'){
+   const panel=await readDat('E19SYU')
+   return panel?indexedBMP(unpackDat(panel)):null
+  }
+  const [picture,mask]=await Promise.all([readDat('E19BATL'),readDat('E19M')])
+  return picture&&mask?maskedLayer(picture,mask):null
+ }
+ return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
 function indexedBMP(data){
  const d=new DataView(data)
  if(d.byteLength<54||d.getUint16(0)!==0x424d||d.getUint32(2,true)!==d.byteLength
-  ||d.getUint32(14,true)!==40||d.getUint16(26,true)!==1||![1,4,8].includes(d.getUint16(28,true))||d.getUint32(30,true)!==0)throw Error('原版肖像格式不符')
+  ||d.getUint32(14,true)!==40||d.getUint16(26,true)!==1||![1,4,8].includes(d.getUint16(28,true)))throw Error('原版肖像格式不符')
  const width=d.getInt32(18,true),rawHeight=d.getInt32(22,true),height=Math.abs(rawHeight)
  const bpp=d.getUint16(28,true),offset=d.getUint32(10,true),palette=d.getUint32(46,true)||(1<<bpp),row=Math.ceil(width*bpp/32)*4
- if(width<1||width>640||height<1||height>480||palette>(1<<bpp)||offset<54+palette*4||offset+row*height>d.byteLength)throw Error('原版肖像尺寸無效')
+ const compression=d.getUint32(30,true)
+ if(width<1||width>640||height<1||height>480||palette>(1<<bpp)||offset<54+palette*4||offset>d.byteLength)throw Error('原版肖像尺寸無效')
+ if(compression!==0&&(compression!==1||bpp!==8||rawHeight<0))throw Error('原版肖像壓縮方式不符')
+ if(compression===0&&offset+row*height>d.byteLength)throw Error('原版肖像像素不足')
+ const pixels=compression===1?rle8Indexes(d,offset,width,height):null
  const rgba=new Uint8ClampedArray(width*height*4)
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const bit=x*bpp
-  const ink=(d.getUint8(offset+(rawHeight<0?y:height-y-1)*row+(bit>>3))>>(8-bpp-(bit&7)))&((1<<bpp)-1)
+  const ink=pixels?pixels[(height-y-1)*width+x]:(d.getUint8(offset+(rawHeight<0?y:height-y-1)*row+(bit>>3))>>(8-bpp-(bit&7)))&((1<<bpp)-1)
   if(ink>=palette)throw Error('原版肖像色盤無效')
   const p=54+ink*4,n=(y*width+x)*4
   rgba[n]=d.getUint8(p+2);rgba[n+1]=d.getUint8(p+1);rgba[n+2]=d.getUint8(p);rgba[n+3]=255
  }
  return {width,height,rgba}
+}
+// Windows BI_RLE8 bitmap embedded in some of the original LZSS DATs.
+function rle8Indexes(d,offset,width,height){
+ const len=d.getUint32(34,true)||d.byteLength-offset,end=offset+len
+ if(end>d.byteLength)throw Error('RLE8 檔案長度有誤')
+ const pixels=new Uint8Array(width*height)
+ let p=offset,x=0,y=0
+ const byte=()=>{if(p>=end)throw Error('RLE8 資料不完整');return d.getUint8(p++)}
+ const run=n=>{if(y>=height||x+n>width)throw Error('RLE8 像素超出範圍')}
+ while(p<end){
+  const n=byte(),value=byte()
+  if(n){
+   run(n);pixels.fill(value,y*width+x,y*width+x+n);x+=n
+  }else if(value===0){
+   x=0;if(++y>height)throw Error('RLE8 列超出範圍')
+  }else if(value===1)return pixels
+  else if(value===2){
+   x+=byte();y+=byte()
+   if(x>width||y>=height)throw Error('RLE8 位移超出範圍')
+  }else{
+   run(value)
+   for(let i=0;i<value;i++)pixels[y*width+x++]=byte()
+   if(value&1)byte()
+  }
+ }
+ throw Error('RLE8 缺少結尾')
 }
 async function waveOK(blob){
  if(!blob||blob.size<44)return false
@@ -277,6 +317,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
+ for(const stem of ['E19SYU','E19M','E19BATL'])add('DATA/FESTIVAL/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
  for(const key of [...Object.values(require('./activity-animation-oracle.json')),...Object.values(require('./activity-variants-oracle.json')).flat()]){
   for(const file of [key.backdrop,...Object.values(key.atlases).flatMap(a=>a.slice(1))]){

@@ -59,3 +59,9 @@ assert (0x454,3,0,114,0x1a) in reloc(27)
 assert (0x344,3,0,12,0x1dbd) in reloc(120)
 assert (0x39f,3,0,12,0x50) in reloc(120)
 print('Harvest lobby G06, main arena G22, round G23, results stop and home restore checked')
+
+festival,_,_=seg[27]
+assert b[festival+0x523:festival+0x526]==bytes.fromhex('68 65 01')
+assert b[festival+0x69a:festival+0x69d]==bytes.fromhex('68 64 01')
+assert b[festival+0x6a5:festival+0x6a8]==bytes.fromhex('68 61 01')
+print('Lobby illustration 0x165 and arena art/mask 0x161/0x164 confirmed')

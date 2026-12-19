@@ -13,7 +13,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><article id="notes"></article></section>
 <div id="error" role="alert"></div></main>
 <footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
 <p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
@@ -1485,26 +1485,66 @@ function goldenMedia(asset){
   }
   return tracks
  }
- return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function festivalArt(phase){
+  if(!['lobby','arena'].includes(phase))return null
+  const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
+  if(phase==='lobby'){
+   const panel=await readDat('E19SYU')
+   return panel?indexedBMP(unpackDat(panel)):null
+  }
+  const [picture,mask]=await Promise.all([readDat('E19BATL'),readDat('E19M')])
+  return picture&&mask?maskedLayer(picture,mask):null
+ }
+ return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
 function indexedBMP(data){
  const d=new DataView(data)
  if(d.byteLength<54||d.getUint16(0)!==0x424d||d.getUint32(2,true)!==d.byteLength
-  ||d.getUint32(14,true)!==40||d.getUint16(26,true)!==1||![1,4,8].includes(d.getUint16(28,true))||d.getUint32(30,true)!==0)throw Error('原版肖像格式不符')
+  ||d.getUint32(14,true)!==40||d.getUint16(26,true)!==1||![1,4,8].includes(d.getUint16(28,true)))throw Error('原版肖像格式不符')
  const width=d.getInt32(18,true),rawHeight=d.getInt32(22,true),height=Math.abs(rawHeight)
  const bpp=d.getUint16(28,true),offset=d.getUint32(10,true),palette=d.getUint32(46,true)||(1<<bpp),row=Math.ceil(width*bpp/32)*4
- if(width<1||width>640||height<1||height>480||palette>(1<<bpp)||offset<54+palette*4||offset+row*height>d.byteLength)throw Error('原版肖像尺寸無效')
+ const compression=d.getUint32(30,true)
+ if(width<1||width>640||height<1||height>480||palette>(1<<bpp)||offset<54+palette*4||offset>d.byteLength)throw Error('原版肖像尺寸無效')
+ if(compression!==0&&(compression!==1||bpp!==8||rawHeight<0))throw Error('原版肖像壓縮方式不符')
+ if(compression===0&&offset+row*height>d.byteLength)throw Error('原版肖像像素不足')
+ const pixels=compression===1?rle8Indexes(d,offset,width,height):null
  const rgba=new Uint8ClampedArray(width*height*4)
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const bit=x*bpp
-  const ink=(d.getUint8(offset+(rawHeight<0?y:height-y-1)*row+(bit>>3))>>(8-bpp-(bit&7)))&((1<<bpp)-1)
+  const ink=pixels?pixels[(height-y-1)*width+x]:(d.getUint8(offset+(rawHeight<0?y:height-y-1)*row+(bit>>3))>>(8-bpp-(bit&7)))&((1<<bpp)-1)
   if(ink>=palette)throw Error('原版肖像色盤無效')
   const p=54+ink*4,n=(y*width+x)*4
   rgba[n]=d.getUint8(p+2);rgba[n+1]=d.getUint8(p+1);rgba[n+2]=d.getUint8(p);rgba[n+3]=255
  }
  return {width,height,rgba}
+}
+// Windows BI_RLE8 bitmap embedded in some of the original LZSS DATs.
+function rle8Indexes(d,offset,width,height){
+ const len=d.getUint32(34,true)||d.byteLength-offset,end=offset+len
+ if(end>d.byteLength)throw Error('RLE8 檔案長度有誤')
+ const pixels=new Uint8Array(width*height)
+ let p=offset,x=0,y=0
+ const byte=()=>{if(p>=end)throw Error('RLE8 資料不完整');return d.getUint8(p++)}
+ const run=n=>{if(y>=height||x+n>width)throw Error('RLE8 像素超出範圍')}
+ while(p<end){
+  const n=byte(),value=byte()
+  if(n){
+   run(n);pixels.fill(value,y*width+x,y*width+x+n);x+=n
+  }else if(value===0){
+   x=0;if(++y>height)throw Error('RLE8 列超出範圍')
+  }else if(value===1)return pixels
+  else if(value===2){
+   x+=byte();y+=byte()
+   if(x>width||y>=height)throw Error('RLE8 位移超出範圍')
+  }else{
+   run(value)
+   for(let i=0;i<value;i++)pixels[y*width+x++]=byte()
+   if(value&1)byte()
+  }
+ }
+ throw Error('RLE8 缺少結尾')
 }
 async function waveOK(blob){
  if(!blob||blob.size<44)return false
@@ -1630,6 +1670,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
+ for(const stem of ['E19SYU','E19M','E19BATL'])add('DATA/FESTIVAL/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
  for(const key of [...Object.values(require('./activity-animation-oracle.json')),...Object.values(require('./activity-variants-oracle.json')).flat()]){
   for(const file of [key.backdrop,...Object.values(key.atlases).flatMap(a=>a.slice(1))]){
@@ -1856,7 +1897,7 @@ document.addEventListener('keydown',e=>{
 })
 function render(s){
  current=s;shortcut=false
- refreshOutfitArt()
+ refreshOutfitArt();void refreshFestivalArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
@@ -2233,6 +2274,27 @@ async function refreshOutfitArt(){
  }
 }
 
+let festivalEpoch=0,festivalCurrent=null
+const festivalCache=new Map()
+async function refreshFestivalArt(){
+ const phase={ 'festival-lobby':'lobby','festival-arena':'arena' }[current?.phase]
+ const canvas=$('festivalArt'),disc=outfitDisc
+ const key=disc&&phase?phase:null
+ if(key===festivalCurrent)return
+ festivalCurrent=key
+ const epoch=++festivalEpoch
+ canvas.hidden=true
+ if(!key)return
+ try{
+  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(key))
+  const pic=await festivalCache.get(key)
+  if(epoch!==festivalEpoch||!pic)return
+  canvas.width=pic.width;canvas.height=pic.height
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  canvas.dataset.scene=key;canvas.hidden=false
+ }catch{if(epoch===festivalEpoch)festivalCache.delete(key)}
+}
+
 $('discFile').onchange=e=>{
  const file=e.target.files[0]
  e.target.value=''
@@ -2245,7 +2307,7 @@ async function loadGolden(open){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
  stopActivityAnimation()
- outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
+ outfitDisc=null;wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
  $('animationGallery').hidden=true
  scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
@@ -2261,7 +2323,7 @@ async function loadGolden(open){
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
-  outfitDisc=disc;refreshOutfitArt();$('animationGallery').hidden=false
+  outfitDisc=disc;refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url

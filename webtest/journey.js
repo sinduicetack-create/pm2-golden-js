@@ -17,7 +17,7 @@ document.addEventListener('keydown',e=>{
 })
 function render(s){
  current=s;shortcut=false
- refreshOutfitArt()
+ refreshOutfitArt();void refreshFestivalArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
@@ -394,6 +394,27 @@ async function refreshOutfitArt(){
  }
 }
 
+let festivalEpoch=0,festivalCurrent=null
+const festivalCache=new Map()
+async function refreshFestivalArt(){
+ const phase={ 'festival-lobby':'lobby','festival-arena':'arena' }[current?.phase]
+ const canvas=$('festivalArt'),disc=outfitDisc
+ const key=disc&&phase?phase:null
+ if(key===festivalCurrent)return
+ festivalCurrent=key
+ const epoch=++festivalEpoch
+ canvas.hidden=true
+ if(!key)return
+ try{
+  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(key))
+  const pic=await festivalCache.get(key)
+  if(epoch!==festivalEpoch||!pic)return
+  canvas.width=pic.width;canvas.height=pic.height
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  canvas.dataset.scene=key;canvas.hidden=false
+ }catch{if(epoch===festivalEpoch)festivalCache.delete(key)}
+}
+
 $('discFile').onchange=e=>{
  const file=e.target.files[0]
  e.target.value=''
@@ -406,7 +427,7 @@ async function loadGolden(open){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
  stopActivityAnimation()
- outfitDisc=null;wardrobePictures.clear();refreshOutfitArt()
+ outfitDisc=null;wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
  $('animationGallery').hidden=true
  scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
  $('discPortrait').hidden=true
@@ -422,7 +443,7 @@ async function loadGolden(open){
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
-  outfitDisc=disc;refreshOutfitArt();$('animationGallery').hidden=false
+  outfitDisc=disc;refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
