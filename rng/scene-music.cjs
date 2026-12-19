@@ -3,7 +3,7 @@ const {dateInfo}=require('./calendar.cjs')
 // Original normal home dispatchers at NE 6:01BB and 12:006C.
 const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
-const townPhases=new Set(['town','arms','clothes','mystery','mystery-upper','mystery-lower'])
+const townPhases=new Set(['town','arms','clothes','market','market-offer','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
  if(state?.phase==='festival-lobby')return 'G06'
  if(state?.phase==='festival-arena')return 'G22'

@@ -767,7 +767,7 @@ module.exports={initializeHarvestOpponent}
 "./journey.cjs":function(module,exports,require){
 'use strict'
 const martialNames=require('./martial-names.json')
-const {stock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -1066,6 +1066,7 @@ function act(old,a,presentation){
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
   if(a==='clothes'){s.phase='clothes';delete s.special;return s}
   if(a==='church-visit'){s.phase='church-visit';return s}
+  if(a==='market'){delete s.special;s.phase='market';s.seed=next(s.seed);return s}
   if(a==='donate'){
    check(s.gold>=100,'持有金額不足')
    s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
@@ -1124,6 +1125,16 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='town';return s}
   check(a==='donate'&&s.gold>=100,'捐獻金額不足')
   s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
+ case 'market':{
+  if(a==='back'){s.phase='town';return s}
+  const item=/^market-offer:(1[6-9]|2[01])$/.exec(a)
+  check(item&&marketStock.some(([id])=>id===Number(item[1])))
+  s.marketOffer=Number(item[1]);s.phase='market-offer';return s
+ }
+ case 'market-offer':
+  check(a==='market-confirm'||a==='back')
+  if(a==='market-confirm')s=purchase(s,s.marketOffer,marketStock)
+  delete s.marketOffer;s.phase='market';return s
  case 'arms':
   if(a==='back'){s.phase='town';return s}
   check(/^buy[1-9][0-9]?$/.test(a))
@@ -1223,7 +1234,7 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1231,14 +1242,17 @@ module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,cast
 // 83:1B07 + 74*i. Only numeric shop IDs and base prices retained.
 const stock=[[1,15],[2,40],[3,130],[4,250],[5,500],[6,1200],[7,2000],[11,98],[12,498],[13,980],[14,2980],[15,4480]]
 const {debitWalletFloor}=require('./wallet.cjs')
-function price(id,word){
- const row=stock.find(([k])=>k===id)
+const marketStock=Object.freeze([
+ [18,120,'洋娃娃'],[19,500,'茶杯'],[20,120,'書'],[21,400,'詩集'],[16,30,'快癒丸'],[17,100,'雷火彈']
+].map(Object.freeze))
+function price(id,word,shelf=stock){
+ const row=shelf.find(([k])=>k===id)
  if(!row||!Number.isInteger(word))throw Error('商品或折扣欄位錯誤')
  const percent=Math.min(50,Math.max(0,Math.trunc(word/100)*5))
  return row[1]-Math.trunc(row[1]*percent/100)
 }
-function purchase(s,id){
- const cost=price(id,s.discountWord??0)
+function purchase(s,id,shelf=stock){
+ const cost=price(id,s.discountWord??0,shelf)
  if(s.gold<cost)throw Error('持有金額不足')
  if((s.bag?.length??0)>=50)throw Error('行囊已滿')
  return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
@@ -1263,7 +1277,7 @@ function wearClothing(s,id){
   throw Error('背包沒有這件服裝')
  return {...s,outfit:id}
 }
-module.exports={stock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
+module.exports={stock,marketStock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
 
 // Numeric modifiers from the two equipment tables in guest segment 13.
 // Recompute from base values to avoid mutating learned stats on load.
@@ -2080,7 +2094,7 @@ const {dateInfo}=require('./calendar.cjs')
 // Original normal home dispatchers at NE 6:01BB and 12:006C.
 const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
-const townPhases=new Set(['town','arms','clothes','mystery','mystery-upper','mystery-lower'])
+const townPhases=new Set(['town','arms','clothes','market','market-offer','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
  if(state?.phase==='festival-lobby')return 'G06'
  if(state?.phase==='festival-arena')return 'G22'
@@ -2697,7 +2711,7 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
-const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -2726,7 +2740,7 @@ function render(s){
  let text,options
  switch(s.phase){
  case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe'];break
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','church-visit',...(s.special?['mystery']:[]),'back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','church-visit',...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -2755,6 +2769,18 @@ function render(s){
   options=['back'];break
  }
  case 'church-visit':text='教堂 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['donate','back'];break
+ case 'market':
+  text='雜貨店 · 選擇物品查看價格'
+  options=Journey.marketStock.map(([id,,name])=>{
+   const a='market-offer:'+id
+   labels[a]=name+' '+Journey.price(id,s.discountWord??0,Journey.marketStock)+'G'
+   return a
+  }).concat('back');break
+ case 'market-offer':{
+  const row=Journey.marketStock.find(([id])=>id===s.marketOffer)
+  text=row[2]+' '+Journey.price(row[0],s.discountWord??0,Journey.marketStock)+'G。要購買嗎？'
+  options=['market-confirm','back'];break
+ }
  case 'arms':
   text='武器屋 · 點選即購買，回育成畫面穿戴'
   options=Journey.stock.map(([id])=>{

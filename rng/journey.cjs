@@ -1,6 +1,6 @@
 'use strict'
 const martialNames=require('./martial-names.json')
-const {stock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,gear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -299,6 +299,7 @@ function act(old,a,presentation){
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
   if(a==='clothes'){s.phase='clothes';delete s.special;return s}
   if(a==='church-visit'){s.phase='church-visit';return s}
+  if(a==='market'){delete s.special;s.phase='market';s.seed=next(s.seed);return s}
   if(a==='donate'){
    check(s.gold>=100,'持有金額不足')
    s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
@@ -357,6 +358,16 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='town';return s}
   check(a==='donate'&&s.gold>=100,'捐獻金額不足')
   s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
+ case 'market':{
+  if(a==='back'){s.phase='town';return s}
+  const item=/^market-offer:(1[6-9]|2[01])$/.exec(a)
+  check(item&&marketStock.some(([id])=>id===Number(item[1])))
+  s.marketOffer=Number(item[1]);s.phase='market-offer';return s
+ }
+ case 'market-offer':
+  check(a==='market-confirm'||a==='back')
+  if(a==='market-confirm')s=purchase(s,s.marketOffer,marketStock)
+  delete s.marketOffer;s.phase='market';return s
  case 'arms':
   if(a==='back'){s.phase='town';return s}
   check(/^buy[1-9][0-9]?$/.test(a))
@@ -456,4 +467,4 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,clothingStock,mysteryClothing,outfitNames,appearance}

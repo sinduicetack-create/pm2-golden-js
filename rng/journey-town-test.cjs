@@ -35,3 +35,30 @@ for(let i=0;i<4;i++){
  u=act(act(u,'gear2'),'gear11')
  assert.deepEqual(gear(u),naked)
 }
+
+const {marketStock}=require('./town.cjs')
+const t=['town','market'].reduce(act,create('QA',true))
+assert.equal(t.gold,500)
+assert.equal(marketStock.length,6)
+assert.throws(()=>act(t,'market-offer:15'))
+assert.throws(()=>act(act(t,'back'),'market-confirm'))
+let offer=act(t,'market-offer:16')
+assert.deepEqual(load(save(offer)),offer)
+assert.equal(offer.gold,t.gold)
+assert.equal(act(offer,'back').gold,t.gold)
+let paid=act(offer,'market-confirm')
+assert.equal(paid.gold,470)
+assert.deepEqual(paid.bag,[16])
+assert.deepEqual(load(save(paid)),paid)
+assert.throws(()=>act({...offer,gold:29},'market-confirm'))
+assert.throws(()=>act({...offer,bag:Array(50).fill(16)},'market-confirm'))
+assert.equal(act({...offer,discountWord:100},'market-confirm').gold,471)
+assert.equal(require('./journey.cjs').sceneTrack(offer),'G10')
+
+const returned=['town','market','market-offer:16','market-confirm','back','back',
+ 'expedition-east','east-attack:3:1','forest-pill','forest-battle-continue'
+].reduce(act,create('QA',true))
+assert.deepEqual(returned.bag,[])
+assert.equal(returned.gold,440)
+assert.equal(returned.log.at(-1).returnedDay,3)
+assert.deepEqual(load(save(returned)),returned)

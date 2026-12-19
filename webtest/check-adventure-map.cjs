@@ -271,13 +271,25 @@ const locations={
   assert.equal(await p.evaluate(()=>Journey.save(current)),preWin)
   assert.equal(await p.evaluate(()=>adventureLab.departure.bag.filter(id=>id===19).length),1)
   console.log('Synthetic QA: physical victory, 502G/item 19 awarded once, and map input resumed.')
-  // Isolated QA inventory; regular shop acquisition is not connected.
+  // Buy via street UI and prove cancel/reload there before using the test injury.
   await p.evaluate(()=>run(()=>Journey.create('QA',true)))
+  await p.tap('#town');await p.tap('#market')
+  const pillOffer='[id="market-offer:16"]',bombOffer='[id="market-offer:17"]'
+  await p.tap(pillOffer)
+  assert.match(await p.textContent('#date'),/500 G/)
+  await p.tap('#back')
+  assert.match(await p.textContent('#date'),/500 G/)
+  for(const a of [pillOffer,bombOffer,pillOffer]){
+   await p.tap(a);await p.tap('#market-confirm')
+  }
+  assert.match(await p.textContent('#date'),/340 G/)
+  await p.tap('#resume')
+  assert.deepEqual(await p.evaluate(()=>current.bag),[16,17,16])
+  await p.tap('#back');await p.tap('#back')
   await p.tap('#adventurePlan');await here('4,60')
   await p.tap('#forestTalk')
   await p.evaluate(()=>{
    const walk=adventureLab,rolls=[99,1,1,2,3]
-   walk.departure.bag=[16,17,16]
    Object.assign(walk.departure,{fightHidden:200,defenseHidden:80})
    walk.departure.expedition.vitals={maxHp:50,maxMp:17,hp:5,mp:17,resolve:700}
    walk.clock.encounter=-1
@@ -290,8 +302,8 @@ const locations={
   assert.match(await p.textContent('#forestCombatLog'),/回復/)
   assert.deepEqual(await p.evaluate(()=>adventureLab.departure.bag),[17,16])
   assert(await p.evaluate(()=>adventureLab.departure.expedition.battle.hero.hp>5))
-  assert.equal(await p.evaluate(()=>current.bag?.length??0),0)
-  console.log('Synthetic QA: pill heals only temporary HP and consumes only one staged bag item.')
+  assert.deepEqual(await p.evaluate(()=>current.bag),[16,17,16])
+  console.log('Street purchase/cancel/reload plus synthetic injury QA: only one pill used, and permanent save unchanged until home.')
   assert.deepEqual(bad,[])
   console.log('Six original expedition map layers and static viewports verified in offline Edge; forest movement logic checked on original terrain.')
  }finally{await b.close()}
