@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
-const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',free:'自由行動',continue:'確認公告',enter:'參加武鬥',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -32,12 +32,18 @@ function render(s){
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','church-visit',...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
-  const roster=Journey.castleDateRoster(s.date,s.officerVisits)
-  if(roster.officer)text+='\n今天可遇見青年武官（此事件待接）。'
+  const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
+  if(roster.officer)text+='\n今天可遇見青年武官。'
   if(!Journey.guardAllowed(s))text+='\n此路線尚未校對裝備加成，請先換回平常衣服並卸下裝備。'
   for(const [key,char] of Object.entries(Journey.castleVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
   labels['castle-knight']='近衛騎士（談話 40）'
-  options=Journey.guardAllowed(s)?['castle-guard','castle-knight',...Object.keys(Journey.castleVisitors).filter(key=>key!=='jester'||roster.jester).map(key=>'castle-'+key),'back']:['back'];break
+  options=Journey.guardAllowed(s)?['castle-guard','castle-knight',...Object.keys(Journey.castleVisitors).filter(key=>key!=='jester'||roster.jester).map(key=>'castle-'+key),...(roster.officer?['castle-officer']:[]),'back']:[...(roster.officer?['castle-officer']:[]),'back'];break
+ case 'castle-officer':
+  text=s.officerVisits===1?'初次遇到青年武官。他問明年還能不能再見面。':'青年武官再次拜訪，問明年是否再見。'
+  options=['officer-accept','officer-decline'];break
+ case 'castle-officer-result':
+  text=s.officerReply?'答應明年再見。與青年武官的關係 +12。':'這次沒有答應再見，關係維持不變。'
+  options=['back'];break
  case 'castle-guard':{
   const v=s.castleVisit
   const name=v.person==='knight'?'近衛騎士':Journey.castleVisitors[v.person]?.name??'守衛'

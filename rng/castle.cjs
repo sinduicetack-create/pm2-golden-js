@@ -32,7 +32,7 @@ function knightAudience(conversation,social){
  if(i16(conversation)<40)return {result:'refused',sense:0,socialCost:0}
  return {result:'talked',sense:15,socialCost:Math.min(15,Math.max(0,i16(social)))}
 }
-function castleDateRoster(date,officerVisits=0){
- return {jester:officerVisits<3,officer:date.month===1&&date.day===31}
+function castleDateRoster(date,jesterHomeVisits=0){
+ return {jester:jesterHomeVisits<3,officer:date.month===1&&date.day===31}
 }
 module.exports={castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster}

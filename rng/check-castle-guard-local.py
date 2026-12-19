@@ -95,3 +95,24 @@ for month,day,visits,label in [(1,30,2,0x188),(1,30,3,0x1b9),(1,31,2,0x1e5),(1,3
  assert seen==[label],(month,day,visits,seen)
  assert v.get(0x789d)==(9 if label==0x21f else 8)
 print('Original castle roster confirmed at Jan 30 / Jan 31 / Feb 1 and visits 2 / 3')
+
+# Officer accepts/rejects reunion; jester home counter belongs to segment 63.
+b77,n77,_=seg[77]
+assert b[b77+6:b77+10]==bytes.fromhex('ff 06 3f 8a')
+assert b[seg[63][0]+6:seg[63][0]+10]==bytes.fromhex('ff 06 f7 89')
+offs={i-1:(t,f,m,n) for i,t,f,m,n in reloc(77) if b[b77+i-1]==0x9a and not(f==0 and m==77)}
+for prior in (0,1,2,7):
+ for choice in (0,1):
+  v=a.Oracle(77)
+  for k,value in [(0x8a3f,prior),(0x89f7,2),(0x8a63,80),(0x7ceb,1),(0x7cef,31)]:
+   v.set(k,value)
+  def officer(u,addr,size,_):
+   ip=addr-a.CODE;dst=offs.get(ip)
+   if dst:
+    if dst==(3,0,22,30):v.set(0x789d,choice)
+    u.reg_write(UC_X86_REG_IP,ip+5)
+  v.u.hook_add(UC_HOOK_CODE,officer);v.call(0)
+  assert v.get(0x8a3f)==prior+1 and v.get(0x89f7)==2
+  assert v.get(0x8a63)==80+(12 if choice==0 else 0)
+  assert (v.get(0x7ceb),v.get(0x7cef))==(1,31)
+print('Officer count independent of jester count; agree +12, decline +0')

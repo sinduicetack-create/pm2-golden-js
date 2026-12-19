@@ -177,6 +177,11 @@ function act(old,a,presentation){
   return s
  case 'castle':
   if(a==='back'){s.phase='plan';return s}
+  if(a==='castle-officer'){
+   check(castleDateRoster(s.date,s.jesterHomeVisits).officer)
+   s.officerVisits=add16(s.officerVisits??0,1)
+   s.phase='castle-officer';return s
+  }
   const person=a.slice('castle-'.length)
   check(a.startsWith('castle-')&&(['guard','knight'].includes(person)||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'先換回平常衣服並卸下裝備')
   if(person==='knight'){
@@ -187,7 +192,7 @@ function act(old,a,presentation){
    s.castleVisit={...detail,person}
    s.phase='castle-guard';return s
   }
-  if(person==='jester')check(castleDateRoster(s.date,s.officerVisits).jester)
+  if(person==='jester')check(castleDateRoster(s.date,s.jesterHomeVisits).jester)
   if(person!=='guard'){
    const stats=castleVisitors[person],total=s.castleRelations?.[person]??0
    const value=stats.field.endsWith('Hidden')?Math.max(0,Math.min(100,s[stats.field])):s[stats.field]
@@ -201,6 +206,13 @@ function act(old,a,presentation){
   s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
   s.phase='castle-guard'
   return s
+ case 'castle-officer':
+  check(a==='officer-accept'||a==='officer-decline')
+  if(a==='officer-accept')s.officerRelation=add16(s.officerRelation??0,12)
+  s.officerReply=a==='officer-accept'
+  s.phase='castle-officer-result';return s
+ case 'castle-officer-result':
+  check(a==='back');delete s.officerReply;s.phase='plan';return s
  case 'castle-guard':
   check(a==='back')
   delete s.castleVisit;s.phase='plan';return s
