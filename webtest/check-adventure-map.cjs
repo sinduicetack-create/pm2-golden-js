@@ -104,17 +104,26 @@ const locations={
   assert.equal(await p.evaluate(()=>Journey.save(current)),beforeLab)
   await p.tap('#forestObserve')
   await p.tap('#forestObserve')
-  // Isolate the last approach on the disc terrain, not a complete walk from spawn.
-  async function approach(x,y){
-   await p.evaluate(async ([x,y])=>{
-    const s=adventureLab
-    Object.assign(s.walker,{cameraX:x-10,cameraY:y-11,column:10,row:10})
-    await paintAdventureLab(s)
-   },[x,y])
-   await p.tap('[data-walk=north]');await p.waitForFunction(()=>!adventureLab.busy)
+  // Walk both routes through the keyboard handler. No writes to the walker.
+  const shared='s4 e1 s1 e5 s1 e9 s4 e7 n1 e2 n1 e1 n1 e1 n23 e1 n8 e1 n4 e1 n3 e1 n2 e2 n1 e3 n1 e2 n1'
+  async function follow(route){
+   await p.locator('[data-walk=north]').focus()
+   let count=0
+   for(const token of route.split(' ')){
+    const key=({n:'ArrowUp',s:'ArrowDown',e:'ArrowRight',w:'ArrowLeft'})[token[0]]
+    for(let i=0;i<Number(token.slice(1));i++){
+     await p.keyboard.press(key)
+     await p.waitForFunction(()=>!adventureLab.busy)
+     count++
+    }
+   }
+   return count
   }
   const initialGold=await p.evaluate(()=>adventureLab.departure.gold)
-  await approach(110,55)
+  const first=1+await follow('e45 '+shared+' n1 e33 s1 e2 s1 e5 s1 e2 s1 e1 s1 e1 s4 w1 s1 w2 s2 w9')
+  await here('103,54')
+  const endFirst=await follow('e6 n1')
+  console.log('220G route inputs',first+endFirst)
   assert.match(await p.textContent('#adventureStatus'),/220G/)
   await p.tap('[data-walk=north]');await p.waitForFunction(()=>!adventureLab.busy)
   assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+220)
@@ -134,16 +143,11 @@ const locations={
   await here('4,60')
   assert.equal(await p.isChecked('#forestObserve'),false)
   await p.tap('#forestObserve')
-  // From spawn via 1547 and 14F4. Drive the real direction controls without repositioning.
-  await p.locator('[data-walk=north]').focus()
-  const pathToChest='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeesssseseeeeeseeeeeeeeesssseeeeeeeneenenennnnnnnnnnnnnnnnnnnnnnnennnnnnnnennnnennnenneeneeeneenswwwwwwwwwwwwwwnwwwsswwwwwwwnwnnnwwwwwwwwwwwwwwwwwwwwswsssssssssssssseseseseeeeeeeesssssssswwwwwwwwwwwwwswwwwwwwswwwnnnnnwwn'
-  for(const d of pathToChest){
-   await p.keyboard.press(({n:'ArrowUp',s:'ArrowDown',e:'ArrowRight',w:'ArrowLeft'})[d])
-   await p.waitForFunction(()=>!adventureLab.busy)
-  }
-
+  const second=await follow('e46 '+shared+' s1 w14 n1 w3 s2 w7 n1 w1 n3 w20 s1 w1 s14 e1 s1 e1 s1 e1 s1 e8 s8 w13 s1 w8 n4 w2 n1')
+  console.log('250G route inputs',second)
   assert.match(await p.textContent('#adventureStatus'),/250G/)
-  await approach(110,55)
+  await follow('n1')
+  assert.match(await p.textContent('#adventureStatus'),/已領過/)
   assert.equal(await p.evaluate(()=>adventureLab.departure.gold),initialGold+470)
   for(let day=13;day<22;day++){
    await p.clock.runFor(19600)

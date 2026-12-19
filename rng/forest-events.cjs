@@ -104,3 +104,15 @@ function forestPassage(x,y){
  return target?[...target]:null
 }
 module.exports.forestPassage=forestPassage
+
+// The exit animation itself moves the sprite twice (31:231F and 234C).
+function forestLanding(x,y,incoming){
+ const dest=forestPassage(x,y)
+ if(!dest)return null
+ const [cameraX,cameraY,column,row]=dest
+ const handler=forestTerrain(x,y)
+ const facing={'122C':3,'12C8':2,'134B':3,'13DC':3}[handler]??incoming
+ const shift=['1479','1547','1571'].includes(handler)?0:(facing===2?-2:2)
+ return {cameraX,cameraY,column:column+shift,row,facing}
+}
+module.exports.forestLanding=forestLanding

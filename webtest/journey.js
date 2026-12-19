@@ -580,12 +580,10 @@ async function walkAdventure(direction){
   }
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7){
-   const dest=Expedition.forestPassage(x,y)
+   const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){
-    const [cameraX,cameraY,column,row]=dest
     const handler=Expedition.forestTerrain(x,y)
-    const facing={'122C':3,'12C8':2,'134B':3,'13DC':3}[handler]??w.facing
-    session.walker={...w,cameraX,cameraY,column,row,facing}
+    session.walker={...w,...dest}
     return paintAdventureLab(session,['134B','14F4'].includes(handler)?'已通過。附帶劇情尚未接入。':'已通過。')
    }
    if(session.departure){
