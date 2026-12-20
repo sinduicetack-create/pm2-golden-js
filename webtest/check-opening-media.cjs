@@ -1,0 +1,44 @@
+'use strict'
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('node:path')
+const {pathToFileURL}=require('node:url')
+if(!process.argv[2])throw Error('Pass Golden ISO')
+;(async()=>{
+ const visible=process.argv.includes('--visible'), b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
+ try{
+  const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}})
+  const hit=id=>p.locator('#'+id)[visible?'click':'tap']()
+  p.setDefaultTimeout(8000)
+  const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
+  await p.locator('#openingArt').waitFor()
+  if(visible)assert(await p.evaluate(()=>screen.width*devicePixelRatio>=3000))
+  const image=()=>p.evaluate(()=>{
+   const c=document.getElementById('openingCanvas'),bytes=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+   const colors=new Set();let hash=2166136261
+   for(let i=0;i<bytes.length;i+=4){
+    const px=(bytes[i]<<16)+(bytes[i+1]<<8)+bytes[i+2];colors.add(px);hash=Math.imul(hash^px,16777619)>>>0
+   }
+   return {width:c.width,height:c.height,colors:colors.size,hash}
+  })
+  const title=await image()
+  assert.deepEqual([title.width,title.height],[640,480]);assert(title.colors>1)
+  await hit('openingMusic')
+  await p.waitForFunction(()=>!music.paused&&music.currentTime>0.1&&music.src===scenePCM.G01)
+  const hashes=new Set([title.hash])
+  for(let i=1;i<=10;i++){
+   await hit('openingNext')
+   await p.waitForFunction(i=>openingIndex===i,i)
+   const f=await image();assert(f.colors>1);hashes.add(f.hash)
+   if(i===9)assert.deepEqual([f.width,f.height],[384,1224])
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  assert.equal(hashes.size,11)
+  await hit('openingPrev');await p.waitForFunction(()=>openingIndex===9)
+  await hit('new');assert(await p.evaluate(()=>music.paused&&current.phase==='plan'))
+  await hit('sceneAudio')
+  await p.waitForFunction(()=>!music.paused&&music.currentTime>0.1&&music.src===scenePCM.G07)
+  assert.deepEqual(bad,[])
+  console.log('Edge: original title, ten distinct stills, G01 -> new game -> G07; offline')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

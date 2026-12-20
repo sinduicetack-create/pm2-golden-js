@@ -23,7 +23,12 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 }
 </style>
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
-<main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
+<main><div id="setup"><figure id="openingArt" hidden style="margin:0 0 18px">
+<canvas id="openingCanvas" aria-label="黃金合輯原版標題與開場素材" style="display:block;max-width:100%;height:auto;max-height:60vh;object-fit:contain;image-rendering:pixelated"></canvas>
+<figcaption id="openingCaption" role="status"></figcaption>
+<button id="openingPrev" type="button">上一張</button> <button id="openingNext" type="button">下一張</button>
+<button id="openingMusic" type="button" hidden>播放開場配樂</button></figure>
+<p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
 <section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
@@ -2870,6 +2875,15 @@ function goldenMedia(asset){
   if(entries.some(([,v])=>!v))return null
   return composeActivity(recipe,indexedBMP(unpackDat(bg)),Object.fromEntries(entries))
  }
+ // Only bounded, named assets from the Golden disc. Opening bitmaps exceed the normal costume cap.
+ async function openingArt(index){
+  const stem=index===0?'PM2TITL':Number.isInteger(index)&&index>=1&&index<=10?'O'+String(index).padStart(3,'0'):null
+  if(!stem)return null
+  const file=await asset('MDATA/OPENING/'+stem+'.DAT','application/octet-stream',192*1024)
+  if(!file)return null
+  const cap=index===9?471094:index===0?308278:262144
+  return indexedBMP(unpackDat(await file.arrayBuffer(),cap),index===9?1224:480)
+ }
  async function musicArchive(){
   const tracks=[]
   for(let i=1;i<=31;i++){
@@ -2953,7 +2967,7 @@ function goldenMedia(asset){
   }
   return scene
  }
- return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -3010,11 +3024,11 @@ async function waveOK(blob){
  return ascii(d,0,4)==='RIFF'&&ascii(d,8,4)==='WAVE'&&d.getUint32(4,true)+8<=blob.size
 }
 // The original DAT is a size-prefixed LZSS stream; output is bounded before decode.
-function unpackDat(data){
+function unpackDat(data,maxBytes=262144){
  const d=new DataView(data)
  if(d.byteLength<5)throw Error('衣片資料不完整')
  const n=d.getUint32(0,true)
- if(n<54||n>262144)throw Error('衣片資料尺寸無效')
+ if(n<54||n>maxBytes)throw Error('衣片資料尺寸無效')
  const dst=new Uint8Array(n),ring=new Uint8Array(4096)
  let input=4,k=0,head=0xfee
  function get(){
@@ -4665,6 +4679,7 @@ document.addEventListener('keydown',e=>{
 })
 function render(s){
  if(current!==s)clearFatherVoice()
+ if(wanted==='opening')stop()
  current=s;shortcut=false
  if(adventureLab)endAdventureLab(false)
  refreshAdventureAvailability()
@@ -5182,6 +5197,39 @@ $('say').onclick=()=>{
  if(!$('voices').value)return
  playVoice($('voices').value)
 }
+
+let openingIndex=0,openingSerial=0
+async function showOpeningArt(index){
+ const disc=outfitDisc,ticket=++openingSerial
+ if(!disc?.openingArt||current)return
+ try{
+  const picture=await disc.openingArt(index)
+  if(ticket!==openingSerial||disc!==outfitDisc||current||!picture)return
+  openingIndex=index
+  const canvas=$('openingCanvas')
+  canvas.width=picture.width;canvas.height=picture.height
+  canvas.getContext('2d').putImageData(new ImageData(picture.rgba,picture.width,picture.height),0,0)
+  $('openingArt').hidden=false
+  $('openingCaption').textContent=index?'原版開場素材 '+index+'／10（靜幀預覽）':'黃金合輯原版標題'
+  $('openingPrev').disabled=index===0
+  $('openingNext').disabled=index===10
+  $('openingMusic').hidden=!scenePCM.G01
+ }catch{
+  if(ticket===openingSerial&&index)$('openingCaption').textContent='這張開場素材無法解碼'
+ }
+}
+$('openingPrev').onclick=()=>void showOpeningArt(openingIndex-1)
+$('openingNext').onclick=()=>void showOpeningArt(openingIndex+1)
+$('openingMusic').onclick=()=>{
+ const url=scenePCM.G01
+ if(!url)return
+ if(wanted==='opening'&&!music.paused){stop();return}
+ wanted='opening'
+ if(music.getAttribute('src')!==url)music.src=url
+ resume()
+}
+music.addEventListener('playing',()=>{if(wanted==='opening')$('openingMusic').textContent='停止開場配樂'})
+music.addEventListener('pause',()=>{$('openingMusic').textContent='播放開場配樂'})
 
 // The original ISO remains a user-owned File; only selected extents become local objects.
 let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
@@ -6139,6 +6187,7 @@ async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
  stop();clearFatherVoice()
+ ++openingSerial;$('openingArt').hidden=true
  const button=$('father-voice')
  if(button){button.disabled=true;button.textContent='讀取原版語音…'}
  for(const id of ['tracks','voices']){
@@ -6173,6 +6222,7 @@ async function loadGolden(open){
    scenePCM[id]=url
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
+  void showOpeningArt(0)
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')

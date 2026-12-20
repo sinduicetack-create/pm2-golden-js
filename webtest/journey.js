@@ -21,6 +21,7 @@ document.addEventListener('keydown',e=>{
 })
 function render(s){
  if(current!==s)clearFatherVoice()
+ if(wanted==='opening')stop()
  current=s;shortcut=false
  if(adventureLab)endAdventureLab(false)
  refreshAdventureAvailability()
@@ -538,6 +539,39 @@ $('say').onclick=()=>{
  if(!$('voices').value)return
  playVoice($('voices').value)
 }
+
+let openingIndex=0,openingSerial=0
+async function showOpeningArt(index){
+ const disc=outfitDisc,ticket=++openingSerial
+ if(!disc?.openingArt||current)return
+ try{
+  const picture=await disc.openingArt(index)
+  if(ticket!==openingSerial||disc!==outfitDisc||current||!picture)return
+  openingIndex=index
+  const canvas=$('openingCanvas')
+  canvas.width=picture.width;canvas.height=picture.height
+  canvas.getContext('2d').putImageData(new ImageData(picture.rgba,picture.width,picture.height),0,0)
+  $('openingArt').hidden=false
+  $('openingCaption').textContent=index?'原版開場素材 '+index+'／10（靜幀預覽）':'黃金合輯原版標題'
+  $('openingPrev').disabled=index===0
+  $('openingNext').disabled=index===10
+  $('openingMusic').hidden=!scenePCM.G01
+ }catch{
+  if(ticket===openingSerial&&index)$('openingCaption').textContent='這張開場素材無法解碼'
+ }
+}
+$('openingPrev').onclick=()=>void showOpeningArt(openingIndex-1)
+$('openingNext').onclick=()=>void showOpeningArt(openingIndex+1)
+$('openingMusic').onclick=()=>{
+ const url=scenePCM.G01
+ if(!url)return
+ if(wanted==='opening'&&!music.paused){stop();return}
+ wanted='opening'
+ if(music.getAttribute('src')!==url)music.src=url
+ resume()
+}
+music.addEventListener('playing',()=>{if(wanted==='opening')$('openingMusic').textContent='停止開場配樂'})
+music.addEventListener('pause',()=>{$('openingMusic').textContent='播放開場配樂'})
 
 // The original ISO remains a user-owned File; only selected extents become local objects.
 let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
@@ -1495,6 +1529,7 @@ async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
  stop();clearFatherVoice()
+ ++openingSerial;$('openingArt').hidden=true
  const button=$('father-voice')
  if(button){button.disabled=true;button.textContent='讀取原版語音…'}
  for(const id of ['tracks','voices']){
@@ -1529,6 +1564,7 @@ async function loadGolden(open){
    scenePCM[id]=url
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
+  void showOpeningArt(0)
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')

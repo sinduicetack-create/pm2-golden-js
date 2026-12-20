@@ -115,3 +115,7 @@ node webtest/check-media.cjs "<自備 PM2WIN 資料夾>"
 - 父女對話進入回覆時先檢查並準備這句 WAV；按鈕只在素材就緒後開放，直接在點按事件內呼叫播放。切場或換 ISO 取消過期讀取並釋放語音網址。背景配樂若被瀏覽器拒絕，保留可直接點按重試的控制。
 - ISO 選檔不依賴副檔名過濾，仍由 ISO 9660 與二代資料結構驗證。無法讀取時可以重選同一檔案。iPad 試跑請用可信的 HTTPS 網頁開啟，勿依賴「檔案」快速預覽；使用自備 ISO、先啟用配樂，再點父女語音，切換背景／回前景後確認聲音與存檔。這是待測清單，不是 Safari 實測。
 - 迴歸：`check-media-gesture.cjs <ISO> --visible`（Edge 觸控、拒絕非點按語音），另跑 `check-daily-campaign.cjs <ISO> --visible` 與 `check-season-music.cjs <ISO>`。參考 [WebKit 播放政策](https://webkit.org/blog/6784/new-video-policies-for-ios/)。
+
+### 開場原始素材與順序待查
+載入 ISO 後，開始新局前可看原版標題及 10 張開場素材，並點播 G01。使用 Windows 版 `MDATA/OPENING`（不是同碟 DOS 版的 `DATA/OPENING`）；O009 是 384×1224 的長圖，標題為 640×480。素材以有上限的區段讀取，不隨 Git 發布。切進新局會停止 G01，育成配樂仍由玩家啟用。
+驗收：`node webtest/check-opening-media.cjs <ISO> --visible` 和不加旗標的 390px 觸控模式。下一步先錄黃金合輯原版完整開場，對照 O008 遮罩、O009 捲動、台詞、停留時間、背景轉場與實際曲／語音觸發點，再做可略過的演出。不要把依檔名排列的素材預覽當成原版動畫。
