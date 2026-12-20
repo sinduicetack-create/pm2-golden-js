@@ -679,8 +679,9 @@ function observeForest(s){
  const p=s.probe
  if(!p||s.clock.light<0||(s.clock.encounter>=0&&p.steps<80))return
  const w=s.walker,x=w.cameraX+w.column,y=w.cameraY+w.row+2
+ const areaFlag=$('southSpecial').checked?Expedition.eastWaterFlag(s.map,x,y):0
  const r=Expedition.forestDispatch({...s.clock,steps:p.steps,sense:s.origin.sense,x,y,
-  areaFlag:0,phase:s.night?2:1,blocked:false,secondaryBlocked:false},p.draw)
+  areaFlag,phase:s.night?2:1,blocked:false,secondaryBlocked:false},p.draw)
  p.steps=r.steps
  if(r.timer)s.clock.encounter=r.delay
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
@@ -689,6 +690,9 @@ function observeForest(s){
  const interactive=$('forestTalk').checked
  if(kind==='enemy'&&s.readEncounter&&interactive)showForestEncounter(s,Number(id))
  if(kind==='pickup'&&s.departure&&interactive)awardExpeditionFind(s,'east',r)
+ if(kind==='event'&&[2,13].includes(Number(id))&&interactive&&$('southSpecial').checked&&s.readSpecial&&s.departure&&Journey.forestGearAllowed(s.departure)){
+  try{showSouthSpecial(s,Number(id))}catch(e){$('adventureStatus').textContent=e.message}
+ }
  const route=id?Expedition.forestRoute(kind,Number(id)):null
  const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
  $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
@@ -713,7 +717,7 @@ function observeRegionalPickup(s,region){
 }
 function showSouthSpecial(s,event){
  const read=s.readSpecial
- const candidate=Journey.act(s.departure,'south-special-open:'+s.day+(event===1?'':':'+event))
+ const candidate=Journey.act(s.departure,s.departure.expedition.region+'-special-open:'+s.day+(event===1?'':':'+event))
  const name=read(candidate.expedition.secondary.opening.name),intro=read(0x11,name),choices=read(0x37).split(',')
  s.departure=candidate;s.encounter={secondary:true,name}
  $('forestPerson').textContent=name;$('forestIntro').textContent=intro
@@ -729,7 +733,7 @@ function answerSouthSpecial(choice){
  if(!e?.secondary||$('forestActions').hidden)return
  const before=s.departure
  try{
-  const cues=[],next=Journey.act(before,'south-special-choice:'+choice,cues)
+  const cues=[],next=Journey.act(before,before.expedition.region+'-special-choice:'+choice,cues)
   const read=s.readSpecial,name=e.name,hero=before.daughter
   let lines=[]
   if(choice===0)lines=[read(0x76,hero,name)]
@@ -850,7 +854,8 @@ async function openAdventureLab(planned,area='east',queued=false){
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
  $('forestTalk').closest('p').hidden=false
  $('forestObserve').closest('label').hidden=!east
- $('southSpecialOption').hidden=area!=='south';$('southSpecial').checked=false;$('southSpecial').disabled=true
+ $('southSpecialOption').hidden=!east&&area!=='south';$('southSpecial').checked=false;$('southSpecial').disabled=true
+ $('southSpecialLabel').textContent=east?'東部特殊遭遇（試作：兩種）':'南部特殊遭遇（試作：七種）'
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
@@ -869,7 +874,7 @@ async function openAdventureLab(planned,area='east',queued=false){
    if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
    try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
-   if(area==='south')try{session.readSpecial=await disc.southSpecialReader()}catch{}
+   if(east||area==='south')try{session.readSpecial=await disc.southSpecialReader()}catch{}
    if(adventureLab!==session)return
    $('southSpecial').disabled=!session.readSpecial
    $('forestTalk').disabled=!session.readEncounter

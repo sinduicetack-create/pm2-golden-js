@@ -33,4 +33,12 @@ function southWaterFlag(map,x,y){
  const i=y*map.width+x;
  return southWetTile(map.tiles[i])&&southWetTile(map.tiles[i+1])?-1:0;
 }
-module.exports={southSecondaryPool,southSecondary,southWetTile,southWaterFlag};
+// East uses a different atlas and accepts only the eight entries in 31:208F.
+const eastWater3=new Set([0,1,16,17,64,65,80,81])
+function eastWaterFlag(map,x,y){
+ if(map?.region!=='RPGE'||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+1>=map.width||y>=map.height)return 0
+ const i=y*map.width+x
+ const wet=chip=>Math.trunc(i16(chip)/128)===3&&eastWater3.has(i16(chip)%128)
+ return wet(map.tiles[i])&&wet(map.tiles[i+1])?-1:0
+}
+module.exports={southSecondaryPool,southSecondary,southWetTile,southWaterFlag,eastWaterFlag};
