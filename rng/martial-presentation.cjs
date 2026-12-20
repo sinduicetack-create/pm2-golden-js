@@ -49,6 +49,36 @@ function martialAwardPresentation(rank){
  return {music:'G26',board:oracle.awardCards.map(([art,mask,x,y])=>({art:names[art],mask:names[mask],x,y})),
   player:rank===1?{bonus:3000,possiblePrizeSword:true}:rank===2?{bonus:1000,possiblePrizeSword:false}:null}
 }
+// Native 24:02B6 ceremony: local Big5 pointers only. 24:0E63 maps
+// an NPC champion to the reply and portrait selected at 24:0586.
+const martialAwardSource=Object.freeze([240640,5132,'888859d653c79fa80d1f63c5c918f807334b29172809b7618bdb50b0a267f2c4'])
+const martialNpcAwardReplies=Object.freeze({
+ 2:[2911,'F102'],3:[2966,'F103'],4:[3003,'F056'],5:[3046,'F104'],6:[3085,'F105'],
+ 7:[3129,'F106'],8:[3173,'F107'],9:[3216,'F108'],10:[3265,'F109'],11:[3317,'F110'],
+ 12:[3364,'F111'],13:[3401,'F112'],14:[3447,'F113'],15:[3507,'F114'],16:[3550,'F055'],
+ 17:[3600,'F098'],18:[3658,'F099']
+})
+function martialAwardCues(award,daughter){
+ if(!award||![1,2,null].includes(award.place)||typeof daughter!=='string')throw new RangeError('Unknown martial result')
+ const line=(role,face,...parts)=>({role,face,parts})
+ const caption=(offset,...args)=>({offset,args})
+ const out=[line('host','F054',caption(0x43))]
+ if(award.place===1){
+  out.push(line('king','F086',caption(0x9a,daughter)),line('daughter',null,caption(0xd1)),
+   line('prize',null,caption(0x100,daughter),...(award.item?[caption(0x107)]:[]),caption(0x118)),
+   line('butler','F040',caption(0x13a)))
+ }else{
+  const champion=require('./martial-names.json')[award.champion]
+  if(champion){
+   const [text,face]=martialNpcAwardReplies[award.champion]
+   out.push(line('king','F086',caption(0x173,champion)),line('opponent',face,caption(text)))
+  }
+  if(award.place===2)out.push(line('prize',null,caption(0x1b2,daughter)),line('butler','F041',caption(0x1de)))
+  else if(award.wins>0)out.push(line('butler','F040',caption(0x21b)))
+  else out.push(line('visitor','F046',caption(0x24c)),line('daughter',null,caption(0x2a5)))
+ }
+ return out
+}
 function compositeMartialTick(scene,atlases,draws){
  if(scene.width!==640||scene.height!==480||scene.rgba.length!==640*480*4)throw RangeError('Native martial scene must be 640x480')
  const out=scene.rgba.slice(),size=base.tile;
@@ -64,4 +94,4 @@ function compositeMartialTick(scene,atlases,draws){
  }
  return out
 }
-module.exports={martialAtlases,martialMotionFrames,martialRoundPresentation,martialAwardPresentation,compositeMartialTick}
+module.exports={martialAtlases,martialMotionFrames,martialRoundPresentation,martialAwardPresentation,martialAwardSource,martialNpcAwardReplies,martialAwardCues,compositeMartialTick}

@@ -8,6 +8,13 @@ The motion module is independent of battle math and never touches the decision R
 - Rank painter 24:081E draws SSSHOU/SSSHOUM at (120,162) and (328,162), with SMOJI01/02 + masks at (148,182) and (356,182). Ceremony 24:02CD requests G26, with 3,000G/1,000G for champion/runner-up; no prize is reapplied by the presentation. Original dialogue or face sequence and full award-stage timing are not reproduced here.
 - The original code ran in isolation, with OS drawing and sound services intercepted. This is not an original-window launch or Safari/iPad acceptance.
 
+## Award dialogue replay
+
+When an original ISO or current personal HTML is loaded, the results offer an optional replay of the original ceremony lines. This decodes the common host introduction, king's announcement, the NPC champion's original answer when applicable, player champion or runner-up award, and the appropriate after-match line from original segment 24. Local portraits are shown only for confirmed roles. The champion sword wording appears only when the existing result actually carries the item. Screen sequence rendering takes no game actions, draws no RNG, grants nothing, and may be closed without leaving the results.
+
+`python -B rng/check-martial-award-dialogue-local.py` checks 13 shared native text references, five shared portrait references, all 17 NPC reply/portrait pairs written by 24:0E63, and the five dialogue branches including champion with/without sword and no-award feedback. The optional replay does not reconstruct the implicit daughter portrait, all original award timing, or sound effects. Old personal HTML without segment 24 needs rebuilding for the added dialogue.
+
+
 ## API
 
 - martialAtlases(opponent,equippedId): local ISO atlas stems.

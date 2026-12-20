@@ -1633,6 +1633,40 @@ function hideFestivalResult(hide){
  const back=$('festival-return-plan')
  if(back)back.hidden=hide
 }
+const martialAwardDialog=$('martialAwardDialogue')
+$('martialAwardClose').onclick=()=>martialAwardDialog.close()
+function martialAwardDialogueButton(disc,valid){
+ if(!disc.martialAwardDialogue)return
+ const button=document.createElement('button')
+ button.id='openMartialAwardDialogue';button.type='button';button.textContent='觀看原版頒獎對話'
+ button.onclick=async()=>{
+  const state=current,award=state?.awards.at(-1)
+  if(state?.phase!=='post'||!award||!valid())return
+  const here=()=>valid()&&current===state
+  button.disabled=true
+  try{
+   const cues=await disc.martialAwardDialogue(award,state.daughter)
+   if(!here()||!cues.length)return
+   let cursor=0
+   const portrait=$('martialAwardPortrait'),speech=$('martialAwardSpeech'),next=$('martialAwardNext')
+   const show=()=>{
+    const c=cues[cursor]
+    portrait.hidden=!c.portrait
+    if(c.portrait){
+     portrait.dataset.asset=c.face
+     portrait.getContext('2d').putImageData(new ImageData(c.portrait.rgba,96,104),0,0)
+    }else delete portrait.dataset.asset
+    speech.dataset.role=c.role;speech.textContent=c.text
+    next.textContent=cursor+1===cues.length?'完成':'繼續'
+   }
+   next.onclick=()=>{if(++cursor===cues.length)martialAwardDialog.close();else show()}
+   show();if(!martialAwardDialog.open)martialAwardDialog.showModal()
+  }catch{
+   if(here())button.textContent='無法讀取頒獎對話・再試一次'
+  }finally{if(valid()&&button.isConnected)button.disabled=false}
+ }
+ $('event').after(button)
+}
 async function refreshFestivalArt(){
  const state=current,liveResult=state?.phase==='festival-contest-result'?state.festivalResult:null
  const phase=liveResult?.kind??{choice:'lobby','festival-lobby':'lobby','festival-arena':'arena','battle':'battle',post:'martial-awards','festival-cooking':'cooking',
@@ -1642,12 +1676,16 @@ async function refreshFestivalArt(){
  const age=state?.age,weapon=state?.weapon??null
  const original=!!(liveResult?.servingOrder||liveResult?.presentation)
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
- const key=assetKey&&liveResult?assetKey+':'+(original?'full':'judging')+':'+liveResult.year:phase==='martial-awards'&&assetKey?assetKey+':'+state.date.year:assetKey
+ const podium=phase==='martial-awards'?state.awards.at(-1):null
+ const key=assetKey&&liveResult?assetKey+':'+(original?'full':'judging')+':'+liveResult.year:assetKey&&podium?
+  [assetKey,podium.year,podium.place,podium.wins,podium.champion,podium.runnerUp,!!podium.item,state.daughter].join(':'):assetKey
  if(key===festivalCurrent){
   if(festivalLive?.result===liveResult&&festivalLive)hideFestivalResult(true)
   return
  }
  festivalCurrent=key
+ $('openMartialAwardDialogue')?.remove()
+ if(martialAwardDialog.open)martialAwardDialog.close()
  festivalLive=null;reveal.hidden=true;reveal.onclick=null
  clearTimeout(festivalMotion);festivalMotion=null
  const epoch=++festivalEpoch
@@ -1669,6 +1707,7 @@ async function refreshFestivalArt(){
   try{
    const award=state.awards.at(-1),pic=await disc.martialAwardArt()
    if(!valid()||!award||!pic)return
+   martialAwardDialogueButton(disc,valid)
    const display=(count)=>{
     if(!valid())return
     put(pic,'martial-awards',pic.frames[count])

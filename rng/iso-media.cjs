@@ -124,6 +124,7 @@ function dialogueSegments(){
    93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
    94:[953856,15726,'395f1b6110a5d298c13b09cea3ec21bea89de2ce9decbfca83c8a5da4ea2134e'],
    95:[973824,1898,'92b2882bc35839a276bcaecd8748319fc0d0c339a4cd411eca2cb015055d6d5d'],
+   24:require('./martial-presentation.cjs').martialAwardSource,
    23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
    26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
    25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
@@ -290,6 +291,31 @@ function completeGoldenMedia(asset,programSource){
     if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])spirit.rgba[i+3]=0
   }
   return {scene,lines,daughter,other,spirit,restore}
+ }
+ async function martialAwardDialogue(award,daughter){
+  const {martialAwardCues}=require('./martial-presentation.cjs')
+  const faces=new Map()
+  const picture=id=>{
+   if(!id)return null
+   if(!faces.has(id))faces.set(id,(async()=>{
+    const blob=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+    if(!blob)throw Error('Missing original award portrait')
+    const pic=indexedBMP(unpackDat(await blob.arrayBuffer()))
+    if(pic.width!==96||pic.height!==104)throw Error('Unexpected martial award portrait')
+    return pic
+   })())
+   return faces.get(id)
+  }
+  return Promise.all(martialAwardCues(award,daughter).map(async({role,face,parts})=>{
+   const [portrait,...lines]=await Promise.all([picture(face),...parts.map(async ({offset,args})=>{
+    let i=0
+    const raw=await fatherTalkLine({segment:24,text:offset})
+    const line=raw.replace(/%s/g,()=>args[i++])
+    if(i!==args.length||/%[ds]/.test(line)||line.includes('\uFFFD'))throw Error('Unrecognized native award format')
+    return line
+   })])
+   return {role,face,portrait,text:lines.join('')}
+  }))
  }
  async function campaignReview(state){
   const {source,creditRows,creditPan,recapValues,recapAssessment,scoreCaption}=require('./final-review.cjs')
@@ -500,7 +526,7 @@ function completeGoldenMedia(asset,programSource){
   ])
   return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,martialAwardDialogue,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.

@@ -69,6 +69,8 @@ const settle=p=>p.waitForFunction(()=>outfitDisc?.campaignReview&&Object.keys(sc
    await expect('city:plate',media.cityServiceArt({...initial,phase:'restaurant-result',mealReceipt:{id:39,unpaid:true}}))
    for(const age of [10,13,17])for(const form of ['slim','heavy'])
     await expect('original-empty-dress-layer:'+age+':'+form,media.portraitArt(51,age,form))
+   await expect('martial award: champion',media.martialAwardDialogue({place:1,wins:4,champion:1,item:true},'Test'))
+   await expect('martial award: runner-up',media.martialAwardDialogue({place:2,wins:3,champion:17},'Test'))
    await expect('review',media.campaignReview(adult))
    for(const {id,blob} of await media.musicArchive())await expect(id,blob)
    return results
