@@ -1,6 +1,7 @@
 'use strict'
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
+const {careerInput}=require('../rng/career-ending.cjs')
 const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journey.html')).href
 ;(async()=>{
  const b=await chromium.launch({channel:'msedge',headless:false,args:['--start-maximized']})
@@ -22,15 +23,29 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  const lumber=process.argv.includes('--lumber')
  const lumberLimit=Number(process.argv.find(x=>x.startsWith('--lumber-exp='))?.split('=')[1]??10)
  const salon=process.argv.includes('--salon'),construction=process.argv.includes('--construction')
+ const inn=process.argv.includes('--inn'),restaurant=process.argv.includes('--restaurant'),hospitality=inn||restaurant
+ const innHigh=inn&&process.argv.includes('--inn-high')
+ let studying=false
  const newWork=salon||construction
- const code=salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
- if(lumber||newWork)await p.click('#work-enable')
+ const code=inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
+ if(lumber||newWork||hospitality)await p.click('#work-enable')
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
+ const variant=inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
  const face=lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
+  if(hospitality){
+   const s=await p.evaluate(()=>current)
+   const job=inn?'job34':'job37',xp=(inn?s.innExp:s.restaurantExp)||0,r=careerInput(s).ratings
+   const farmGoal=innHigh?32:inn?10:16,base=inn&&!innHigh?95:105
+   if(s.gold>=10000||i>=71)studying=true
+   const index=[0,1,2].sort((a,b)=>r[a]-r[b])[0]
+   const k=s.farmExp<farmGoal?'farm':!studying||xp<=s.farmExp?job:
+    r[index]<base&&s.gold>1000?['sword','magic','etiquette'][index]:s.gold<850&&r[index]<base?job:'free'
+   const plan=[k,k===job||k==='farm'?k:'free','free']
+   for(const [n,id] of plan.entries())await p.selectOption('#period'+n,id)
+  }
   const preLumber=lumber?await p.evaluate(()=>current):null
   const worker=newWork?await p.evaluate(({salon})=>{
    if(current.farmExp<(salon?18:14))return 'farm'
@@ -39,7 +54,7 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
    return current.age>=(salon?11:12)&&(xp??0)<20?(salon?'hairdresser':'job39'):'free'
   },{salon}):null
   const working=farm?await p.evaluate(limit=>current.farmExp<limit,farmLimit):church?await p.evaluate(()=>(current.churchExp??0)<10):nursery&&await p.evaluate(()=>current.experience<10)
-  for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
+  if(!hospitality)for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
   await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
   if(i%12===0){
@@ -90,6 +105,13 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   assert.deepEqual([s.farmExp,salon?s.hairdresserExp:s.constructionExp,salon?s.artHidden:s.stamina,s.ending],
    salon?[19,21,42,{code:30,variant:3,occupationScore:50}]:[15,20,605,{code:31,variant:1,occupationScore:50}])
   assert.match(scene,salon?/美髮師.*職業分 50/:/水泥匠.*職業分 50/)
+ }
+ if(hospitality){
+  const s=JSON.parse(saved).state
+  const expected=innHigh?[33,52,316,100]:inn?[11,74,129,100]:[17,69,180,22]
+  assert.deepEqual([s.farmExp,inn?s.innExp:s.restaurantExp,s.stamina,s.cleaningHidden],expected)
+  assert.deepEqual(s.ending,{code,variant,occupationScore:50})
+  assert.match(scene,inn?/經營旅館的.*職業分 50/:/餐廳的店員.*職業分 50/)
  }
  if(church){
   const s=JSON.parse(saved).state

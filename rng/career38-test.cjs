@@ -52,3 +52,34 @@ for(const salon of [true,false]){
  a.deepEqual(j.load(j.save(result)),result)
  a.deepEqual(j.load(j.save({...result,ending:{code:null}})),result)
 }
+
+// Use only paid work, lessons and rest; do not preload the ending stats.
+for(const [job,farmGoal,base,code,variant,xp,stat] of [
+ ['job34',10,95,25,2,74,129],['job34',32,105,25,1,52,316],['job37',16,105,28,3,69,22]
+]){
+ let x=j.act(j.create('QA'),'work-enable'),studying=false
+ const xpKey=job==='job34'?'innExp':'restaurantExp', statKey=job==='job34'?'stamina':'cleaningHidden'
+ for(let month=0;month<97;month++){
+  if(x.phase==='announcement')x=j.act(j.act(x,'continue'),'skip')
+  if(x.gold>=10000||month>=70)studying=true
+  const r=careerInput(x).ratings, index=[0,1,2].sort((a,b)=>r[a]-r[b])[0]
+  const k=x.farmExp<farmGoal?'farm':!studying||(x[xpKey]||0)<=x.farmExp?job:
+   r[index]<base&&x.gold>1000?['sword','magic','etiquette'][index]:x.gold<850&&r[index]<base?job:'free'
+  x=j.act(x,'month:'+k+','+(k===job||k==='farm'?k:'free')+',free')
+ }
+ a.deepEqual([x.farmExp,x[xpKey],x[statKey]],[farmGoal+1,xp,stat])
+ const final=j.act(x,'adulthood')
+ a.deepEqual(final.ending,{code,variant,occupationScore:50})
+ a.deepEqual(j.load(j.save(final)),final)
+ a.deepEqual(j.load(j.save({...final,ending:{code:null}})),final)
+}
+for(const [key,code,stat,mid,high] of [
+ ['innExp',25,'stamina',100,300],['restaurantExp',28,'cleaningHidden',50,80]
+]){
+ for(const x of [mid-1,mid,high-1,high]){
+  const mature={...s,[key]:10}
+  // Match the balanced original selector before changing the specific variant word.
+  if(key==='restaurantExp')Object.assign(mature,{mannerHidden:36,magicHidden:49,fightHidden:48,cookingHidden:0,serviceHidden:0})
+  a.deepEqual(occupation({...mature,[stat]:x}),{code,variant:x>=high?1:x>=mid?2:3,occupationScore:50})
+ }
+}

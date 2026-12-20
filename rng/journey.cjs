@@ -1042,7 +1042,7 @@ function load(raw){
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
  // A v1 replay made before occupations 24, 26, 27, 29–31 or 38 could only show an unresolved result.
- if(s.phase==='ending'&&[24,26,27,29,30,31,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
+ if(s.phase==='ending'&&[24,25,26,27,28,29,30,31,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
   if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]

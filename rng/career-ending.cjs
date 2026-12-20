@@ -58,6 +58,14 @@ function occupation(s){
     const stamina=i16(s.stamina)
     return {code:24,variant:stamina>=300?1:stamina>=100?2:3,occupationScore:50}
    }
+   if(job===1){
+    const stamina=i16(s.stamina)
+    return {code:25,variant:stamina>=300?1:stamina>=100?2:3,occupationScore:50}
+   }
+   if(job===4){
+    const cleaning=i16(s.cleaningHidden)
+    return {code:28,variant:cleaning>=80?1:cleaning>=50?2:3,occupationScore:50}
+   }
    if(job===3){
     const devotion=i16(i16(s.moral)+i16(s.faith))
     return {code:27,variant:devotion>=500?1:devotion>=150?2:3,occupationScore:50}
