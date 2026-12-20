@@ -37,7 +37,7 @@ const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
 const {danceCostume,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
-const {priorEggGate,consumeEgg,cookingContest,settleCooking}=require('./cooking-festival.cjs')
+const {priorEggGate,consumeEgg,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
@@ -107,6 +107,12 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
  // The full upstream event queue remains incomplete; apply this known lower-
  // priority gate on the currently modeled month-end route, after weather.
  const beforeBirthday=(s.birth.month+10)%12+1
+ if(!resumed&&!modeledSlotResolved&&s.recipeRules&&s.months>0&&s.age<18&&
+    !(s.age===17&&s.date.month===beforeBirthday)&&recipeGate(s,careerInput(s).ratings[3])){
+  s.seed=draw.seed()
+  s.phase='recipe-visit'
+  return s
+ }
  if(!modeledSlotResolved&&!s.jesterPendingDone&&s.months>0&&s.age<18&&!(s.age===17&&s.date.month===beforeBirthday)&&
     jesterHomeGate(s.knightAudiences??0,s.jesterHomeVisits??0)){
   s.jesterHomeVisits=add16(s.jesterHomeVisits??0,1)
@@ -474,6 +480,7 @@ function act(old,a,presentation){
  switch(s.phase){
  case 'plan':{
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
+  if(a==='recipe-enable'){check(s.workRules&&!s.recipeRules);s.recipeRules=true;return s}
   if(a==='egg-enable'){check(!s.eggRules);s.eggRules=true;return s}
   if(a==='dance-prize-enable'){check(!s.dancePrizeRules);s.dancePrizeRules=true;return s}
   if(a==='festival-prizes-enable'){check(s.artFestivalRules&&!s.festivalPrizeRules);s.festivalPrizeRules=true;return s}
@@ -978,12 +985,17 @@ function act(old,a,presentation){
  case 'festival-cooking':
   {
    check(a==='festival-cook')
-   const draw=clock(s.seed),result=cookingContest(s,draw)
+   const draw=clock(s.seed),result=cookingContest({...s,secretRecipe:s.recipeRules&&s.bag?.includes(32)},draw)
    if(s.eggRules&&result.item===34)s.eggAward=true
    s=settleCooking(s,result);s.seed=draw.seed()
    s.festivalResult={kind:'cooking',year:s.date.year,...result};s.phase='festival-contest-result'
    return s
   }
+ case 'recipe-visit':
+  check(a==='recipe-continue')
+  s=settleRecipeStage(s)
+  s.phase='plan'
+  return finish(s,clock(s.seed),true,true)
  case 'egg-choice':
   check(a==='egg-eat'||a==='egg-keep')
   delete s.eggAward

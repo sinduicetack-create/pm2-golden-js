@@ -2,9 +2,10 @@
 from itertools import product
 from pathlib import Path
 from struct import pack, unpack
-import importlib, os, sys
+import importlib, json, os, subprocess, sys
 
-study = Path(__file__).resolve().parents[2] / 'PM2-Job-PoC' / 'ne-study'
+root=Path(__file__).resolve().parents[1]
+study=root.parent / 'PM2-Job-PoC' / 'ne-study'
 sys.path.insert(0, str(study))
 os.chdir(study)
 c = importlib.import_module('calendar-oracle')
@@ -59,3 +60,19 @@ for item in [31,32,33]:
     effect.call(0x324,item)
     assert effect.get(0x8a89) == int(item==32)
 print(f'{n} source stage cases, 4 capacity/admission cases and 3 item effects; scene/insertion calls stubbed.')
+
+monthly=c.Oracle(7)
+rows=[]
+for stage,xp,score in product(range(5),[14,15,29,30,59,60,119,120,32768],[99,100,199,200,299,300,399,400]):
+    for addr in (0x8941,0x8943,0x89cd,0x8945,0x8949,0x894b,0x8947,0x8959,0x8967,0x7d37,0x7d39,0x7d3b):
+        monthly.set(addr,0)
+    monthly.set(0x894f,xp);monthly.set(0x8aa1,stage);monthly.set(0x7d3d,score)
+    rows.append([stage,xp,score,monthly.call(0x601)])
+js='''const a=require('node:assert/strict'),C=require('./rng/cooking-festival.cjs');
+for(const [recipeStage,houseworkExp,rating,eligible] of JSON.parse(require('fs').readFileSync(0,'utf8')))
+ a.equal(Number(C.recipeGate({recipeStage,houseworkExp},rating)),eligible);
+'''
+subprocess.run(['node','-e',js],cwd=root,input=json.dumps(rows),text=True,check=True)
+a=c.seg[65][0]+0x3367
+assert c.b[a:].split(b'\0')[0].decode('cp950')=='幸福的麵包粉'
+print(f'{len(rows)} original month-end household-only gate cases match JS and verified item name.')

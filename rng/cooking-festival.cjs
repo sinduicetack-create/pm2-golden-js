@@ -44,4 +44,15 @@ function consumeEgg(s,field){
  s.bag.splice(index,1)
  s[field]=add16(s[field],field==='stamina'?50:100)
 }
-module.exports={priorEggGate,consumeEgg,cookingVariation,cookingContest,settleCooking}
+// 7:076D and 65:01EF: the household branch of the specializations visit.
+function recipeGate(s,household){
+ const stage=s.recipeStage??0, xp=add16(add16(s.houseworkExp??0,s.restaurantExp??0),s.tavernExp??0)
+ return Number.isInteger(stage)&&stage>=0&&stage<4&&xp>=[15,30,60,120][stage]&&i16(household)>=[100,200,300,400][stage]
+}
+function settleRecipeStage(s){
+ const stage=s.recipeStage??0
+ if(!Number.isInteger(stage)||stage<0||stage>3)throw RangeError('recipe stage')
+ if(stage===3&&(s.bag?.length??0)>=50)return s
+ return {...s,recipeStage:stage+1,...(stage===3?{bag:[...(s.bag??[]),32]}:{})}
+}
+module.exports={priorEggGate,consumeEgg,cookingVariation,cookingContest,settleCooking,recipeGate,settleRecipeStage}

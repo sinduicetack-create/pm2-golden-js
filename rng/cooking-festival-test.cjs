@@ -14,3 +14,16 @@ const gold=s.gold
 s=J.act(s,'month:free,free,free')
 a.equal(s.gold,gold-30)
 a.deepEqual(J.load(J.save(s)),s)
+
+for(const [stage,xp,score] of [[0,15,100],[1,30,200],[2,60,300],[3,120,400]]){
+ const state={recipeStage:stage,houseworkExp:2,restaurantExp:xp-4,tavernExp:2,bag:[]}
+ a.equal(C.recipeGate(state,score),true)
+ a.equal(C.recipeGate(state,score-1),false)
+ a.equal(C.recipeGate({...state,houseworkExp:1},score),false)
+ const trained=C.settleRecipeStage(state)
+ a.equal(trained.recipeStage,stage+1)
+ a.deepEqual(trained.bag,stage===3?[32]:[])
+}
+const full={recipeStage:3,bag:Array(50).fill(16)}
+a.deepEqual(C.settleRecipeStage(full),full)
+a.equal(C.recipeGate({recipeStage:4,houseworkExp:300},999),false)
