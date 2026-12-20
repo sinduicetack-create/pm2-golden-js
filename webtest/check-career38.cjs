@@ -11,7 +11,7 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  p.on('pageerror',e=>errors.push(e.message))
  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
  p.setDefaultTimeout(3500)
- const cabaret=process.argv.includes('--cabaret'),club=process.argv.includes('--club'),evening=cabaret||club
+ const cabaret=process.argv.includes('--cabaret'),club=process.argv.includes('--club'),tavern=process.argv.includes('--tavern'),evening=cabaret||club||tavern
  await p.goto(url)
  if(evening){await p.selectOption('#openingMonth','11');await p.selectOption('#openingDay','1')}
  await p.click('#new')
@@ -32,11 +32,11 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  const newWork=salon||construction
  const hunter=process.argv.includes('--hunter'),grave=process.argv.includes('--grave'),fieldWork=hunter||grave
  const tutor=process.argv.includes('--tutor')
- const code=cabaret?36:club?37:tutor?34:hunter?32:grave?33:inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
+ const code=tavern?35:cabaret?36:club?37:tutor?34:hunter?32:grave?33:inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
  if(lumber||newWork||hospitality||fieldWork||tutor||evening)await p.click('#work-enable')
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=cabaret?2:club?1:tutor?3:hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
- const face=cabaret?'F038':club?'F030':tutor?'F023':hunter?'F030':grave?'F038':lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
+ const variant=tavern?3:cabaret?2:club?1:tutor?3:hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
+ const face=tavern?'F028':cabaret?'F038':club?'F030':tutor?'F023':hunter?'F030':grave?'F038':lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
@@ -69,12 +69,15 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
    for(const [n,id] of [k,k==='farm'?k:'free','free'].entries())await p.selectOption('#period'+n,id)
   }
   if(evening){
-   const s=await p.evaluate(()=>current),job=cabaret?'job44':'nightclub'
+   const s=await p.evaluate(()=>current),job=tavern?'job43':cabaret?'job44':'nightclub'
    const xp=['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp'].map((k,i)=>Math.trunc((s[k]??0)*([1.5,2,2,2.5,4][i-9]??1)))
    const role=cabaret?12:13
    const r=careerInput(s).ratings,low=[0,1,2,3].sort((a,b)=>r[a]-r[b])[0],art=s.artHidden??s.art
    const eligible=s.age>=(cabaret?15:16)&&s.charm>=65&&(cabaret||art>=30)&&s.moral>65
-   const k=i>=94&&club&&r[3]<45?'housework':s.farmExp<(cabaret?22:32)?'farm':
+   const k=tavern?(s.farmExp<40?'farm':s.charm<66&&s.gold>=500&&art<70?'dance':
+    s.moral<65?'church':s.age>=14&&require('../rng/journey.cjs').tavernAvailable(s)&&s.charm>=60&&xp[11]<Math.max(...xp.filter((_,j)=>j!==11))+10?'job43':
+    Math.max(...r)-r[low]>=39&&(s.gold>=450||low===3)?['sword','magic','etiquette','housework'][low]:'free'):
+    i>=94&&club&&r[3]<45?'housework':s.farmExp<(cabaret?22:32)?'farm':
     s.charm<75&&s.gold>=680&&art<69?'dance':s.moral<80||s.sin>145?'church':
     eligible&&(xp[role]<=Math.max(...xp.filter((_,j)=>j!==role))+1||s.gold<900)?job:
     Math.max(...r)-r[low]>=42&&(s.gold>760||low===3)?['sword','magic','etiquette','housework'][low]:'free'
@@ -143,10 +146,10 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  if(evening){
   const s=JSON.parse(saved).state
   assert.deepEqual(s.date,{year:1218,month:11,day:30})
-  assert.deepEqual([cabaret?s.cabaretExp:s.nightclubExp,s.charm,s.gold,careerInput(s).ratings],
-   cabaret?[10,235,995,[51,80,50,40]]:[18,538,647,[37,80,61,52]])
+  assert.deepEqual([tavern?s.tavernExp:cabaret?s.cabaretExp:s.nightclubExp,s.charm,s.gold,careerInput(s).ratings],
+   tavern?[25,68,37,[113,98,135,131]]:cabaret?[10,235,995,[51,80,50,40]]:[18,538,647,[37,80,61,52]])
   assert.deepEqual(s.ending,{code,variant,occupationScore:50})
-  assert.match(scene,cabaret?/不正當場所的女主人.*職業分 50/:/舞蹈師.*職業分 50/)
+  assert.match(scene,tavern?/酒家的店員.*職業分 50/:cabaret?/不正當場所的女主人.*職業分 50/:/舞蹈師.*職業分 50/)
   const old=JSON.parse(saved);old.state.ending={code:null}
   assert.deepEqual(require('../rng/journey.cjs').load(JSON.stringify(old)),s)
  }

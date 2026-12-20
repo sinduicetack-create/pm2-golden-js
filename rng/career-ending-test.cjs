@@ -78,3 +78,7 @@ for(const [code,field,gate] of [[36,'cabaretExp',4],[37,'nightclubExp',3]]){
    assert.deepEqual(r,xp<gate?{code:38,variant:3}:{code,variant,occupationScore:50})
   }
 }
+
+for(const [charm,variant] of [[99,3],[100,2],[399,2],[400,1],[32768,3]])
+ assert.deepEqual(occupation({...f,farmExp:0,tavernExp:5,charm}),{code:35,variant,occupationScore:50})
+assert.deepEqual(occupation({...f,farmExp:0,tavernExp:4}),{code:38,variant:3})

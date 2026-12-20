@@ -91,6 +91,10 @@ function occupation(s){
     const conversation=i16(s.conversationHidden)
     return {code:34,variant:conversation>=80?1:conversation>=50?2:3,occupationScore:50}
    }
+   if(job===11){
+    const charm=i16(s.charm)
+    return {code:35,variant:charm>=400?1:charm>=100?2:3,occupationScore:50}
+   }
    if(job===12||job===13){
     const charm=i16(s.charm)
     return {code:job===12?36:37,variant:charm>=500?1:charm>=100?2:3,occupationScore:50}

@@ -14,7 +14,7 @@ a.deepEqual(j.load(j.save({...done,ending:{code:null}})),done)
 for(const [familyRelation,variant] of [[29,3],[30,2],[79,2],[80,1]])a.deepEqual(occupation({...s,familyRelation}),{code:38,variant})
 for(const [field,xp] of [['experience',10],['graveyardExp',7],['tutorExp',5],['tavernExp',5],['cabaretExp',4],['nightclubExp',3]]){
  a.ok(workPeak({[field]:xp})>=10)
- a.equal(occupation({...s,[field]:xp}).code,field==='experience'?24:field==='graveyardExp'?33:field==='tutorExp'?34:field==='cabaretExp'?36:field==='nightclubExp'?37:null)
+ a.equal(occupation({...s,[field]:xp}).code,field==='experience'?24:field==='graveyardExp'?33:field==='tutorExp'?34:field==='tavernExp'?35:field==='cabaretExp'?36:field==='nightclubExp'?37:null)
  a.equal(occupation({...s,[field]:xp-1}).code,38)
 }
 a.equal(occupation({...s,sin:250,moral:10}).code,null)
