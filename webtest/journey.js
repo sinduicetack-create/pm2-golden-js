@@ -647,7 +647,7 @@ $('forestTalk').onchange=$('forestObserve').onchange=()=>{
   const on=$('forestTalk').checked
   const newTimer=on&&!s.southRoll
   if(newTimer)s.southRoll=Expedition.previewDraw(s.origin.seed)
-  s.probe=on?{draw:s.southRoll}:null
+  s.probe=on?{draw:s.southRoll,steps:s.probe?.steps??0}:null
   if(newTimer)s.clock.encounter=Expedition.expeditionEncounterTicks(s.southRoll(1080))
   if(!on&&!(s.departure?.eastDragonWon&&!s.departure?.southDragonWon)){
    s.southRoll=null
@@ -675,21 +675,28 @@ function observeForest(s){
  const [kind,id]=r.branch.split(':')
  const interactive=$('forestTalk').checked
  if(kind==='enemy'&&s.readEncounter&&interactive)showForestEncounter(s,Number(id))
- if(kind==='pickup'&&s.departure&&interactive){
+ if(kind==='pickup'&&s.departure&&interactive)awardExpeditionFind(s,'east',r)
+ const route=id?Expedition.forestRoute(kind,Number(id)):null
+ const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
+ $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
+  (label[r.branch]??r.branch.replace('enemy:','對手 #').replace('event:','地區事件 #'))+suffix
+}
+function awardExpeditionFind(s,region,r){
   const before=s.departure
   const reward=r.item?'i'+r.item:'g'+r.gold
   try{
-   s.departure=Journey.act(before,'east-find:'+s.day+':'+reward)
+   s.departure=Journey.act(before,region+'-find:'+s.day+':'+reward)
    const item={16:'快癒丸',17:'雷火彈',26:'漆黑的鱗片',42:'妖精之蜜'}[r.item]
    $('adventureStatus').textContent=r.item?
     ((before.bag?.length??0)<50?'撿到'+item+'，返家後保存。':'行囊已滿，沒有撿起'+item+'。'):
     '拾金 · +'+(s.departure.gold-before.gold)+'G，返家後保存。'
   }catch(e){$('adventureStatus').textContent=e.message}
  }
- const route=id?Expedition.forestRoute(kind,Number(id)):null
- const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
- $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
-  (label[r.branch]??r.branch.replace('enemy:','對手 #').replace('event:','地區事件 #'))+suffix
+function observeSouthPickup(s){
+ if(!s.probe||s.probe.steps<80||s.encounter)return
+ const r=Expedition.forestSignal(s.clock.light,s.clock.encounter,s.probe.steps,s.departure.sense,s.probe.draw)
+ s.probe.steps=r.steps
+ if(r.code===4)awardExpeditionFind(s,'south',Expedition.southPickup(s.probe.draw))
 }
 function observeSouthRegular(s,code){
  if(!s.probe||!s.readEncounter||s.encounter)return
@@ -722,7 +729,7 @@ function runAdventureLight(session){
      session.timer=setTimeout(()=>runAdventureLight(session),32);return
     }
     observeSouthRegular(session,code)
-   }
+   }else if(!signal)observeSouthPickup(session)
   }
   if(signal==='light-ended'){
    if(session.departure){

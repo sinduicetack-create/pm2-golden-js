@@ -12,3 +12,14 @@ a.equal(f({...input,phase:3},noDraw),null);
 a.equal(f({...input,blocked:true},noDraw),null);
 a.equal(f(input,n=>{a.equal(n,2);return 2;}),null);
 a.deepEqual(f(input,n=>n===2?1:7),{id:7,code:0x8e});
+
+const {southPickup:s}=require('./south-encounters.cjs');
+a.deepEqual(s(n=>n===100?39:1),{item:16,gold:0,effectWord:0});
+a.deepEqual(s(n=>n===100?40:50),{item:0,gold:50,effectWord:0});
+a.deepEqual(s(()=>4),{item:26,gold:0,effectWord:4000});
+const J=require('./journey.cjs');
+const t=J.act(J.create('QA'),'expedition-south');
+a.throws(()=>J.act(t,'east-find:3:g49'));
+const obtained=J.act(J.act(t,'south-find:3:g49'),'south-find:3:i16');
+a.deepEqual([obtained.gold,obtained.bag],[519,[16]]);
+a.deepEqual(J.load(J.save(J.act(obtained,'expedition-return:3'))).log.at(-1).delta,49);

@@ -1,6 +1,6 @@
 'use strict';
 const {i16}=require('./win16-width.cjs');
-const {forestRoute}=require('./forest-events.cjs');
+const {forestRoute,forestPickup}=require('./forest-events.cjs');
 function southOpponent(x,y,areaFlag,draw){
  x=i16(x);y=i16(y);
  if(i16(areaFlag)<0)return 0;
@@ -19,4 +19,11 @@ function southEncounter({x,y,areaFlag=0,phase,signal,blocked=false},draw){
  const id=southOpponent(x,y,areaFlag,draw);
  return id?{id,code:forestRoute('enemy',id)[0]}:null;
 }
-module.exports={southOpponent,southEncounter};
+// South 48:0C72 delegates to the same item frequency tiers as East.
+// Retain the original inventory argument for verification; the browser
+// only persists the item identity until the shared item effect model is ready.
+function southPickup(draw){
+ const item=forestPickup(draw(100));
+ return {item,gold:item?0:draw(50),effectWord:item===26||item===42?4000:0};
+}
+module.exports={southOpponent,southEncounter,southPickup};

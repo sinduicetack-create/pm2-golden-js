@@ -490,10 +490,10 @@ function act(old,a,presentation){
   if(strike)return forestAttack(s,Number(strike[2]),Number(strike[3]),strike[1])
   // The lab's map clock is not part of the career seed. Record the
   // sampled outcome, not the wall clock, so return/save replay is deterministic.
-  const found=/^east-find:([1-9][0-9]?):(i|g)([1-9][0-9]?)$/.exec(a)
+  const found=/^(east|south)-find:([1-9][0-9]?):(i|g)([1-9][0-9]?)$/.exec(a)
   if(found){
-   const day=Number(found[1]),value=Number(found[3]),item=found[2]==='i'
-   check(s.expedition.region==='east'&&day>=s.date.day&&day<=s.expedition.period.hi)
+   const day=Number(found[2]),value=Number(found[4]),item=found[3]==='i'
+   check(s.expedition.region===found[1]&&day>=s.date.day&&day<=s.expedition.period.hi)
    const award=forestPickupAward(s.gold,s.bag?.length??0,item?value:0,item?0:value)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    if(award.item)s.bag=[...(s.bag??[]),award.item]
