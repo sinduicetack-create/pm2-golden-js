@@ -14,3 +14,15 @@ a.deepEqual([s.festivalResult.kind,s.festivalResult.scores.length,s.date.day,s.b
 a.deepEqual(J.load(J.save(s)),s)
 s=J.act(s,'festival-return-plan')
 a.equal(s.queue[0].lo,2)
+
+// The cash and evaluation are unaffected when the prize cannot fit.
+for(const [count,enabled,gained] of [[49,true,25],[50,true,0],[49,false,0]]){
+ const s={gold:100,socialFestivalBonus:5,temperament:60,bag:Array(count).fill(1),dancePrizeRules:enabled}
+ const r=C.settleDance(s,{prize:3000,evaluation:40,item:33})
+ a.deepEqual([r.gold,r.socialFestivalBonus,r.temperament,r.bag.length],[3100,45,60+gained,count+(count<50?1:0)])
+ a.equal(s.bag.length,count)
+}
+for(const [start,expected] of [[999,1024],[32742,32767],[32743,0]]){
+ const r=C.settleDance({gold:0,temperament:start,dancePrizeRules:true},{prize:3000,evaluation:40,item:33})
+ a.equal(r.temperament,expected)
+}

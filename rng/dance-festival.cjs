@@ -60,7 +60,11 @@ function danceContest(s,draw){
   item:own[2]&&(s.bag?.length??0)<50?33:null}
 }
 function settleDance(s,r){
- return {...s,gold:creditWallet(s.gold,r.prize),socialFestivalBonus:add16(s.socialFestivalBonus??0,r.evaluation),
-  bag:r.item?[...s.bag??[],r.item]:s.bag}
+ const awarded=r.item===33&&(s.bag?.length??0)<50
+ const settled={...s,gold:creditWallet(s.gold,r.prize),socialFestivalBonus:add16(s.socialFestivalBonus??0,r.evaluation),
+  bag:awarded?[...s.bag??[],33]:s.bag}
+ // 26:0F1B → 82:1423 → 12:0D20 → 13:048A, on successful insertion.
+ if(awarded&&s.dancePrizeRules)settled.temperament=Math.max(0,add16(s.temperament,25))
+ return settled
 }
 module.exports={danceCostume,danceOutfits,canDance,danceOrder,danceScores,danceAwards,danceContest,settleDance}
