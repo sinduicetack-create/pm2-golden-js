@@ -79,6 +79,14 @@ function occupation(s){
     const stamina=i16(s.stamina)
     return {code:31,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
    }
+   if(job===8){
+    const stamina=i16(s.stamina)
+    return {code:32,variant:stamina>=400?1:stamina>=200?2:3,occupationScore:50}
+   }
+   if(job===9){
+    const stamina=i16(s.stamina)
+    return {code:33,variant:stamina>=200?1:stamina>=80?2:3,occupationScore:50}
+   }
    if(job!==2)return {code:null}
    const stamina=i16(s.stamina)
    return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}

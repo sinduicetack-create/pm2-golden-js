@@ -54,3 +54,14 @@ for(let i=0;i<97;i++){
 church=j.act(church,'adulthood')
 assert.deepEqual([church.churchExp,church.moral,church.faith,church.ending],[11,425,212,{code:27,variant:1,occupationScore:50}])
 assert.deepEqual(j.load(j.save({...church,ending:{code:null}})),church)
+
+for(const [code,field,gate,low,high] of [[32,'huntingExp',10,200,400],[33,'graveyardExp',7,80,200]]){
+ for(const stamina of [0,low-1,low,high-1,high,32767,32768])
+  for(const xp of [gate-1,gate,gate+1]){
+   const r=occupation({...f,farmExp:0,[field]:xp,stamina})
+   const fitness=stamina===32768?-32768:stamina
+   assert.deepEqual(r,xp<gate?{code:38,variant:3}:{code,variant:fitness>=high?1:fitness>=low?2:3,occupationScore:50})
+  }
+}
+assert.equal(occupation({...f,huntingExp:10,graveyardExp:7}).code,26,'earlier farm ties hunter and weighted gravekeeper')
+assert.equal(occupation({...f,farmExp:0,huntingExp:10,graveyardExp:7}).code,32,'hunter retains an exact tie')

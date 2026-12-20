@@ -220,7 +220,7 @@ async function openGoldenISO(file){
  }
  async function occupationArt(s){
   const v=s.ending?.variant
-  if(![24,25,26,27,28,29,30,31,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  if(![24,25,26,27,28,29,30,31,32,33,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
   const offsets=s.ending.code===26
    ?[null,[0x659,0x676,0x6e7,0x738],[0x765,0x782,0x7b9,0x7fe],[0x819,0x836,0x87d,0x930,0x96b]][v]
    :s.ending.code===24
@@ -237,9 +237,14 @@ async function openGoldenISO(file){
    ?[null,[0x12e5,0x12fe,0x136b,0x139c,0x13fd],[0x1434,0x144e,0x147f,0x14c2,0x1501],[0x1540,0x1559,0x15b2,0x1621,0x166e,0x16a7]][v]
    :s.ending.code===31
    ?[null,[0x16da,0x16f7,0x175e,0x179f],[0x17d0,0x17ed,0x181c,0x1885],[0x18a8,0x18c5,0x190c,0x19ad,0x19e4]][v]
+   :s.ending.code===32
+   ?[null,[0x1a19,0x1a2e,0x1a9d,0x1aee],[0x1b1b,0x1b30,0x1b63,0x1bb0],[0x1be9,0x1bfe,0x1c51,0x1ce2,0x1d0f]][v]
+   :s.ending.code===33
+   ?[null,[0x1d3e,0x1d54,0x1dcf,0x1e22],[0x1e6b,0x1e80,0x1ecb,0x1f16],[0x1f49,0x1f5e,0x1fb1,0x1ffa,0x2031]][v]
    :[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
   const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
-  const face=[29,30].includes(s.ending.code)&&v===1?'F030':[null,'F021','F020','F031'][v]
+  const face=s.ending.code===32?[null,'F030','F020','F028'][v]:
+   s.ending.code===33?[null,'F020','F038','F028'][v]:[29,30].includes(s.ending.code)&&v===1?'F030':[null,'F021','F020','F031'][v]
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
   const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
   // 113:1782/1837 use the common occupation title and backdrop.

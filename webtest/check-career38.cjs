@@ -27,11 +27,12 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  const innHigh=inn&&process.argv.includes('--inn-high')
  let studying=false
  const newWork=salon||construction
- const code=inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
- if(lumber||newWork||hospitality)await p.click('#work-enable')
+ const hunter=process.argv.includes('--hunter'),grave=process.argv.includes('--grave'),fieldWork=hunter||grave
+ const code=hunter?32:grave?33:inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
+ if(lumber||newWork||hospitality||fieldWork)await p.click('#work-enable')
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
- const face=lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
+ const variant=hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
+ const face=hunter?'F030':grave?'F038':lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
@@ -46,6 +47,16 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
    const plan=[k,k===job||k==='farm'?k:'free','free']
    for(const [n,id] of plan.entries())await p.selectOption('#period'+n,id)
   }
+  if(fieldWork){
+   const s=await p.evaluate(()=>current),xp=(hunter?s.huntingExp:s.graveyardExp)??0
+   const r=careerInput(s).ratings,low=[0,1,2,3].sort((a,b)=>r[a]-r[b])[0]
+   const job=hunter?'job40':'job41'
+   const k=grave&&i>=92&&r[3]<78?'housework':s.stamina<(hunter?210:100)?'farm':
+    hunter&&s.intelligence<45&&s.gold>500?'science':grave&&s.faith<150?'church':
+    s.age>=(hunter?12:13)&&(xp<(hunter?s.farmExp+2:Math.ceil((s.farmExp+2)/1.5))||s.gold<1800)?job:
+    Math.max(...r)-r[low]>=46&&(s.gold>630||low===3)?['sword','magic','etiquette','housework'][low]:'free'
+   for(const [n,id] of [k,k==='farm'?k:'free','free'].entries())await p.selectOption('#period'+n,id)
+  }
   const preLumber=lumber?await p.evaluate(()=>current):null
   const worker=newWork?await p.evaluate(({salon})=>{
    if(current.farmExp<(salon?18:14))return 'farm'
@@ -54,7 +65,7 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
    return current.age>=(salon?11:12)&&(xp??0)<20?(salon?'hairdresser':'job39'):'free'
   },{salon}):null
   const working=farm?await p.evaluate(limit=>current.farmExp<limit,farmLimit):church?await p.evaluate(()=>(current.churchExp??0)<10):nursery&&await p.evaluate(()=>current.experience<10)
-  if(!hospitality)for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
+  if(!hospitality&&!fieldWork)for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
   await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
   if(i%12===0){
@@ -105,6 +116,16 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   assert.deepEqual([s.farmExp,salon?s.hairdresserExp:s.constructionExp,salon?s.artHidden:s.stamina,s.ending],
    salon?[19,21,42,{code:30,variant:3,occupationScore:50}]:[15,20,605,{code:31,variant:1,occupationScore:50}])
   assert.match(scene,salon?/美髮師.*職業分 50/:/水泥匠.*職業分 50/)
+ }
+ if(fieldWork){
+  const s=JSON.parse(saved).state
+  assert.deepEqual([hunter?s.huntingExp:s.graveyardExp,s.stamina,s.gold,careerInput(s).ratings],
+   hunter?[53,667,1791,[111,74,67,69]]:[51,112,1676,[83,123,75,88]])
+  assert.deepEqual(s.ending,{code,variant,occupationScore:50})
+  assert.match(scene,hunter?/獵人.*職業分 50/:/守墓者.*職業分 50/)
+  assert.match(scene,hunter?/狩獵工作/:/墓場打工/)
+  const legacy=JSON.parse(saved);legacy.state.ending={code:null}
+  assert.deepEqual(require('../rng/journey.cjs').load(JSON.stringify(legacy)),s)
  }
  if(hospitality){
   const s=JSON.parse(saved).state
