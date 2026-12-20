@@ -21,7 +21,7 @@ def probe(vm,a,size,_):
         vm.reg_write(UC_X86_REG_IP,ip+5)
 o.u.hook_add(UC_HOOK_CODE,probe)
 rows=[]
-for event,claimed in [(x,False) for x in [3,4,5,6,8,9,10,11,12,14,15,17,18,19,20,21]]+[(20,True)]:
+for event,claimed in [(x,False) for x in [3,4,5,6,8,9,10,11,12,14,15,16,17,18,19,20,21]]+[(20,True)]:
  size=15
  for stamina,pattern in itertools.product([0,9,10,199,200,219,220,299,300,349,350,599,600,999,65535],itertools.product(range(3),repeat=3)):
     pattern=(pattern*5)[:size]

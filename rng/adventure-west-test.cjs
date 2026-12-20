@@ -106,3 +106,9 @@ assert.equal(westElderVisit(1,15),null)
 for(const charm of [0,1,2,3,50,99])assert.deepEqual(westElderVisit(1,15,charm),
  {first:false,affinity:1,gold:Math.max(2,charm),texts:[0x2f4,0x350,0x718,0x749,0x774,0x785,0x7dc]})
 assert.equal(westElderVisit(1,15,100),null)
+
+const {westFixed16}=require('./adventure-motion.cjs')
+for(let x=116;x<=120;x++)for(let y=85;y<=88;y++)for(const won of [false,true]){
+ const expected=!won&&x>=117&&x<=119&&y>=86&&y<=87?{dx:118-x,dy:87-y}:null
+ assert.deepEqual(westFixed16(x,y,won),expected)
+}

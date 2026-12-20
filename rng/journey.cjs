@@ -403,7 +403,10 @@ function concludeEastDragon(s,status,choice,draw){
 function secondaryOutcome(s,t,draw){
  const result=event1Settlement({status:t.status,reward:t.reward,gold:s.gold,sin:s.sin??0,
   wins:s.secondaryWins??0,butler:s.butler,bag:s.bag?.length??0,event:t.specialEvent,demonSwordClaimed:!!s.demonSwordClaimed},draw)
- if(t.status===1){s.sin=result.sin;s.secondaryWins=result.wins}
+ if(t.status===1){
+  s.sin=result.sin;s.secondaryWins=result.wins
+  if(t.specialEvent===16)s.expedition.westFixed16Won=true
+ }
  if(result.item===52)s.demonSwordClaimed=true
  return result
 }
@@ -411,6 +414,7 @@ function secondaryOutcome(s,t,draw){
 function openRegionalSpecial(s,day,region,event=1){
  const e=s.expedition
  check(e.region===region&&supportsSecondary(region,event)&&!e.eastDragonPending&&day>=s.date.day&&day<=e.period.hi)
+ if(event===16)check(!e.westFixed16Won)
  check(forestGearAllowed(s))
  const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0)
@@ -425,7 +429,7 @@ function chooseSouthSpecial(s,choice,presentation){
  const e=s.expedition,q=e.secondary
  const c=/^(east|south|west|north)-special-choice:([0-3])$/.exec(choice)
  check(supportsSecondary(e.region,q?.event)&&c?.[1]===e.region&&(!q.retry||c[2]!=='3'))
- const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[2]),s.stamina,draw)
+ const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[2]),q.event===16?s.intelligence:s.stamina,draw)
  e.battleSeed=draw.seed()
  if(Array.isArray(presentation))presentation.push({kind:'south-special-choice',hint:result.hint})
  if(result.path==='retry'){q.retry=true;q.hint=result.hint;return s}

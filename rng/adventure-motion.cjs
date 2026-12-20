@@ -168,6 +168,11 @@ function westSign(w,dx,dy){
  return index<0?null:{sign:index+1,state:{...w,row:w.row+1,facing:0}}
 }
 module.exports.westSign=westSign
+// 47:1157–117C and 129F. Native aligns the contact to (118,87) before dispatch.
+function westFixed16(x,y,won=false){
+ return !won&&x>=117&&x<=119&&(y===86||y===87)?{dx:118-x,dy:87-y}:null
+}
+module.exports.westFixed16=westFixed16
 
 // 47:11A6 and 134D: the chamber always claims this tile, once per outing.
 function westElderGate(x,y){return (x===97||x===98)&&y===28}

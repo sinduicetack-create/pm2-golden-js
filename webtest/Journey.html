@@ -1198,7 +1198,10 @@ function concludeEastDragon(s,status,choice,draw){
 function secondaryOutcome(s,t,draw){
  const result=event1Settlement({status:t.status,reward:t.reward,gold:s.gold,sin:s.sin??0,
   wins:s.secondaryWins??0,butler:s.butler,bag:s.bag?.length??0,event:t.specialEvent,demonSwordClaimed:!!s.demonSwordClaimed},draw)
- if(t.status===1){s.sin=result.sin;s.secondaryWins=result.wins}
+ if(t.status===1){
+  s.sin=result.sin;s.secondaryWins=result.wins
+  if(t.specialEvent===16)s.expedition.westFixed16Won=true
+ }
  if(result.item===52)s.demonSwordClaimed=true
  return result
 }
@@ -1206,6 +1209,7 @@ function secondaryOutcome(s,t,draw){
 function openRegionalSpecial(s,day,region,event=1){
  const e=s.expedition
  check(e.region===region&&supportsSecondary(region,event)&&!e.eastDragonPending&&day>=s.date.day&&day<=e.period.hi)
+ if(event===16)check(!e.westFixed16Won)
  check(forestGearAllowed(s))
  const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0)
@@ -1220,7 +1224,7 @@ function chooseSouthSpecial(s,choice,presentation){
  const e=s.expedition,q=e.secondary
  const c=/^(east|south|west|north)-special-choice:([0-3])$/.exec(choice)
  check(supportsSecondary(e.region,q?.event)&&c?.[1]===e.region&&(!q.retry||c[2]!=='3'))
- const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[2]),s.stamina,draw)
+ const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[2]),q.event===16?s.intelligence:s.stamina,draw)
  e.battleSeed=draw.seed()
  if(Array.isArray(presentation))presentation.push({kind:'south-special-choice',hint:result.hint})
  if(result.path==='retry'){q.retry=true;q.hint=result.hint;return s}
@@ -4180,6 +4184,11 @@ function westSign(w,dx,dy){
  return index<0?null:{sign:index+1,state:{...w,row:w.row+1,facing:0}}
 }
 module.exports.westSign=westSign
+// 47:1157–117C and 129F. Native aligns the contact to (118,87) before dispatch.
+function westFixed16(x,y,won=false){
+ return !won&&x>=117&&x<=119&&(y===86||y===87)?{dx:118-x,dy:87-y}:null
+}
+module.exports.westFixed16=westFixed16
 
 // 47:11A6 and 134D: the chamber always claims this tile, once per outing.
 function westElderGate(x,y){return (x===97||x===98)&&y===28}
@@ -5017,6 +5026,7 @@ const extra={
  12:[0x3130,'sense',600,[35,[25,40],70,65,50,0,0,0,125,70,0,[85,125],0,0,4,0,0,0,0,12599,0,1,12610,12627,12646,12665,12686,12705]],
  14:[0x32a1,'sense',350,[50,[35,55],50,45,45,0,0,0,[80,200],50,10,[100,185],0,0,4,0,0,0,0,12966,0,1,12977,[12996,13027,13048],[13071,13090,13109],[13136,13149,13172],13179,13186]],
  15:[0x3393,'sense',200,[40,[35,50],[50,65],20,15,0,0,15,[40,50],60,5,[180,260],0,[10,99],1,16,30,0,20,13208,13213,13220,[13229,13236,13251],[13262,13287,13330],[13371,13402],[13439,13462,13501],13526,13563]],
+ 16:[0x3508,'sense',200,[999,[55,65],[75,85],50,40,0,0,[25,30],250,20,0,[240,360],0,[100,300],4,0,0,0,0,13581,0,1,13592,13633,[13668,13699,13728],13773,13788,13823]],
  17:[0x360e,'faith',600,[80,[75,80],[75,85],45,35,0,0,[38,48],200,45,15,[200,250],0,[250,500],2,4,250,2000,10,13843,13848,13855,13870,[13889,13918,13949],[13984,14043,14070],[14119,14138,14171],14222,14235]],
  18:[0x37ac,'faith',300,[90,[55,60],[55,60],55,30,[40,50],50,80,[55,65],50,0,[60,80],[320,450],[200,250],3,42,200,4000,5,14259,14266,14275,[14283,14310,14337],[14360,14385,14420],[14459,14504,14549],14576,14603,14638]],
  19:[0x3959,'sense',200,[60,[50,55],[55,60],35,30,0,0,[20,25],[40,60],40,10,[245,300],0,0,3,104,500,5000,10,14688,14695,14706,14715,14734,[14753,14782,14809],14850,14859,14866]],
@@ -5024,7 +5034,7 @@ const extra={
  21:[0x3bd3,'intelligence',300,[100,[80,90],85,75,60,45,[40,50],50,150,80,10,[250,500],[120,150],[1,500],4,28,2200,4000,5,15320,15331,15338,15350,[15367,15406,15435],[15482,15533,15586],15617,15626,15645]],
 };
 const allowed=Object.freeze({east:[2,8,9,10,11,12,13],south:[1,2,13,22,23,24,25],
- west:[13,14,15,17,18,19,20,21],north:[1,2,3,4,5,6]});
+ west:[13,14,15,16,17,18,19,20,21],north:[1,2,3,4,5,6]});
 const inherited={1:['stamina',old.event1Opening],2:['sense',old.event2Opening],13:['sense',old.event13Opening],
  22:['sense',old.event22Opening],23:['faith',old.event23Opening],24:['faith',old.event24Opening],25:['sense',old.event25Opening]};
 function supportsSecondary(region,id){return allowed[region]?.includes(id)??false;}
@@ -6931,6 +6941,13 @@ async function walkAdventure(direction){
    if(x===95&&y>=35&&y<=38&&(session.departure.expedition.insideRuins||session.departure.westDragonCleared)){
     session.walker=w
     return paintAdventureLab(session,'前方是遺跡出口。')
+   }
+   const fixed=Expedition.westFixed16(x,y,session.departure.expedition.westFixed16Won)
+   if(fixed&&session.readSpecial&&Journey.forestGearAllowed(session.departure)){
+    const prior=session.walker
+    session.walker={...w,column:w.column+fixed.dx,row:w.row+fixed.dy}
+    try{showRegionalSpecial(session,16);return paintAdventureLab(session)}
+    catch{session.walker=prior;return paintAdventureLab(session,'無法呈現此固定遭遇。')}
    }
    const id=Expedition.westChest(x,y,w.facing,move.dx,move.dy,[])
    if(id){

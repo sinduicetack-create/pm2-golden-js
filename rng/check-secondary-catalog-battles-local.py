@@ -53,10 +53,10 @@ def control(vm,a,size,_):
  vm.reg_write(UC_X86_REG_IP,ip+5)
 battle.u.hook_add(UC_HOOK_CODE,control)
 profiles=json.loads(subprocess.check_output(['node','-e',
- "const {secondaryOpening:f}=require('./rng/secondary-registry.cjs');console.log(JSON.stringify([3,4,5,6,8,9,10,11,12,14,15,17,18,19,20,21].flatMap(id=>[1,2].map(k=>f(id,{faith:0,sense:0,intelligence:0},n=>k===1?1:n)))));"],
+ "const {secondaryOpening:f}=require('./rng/secondary-registry.cjs');console.log(JSON.stringify([3,4,5,6,8,9,10,11,12,14,15,16,17,18,19,20,21].flatMap(id=>[1,2].map(k=>f(id,{faith:0,sense:0,intelligence:0},n=>k===1?1:n)))));"],
  cwd=root,text=True))
 rows=[]
-for i in range(1120):
+for i in range(len(profiles)*35):
  opened=profiles[i//35]
  spell=i%2
  hp=r.choice([10,120,300])

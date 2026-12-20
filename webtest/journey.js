@@ -1819,6 +1819,13 @@ async function walkAdventure(direction){
     session.walker=w
     return paintAdventureLab(session,'前方是遺跡出口。')
    }
+   const fixed=Expedition.westFixed16(x,y,session.departure.expedition.westFixed16Won)
+   if(fixed&&session.readSpecial&&Journey.forestGearAllowed(session.departure)){
+    const prior=session.walker
+    session.walker={...w,column:w.column+fixed.dx,row:w.row+fixed.dy}
+    try{showRegionalSpecial(session,16);return paintAdventureLab(session)}
+    catch{session.walker=prior;return paintAdventureLab(session,'無法呈現此固定遭遇。')}
+   }
    const id=Expedition.westChest(x,y,w.facing,move.dx,move.dy,[])
    if(id){
     if(session.departure.westChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')

@@ -42,15 +42,17 @@ drop={5:(36,600,4000,15),6:(30,800,4000,30),10:(16,30,0,15),11:(27,600,4000,15),
  15:(16,30,0,20),17:(4,250,2000,10),18:(42,200,4000,5),19:(104,500,5000,10),
  20:(52,3000,3000,10),21:(28,2200,4000,5)}
 for event,status,reward,roll,gold,bag,butler,claimed in itertools.product(
- [3,4,5,6,8,9,10,11,12,14,15,17,18,19,20,21],[1,2,3,4],[0,200],[1,5,10,15,20,30,31,100],[500,99999],[49,50],[99],[0,1]):
+ [3,4,5,6,8,9,10,11,12,14,15,16,17,18,19,20,21],[1,2,3,4],[0,200],[1,5,10,15,20,30,31,100],[500,99999],[49,50],[99],[0,1]):
     if claimed and event!=20:continue
     item_id,value_word,effect_word,chance=drop.get(event,(0,0,0,0)) if not claimed else (0,0,0,0)
     item=0;draws=[]
     for addr,value in [(0x9c93,status),(0x9cb3,event),(0x9cdf,reward),(0x9ce9,item_id),(0x9ceb,value_word),(0x9ced,effect_word),
         (0x9cf7,chance),(0x8b9f,claimed),(0x7d31,32),(0x8a6b,7),(0x8a67,butler),(0x7e85,bag),(0x7e87,50)]:
         o.set(addr,value)
+    o.set(0x8ad5,0)
     w.set(0x7d59,gold&65535);w.set(0x7d5b,gold>>16)
     o.call(0x1206)
+    assert o.get(0x8ad5)==int(event==16 and status==1)
     rows.append([dict(event=event,demonSwordClaimed=bool(claimed),status=status,reward=reward,gold=gold,bag=bag,butler=butler,sin=32,wins=7),draws,
      dict(gold=w.get(0x7d59)+(w.get(0x7d5b)<<16),sin=o.get(0x7d31),wins=o.get(0x8a6b),butler=o.get(0x8a67),item=item)])
 checking_rounds=True
