@@ -9,12 +9,21 @@ const {pathToFileURL}=require('node:url')
   p.on('pageerror',e=>bad.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
-  await p.tap('#lab')
+  const trained=process.argv.includes('--trained-win')
+  if(trained){
+   const build=require('../rng/guardian-trained-route.cjs'),Journey=require('../rng/journey.cjs')
+   const {state,periods}=build()
+   console.log('Fixture via '+periods+' legal schedules, lab opening ratings unchanged')
+   await p.locator('#read').setInputFiles({name:'guardian-career.json',mimeType:'application/json',buffer:Buffer.from(Journey.save(state))})
+   await p.waitForFunction(()=>current?.date.year===1214)
+  }else await p.tap('#lab')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.waitForFunction(()=>!!outfitDisc)
   await p.clock.install()
-  await p.tap('#adventureSouth')
-  await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
+  if(!trained){
+   await p.tap('#adventureSouth')
+   await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
+  }
   await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)))
   async function reach(target){
   const route=await p.evaluate(target=>{
@@ -29,6 +38,7 @@ const {pathToFileURL}=require('node:url')
      for(let n=0;m.forcedDirection!==null&&n<256;n++)
       m=Expedition.expeditionTerrainStep(m.state,dirs[m.forcedDirection],map.attributes)
      const v=m.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2
+     if(target==='blessing-gate'&&v.area===5&&x===16&&y===33&&m.code===7&&m.dy===-1)return path+d
      if(target==='blessing'&&v.area===6&&x===17&&y===23&&m.code===7)return path+d
      if(target==='guardian'&&m.code===7&&v.area===6&&y===69&&[16,17].includes(x))return path+d
      if(!(v.area===5&&target===4&&x<128)&&m.code===7&&(m.dx||m.dy)&&(target!=='guardian'&&(typeof target==='number'?Expedition.northLink(v.area,x,y)?.area===target:Expedition.regionalExit(v.area,x,y))))return path+d
@@ -59,7 +69,7 @@ const {pathToFileURL}=require('node:url')
     return saved.log.at(-1).region===area&&Journey.save(saved)===Journey.save(current)
    },dir))
   }
-  await again('south','61,2')
+  if(!trained)await again('south','61,2')
   await p.tap('#adventureNorth')
   await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
   await reach(5)
@@ -74,6 +84,35 @@ const {pathToFileURL}=require('node:url')
   await p.keyboard.press('ArrowUp')
   await p.waitForFunction(()=>!adventureLab.busy)
   assert.equal(await pos(),'16,100')
+  if(trained){
+   const before=await p.evaluate(()=>({stats:current.temperament,sin:current.sin??0,old:Journey.save(current)}))
+   await reach('guardian')
+   await p.tap('#northFight')
+   let hits=0
+   while(await p.isVisible('#forestHit')&&hits<60){await p.tap('#forestHit');hits++}
+   assert.equal(hits,12)
+   assert.equal(await p.evaluate(()=>adventureLab.departure.expedition.lastBattle.status),1)
+   await p.tap('#forestContinue')
+   await p.waitForFunction(()=>!adventureLab.encounter&&!adventureLab.busy)
+   assert.equal(await pos(),'16,68')
+   await reach('blessing')
+   assert.equal(await p.evaluate(()=>localStorage.getItem('pm2-journey-v1')),before.old)
+   await p.tap('#adventureClose');await p.tap('#resume')
+   assert.deepEqual(await p.evaluate(()=>{
+    const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
+    return [s.temperament,(s.sin??0),s.guardianCleared,s.bag.filter(id=>id===9).length,s.northBlessing,Journey.save(s)===Journey.save(current)]
+   }),[before.stats+100,before.sin+3,true,1,'temperament',true])
+   await p.tap('#adventureNorth');await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
+   await reach(5)
+   await reach('blessing-gate')
+   assert.equal(await pos(),'16,34')
+   assert.match(await p.textContent('#adventureStatus'),/此行無法再進入/)
+   await p.tap('#adventureClose')
+   assert.equal(await p.evaluate(()=>current.bag.filter(id=>id===9).length),1)
+   assert.deepEqual(bad,[])
+   console.log('Trained lab career beats guardian: 12 attacks; blessing, relic, return, strict replay, and next-trip gate verified.')
+   return
+  }
   if(process.argv.includes('--synthetic-win')){
    // Test-only stats in the pending trip. Never return or save this synthetic run.
    const original=await p.evaluate(()=>localStorage.getItem('pm2-journey-v1'))
