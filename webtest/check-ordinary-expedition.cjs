@@ -9,15 +9,32 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+  const mixed=process.argv.includes('--mixed');
   await p.tap('#new');
   a.ok(await p.isHidden('#adventurePlan'));
+  if(mixed){
+   await p.selectOption('#period0','farm');
+   await p.selectOption('#period1','expedition-east');
+   await p.selectOption('#period2','free');
+   await p.tap('#confirm');
+   a.match(await p.textContent('#error'),/ISO/);
+   a.deepEqual(await p.evaluate(()=>[current.phase,current.log.length,current.gold]),['plan',0,500]);
+  }
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
   a.ok(await p.isVisible('#adventurePlan'));
   for(const id of ['adventureOpen','adventureWest','adventureSouth','adventureNorth'])a.ok(await p.isHidden('#'+id));
-  const original=await p.evaluate(()=>Journey.save(current));
   a.deepEqual(await p.evaluate(()=>[current.lab,current.warrior,current.magic,current.gold]),[false,0,0,500]);
-  await p.tap('#adventurePlan');
+  if(mixed){
+   await p.tap('#confirm');
+   a.deepEqual(await p.evaluate(()=>[current.phase,current.log.map(x=>x.job),current.itinerary]),
+    ['itinerary',['farm'],['expedition-east','free']]);
+   await p.tap('#resume');await p.tap('#itinerary-next');
+   a.ok(await p.isVisible('#scheduled-expedition'));
+   await p.tap('#resume');
+  }
+  const original=await p.evaluate(()=>Journey.save(current));
+  await p.tap(mixed?'#scheduled-expedition':'#adventurePlan');
   await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
   await p.clock.install();
   a.ok(await p.isHidden('#adventureClose'));
@@ -35,6 +52,20 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   a.ok(await p.isVisible('#westExit'));
   await p.tap('#westReturn');
   await p.tap('#resume');
+  if(mixed){
+   a.deepEqual(await p.evaluate(()=>[current.phase,current.queue[0].lo,current.log.map(x=>x.job),current.itinerary]),
+    ['itinerary',23,['farm','expedition'],['free']]);
+   await p.tap('#itinerary-next');
+   a.deepEqual(await p.evaluate(()=>{
+    const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
+    const {year,month,day}=s.date;
+    return [s.lab,s.phase,year,month,day,s.log.map(x=>x.job),s.log[1].returnedDay,s.itinerary,
+     Journey.save(current)===Journey.save(s)];
+   }),[false,'plan',1210,1,31,['farm','expedition','free'],13,undefined,true]);
+   a.deepEqual(errors,[]);
+   console.log('Ordinary player: farm, queued East trip, native exit, rest, January close and strict browser replay.');
+   return;
+  }
   a.deepEqual(await p.evaluate(()=>{
    const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
    return [s.lab,s.warrior,s.magic,s.gold,s.log.at(-1).region,s.log.at(-1).returnedDay,s.queue[0].lo,

@@ -3,7 +3,10 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
-const labels={'bounty-enable':'啟用月底龍族懸賞（驗證）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
+const labels={'itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+ ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
+ 'bounty-enable':'啟用月底龍族懸賞（驗證）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -32,6 +35,12 @@ function render(s){
  let text,options
  switch(s.phase){
  case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe',...(s.lab&&!s.dragonBounties?['bounty-enable']:[])];break
+ case 'itinerary':
+  text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
+  options=['itinerary-next','itinerary-free'];break
+ case 'expedition-queued':
+  text='本期安排了'+labels[s.itinerary[0]]+'。'+(!outfitDisc?'請先載入自備的黃金合輯 ISO。':'')
+  options=['scheduled-expedition'];break
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','church-visit',...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
@@ -143,7 +152,9 @@ function render(s){
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
- const b=document.createElement('button');b.id=a;b.textContent=labels[a];b.onclick=()=>takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a);return b}))
+ const b=document.createElement('button');b.id=a;b.textContent=labels[a];
+ b.onclick=()=>a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+  takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -151,17 +162,18 @@ function render(s){
   const cost=document.createElement('p'),submit=document.createElement('button')
   submit.id='confirm';submit.textContent='確認整份安排'
   panel.append(heading)
+  const tours=Object.keys(expeditionNames).filter(to=>Journey.expeditionAvailable(s,to)).map(to=>'expedition-'+to)
   const fields=s.queue.map((period,i)=>{
    const select=document.createElement('select')
    select.id='period'+i
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
-   for(const id of ['free','nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[]),...Object.keys(Journey.courseNames)])select.add(new Option(labels[id],id))
+   for(const id of ['free','nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[]),...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
    panel.append(span,select)
    select.onchange=preview
    return select
   })
-  const action=()=>'month:'+fields.map(f=>f.value).join(',')
+  const action=()=>(fields.some(f=>f.value.startsWith('expedition-'))?'itinerary:':'month:')+fields.map(f=>f.value).join(',')
   function preview(){
    const log=s.log.slice()
    cost.textContent=fields.map(f=>{
@@ -170,7 +182,10 @@ function render(s){
     return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':'')
    }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
   }
-  submit.onclick=()=>takeAction(s,action())
+  submit.onclick=()=>{
+   if(action().startsWith('itinerary:')&&!outfitDisc){$('error').textContent='安排武者修行前，請先載入自備的黃金合輯 ISO。';return}
+   takeAction(s,action())
+  }
   panel.append(cost,submit);preview()
  }
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -709,15 +724,16 @@ function runAdventureLight(session){
 document.addEventListener('visibilitychange',()=>{
  if(adventureLab)adventureLab.lastTick=Math.floor(performance.now()/16)
 })
-async function openAdventureLab(planned,area='east'){
+async function openAdventureLab(planned,area='east',queued=false){
  const [region,title]={east:['RPGE','東部森林'],west:['RPGW','西部沙漠'],south:['RPGS','南部'],north:['RPGN1','北部'] }[area]
  const west=area==='west',east=area==='east'
  const disc=outfitDisc
- if(!disc?.adventureView||adventureLab||!Journey.expeditionAvailable(current,area)||!planned&&!current.lab)return
+ if(!disc?.adventureView){if(queued)$('error').textContent='請先載入自備的黃金合輯 ISO，再出發。';return}
+ if(adventureLab||(!queued&&!Journey.expeditionAvailable(current,area))||queued&&current.phase!=='expedition-queued'||!planned&&!current.lab)return
  const origin=current
  let departure
  if(planned){
-  try{departure=Journey.act(current,'expedition-'+area)}
+  try{departure=Journey.act(current,queued?'scheduled-expedition':'expedition-'+area)}
   catch(e){$('error').textContent=e.message;return}
  }
  const budget=Expedition.expeditionLightTicks((departure??current).date.month)

@@ -164,6 +164,23 @@ function expeditionAvailable(s,region){
  return s?.phase==='plan'&&s.queue.length>0&&!(s.age>=18&&s.monthClosed)&&
   (region==='east'||s.lab&&['west','south','north'].includes(region))
 }
+function expeditionRegion(a){
+ return /^expedition-(east|west|south|north)$/.exec(a)?.[1]
+}
+function runItinerarySlot(s,presentation){
+ check(s.phase==='plan'&&s.itinerary?.length&&s.itinerary.length===s.queue.length)
+ const [first,...rest]=s.itinerary
+ if(expeditionRegion(first)){
+  check(expeditionAvailable(s,expeditionRegion(first)))
+  s.phase='expedition-queued'
+  return s
+ }
+ if(rest.length)s.itinerary=rest
+ else delete s.itinerary
+ s=schedule(s,first,presentation)
+ if(s.itinerary?.length){check(s.phase==='plan');s.phase='itinerary'}
+ return s
+}
 function departExpedition(s,region){
  check(expeditionAvailable(s,region))
  const [period]=s.queue
@@ -185,7 +202,7 @@ function finishExpedition(s,day){
  s.log.push({...period,job:'expedition',region,returnedDay:day,homeDays:atHome.length,delta:s.expedition.loot??0,wins:0,work:0})
  delete s.expedition
  s.queue=s.queue.slice(1)
- s.phase='plan'
+ s.phase=s.itinerary?.length?'itinerary':'plan'
  return s.queue.length?s:finish(s,clock(s.seed))
 }
 // Battle meters live only in the current journey. Old saves with no attack
@@ -328,13 +345,39 @@ function act(old,a,presentation){
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
-  if(/^expedition-(east|west|south|north)$/.test(a))return departExpedition(s,a.slice(11))
+  const region=expeditionRegion(a)
+  if(region)return departExpedition(s,region)
+  if(a.startsWith('itinerary:')){
+   const agenda=a.slice(10).split(',')
+   check(agenda.length===s.queue.length&&agenda.some(expeditionRegion))
+   for(const job of agenda){
+    const to=expeditionRegion(job)
+    check(to?expeditionAvailable(s,to):course(job,s.log)||['farm','church','free','nursery','job43'].includes(job))
+   }
+   s.itinerary=agenda
+   return runItinerarySlot(s,presentation)
+  }
   if(!a.startsWith('month:'))return schedule(s,a,presentation)
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
   return jobs.reduce((state,job,i)=>{
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
+ }
+ case 'itinerary':
+  check(a==='itinerary-next'||a==='itinerary-free')
+  s.phase='plan'
+  if(a==='itinerary-free')s.itinerary=s.itinerary.map(()=> 'free')
+  return runItinerarySlot(s,presentation)
+ case 'expedition-queued':{
+  check(a==='scheduled-expedition')
+  const [next,...rest]=s.itinerary
+  const region=expeditionRegion(next)
+  check(region)
+  if(rest.length)s.itinerary=rest
+  else delete s.itinerary
+  s.phase='plan'
+  return departExpedition(s,region)
  }
  case 'expedition-combat':{
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill','forest-bomb':'bomb'}
