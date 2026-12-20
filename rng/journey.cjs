@@ -40,7 +40,7 @@ const {cookingContest,settleCooking}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
-const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
+const {expeditionVitals,expeditionMedicine,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -518,7 +518,7 @@ function act(old,a,presentation){
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill','forest-bomb':'bomb'}
   const t=s.expedition.battle
   check(Object.hasOwn(action,a)&&!(a==='forest-pill'&&(t.guardian||t.dragon&&!t.eastDragon))&&
-    (a!=='forest-bomb'||t.eastDragon||t.secondary))
+    (a!=='forest-bomb'||t.eastDragon||t.secondary||(!t.guardian&&!t.dragon)))
   const draw=forestDraw(s)
   if(a==='forest-pill'||a==='forest-bomb'){
    const i=s.bag?.indexOf(a==='forest-pill'?16:17)??-1
@@ -529,6 +529,25 @@ function act(old,a,presentation){
   return concludeForestRound(s,draw)
  }
  case 'expedition': {
+  const use=/^forest-use:([1-9][0-9]?):(16|39|104|105)$/.exec(a)
+  if(use){
+   const e=s.expedition,day=Number(use[1]),item=Number(use[2]),index=s.bag?.indexOf(item)??-1
+   check(index>=0&&!e.lastBattle&&!e.eastDragonPending&&day>=s.date.day&&day<=e.period.hi,'這個道具現在不能使用。')
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   if(item===16){
+    const draw=forestDraw(s),v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+    const r=expeditionMedicine(v,draw)
+    e.vitals={...v,hp:r.hp}
+    e.battleSeed=draw.seed()
+    e.lastItem={item,gained:r.gained}
+    s.bag.splice(index,1)
+   }else{
+    s=useHomeItem(s,index)
+    e.lastItem={item,field:s.homeItemReceipt.field,delta:s.homeItemReceipt.delta}
+    delete s.homeItemReceipt
+   }
+   return s
+  }
   if(a==='forest-battle-continue'){
    check(s.expedition.lastBattle)
    const {status}=s.expedition.lastBattle

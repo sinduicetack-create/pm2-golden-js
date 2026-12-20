@@ -12,7 +12,9 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   p.on('pageerror',e=>bad.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
-  const {state}=grown(false);
+  const bagTest=process.argv.includes('--bag');
+  let {state}=grown(false);
+  if(bagTest)for(const action of ['town','market',...Array.from({length:4},()=>['market-offer:16','market-confirm']).flat(),'back','back'])state=J.act(state,action);
   await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
   await p.waitForFunction(()=>current?.phase==='plan');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
@@ -66,6 +68,33 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   for(const [region,control] of [['east','scheduled-expedition'],['south','adventureSouth'],['west','adventureWest'],['north','adventureNorth']]){
    await hit('#'+control);
    await p.waitForFunction(()=>!adventureLab?.busy&&!!adventureLab?.readSpecial);
+   if(bagTest){
+    const before=await p.evaluate(()=>adventureLab.departure.bag.filter(x=>x===16).length);
+    await hit('#adventureBag');
+    const timer=await p.evaluate(()=>({...adventureLab.clock}));
+    await p.clock.runFor(320);
+    a.deepEqual(await p.evaluate(()=>adventureLab.clock),timer);
+    await hit('[data-trail-item="16"]');
+    a.match(await p.textContent('#trailItemStatus'),/恢復 0 點生命/);
+    a.equal(await p.evaluate(()=>adventureLab.departure.bag.filter(x=>x===16).length),before-1);
+    await hit('#trailItemBack');
+    await p.waitForFunction(()=>!adventureLab?.bagOpen);
+    await hit('#forestTalk');
+    const purse=await p.evaluate(()=>adventureLab.departure.gold);
+    await p.evaluate(()=>{
+     const s=adventureLab;
+     const original=s.probe.draw;
+     const draws=[4,100,50];
+     const once=n=>draws.length?draws.shift():original(n);
+     s.probe.draw=once;
+     if(s.walker.area===3)s.southRoll=once;
+     s.clock.encounter=0;
+    });
+    await p.clock.runFor(40);
+    a.equal(await p.evaluate(()=>adventureLab.departure.gold),purse+50,region+' timer code 4 pickup');
+    a.ok(await p.isHidden('#forestDialog'));
+    await hit('#forestTalk');
+   }
    const view=await p.evaluate(()=>{
     const c=document.querySelector('#adventureCanvas'),b=c.getBoundingClientRect(),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
     return {w:b.width,h:b.height,expected:c.width/c.height,painted:d.some((v,i)=>i%4===3&&v>0),fits:b.x>=-1&&b.right<=innerWidth+1};

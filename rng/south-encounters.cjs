@@ -1,6 +1,6 @@
 'use strict';
 const {i16}=require('./win16-width.cjs');
-const {forestRoute,forestPickup}=require('./forest-events.cjs');
+const {forestRoute,forestPickupResult}=require('./forest-events.cjs');
 function southOpponent(x,y,areaFlag,draw){
  x=i16(x);y=i16(y);
  if(i16(areaFlag)<0)return 0;
@@ -23,7 +23,7 @@ function southEncounter({x,y,areaFlag=0,phase,signal,blocked=false},draw){
 // Retain the original inventory argument for verification; the browser
 // only persists the item identity until the shared item effect model is ready.
 function southPickup(draw){
- const item=forestPickup(draw(100));
- return {item,gold:item?0:draw(50),effectWord:item===26||item===42?4000:0};
+ const pick=forestPickupResult(draw)
+ return {...pick,effectWord:pick.item===26||pick.item===42?4000:0};
 }
 module.exports={southOpponent,southEncounter,southPickup};

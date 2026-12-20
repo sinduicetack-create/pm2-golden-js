@@ -56,12 +56,15 @@ function forestDispatch(input,draw){
  const signal=forestSignal(light,encounter,steps,sense,draw)
  const branch=forestBranch(signal.code,input,draw)
  if(branch==='pickup'){
-  const item=forestPickup(draw(100))
-  return {...signal,branch,item,gold:item?0:draw(50)}
+  return {...signal,branch,...forestPickupResult(draw)}
  }
  return {...signal,branch}
 }
-module.exports={forestSignal,forestPickup,forestOpponent,forestPool,forestBranch,forestDispatch}
+function forestPickupResult(draw){
+ const item=forestPickup(draw(100))
+ return {item,gold:item?0:draw(50)}
+}
+module.exports={forestSignal,forestPickup,forestPickupResult,forestOpponent,forestPool,forestBranch,forestDispatch}
 function forestTerrain(x,y){
  const boxes=[
   [5,36,5,40,'017B'],[1,60,1,64,'020B'],[106,83,108,85,'122C'],

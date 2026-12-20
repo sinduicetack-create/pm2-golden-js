@@ -611,6 +611,7 @@ function refreshAdventureAvailability(){
  }
 }
 function endAdventureLab(reveal=true){
+ if($('trailItems').open)$('trailItems').close()
  if($('eastDragon').open)$('eastDragon').close()
  if($('sacredTree').open)$('sacredTree').close()
  if($('northGuardian').open)$('northGuardian').close()
@@ -682,7 +683,7 @@ function paintForestCombat(s){
  const pills=s.departure.bag?.filter(id=>id===16).length??0
  $('forestPill').hidden=!battle||battle.guardian||battle.dragon&&!battle.eastDragon||pills===0
  const bombs=s.departure.bag?.filter(id=>id===17).length??0
- $('forestBomb').hidden=!(battle?.eastDragon||battle?.secondary)||bombs===0
+ $('forestBomb').hidden=!(battle&&(battle.eastDragon||battle.secondary||(!battle.guardian&&!battle.dragon)))||bombs===0
  $('forestBomb').textContent='使用炸彈（'+bombs+'）'
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
@@ -821,6 +822,37 @@ function awardExpeditionFind(s,region,r){
     '拾金 · +'+(s.departure.gold-before.gold)+'G，返家後保存。'
   }catch(e){$('adventureStatus').textContent=e.message}
  }
+const trailsNames={16:'強壯丸',17:'小炸彈',26:'漆黑的鱗片',42:'妖精之蜜',...Object.fromEntries(Object.entries(Journey.homeItems).map(([id,v])=>[id,v.name]))}
+function paintTrailItems(s){
+ const set=[...new Set(s.departure.bag??[])]
+ const buttons=set.flatMap(id=>{
+  if(id!==16&&!Object.hasOwn(Journey.homeItems,id))return []
+  const b=document.createElement('button')
+  b.type='button';b.dataset.trailItem=String(id)
+  b.textContent='使用 '+trailsNames[id]+'（'+s.departure.bag.filter(x=>x===id).length+'）'
+  return [b]
+ })
+ $('trailItemChoices').replaceChildren(...buttons)
+ if(!buttons.length&&!$('trailItemStatus').textContent)$('trailItemStatus').textContent='沒有能在此使用的道具。'
+}
+$('adventureBag').onclick=()=>{
+ const s=adventureLab
+ if(!s?.departure||s.encounter||s.busy)return
+ $('trailItemStatus').textContent=''
+ s.bagOpen=true;paintTrailItems(s);$('trailItems').showModal()
+}
+$('trailItemChoices').onclick=e=>{
+ const s=adventureLab,id=e.target.closest('button')?.dataset.trailItem
+ if(!s?.bagOpen||!id)return
+ try{
+  s.departure=Journey.act(s.departure,'forest-use:'+s.day+':'+id)
+  const result=s.departure.expedition.lastItem
+  $('trailItemStatus').textContent='已使用 '+trailsNames[id]+(result.gained!==undefined?'，恢復 '+result.gained+' 點生命。':'，道具已消耗。')
+  paintTrailItems(s)
+ }catch(error){$('trailItemStatus').textContent=error.message}
+}
+$('trailItemBack').onclick=()=>$('trailItems').close()
+$('trailItems').onclose=()=>{if(adventureLab){adventureLab.bagOpen=false;adventureLab.lastTick=Math.floor(performance.now()/16)}}
 function observeRegionalPickup(s,region){
  if(!s.probe||s.probe.steps<80||s.encounter)return
  const r=Expedition.forestSignal(s.clock.light,s.clock.encounter,s.probe.steps,s.departure.sense,s.probe.draw)
@@ -872,7 +904,9 @@ function answerRegionalSpecial(choice){
 }
 $('forestHide').onclick=()=>answerRegionalSpecial(3)
 function observeSouthRegular(s,code){
- if(!s.probe||!s.readEncounter||s.encounter)return
+ if(!s.probe||s.encounter)return
+ if(code===4&&s.departure){awardExpeditionFind(s,'south',Expedition.southPickup(s.probe.draw));return}
+ if(!s.readEncounter)return
  const {cameraX,cameraY,column,row}=s.walker
  const x=cameraX+column,y=cameraY+row+2,w=s.map.width
  const areaFlag=Expedition.southWaterFlag(s.map,x,y)
@@ -891,7 +925,7 @@ function runAdventureLight(session){
  const now=Math.floor(performance.now()/16)
  const elapsed=now-session.lastTick
  session.lastTick=now
- if(!document.hidden&&!session.busy&&!session.encounter&&elapsed>0){
+ if(!document.hidden&&!session.busy&&!session.encounter&&!session.bagOpen&&elapsed>0){
   // The optional observer owns a separate draw stream. A planned route settles
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
@@ -917,6 +951,7 @@ function runAdventureLight(session){
    session.clock.encounter=Expedition.expeditionEncounterTicks(code)
    const {area,cameraX,cameraY,column,row}=session.walker
    const selector=session.west?Expedition.westEncounter:Expedition.northEncounter
+   if(code===4&&session.departure)awardExpeditionFind(session,session.west?'west':'north',Expedition.southPickup(session.probe.draw))
    const r=selector({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
    if(r&&session.readEncounter)showForestEncounter(session,r.id)
    else if(![1,2,3,4].includes(code)&&$('southSpecial').checked&&session.readSpecial&&session.departure&&Journey.forestGearAllowed(session.departure)){
@@ -982,6 +1017,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false;document.body.classList.add('expedition-layout')
  $('adventureStatus').textContent='讀取原版'+title
+ $('adventureBag').hidden=!departure
  $('adventureDate').hidden=!departure
  $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
  $('adventureClose').hidden=!!departure&&!current.lab
@@ -1205,7 +1241,7 @@ $('northRun').onclick=()=>void retreatNorth()
 $('northGuardian').oncancel=e=>{e.preventDefault();void retreatNorth()}
 async function walkAdventure(direction){
  const session=adventureLab
- if(!session?.map||session.busy||session.encounter)return
+ if(!session?.map||session.busy||session.encounter||session.bagOpen)return
  let w=session.walker
  // 31:17DD continues at 0FEA along the last heading of the indicated axis.
  for(let i=0;i<256;i++){
@@ -1421,7 +1457,7 @@ async function walkAdventure(direction){
 }
 $('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.walk;if(move)void walkAdventure(move)}
 document.addEventListener('keydown',e=>{
- if(!adventureLab||adventureLab.encounter||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
+ if(!adventureLab||adventureLab.encounter||adventureLab.bagOpen||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
  const map={ArrowUp:'north',ArrowDown:'south',ArrowLeft:'west',ArrowRight:'east'}
  if(e.key==='Escape'){e.preventDefault();if(!adventureLab.departure)endAdventureLab();return}
  if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}

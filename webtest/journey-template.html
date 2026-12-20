@@ -31,9 +31,11 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
 <div id="adventureStage"><canvas id="adventureCanvas" width="448" height="384" aria-label="武者修行地圖"></canvas><aside aria-label="武者修行操作"><button id="wideMapToggle" type="button" aria-pressed="true">地圖：大畫面</button>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
+<button id="adventureBag" type="button" hidden>使用道具</button>
 <div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
 <p><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物（試作）</label></p>
 <p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled><span id="southSpecialLabel">南部特殊遭遇（試作：七種）</span></label> <small>需同時啟用途中遭遇。</small></p></aside></div>
+<dialog id="trailItems" aria-labelledby="trailItemTitle"><h2 id="trailItemTitle">行囊道具</h2><p id="trailItemStatus" role="status"></p><div id="trailItemChoices"></div><button id="trailItemBack" type="button">返回探索</button></dialog>
 <dialog id="forestDialog" aria-labelledby="forestPerson">
 <h2 id="forestPerson"></h2><p id="forestIntro"></p>
 <div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button> <button id="forestHide" hidden></button><p><small id="forestAttackHint"></small></p></div>
