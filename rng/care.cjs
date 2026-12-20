@@ -22,9 +22,23 @@ const careKinds=Object.freeze({
  'care-sanatorium':'療養院'
 })
 function restOptions(s){
- return healthStatus(s).sick?Object.keys(careKinds):['free']
+ const h=healthStatus(s)
+ return h.sick?Object.keys(careKinds):h.bad&&s.workConditionsRules?['free','surveillance']:['free']
+}
+// 118:0932–0956; includes Sundays. Birthday and annual events live outside this loop.
+function surveillanceDay(s){
+ s.stress=Math.max(0,sub16(s.stress,2))
+ s.familyRelation=Math.max(0,sub16(s.familyRelation??0,2))
 }
 // Original 8:373B and 8:3BB2 warn, rather than disable work and lessons.
+// 118:1209–1274, followed by the butler change at 118:1553.
+function surveillanceClose(s,status,draw){
+ const clear=!!s.parentalAllowanceRebel
+ delete s.parentalAllowanceRebel
+ const encountered=status.illness<90&&s.gold>=200&&(clear||(status.trouble>=1&&draw(1,100)<=status.trouble))
+ if(encountered)s.butler=Math.min(100,add16(s.butler??0,5))
+ return {encountered}
+}
 function scheduleCareWarning(s,jobs){
  const illness=healthStatus(s).illness
  if(illness<10||jobs.some(job=>Object.hasOwn(careKinds,job)))return 0
@@ -52,4 +66,4 @@ function chronicIllness(prior,illness,skip=false){
  const months=skip?i16(prior):illness<100?0:add16(prior,1)
  return {months,terminal:!skip&&months>=2}
 }
-module.exports={scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness}
+module.exports={scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}

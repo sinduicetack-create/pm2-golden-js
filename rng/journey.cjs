@@ -33,7 +33,7 @@ const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
-const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness}=require('./care.cjs')
+const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -131,9 +131,10 @@ function jobAllowed(s,key){
  if(s.workRules)return Object.hasOwn(workByKey,key)&&s.age>=workByKey[key].age
  return ['farm','church','nursery','job43'].includes(key)
 }
+function canWatch(s,job){return s.careRules&&job==='surveillance'&&restOptions(s).includes(job)}
 function schedule(s,job,presentation){
  const tier=course(job,s.log)
- check(tier||job==='free'||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
+ check(tier||job==='free'||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  snapshotWorkConditions(s,p)
@@ -144,6 +145,7 @@ function schedule(s,job,presentation){
  const rate=catalogJob?jobRate(job,experienceBefore):job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  delete s.lastSeason
+ const surveillanceStatus=job==='surveillance'?healthStatus(s):null
  const opening=s.gold,presentationDays=presentation?.allDays===true
  let jobTimers=[0,0,0,0],representativeShown=false
  const pushScene=scene=>presentation.push(presentationDays?{...scene,date:{...s.date}}:scene)
@@ -151,6 +153,7 @@ function schedule(s,job,presentation){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
   if(care){careDay(s,care);continue}
+  if(job==='surveillance'){surveillanceDay(s);continue}
   if(job==='free'){
    const rest=freeActionDay(s.stress,s.familyRelation??0)
    s.stress=rest.stress
@@ -206,13 +209,16 @@ function schedule(s,job,presentation){
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
+ const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
+ if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
 function checkRestMenu(s,job){
+ if(job==='surveillance')check(canWatch(s,job),'監視活動須在不良、未生病時安排。')
  if(s.careRules&&[...Object.keys(careKinds),'free'].includes(job))
   check(restOptions(s).includes(job),'請改選符合目前健康狀況的休養方式')
 }
@@ -459,7 +465,7 @@ function act(old,a,presentation){
    for(const job of agenda){
     checkRestMenu(s,job)
     const to=expeditionRegion(job)
-    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
+    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||canWatch(s,job)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
    }
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
