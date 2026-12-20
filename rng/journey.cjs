@@ -17,6 +17,8 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
+const {event1Opening,event1Choice}=require('./secondary-opening.cjs')
+const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
 const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
 const {dragonBountyGate,dragonBounty}=require('./dragon-bounty.cjs')
@@ -281,10 +283,45 @@ function concludeEastDragon(s,status,choice,draw){
  if(r.marked)s[['eastDragonWon','southDragonWon','northDragonWon'][r.marked-1]]=true
  return r
 }
+function secondaryOutcome(s,t,draw){
+ const result=event1Settlement({status:t.status,reward:t.reward,gold:s.gold,sin:s.sin??0,
+  wins:s.secondaryWins??0,butler:s.butler,bag:s.bag?.length??0},draw)
+ if(t.status===1){s.sin=result.sin;s.secondaryWins=result.wins}
+ return result
+}
+// Engine only. A browser caller still needs verified scheduling and original local dialogue.
+function openSouthSpecial(s,day){
+ const e=s.expedition
+ check(e.region==='south'&&!e.eastDragonPending&&day>=s.date.day&&day<=e.period.hi)
+ check(forestGearAllowed(s))
+ const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ check(v.hp>0)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ const draw=forestDraw(s)
+ e.secondary={event:1,opening:event1Opening(s.stamina,draw),retry:false}
+ e.battleSeed=draw.seed()
+ s.phase='expedition-secondary'
+ return s
+}
+function chooseSouthSpecial(s,choice){
+ const e=s.expedition,q=e.secondary
+ const c=/^south-special-choice:([0-3])$/.exec(choice)
+ check(q?.event===1&&c&&(!q.retry||c[1]!=='3'))
+ const draw=forestDraw(s),result=event1Choice(Number(c[1]),s.stamina,draw)
+ e.battleSeed=draw.seed()
+ if(result.path==='retry'){q.retry=true;q.hint=result.hint;return s}
+ delete e.secondary
+ if(result.path==='leave'){s.phase='expedition';return s}
+ const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ e.vitals=v
+ e.battle=event1Trial(v,forestGear(s),s.magicHidden,s.magicPowerHidden,q.opening)
+ s.phase='expedition-combat'
+ return s
+}
 function concludeForestRound(s,draw){
  const e=s.expedition,t=e.battle
  if(t.status){
-  const r=t.guardian?guardianOutcome(s,t,draw):
+  const r=t.secondary?secondaryOutcome(s,t,draw):t.guardian?guardianOutcome(s,t,draw):
    t.eastDragon?concludeEastDragon(s,t.status,'fight',draw):
    t.dragon?dragonReward(t.status,s.butler,s.bag?.length??0,s.gold,draw):
    aftermath(e.region==='south'?2:0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
@@ -379,18 +416,19 @@ function act(old,a,presentation){
   s.phase='plan'
   return departExpedition(s,region)
  }
+ case 'expedition-secondary':return chooseSouthSpecial(s,a)
  case 'expedition-combat':{
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill','forest-bomb':'bomb'}
   const t=s.expedition.battle
   check(Object.hasOwn(action,a)&&!(a==='forest-pill'&&(t.guardian||t.dragon&&!t.eastDragon))&&
-    (a!=='forest-bomb'||t.eastDragon))
+    (a!=='forest-bomb'||t.eastDragon||t.secondary))
   const draw=forestDraw(s)
   if(a==='forest-pill'||a==='forest-bomb'){
    const i=s.bag?.indexOf(a==='forest-pill'?16:17)??-1
    check(i>=0,'行囊沒有這件道具。')
    s.bag.splice(i,1)
   }
-  s.expedition.battle=runTrialRound(s.expedition.battle,action[a],draw)
+  s.expedition.battle=t.secondary?event1Turn(t,action[a],draw):runTrialRound(t,action[a],draw)
   return concludeForestRound(s,draw)
  }
  case 'expedition': {
@@ -402,6 +440,8 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  const special=/^south-special-open:([1-9][0-9]?)$/.exec(a)
+  if(special)return openSouthSpecial(s,Number(special[1]))
   const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){
    const e=s.expedition,day=Number(east[2]),choice=east[1],area={east:1,south:3,north:4}[e.region]
