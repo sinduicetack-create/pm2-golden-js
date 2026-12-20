@@ -13,8 +13,10 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
   const carryTest=process.argv.includes('--carry');
+  const clockReturn=process.argv.includes('--clock-return');
   const pickupItems=process.argv.includes('--pickup-items');
   const bagTest=pickupItems||carryTest||process.argv.includes('--bag');
+  if(clockReturn&&bagTest)throw Error('--clock-return runs without forced item rolls');
   let {state}=grown(false);
   if(carryTest)state=J.act(state,'trail-carry-enable');
   if(bagTest&&!pickupItems)for(const action of ['town','market',...Array.from({length:4},()=>['market-offer:16','market-confirm']).flat(),'back','back'])state=J.act(state,action);
@@ -145,6 +147,27 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
      await hit('#wideMapToggle');
     }
    }else a.ok(await p.isHidden('#wideMapToggle'));
+   if(clockReturn){
+    const before=await p.evaluate(()=>({period:adventureLab.departure.expedition.period,gold:adventureLab.departure.gold}))
+    const timeline=await p.evaluate(()=>[adventureLab.day,adventureLab.night])
+    a.deepEqual(timeline,[before.period.lo,false])
+    // Advance the browser's running timers instead of changing countdown state.
+    for(let frame=0;frame<140&&!(await p.isHidden('#adventureLab'));frame++)await p.clock.runFor(2000);
+    a.ok(await p.isHidden('#adventureLab'),region+' returned by its deadline')
+    a.match(await p.textContent('#notice'),new RegExp('修行期滿.*'+before.period.month+' 月 '+before.period.hi+' 日'))
+    const settled=await p.evaluate(()=>current)
+    const row=settled.log.at(-1)
+    a.deepEqual([row.region,row.returnedDay,row.homeDays,row.delta],[region,before.period.hi,0,0])
+    a.equal(settled.gold,before.gold)
+    const saved=await p.evaluate(()=>Journey.save(current))
+    await p.reload();await hit('#resume')
+    a.equal(await p.evaluate(()=>Journey.save(current)),saved)
+    await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
+    await p.waitForFunction(()=>!!outfitDisc)
+    if(region==='east')await hit('#itinerary-next')
+    console.log(region,'natural browser-clock return',row.returnedDay)
+    continue
+   }
    const out=await findRoute(region,false);await walk(out);
    await hit('#southSpecial');await hit('#forestTalk');
    let monster;
@@ -198,6 +221,6 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   const after=await p.evaluate(()=>current.log.slice(-6).map(x=>x.region??x.job));
   a.deepEqual(after,['farm','east','free','south','west','north']);
   a.deepEqual(bad,[]);
-  console.log('One ordinary campaign, mixed schedule, four special encounters, reload, no network.');
+  console.log(clockReturn?'Four regions: browser clock deadline, no early return, strict reload.':'One ordinary campaign, mixed schedule, four special encounters, reload, no network.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1324,7 +1324,9 @@ function runAdventureLight(session){
     const date=session.departure.expedition.period
     const boundary=Expedition.expeditionForestPhase(session.day,date.hi,session.night?2:1,0)
     if(boundary.action==='return'){
-     run(()=>Journey.act(session.departure,'expedition-return:'+boundary.day))
+     const region=expeditionNames[session.departure.expedition.region]
+     const saved=run(()=>Journey.act(session.departure,'expedition-return:'+boundary.day))
+     if(saved)$('notice').textContent='修行期滿：已於 '+date.month+' 月 '+boundary.day+' 日從'+region+'返家。 '+$('notice').textContent
      return
     }
     session.day=boundary.day
