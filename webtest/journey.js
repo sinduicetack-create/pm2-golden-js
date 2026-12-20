@@ -437,6 +437,7 @@ function render(s){
    show()
   }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這條路線的職業結尾素材。'})
  }
+ prepareEndingAssessment(s)
  $('marriage')?.remove()
  $('marriageArt')?.remove()
  const marriage=Journey.marriageOutcome(s)
@@ -682,12 +683,18 @@ function renderContestBoard(s){
    r.scores.map((score,i)=>[i+1,name(i+1),r.kind==='art'&&i===2&&score===0?'未參賽':score]))
  }
 }
-let animationEpoch=0,animationTimer=0
+let animationEpoch=0,animationTimer=0,activityMusic=null
 const activityNames={...Journey.courseNames,nursery:'育幼院',farm:'農場',church:'教堂',housework:'家事',job34:'旅館',job37:'餐廳',job38:'伐木場',hairdresser:'美髮師',job39:'工地',job40:'狩獵區',job41:'墓園',job42:'家庭教師',job43:'酒店',job44:'酒家',nightclub:'大夜總會'}
 for(const [id,name] of Object.entries(activityNames))$('activityPick').add(new Option(name,id))
 $('previewActivity').onclick=()=>{stopActivityAnimation();void playActivity({kind:$('activityPick').value,preview:true})}
-function stopActivityAnimation(){
+function clearActivityMusic(){
+ if(activityMusic===null)return
+ activityMusic=null
+ refreshSceneAudio()
+}
+function stopActivityAnimation(restoreScene=true){
  animationEpoch++
+ if(restoreScene)clearActivityMusic();else activityMusic=null
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
@@ -742,7 +749,7 @@ function takeAction(state,action){
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch||document.hidden)return
-  if(i===plan.length){$('activitySkip').hidden=true;return}
+  if(i===plan.length){$('activitySkip').hidden=true;clearActivityMusic();return}
   void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length])
  }
  sequence(0)
@@ -755,6 +762,7 @@ async function playActivity(scene,complete,index){
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
   if(!clip){complete?.();return}
+  if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
   frame.dataset.activity=scene.kind
@@ -767,20 +775,29 @@ async function playActivity(scene,complete,index){
    canvas.dataset.frame=String(n)
    frame.hidden=false
    if(++n<clip.frames.length)animationTimer=setTimeout(next,clip.frameMs)
-   else if(complete)animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete()},clip.frameMs)
+   else animationTimer=setTimeout(()=>{if(epoch!==animationEpoch)return;if(complete)complete();else clearActivityMusic()},clip.frameMs)
   }
   next()
  }catch{if(epoch===animationEpoch&&!document.hidden)complete?.()} // Unsupported local asset leaves gameplay unaffected.
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
 function run(fn,action){
- stopActivityAnimation();stopMartialPresentation()
+ stopActivityAnimation(false);stopMartialPresentation()
  $('error').textContent=''
  try{const s=fn();if(['festival-art-original','festival-dance-original','festival-cook-original'].includes(action))festivalArmed=s.festivalResult
  render(s)
  try{localStorage.setItem(key,Journey.save(s));$('notice').textContent='已存入此瀏覽器'}catch{$('notice').textContent='本機儲存失敗，請匯出 JSON'}}
  catch(e){$('error').textContent=e.message;return null}
  return current
+}
+$('new-default').onclick=()=>{
+ const start=()=>Journey.fresh($('name').value,$('blood').value,...chosenBirthday())
+ if(!scrollPicture||!scenePCM.G02||current)return run(start)
+ const name=$('name').value,blood=$('blood').value,birthday=chosenBirthday()
+ if(!scrollRun)$('openingScroll').click()
+ if(!scrollRun)return run(start)
+ scrollRun.startStandard=()=>Journey.fresh(name,blood,...birthday)
+ $('new-default').disabled=true
 }
 for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
@@ -789,11 +806,77 @@ $('save').onclick=()=>{
 }
 $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
- try{if(f.size>1500000)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
+ try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
 }
 
 // Files remain in this tab and are never part of the replay.
 const music=new Audio(),voice=new Audio()
+let endingReview
+function clearEndingAssessment(){
+ const review=endingReview
+ if(!review)return
+ endingReview=null
+ if(review.urls.includes(voice.getAttribute('src'))){
+  voice.onended=resume
+  voice.pause();voice.removeAttribute('src');voice.load();voiceSuspended=false
+ }
+ review.urls.forEach(u=>URL.revokeObjectURL(u))
+ review.button.remove()
+}
+function pauseEndingAssessment(review,restoreMusic=true){
+ if(!review?.playing)return
+ review.playing=false
+ if(review.urls.includes(voice.getAttribute('src'))){
+  voice.pause();voice.onended=resume
+  voiceSuspended=false
+ }
+ review.button.textContent='繼續播放成年評語'
+ if(restoreMusic)resume()
+}
+function prepareEndingAssessment(snapshot){
+ const disc=outfitDisc
+ if(endingReview?.state===snapshot&&endingReview.disc===disc)return
+ clearEndingAssessment()
+ if(snapshot.phase!=='ending'||!disc?.endingAssessmentVoice)return
+ const ids=DiscMedia.endingOpeningMedia.endingAssessment(snapshot)
+ if(!ids.length)return
+ const button=document.createElement('button')
+ button.id='endingAssessmentAudio';button.type='button';button.disabled=true
+ button.textContent='讀取原版成年評語…'
+ $('event').after(button)
+ const review=endingReview={state:snapshot,disc,ids,urls:[],button,index:0}
+ void Promise.all(ids.map(async id=>{
+  const file=await disc.endingAssessmentVoice(id)
+  if(!file||!await DiscMedia.waveOK(file))throw Error('原盤缺少成年評語')
+  return file
+ })).then(files=>{
+  if(endingReview!==review||current!==snapshot||outfitDisc!==disc)return
+  review.urls=files.map(f=>URL.createObjectURL(f))
+  const play=(fromPause=false)=>{
+   if(endingReview!==review)return
+   const index=review.index,url=review.urls[index]
+   review.playing=true
+   voiceSuspended=false;music.pause()
+   if(!fromPause||voice.getAttribute('src')!==url)voice.src=url
+   if(button.dataset.cue!==String(ids[index]))button.dataset.cue=String(ids[index])
+   button.textContent='暫停成年評語 '+(index+1)+' / '+ids.length
+   voice.onended=()=>{
+    if(endingReview!==review||voice.getAttribute('src')!==url)return
+    if(++review.index<review.urls.length){play();return}
+    review.index=0;review.playing=false
+    button.disabled=false;button.textContent='重播原版成年評語'
+    voice.onended=resume;resume()
+   }
+   voice.play().catch(err=>{
+    if(endingReview!==review||voice.getAttribute('src')!==url||err.name==='AbortError')return
+    review.playing=false;button.textContent='點一下繼續成年評語'
+    voice.onended=resume;resume()
+   })
+  }
+  button.onclick=()=>review.playing?pauseEndingAssessment(review):play(!voice.ended)
+  button.disabled=false;button.textContent='播放原版成年評語'
+ }).catch(()=>{if(endingReview===review){button.textContent='這份映像無法播放成年評語'}})
+}
 let fatherVoiceURL='',fatherVoiceTicket=0
 function clearFatherVoice(){
  fatherVoiceTicket++
@@ -818,6 +901,7 @@ function prepareFatherVoice(snapshot,button){
 }
 function playVoice(url){
  if(!url)return
+ if(endingReview?.playing&&!endingReview.urls.includes(url))pauseEndingAssessment(endingReview,false)
  voiceSuspended=false;music.pause();voice.src=url
  // Call play() during the click, not after File/Blob I/O (Safari user activation).
  voice.play().catch(e=>{
@@ -838,11 +922,15 @@ function refreshSceneAudio(){
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
  const live=current?.phase==='festival-contest-result'&&festivalLive?.result===current.festivalResult?festivalLive:null
- const track=northernAudio!==undefined?northernAudio:live?.mode==='contest'?Journey.festivalStageTrack[live.result.kind]:
-  live?.mode==='interlude'?null:Journey.sceneTrack(current)
+ const trail=adventureLab
+ const scene=trail?(trail.departure??{phase:'expedition'}):current
+ const encounter=trail?.encounter,trip=trail?.departure?.expedition
+ const expeditionCue=trip?.lastBattle?undefined:encounter?.id?'ordinary-encounter':
+  encounter?.ruins||encounter?.guardian||(encounter?.eastDragon&&trip?.eastDragonPending)?'dragon-audience':undefined
+ const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue})
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G14:'北部探索',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G12:'打工',G13:'上課',G14:'武者修行',G15:'特殊遭遇',G16:'一般遭遇',G17:'修行戰鬥',G18:'海邊渡假',G19:'山上渡假',G20:'休息',G21:'藝術展',G22:'中央競技場',G29:'遭遇／決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分',G27:'精靈事件',G28:'來訪事件',G30:'職業結局',G31:'最終回顧'}[track]??'原版場景'
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
@@ -886,6 +974,7 @@ music.addEventListener('error',()=>{
  }
 })
 function stop(){
+ pauseEndingAssessment(endingReview,false)
  wanted=false;voiceSuspended=false;music.pause();voice.pause()
 }
 function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
@@ -1183,13 +1272,11 @@ function paintGuardianOpening(run,ticks){
 }
 // 11:193B–1A77 requests O007, then the top-left 448x218 masked
 // O008/M surface. 10:04FC style 1 changes the tiled brush every 10 ticks.
-const openingFinaleCreditTick=finale=>240+(finale.brushes?.length??0)*10
 function paintOpeningFinale(run,ticks){
  const {image,layer,credit,brushes}=openingScene.finale
  const count=brushes?.length??0
- const index=ticks<60?0:ticks<180?1:ticks<180+count*10?2+Math.floor((ticks-180)/10)
-  :ticks<openingFinaleCreditTick(openingScene.finale)?2+count:3+count
- const pattern=brushes?.[index-2],showCredit=index===3+count
+ const {index,brushIndex,showCredit}=DiscMedia.endingOpeningMedia.openingFinaleStage(ticks,count)
+ const pattern=brushIndex===null?null:brushes[brushIndex]
  if(run.page===58+index)return
  if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
@@ -1254,15 +1341,18 @@ function paintOpeningScene(run,ticks){
 }
 function finishScroll(title){
  if(!scrollRun)return
+ const startStandard=scrollRun.startStandard
  cancelAnimationFrame(scrollRun.frame)
  scrollRun=null
+ $('new-default').disabled=false
  if(wanted==='scroll')stop()
  music.loop=true
  $('openingScroll').textContent=openingLabel()
  $('openingMusic').disabled=false
  $('openingMonth').disabled=$('openingDay').disabled=$('name').disabled=false
  $('openingSilent').hidden=$('openingSkipBlocked').hidden=true
- if(title)void showOpeningArt(0)
+ if(title&&startStandard)run(startStandard)
+ else if(title)void showOpeningArt(0)
 }
 function paintScroll(run){
  if(scrollRun!==run)return
@@ -1276,7 +1366,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?8800+openingFinaleCreditTick(openingScene.finale):8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?8620+DiscMedia.endingOpeningMedia.openingFinaleStage(0,openingScene.finale.brushes?.length??0).endTick:8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
@@ -1693,6 +1783,7 @@ function endAdventureLab(reveal=true){
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
  if(northernAudio!==undefined){northernAudio=undefined;refreshSceneAudio()}
  if(reveal&&current)$('game').hidden=false
+ refreshSceneAudio()
 }
 async function paintAdventureLab(session,message=''){
  const {walker,disc}=session
@@ -1705,6 +1796,7 @@ async function paintAdventureLab(session,message=''){
   const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
   canvas.dataset.position=x+','+y;canvas.dataset.light=session.night?'night':'day'
   canvas.dataset.water=String(walker.region==='RPGS'&&Expedition.southWaterFlag(session.map,x,y+2)===-1)
+  refreshSceneAudio()
   $('adventureLight').textContent=session.night?'夜間':'白天'
   $('adventureCamp').hidden=!canCampForBanquet(session,x,y+2)
   $('adventureStatus').textContent=message||'角色位置 '+x+'，'+y
@@ -1804,6 +1896,7 @@ function showForestEncounter(s,id){
  $('forestActions').hidden=false
  $('forestAnswer').hidden=true
  s.encounter={id,phase}
+ refreshSceneAudio()
  $('forestCombat').hidden=true
  const trip=s.departure
  const available=!!trip&&Journey.forestGearAllowed(trip)
@@ -1826,6 +1919,7 @@ function answerForest(key){
 $('forestGreet').onclick=()=>answerForest('talk')
 $('forestIgnore').onclick=()=>answerForest('pass')
 function paintForestCombat(s){
+ refreshSceneAudio()
  const {battle,lastBattle,vitals}=s.departure.expedition
  const hero=battle?.hero??vitals
  $('forestActions').hidden=true
@@ -1912,6 +2006,7 @@ $('forestDialog').onclose=()=>{
  if(!s?.encounter)return
  s.encounter=null
  s.lastTick=Math.floor(performance.now()/16)
+ refreshSceneAudio()
 }
 $('forestTalk').onchange=$('forestObserve').onchange=()=>{
  const s=adventureLab
@@ -2022,6 +2117,7 @@ function showRegionalSpecial(s,event){
  const candidate=Journey.act(s.departure,s.departure.expedition.region+'-special-open:'+s.day+(event===1?'':':'+event))
  const name=read(candidate.expedition.secondary.opening.name),intro=read(0x11,name),choices=read(0x37).split(',')
  s.departure=candidate;s.encounter={secondary:true,name}
+ refreshSceneAudio()
  $('forestPerson').textContent=name;$('forestIntro').textContent=intro
  for(const [i,key] of ['forestAttack','forestGreet','forestIgnore','forestHide'].entries()){
   $(key).textContent=choices[i];$(key).hidden=false
@@ -2217,6 +2313,7 @@ async function openAdventureLab(planned,area='east',queued=false){
   session.clock.encounter=Expedition.expeditionEncounterTicks(session.southRoll(1080))
  }
  adventureLab=session
+ refreshSceneAudio()
  $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
  $('forestTalk').closest('p').hidden=false
@@ -2877,7 +2974,7 @@ async function loadGolden(open){
   // A rejected replacement must not stop the active disc or clear its controls.
   if(adventureLab?.departure)throw Error('請先結束本次武者修行再更換光碟。')
   if(adventureLab)endAdventureLab()
-  stop();clearFatherVoice()
+  stop();clearFatherVoice();clearEndingAssessment()
   finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true
   ++openingSerial;$('openingArt').hidden=true
   const button=$('father-voice')

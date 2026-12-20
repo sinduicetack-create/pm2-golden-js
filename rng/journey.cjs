@@ -1,4 +1,5 @@
 'use strict'
+const defaults=require('./standard-start.cjs')
 const martialNames=require('./martial-names.json')
 const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
@@ -589,8 +590,17 @@ function battle(s,presentation){
  if(motion?.frames.length)presentation.push({kind:'martial',opponent:motion.opponent,frames:motion.frames})
  return s
 }
+function fresh(name,blood='A',birthMonth=1,birthDay=2){
+ return act(create(name,false,blood,birthMonth,birthDay),defaults.standardMarker)
+}
 function act(old,a,presentation){
- check(typeof a==='string'&&old.history.length<512)
+ check(typeof a==='string'&&old.history.length<defaults.historyLimit(old.history))
+ if(a===defaults.standardMarker){
+  check(!old.lab&&old.phase==='plan'&&old.history.length===0)
+  const s=defaults.standardActions.reduce((state,feature)=>act(state,feature),old)
+  s.history=[a]
+  return s
+ }
  let s=structuredClone(old)
  s.history.push(a)
  switch(s.phase){
@@ -1398,11 +1408,12 @@ function act(old,a,presentation){
 }
 function save(s){return JSON.stringify({format:'pm2-js',version:1,state:s})}
 function load(raw){
- check(typeof raw==='string'&&raw.length<=500000,'檔案過大')
+ check(typeof raw==='string'&&raw.length<=defaults.maxSaveBytes&&new TextEncoder().encode(raw).byteLength<=defaults.maxSaveBytes,'檔案過大')
  const doc=JSON.parse(raw)
  check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
  const {daughter,lab,history,birth}=doc.state
- check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
+ check(defaults.isStandard(history)||raw.length<=defaults.originalSaveLimit,'檔案過大')
+ check(Array.isArray(history)&&history.length<=defaults.historyLimit(history),'無效操作紀錄')
  const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood,birth?.month,birth?.day))
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
@@ -1455,4 +1466,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

@@ -29,7 +29,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <button id="openingPrev" type="button">上一張</button> <button id="openingNext" type="button">下一張</button>
 <button id="openingScroll" type="button" hidden>播放開場第一段（G02）</button> <button type="button" id="openingSilent" hidden>繼續靜音播放</button> <button type="button" id="openingSkipBlocked" hidden>略過開場</button>
 <button id="openingMusic" type="button" hidden>試聽 G01</button></figure>
-<p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
+<p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new-default" type="button">開始新遊戲</button> <button id="new" type="button">舊版預設（重播相容）</button> <button id="lab">測試局・高戰力</button>
 <p id="openingBirthday">女兒生日（也是 1210 年出發日）：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
 <p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
 <section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><figure id="cityServiceScene" hidden style="margin:0.8rem 0">
@@ -833,6 +833,7 @@ module.exports={initializeHarvestOpponent}
 },
 "./journey.cjs":function(module,exports,require){
 'use strict'
+const defaults=require('./standard-start.cjs')
 const martialNames=require('./martial-names.json')
 const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
@@ -1423,8 +1424,17 @@ function battle(s,presentation){
  if(motion?.frames.length)presentation.push({kind:'martial',opponent:motion.opponent,frames:motion.frames})
  return s
 }
+function fresh(name,blood='A',birthMonth=1,birthDay=2){
+ return act(create(name,false,blood,birthMonth,birthDay),defaults.standardMarker)
+}
 function act(old,a,presentation){
- check(typeof a==='string'&&old.history.length<512)
+ check(typeof a==='string'&&old.history.length<defaults.historyLimit(old.history))
+ if(a===defaults.standardMarker){
+  check(!old.lab&&old.phase==='plan'&&old.history.length===0)
+  const s=defaults.standardActions.reduce((state,feature)=>act(state,feature),old)
+  s.history=[a]
+  return s
+ }
  let s=structuredClone(old)
  s.history.push(a)
  switch(s.phase){
@@ -2232,11 +2242,12 @@ function act(old,a,presentation){
 }
 function save(s){return JSON.stringify({format:'pm2-js',version:1,state:s})}
 function load(raw){
- check(typeof raw==='string'&&raw.length<=500000,'檔案過大')
+ check(typeof raw==='string'&&raw.length<=defaults.maxSaveBytes&&new TextEncoder().encode(raw).byteLength<=defaults.maxSaveBytes,'檔案過大')
  const doc=JSON.parse(raw)
  check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
  const {daughter,lab,history,birth}=doc.state
- check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
+ check(defaults.isStandard(history)||raw.length<=defaults.originalSaveLimit,'檔案過大')
+ check(Array.isArray(history)&&history.length<=defaults.historyLimit(history),'無效操作紀錄')
  const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood,birth?.month,birth?.day))
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
@@ -2289,7 +2300,28 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+
+},
+"./standard-start.cjs":function(module,exports,require){
+'use strict'
+// A v1 replay encodes this immutable starting preset as one action. Never
+// add flags to a released preset: introduce a different token for new rules.
+const standardMarker='standard-v1'
+const standardActions=Object.freeze([
+ 'work-enable','health-enable','care-enable','work-conditions-enable','vacation-enable',
+ 'wardrobe','season-enable','back','closure-enable','daily-events-enable','daily-priority-enable','daily-visitors-enable',
+ 'allowance-outing-enable','allowance-market-enable','rest-outing-enable',
+ 'festival-art-enable','festival-prizes-enable','dance-prize-enable','recipe-enable','egg-enable',
+ 'marriage-routes-enable','regional-expedition-enable','coastal-charm-enable','west-fixed-events-enable','castle-fidelity-enable','bounty-enable'
+])
+const originalHistoryLimit=512
+const standardHistoryLimit=4096
+const originalSaveLimit=500000
+const maxSaveBytes=2*1024*1024
+const isStandard=history=>Array.isArray(history)&&history[0]===standardMarker
+const historyLimit=history=>isStandard(history)?standardHistoryLimit:originalHistoryLimit
+module.exports={standardMarker,standardActions,originalHistoryLimit,standardHistoryLimit,originalSaveLimit,maxSaveBytes,isStandard,historyLimit}
 
 },
 "./opening-profile.cjs":function(module,exports,require){
@@ -4167,6 +4199,10 @@ async function openGoldenISO(file){
   }
   return {scene,lines,daughter,other,spirit,restore}
  }
+ async function endingAssessmentVoice(id){
+  if(!Number.isInteger(id)||id<285||id>349)return null
+  return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
  // Event dispatch F7 → 113:0B06; FD is the separate Western-dragon marriage.
  async function specialCareerArt(s){
   const scene=require('./f7-career-scenes.json'),rows=scene.cues[scene.routes[s.planet]]
@@ -4361,7 +4397,7 @@ async function openGoldenISO(file){
   ])
   return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -4973,6 +5009,7 @@ function openGoldenPack(pack){
  })
 }
 module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')
 
 },
 "./physique.cjs":function(module,exports,require){
@@ -5070,15 +5107,46 @@ module.exports={jobOpeningVariant,jobClipStep,repeatRange}
 'use strict'
 const {dateInfo}=require('./calendar.cjs')
 const {healthStatus}=require('./health.cjs')
+const {courseNames}=require('./activities.cjs')
+const {byKey:workByKey}=require('./work-catalog.cjs')
+const {careKinds}=require('./care.cjs')
 // Original normal home dispatchers at NE 6:01BB and 12:006C.
 const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
 const festivalStageTrack=Object.freeze({art:'G21',dance:'G24',cooking:'G25'})
 const townPhases=new Set(['town','hospital','hospital-result','arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','mystery','mystery-upper','mystery-lower'])
-function sceneTrack(state){
- if(state?.phase==='daily-event'&&state.log.at(-1)?.dailyEvent?.id===21)return 'G29'
+// 15:0732/078B, 118:00A3, 119:0302 and 119:0BB9. Do not infer an
+// activity from the current month or from a prior log after it has settled.
+function activitySceneTrack(activity){
+ const kind=typeof activity==='string'?activity:activity?.kind
+ if(activity?.preview||activity?.paid===false)return null
+ if(Object.hasOwn(courseNames,kind))return 'G13'
+ if(Object.hasOwn(workByKey,kind))return 'G12'
+ if(kind==='vacation-mountain')return 'G19'
+ if(kind==='vacation-coast')return activity?.stage==='coastal-charm'?'G27':'G18'
+ if(kind==='free'||kind==='surveillance'||Object.hasOwn(careKinds,kind))return 'G20'
+ return null
+}
+// Ordinary career illustration is after the native assessor and uses G30.
+// Final review/credits are a separate not-yet-rendered G31 scene.
+const endingStageTrack=Object.freeze({occupation:'G30',epilogue:'G31'})
+function sceneTrack(state,{activity,festivalMode,endingStage,expeditionCue,jesterStage}={}){
+ if(activity!==undefined){const track=activitySceneTrack(activity);if(track)return track}
+ if(festivalMode==='interlude')return null
+ if(festivalMode==='contest'&&state?.festivalResult?.kind)return festivalStageTrack[state.festivalResult.kind]??null
+ if(state?.phase==='ending'&&endingStage==='assessment')return null
+ if(state?.phase==='ending'&&endingStage==='epilogue')return endingStageTrack.epilogue
+ if(state?.phase==='expedition'&&expeditionCue==='ordinary-encounter')return 'G16'
+ if(state?.phase==='expedition'&&expeditionCue==='dragon-audience')return 'G29'
+ if(state?.phase==='expedition')return 'G14'
+ if(state?.phase==='expedition-secondary')return 'G15'
+ if(state?.phase==='expedition-combat')return 'G17'
+ if(state?.phase==='post'&&state.awards?.length)return 'G26'
+ if(state?.phase==='jester-home')return jesterStage==='entrance'?null:'G28'
+
+ if(state?.phase==='daily-event'&&state.log?.at(-1)?.dailyEvent?.id===21)return 'G29'
  if(state?.phase==='daily-duel')return 'G23'
- if(state?.phase==='ending'&&state.ending&&require('./career-ending.cjs').careerPresentationCode(state)===74)return 'G02'
+ if(state?.phase==='ending'&&state.ending)return require('./career-ending.cjs').careerPresentationCode(state)===74?'G02':endingStageTrack.occupation
  // NE 23:09F2, 25:064B, 26:09E1 -> 12:1CCA. Scoring is synchronous here.
  if(state?.phase==='festival-contest-result'&&['art','cooking','dance'].includes(state.festivalResult?.kind))return 'G26'
  if(['choice','festival-lobby'].includes(state?.phase))return 'G06'
@@ -5093,7 +5161,7 @@ function sceneTrack(state){
  if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return (state.healthRules?healthStatus(state).severeSick:(state.preparedBodyBurdenWord??0)>=90)?'G08':homeTrack(state.date)
  return null
 }
-module.exports={homeTrack,sceneTrack,festivalStageTrack}
+module.exports={homeTrack,sceneTrack,festivalStageTrack,activitySceneTrack,endingStageTrack}
 
 },
 "./royal-dance-motion.cjs":function(module,exports,require){
@@ -6718,6 +6786,61 @@ function southSwimLayers(area,wet,column,row,facing,stride,frame){
 module.exports={northernSceneText,northBridgeScene,northStairsScene,northPaintRows,southSwimLayers}
 
 },
+"./ending-opening-media.cjs":function(module,exports,require){
+'use strict'
+const {i16}=require('./win16-width.cjs')
+const {careerGroup,careerInput,careerPresentationCode}=require('./career-ending.cjs')
+const reviewTracks=Object.freeze([
+ Array.from({length:24},(_,i)=>285+i),
+ [...Array.from({length:17},(_,i)=>309+i),...Array.from({length:7},(_,i)=>302+i)],
+ Array.from({length:24},(_,i)=>326+i)
+])
+const schoolGroup=[0,0,0,0,1,1,1,2,2,2,1]
+const workGroup=[0,0,1,0,0,1,0,1,1,1,0,0,2,2]
+const careerLine=[23,24,18,19,20,21,22]
+const studies=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance','expedition']
+const occupations=['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp']
+function assessRaw({sin,illness,studyIndex,studyTier,workIndex,workTier,careerGroup:group}){
+ sin=i16(sin);illness=i16(illness)
+ if(sin<0)return []
+ const voice=reviewTracks[sin<=5?0:sin<=150?1:2], indices=[]
+ if(illness>=0)indices.push(illness<10?1:illness<50?2:3)
+ if(studyTier===4)indices.push(10)
+ if((studyTier===2||studyTier===3)&&schoolGroup[studyIndex-1]!==undefined)
+  indices.push((studyTier===2?4:7)+schoolGroup[studyIndex-1])
+ if(workTier===4)indices.push(17)
+ if((workTier===2||workTier===3)&&workGroup[workIndex-2]!==undefined)
+  indices.push((workTier===2?11:14)+workGroup[workIndex-2])
+ if(careerLine[group-1]!==undefined)indices.push(careerLine[group-1])
+ return indices.map(i=>voice[i-1])
+}
+function firstPeak(list,base,indexBase){
+ let value=base,index=indexBase
+ list.forEach((e,i)=>{const word=i16(e);if(word>value){value=word;index=indexBase+i}})
+ return {index,tier:value>=25?2:value>=10?3:4}
+}
+function endingAssessment(s){
+ if(s?.phase!=='ending'||!s.ending||careerPresentationCode(s)===74)return []
+ const counters=Object.fromEntries(studies.map(name=>[name,0]))
+ for(const {job} of s.log??[])if(Object.hasOwn(counters,job))counters[job]++
+ const school=firstPeak(studies.map(k=>counters[k]),0,1)
+ const work=firstPeak(occupations.map((k,i)=>{
+  const n=i16(s[k]??0)
+  return i16(i<9?n:i===9?n+Math.trunc(n/2):i<12?n*2:i===12?2*n+Math.trunc(n/2):n*4)
+ }),0,2)
+ return assessRaw({sin:s.sin??0,illness:s.preparedBodyBurdenWord??s.preparedBodyBurden??0,
+  studyIndex:school.index,studyTier:school.tier,workIndex:work.index,workTier:work.tier,careerGroup:careerGroup(careerInput(s)).group})
+}
+// 11:193B and 10:04FC style 1. The 8-row brush resource bits are already
+// normalized by the local ISO loader; these are elapsed *original* ticks.
+function openingFinaleStage(ticks,count){
+ const brushStart=180,brushEnd=brushStart+10*count,creditTick=brushEnd+60
+ const index=ticks<60?0:ticks<brushStart?1:ticks<brushEnd?2+Math.floor((ticks-brushStart)/10):ticks<creditTick?2+count:3+count
+ return {index,brushIndex:index>=2&&index<2+count?index-2:null,showCredit:index===3+count,creditTick,endTick:creditTick+180}
+}
+module.exports={assessRaw,endingAssessment,openingFinaleStage}
+
+},
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
 "./harvest-fixed-fighters.json":function(module){module.exports={"2":[245,0,230,67,58,41,0,0,0,10,9999],"3":[611,0,280,48,80,30,10,0,0,0,9999],"4":[225,0,200,85,45,28,30,40,0,18,9999],"5":[185,0,150,67,45,24,20,0,0,24,9999],"6":[300,150,250,55,60,70,0,45,70,29,9999],"7":[118,0,60,50,45,55,20,0,0,30,9999],"8":[480,0,400,65,75,25,15,0,0,15,9999],"9":[148,80,128,78,35,18,45,60,25,22,9999],"10":[180,0,170,82,45,23,35,0,0,40,9999],"11":[395,0,380,88,70,45,0,0,0,3,9999],"12":[298,355,240,70,70,38,0,77,80,32,9999],"13":[298,0,250,80,60,5,15,70,0,5,9999],"14":[222,0,185,45,38,20,20,0,0,0,9999],"15":[820,0,780,75,89,60,0,0,0,0,9999],"16":[328,0,300,90,75,46,30,0,0,25,9999]}},
 "./course-oracle.json":function(module){module.exports={"courses":[{"name":"科學","segment":52,"normalPaidAttendanceFatigue":1,"walletDebit":"52:09CC","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":30,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":4},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":0},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":0}],"entry":"52:06B6","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":0,"7CDB":0},"upper":{"7D27":4,"7D2F":0,"7CDB":0}}},{"fee":40,"statChangeInputs":[{"field":"7D27","operation":"add","min":2,"max":6},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":1},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:06E2","isolatedGainEndpoints":{"lower":{"7D27":2,"7D2F":0,"7CDB":0},"upper":{"7D27":6,"7D2F":-1,"7CDB":-1}}},{"fee":50,"statChangeInputs":[{"field":"7D27","operation":"add","min":3,"max":8},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":2},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:0702","isolatedGainEndpoints":{"lower":{"7D27":3,"7D2F":0,"7CDB":0},"upper":{"7D27":8,"7D2F":-2,"7CDB":-1}}},{"fee":60,"statChangeInputs":[{"field":"7D27","operation":"add","min":4,"max":12},{"field":"7D2F","operation":"subtract-with-floor","min":1,"max":3},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:0722","isolatedGainEndpoints":{"lower":{"7D27":4,"7D2F":-1,"7CDB":0},"upper":{"7D27":12,"7D2F":-3,"7CDB":-1}}}],"decision":{"routine":"52:0EA3","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"詩詞","segment":53,"normalPaidAttendanceFatigue":1,"walletDebit":"53:075B","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":1},{"field":"7D27","operation":"add","min":0,"max":1},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:045E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":1,"7D27":1,"7CDF":1,"7D29":1}}},{"fee":60,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":2},{"field":"7D27","operation":"add","min":0,"max":2},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:047E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":2,"7D27":2,"7CDF":1,"7D29":1}}},{"fee":80,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":4},{"field":"7D27","operation":"add","min":0,"max":3},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:049E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":4,"7D27":3,"7CDF":1,"7D29":1}}},{"fee":100,"statChangeInputs":[{"field":"7D33","operation":"add","min":2,"max":5},{"field":"7D27","operation":"add","min":0,"max":4},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:04BE","isolatedGainEndpoints":{"lower":{"7D33":2,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":5,"7D27":4,"7CDF":1,"7D29":1}}}],"decision":{"routine":"53:0D3E","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"神學","segment":54,"normalPaidAttendanceFatigue":1,"walletDebit":"54:0755","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":1},{"field":"7D2F","operation":"add","min":1,"max":2},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:0465","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":1,"7D2F":2,"7CDB":1}}},{"fee":60,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":1},{"field":"7D2F","operation":"add","min":1,"max":3},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:0485","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":1,"7D2F":3,"7CDB":1}}},{"fee":80,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":2},{"field":"7D2F","operation":"add","min":1,"max":4},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:04A5","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":2,"7D2F":4,"7CDB":1}}},{"fee":90,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":3},{"field":"7D2F","operation":"add","min":1,"max":5},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:04C5","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":3,"7D2F":5,"7CDB":1}}}],"decision":{"routine":"54:0D11","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"軍學","segment":55,"normalPaidAttendanceFatigue":1,"walletDebit":"55:06F5","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":50,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":2},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:041C","isolatedGainEndpoints":{"lower":{"7D27":1,"7CD1":0,"7D33":0},"upper":{"7D27":2,"7CD1":1,"7D33":-1}}},{"fee":70,"statChangeInputs":[{"field":"7D27","operation":"add","min":2,"max":3},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0430","isolatedGainEndpoints":{"lower":{"7D27":2,"7CD1":0,"7D33":0},"upper":{"7D27":3,"7CD1":1,"7D33":-1}}},{"fee":90,"statChangeInputs":[{"field":"7D27","operation":"add","min":3,"max":4},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0444","isolatedGainEndpoints":{"lower":{"7D27":3,"7CD1":0,"7D33":0},"upper":{"7D27":4,"7CD1":1,"7D33":-1}}},{"fee":110,"statChangeInputs":[{"field":"7D27","operation":"add","min":4,"max":5},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0458","isolatedGainEndpoints":{"lower":{"7D27":4,"7CD1":0,"7D33":0},"upper":{"7D27":5,"7CD1":1,"7D33":-1}}}],"decision":{"routine":"55:0C3F","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"劍術","segment":56,"normalPaidAttendanceFatigue":1,"walletDebit":"56:06A3","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":1}],"entry":"56:0409","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":1}}},{"fee":70,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":2}],"entry":"56:0429","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":2}}},{"fee":130,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":3}],"entry":"56:0449","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":3}}},{"fee":190,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":4}],"entry":"56:0469","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":4}}}],"decision":{"routine":"56:0CB7","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"格鬥術","segment":57,"normalPaidAttendanceFatigue":1,"walletDebit":"57:06D6","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":30,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":1},{"field":"7CD5","operation":"add","min":0,"max":0}],"entry":"57:0430","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":1,"7CD5":0}}},{"fee":40,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":1},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0450","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":1,"7CD5":1}}},{"fee":50,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":2},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0464","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":2,"7CD5":1}}},{"fee":60,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":3},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0478","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":3,"7CD5":1}}}],"decision":{"routine":"57:0C15","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"魔法","segment":58,"normalPaidAttendanceFatigue":1,"walletDebit":"58:067A","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":60,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":1},{"field":"7CD9","operation":"add","min":0,"max":2}],"entry":"58:03E0","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":1,"7CD9":2}}},{"fee":70,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":2},{"field":"7CD9","operation":"add","min":0,"max":3}],"entry":"58:0400","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":2,"7CD9":3}}},{"fee":80,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":3},{"field":"7CD9","operation":"add","min":0,"max":4}],"entry":"58:0420","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":3,"7CD9":4}}},{"fee":90,"statChangeInputs":[{"field":"7CD7","operation":"add","min":2,"max":4},{"field":"7CD9","operation":"add","min":0,"max":5}],"entry":"58:0440","isolatedGainEndpoints":{"lower":{"7CD7":2,"7CD9":0},"upper":{"7CD7":4,"7CD9":5}}}],"decision":{"routine":"58:0BB9","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"禮儀","segment":59,"normalPaidAttendanceFatigue":1,"walletDebit":"59:0713","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":1},{"field":"7D29","operation":"add","min":1,"max":1}],"entry":"59:0455","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":1,"7D29":1}}},{"fee":50,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":2},{"field":"7D29","operation":"add","min":1,"max":2}],"entry":"59:0475","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":2,"7D29":2}}},{"fee":60,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":3},{"field":"7D29","operation":"add","min":1,"max":3}],"entry":"59:0495","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":3,"7D29":3}}},{"fee":70,"statChangeInputs":[{"field":"7CDD","operation":"add","min":2,"max":4},{"field":"7D29","operation":"add","min":1,"max":4}],"entry":"59:04B5","isolatedGainEndpoints":{"lower":{"7CDD":2,"7D29":1},"upper":{"7CDD":4,"7D29":4}}}],"decision":{"routine":"59:0C48","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"繪畫","segment":60,"normalPaidAttendanceFatigue":1,"walletDebit":"60:061C","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":1},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:039C","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":1,"7D33":1}}},{"fee":50,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":2},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03B0","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":2,"7D33":1}}},{"fee":60,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":3},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03C4","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":3,"7D33":1}}},{"fee":80,"statChangeInputs":[{"field":"7CDF","operation":"add","min":2,"max":4},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03E4","isolatedGainEndpoints":{"lower":{"7CDF":2,"7D33":0},"upper":{"7CDF":4,"7D33":1}}}],"decision":{"routine":"60:0BBC","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"舞蹈","segment":61,"normalPaidAttendanceFatigue":1,"walletDebit":"61:06C6","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":50,"statChangeInputs":[{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D2B","operation":"add","min":0,"max":1},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0412","isolatedGainEndpoints":{"lower":{"7CDF":0,"7D2B":0,"7D23":1},"upper":{"7CDF":1,"7D2B":1,"7D23":1}}},{"fee":70,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":1},{"field":"7D2B","operation":"add","min":0,"max":1},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0420","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":0,"7D23":1},"upper":{"7CDF":1,"7D2B":1,"7D23":1}}},{"fee":90,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":2},{"field":"7D2B","operation":"add","min":0,"max":2},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0440","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":0,"7D23":1},"upper":{"7CDF":2,"7D2B":2,"7D23":1}}},{"fee":110,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":3},{"field":"7D2B","operation":"add","min":1,"max":2},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:045A","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":1,"7D23":1},"upper":{"7CDF":3,"7D2B":2,"7D23":1}}}],"decision":{"routine":"61:0C5E","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"}],"evidence":"original machine code in isolation plus static range association"}},
@@ -7174,6 +7297,7 @@ function render(s){
    show()
   }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這條路線的職業結尾素材。'})
  }
+ prepareEndingAssessment(s)
  $('marriage')?.remove()
  $('marriageArt')?.remove()
  const marriage=Journey.marriageOutcome(s)
@@ -7419,12 +7543,18 @@ function renderContestBoard(s){
    r.scores.map((score,i)=>[i+1,name(i+1),r.kind==='art'&&i===2&&score===0?'未參賽':score]))
  }
 }
-let animationEpoch=0,animationTimer=0
+let animationEpoch=0,animationTimer=0,activityMusic=null
 const activityNames={...Journey.courseNames,nursery:'育幼院',farm:'農場',church:'教堂',housework:'家事',job34:'旅館',job37:'餐廳',job38:'伐木場',hairdresser:'美髮師',job39:'工地',job40:'狩獵區',job41:'墓園',job42:'家庭教師',job43:'酒店',job44:'酒家',nightclub:'大夜總會'}
 for(const [id,name] of Object.entries(activityNames))$('activityPick').add(new Option(name,id))
 $('previewActivity').onclick=()=>{stopActivityAnimation();void playActivity({kind:$('activityPick').value,preview:true})}
-function stopActivityAnimation(){
+function clearActivityMusic(){
+ if(activityMusic===null)return
+ activityMusic=null
+ refreshSceneAudio()
+}
+function stopActivityAnimation(restoreScene=true){
  animationEpoch++
+ if(restoreScene)clearActivityMusic();else activityMusic=null
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
@@ -7479,7 +7609,7 @@ function takeAction(state,action){
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch||document.hidden)return
-  if(i===plan.length){$('activitySkip').hidden=true;return}
+  if(i===plan.length){$('activitySkip').hidden=true;clearActivityMusic();return}
   void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length])
  }
  sequence(0)
@@ -7492,6 +7622,7 @@ async function playActivity(scene,complete,index){
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
   if(!clip){complete?.();return}
+  if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
   frame.dataset.activity=scene.kind
@@ -7504,20 +7635,29 @@ async function playActivity(scene,complete,index){
    canvas.dataset.frame=String(n)
    frame.hidden=false
    if(++n<clip.frames.length)animationTimer=setTimeout(next,clip.frameMs)
-   else if(complete)animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete()},clip.frameMs)
+   else animationTimer=setTimeout(()=>{if(epoch!==animationEpoch)return;if(complete)complete();else clearActivityMusic()},clip.frameMs)
   }
   next()
  }catch{if(epoch===animationEpoch&&!document.hidden)complete?.()} // Unsupported local asset leaves gameplay unaffected.
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
 function run(fn,action){
- stopActivityAnimation();stopMartialPresentation()
+ stopActivityAnimation(false);stopMartialPresentation()
  $('error').textContent=''
  try{const s=fn();if(['festival-art-original','festival-dance-original','festival-cook-original'].includes(action))festivalArmed=s.festivalResult
  render(s)
  try{localStorage.setItem(key,Journey.save(s));$('notice').textContent='已存入此瀏覽器'}catch{$('notice').textContent='本機儲存失敗，請匯出 JSON'}}
  catch(e){$('error').textContent=e.message;return null}
  return current
+}
+$('new-default').onclick=()=>{
+ const start=()=>Journey.fresh($('name').value,$('blood').value,...chosenBirthday())
+ if(!scrollPicture||!scenePCM.G02||current)return run(start)
+ const name=$('name').value,blood=$('blood').value,birthday=chosenBirthday()
+ if(!scrollRun)$('openingScroll').click()
+ if(!scrollRun)return run(start)
+ scrollRun.startStandard=()=>Journey.fresh(name,blood,...birthday)
+ $('new-default').disabled=true
 }
 for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
@@ -7526,11 +7666,77 @@ $('save').onclick=()=>{
 }
 $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
- try{if(f.size>1500000)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
+ try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
 }
 
 // Files remain in this tab and are never part of the replay.
 const music=new Audio(),voice=new Audio()
+let endingReview
+function clearEndingAssessment(){
+ const review=endingReview
+ if(!review)return
+ endingReview=null
+ if(review.urls.includes(voice.getAttribute('src'))){
+  voice.onended=resume
+  voice.pause();voice.removeAttribute('src');voice.load();voiceSuspended=false
+ }
+ review.urls.forEach(u=>URL.revokeObjectURL(u))
+ review.button.remove()
+}
+function pauseEndingAssessment(review,restoreMusic=true){
+ if(!review?.playing)return
+ review.playing=false
+ if(review.urls.includes(voice.getAttribute('src'))){
+  voice.pause();voice.onended=resume
+  voiceSuspended=false
+ }
+ review.button.textContent='繼續播放成年評語'
+ if(restoreMusic)resume()
+}
+function prepareEndingAssessment(snapshot){
+ const disc=outfitDisc
+ if(endingReview?.state===snapshot&&endingReview.disc===disc)return
+ clearEndingAssessment()
+ if(snapshot.phase!=='ending'||!disc?.endingAssessmentVoice)return
+ const ids=DiscMedia.endingOpeningMedia.endingAssessment(snapshot)
+ if(!ids.length)return
+ const button=document.createElement('button')
+ button.id='endingAssessmentAudio';button.type='button';button.disabled=true
+ button.textContent='讀取原版成年評語…'
+ $('event').after(button)
+ const review=endingReview={state:snapshot,disc,ids,urls:[],button,index:0}
+ void Promise.all(ids.map(async id=>{
+  const file=await disc.endingAssessmentVoice(id)
+  if(!file||!await DiscMedia.waveOK(file))throw Error('原盤缺少成年評語')
+  return file
+ })).then(files=>{
+  if(endingReview!==review||current!==snapshot||outfitDisc!==disc)return
+  review.urls=files.map(f=>URL.createObjectURL(f))
+  const play=(fromPause=false)=>{
+   if(endingReview!==review)return
+   const index=review.index,url=review.urls[index]
+   review.playing=true
+   voiceSuspended=false;music.pause()
+   if(!fromPause||voice.getAttribute('src')!==url)voice.src=url
+   if(button.dataset.cue!==String(ids[index]))button.dataset.cue=String(ids[index])
+   button.textContent='暫停成年評語 '+(index+1)+' / '+ids.length
+   voice.onended=()=>{
+    if(endingReview!==review||voice.getAttribute('src')!==url)return
+    if(++review.index<review.urls.length){play();return}
+    review.index=0;review.playing=false
+    button.disabled=false;button.textContent='重播原版成年評語'
+    voice.onended=resume;resume()
+   }
+   voice.play().catch(err=>{
+    if(endingReview!==review||voice.getAttribute('src')!==url||err.name==='AbortError')return
+    review.playing=false;button.textContent='點一下繼續成年評語'
+    voice.onended=resume;resume()
+   })
+  }
+  button.onclick=()=>review.playing?pauseEndingAssessment(review):play(!voice.ended)
+  button.disabled=false;button.textContent='播放原版成年評語'
+ }).catch(()=>{if(endingReview===review){button.textContent='這份映像無法播放成年評語'}})
+}
 let fatherVoiceURL='',fatherVoiceTicket=0
 function clearFatherVoice(){
  fatherVoiceTicket++
@@ -7555,6 +7761,7 @@ function prepareFatherVoice(snapshot,button){
 }
 function playVoice(url){
  if(!url)return
+ if(endingReview?.playing&&!endingReview.urls.includes(url))pauseEndingAssessment(endingReview,false)
  voiceSuspended=false;music.pause();voice.src=url
  // Call play() during the click, not after File/Blob I/O (Safari user activation).
  voice.play().catch(e=>{
@@ -7575,11 +7782,15 @@ function refreshSceneAudio(){
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
  const live=current?.phase==='festival-contest-result'&&festivalLive?.result===current.festivalResult?festivalLive:null
- const track=northernAudio!==undefined?northernAudio:live?.mode==='contest'?Journey.festivalStageTrack[live.result.kind]:
-  live?.mode==='interlude'?null:Journey.sceneTrack(current)
+ const trail=adventureLab
+ const scene=trail?(trail.departure??{phase:'expedition'}):current
+ const encounter=trail?.encounter,trip=trail?.departure?.expedition
+ const expeditionCue=trip?.lastBattle?undefined:encounter?.id?'ordinary-encounter':
+  encounter?.ruins||encounter?.guardian||(encounter?.eastDragon&&trip?.eastDragonPending)?'dragon-audience':undefined
+ const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue})
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G14:'北部探索',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G12:'打工',G13:'上課',G14:'武者修行',G15:'特殊遭遇',G16:'一般遭遇',G17:'修行戰鬥',G18:'海邊渡假',G19:'山上渡假',G20:'休息',G21:'藝術展',G22:'中央競技場',G29:'遭遇／決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分',G27:'精靈事件',G28:'來訪事件',G30:'職業結局',G31:'最終回顧'}[track]??'原版場景'
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
@@ -7623,6 +7834,7 @@ music.addEventListener('error',()=>{
  }
 })
 function stop(){
+ pauseEndingAssessment(endingReview,false)
  wanted=false;voiceSuspended=false;music.pause();voice.pause()
 }
 function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
@@ -7920,13 +8132,11 @@ function paintGuardianOpening(run,ticks){
 }
 // 11:193B–1A77 requests O007, then the top-left 448x218 masked
 // O008/M surface. 10:04FC style 1 changes the tiled brush every 10 ticks.
-const openingFinaleCreditTick=finale=>240+(finale.brushes?.length??0)*10
 function paintOpeningFinale(run,ticks){
  const {image,layer,credit,brushes}=openingScene.finale
  const count=brushes?.length??0
- const index=ticks<60?0:ticks<180?1:ticks<180+count*10?2+Math.floor((ticks-180)/10)
-  :ticks<openingFinaleCreditTick(openingScene.finale)?2+count:3+count
- const pattern=brushes?.[index-2],showCredit=index===3+count
+ const {index,brushIndex,showCredit}=DiscMedia.endingOpeningMedia.openingFinaleStage(ticks,count)
+ const pattern=brushIndex===null?null:brushes[brushIndex]
  if(run.page===58+index)return
  if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
@@ -7991,15 +8201,18 @@ function paintOpeningScene(run,ticks){
 }
 function finishScroll(title){
  if(!scrollRun)return
+ const startStandard=scrollRun.startStandard
  cancelAnimationFrame(scrollRun.frame)
  scrollRun=null
+ $('new-default').disabled=false
  if(wanted==='scroll')stop()
  music.loop=true
  $('openingScroll').textContent=openingLabel()
  $('openingMusic').disabled=false
  $('openingMonth').disabled=$('openingDay').disabled=$('name').disabled=false
  $('openingSilent').hidden=$('openingSkipBlocked').hidden=true
- if(title)void showOpeningArt(0)
+ if(title&&startStandard)run(startStandard)
+ else if(title)void showOpeningArt(0)
 }
 function paintScroll(run){
  if(scrollRun!==run)return
@@ -8013,7 +8226,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?8800+openingFinaleCreditTick(openingScene.finale):8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?8620+DiscMedia.endingOpeningMedia.openingFinaleStage(0,openingScene.finale.brushes?.length??0).endTick:8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
@@ -8430,6 +8643,7 @@ function endAdventureLab(reveal=true){
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
  if(northernAudio!==undefined){northernAudio=undefined;refreshSceneAudio()}
  if(reveal&&current)$('game').hidden=false
+ refreshSceneAudio()
 }
 async function paintAdventureLab(session,message=''){
  const {walker,disc}=session
@@ -8442,6 +8656,7 @@ async function paintAdventureLab(session,message=''){
   const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
   canvas.dataset.position=x+','+y;canvas.dataset.light=session.night?'night':'day'
   canvas.dataset.water=String(walker.region==='RPGS'&&Expedition.southWaterFlag(session.map,x,y+2)===-1)
+  refreshSceneAudio()
   $('adventureLight').textContent=session.night?'夜間':'白天'
   $('adventureCamp').hidden=!canCampForBanquet(session,x,y+2)
   $('adventureStatus').textContent=message||'角色位置 '+x+'，'+y
@@ -8541,6 +8756,7 @@ function showForestEncounter(s,id){
  $('forestActions').hidden=false
  $('forestAnswer').hidden=true
  s.encounter={id,phase}
+ refreshSceneAudio()
  $('forestCombat').hidden=true
  const trip=s.departure
  const available=!!trip&&Journey.forestGearAllowed(trip)
@@ -8563,6 +8779,7 @@ function answerForest(key){
 $('forestGreet').onclick=()=>answerForest('talk')
 $('forestIgnore').onclick=()=>answerForest('pass')
 function paintForestCombat(s){
+ refreshSceneAudio()
  const {battle,lastBattle,vitals}=s.departure.expedition
  const hero=battle?.hero??vitals
  $('forestActions').hidden=true
@@ -8649,6 +8866,7 @@ $('forestDialog').onclose=()=>{
  if(!s?.encounter)return
  s.encounter=null
  s.lastTick=Math.floor(performance.now()/16)
+ refreshSceneAudio()
 }
 $('forestTalk').onchange=$('forestObserve').onchange=()=>{
  const s=adventureLab
@@ -8759,6 +8977,7 @@ function showRegionalSpecial(s,event){
  const candidate=Journey.act(s.departure,s.departure.expedition.region+'-special-open:'+s.day+(event===1?'':':'+event))
  const name=read(candidate.expedition.secondary.opening.name),intro=read(0x11,name),choices=read(0x37).split(',')
  s.departure=candidate;s.encounter={secondary:true,name}
+ refreshSceneAudio()
  $('forestPerson').textContent=name;$('forestIntro').textContent=intro
  for(const [i,key] of ['forestAttack','forestGreet','forestIgnore','forestHide'].entries()){
   $(key).textContent=choices[i];$(key).hidden=false
@@ -8954,6 +9173,7 @@ async function openAdventureLab(planned,area='east',queued=false){
   session.clock.encounter=Expedition.expeditionEncounterTicks(session.southRoll(1080))
  }
  adventureLab=session
+ refreshSceneAudio()
  $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
  $('forestTalk').closest('p').hidden=false
@@ -9614,7 +9834,7 @@ async function loadGolden(open){
   // A rejected replacement must not stop the active disc or clear its controls.
   if(adventureLab?.departure)throw Error('請先結束本次武者修行再更換光碟。')
   if(adventureLab)endAdventureLab()
-  stop();clearFatherVoice()
+  stop();clearFatherVoice();clearEndingAssessment()
   finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true
   ++openingSerial;$('openingArt').hidden=true
   const button=$('father-voice')

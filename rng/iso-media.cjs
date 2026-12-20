@@ -272,6 +272,10 @@ async function openGoldenISO(file){
   }
   return {scene,lines,daughter,other,spirit,restore}
  }
+ async function endingAssessmentVoice(id){
+  if(!Number.isInteger(id)||id<285||id>349)return null
+  return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
  // Event dispatch F7 → 113:0B06; FD is the separate Western-dragon marriage.
  async function specialCareerArt(s){
   const scene=require('./f7-career-scenes.json'),rows=scene.cues[scene.routes[s.planet]]
@@ -466,7 +470,7 @@ async function openGoldenISO(file){
   ])
   return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -1078,3 +1082,4 @@ function openGoldenPack(pack){
  })
 }
 module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')
