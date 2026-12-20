@@ -214,7 +214,7 @@ function render(s){
   const own=result.rankings.flatMap(({entry},i)=>entry===1?[i+1]:[])
   const art=result.kind==='art'
   labels['festival-return-plan']=art?'結束展覽，回家安排十一月':'回家安排十月行程'
-  text=(art?'藝術大展':'烹飪大賽')+' · 得分 '+result.scores[0]+'\n'+
+  text=(art?'藝術大展':'烹飪大賽')+(art?' · 得分 ':' · 初評得分 ')+result.scores[0]+(!art&&own.includes(1)&&result.rankings[0].score!==result.scores[0]?'（正式首獎得分 '+result.rankings[0].score+'）':'')+'\n'+
    (own.length?'名次：第 '+own.join('、')+' 名。':'未進前三名。')+
    ' 獎金 '+result.prize+'G，'+(art?'社交':'家事')+'評價 +'+result.evaluation+'。'
   if(!art&&result.item===34)text+=' 獎品：天堂鳥的蛋。'
@@ -362,9 +362,19 @@ function render(s){
 }
 // Use the already settled record. Rendering and reloading never roll again.
 function renderContestBoard(s){
- const panel=$('contestBoard'),body=$('contestTables'),r=s.phase==='festival-contest-result'?s.festivalResult:null
- body.replaceChildren();panel.hidden=!r
- if(!r)return
+ const panel=$('contestBoard'),recap=$('festivalRecap'),r=s.festivalResult
+ const live=!!r&&s.phase==='festival-contest-result',review=!!r&&s.phase==='plan'
+ panel.hidden=!live;recap.hidden=!review
+ $('contestTables').replaceChildren();$('festivalRecapTables').replaceChildren()
+ if(!live&&!review)return
+ const body=$(live?'contestTables':'festivalRecapTables')
+ if(review){
+  const title={cooking:'烹飪大賽',art:'藝術大展',dance:'皇家舞會'}[r.kind]
+  $('festivalRecapTitle').textContent=r.year+' 年｜上次參賽：'+title
+  const prize={33:'貴婦人的戒指',34:'天堂鳥的蛋',35:'名匠的畫筆'}[r.item]
+  const evaluation=r.kind==='cooking'?'家事':'社交'
+  $('festivalRecapAward').textContent='賽事獎金 '+r.prize+'G，'+evaluation+'評價 +'+r.evaluation+'。'+(prize?' 獎品：'+prize+'。':'')
+ }
  const name=entry=>entry===1?'女兒':'參賽者 '+entry
  function table(title,head,rows){
   const t=document.createElement('table'),cap=t.createCaption()
@@ -386,7 +396,7 @@ function renderContestBoard(s){
   table('正式名次',['名次','參賽者','得分'],
    r.rankings.map(({entry,score},i)=>[entry,i+1,name(entry),score]))
   table(r.kind==='cooking'?'烹飪初評':'藝術評分',['參賽者','得分'],
-   r.scores.map((score,i)=>[i+1,name(i+1),r.kind==='art'&&i===2&&s.artOpponentAbsent?'未參賽':score]))
+   r.scores.map((score,i)=>[i+1,name(i+1),r.kind==='art'&&i===2&&score===0?'未參賽':score]))
  }
 }
 let animationEpoch=0,animationTimer=0

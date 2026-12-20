@@ -40,8 +40,8 @@ const {pathToFileURL}=require('node:url')
    const s=await snap(),remaining=s.log.filter(x=>x.job==='painting').length<4
    return plan(remaining?(s.gold>=480?['painting','farm','free']:['farm','farm','free']):[])
   }
-  const board=()=>p.evaluate(()=>[...document.querySelectorAll('#contestTables table')].map(t=>
-   [...t.tBodies[0].rows].map(row=>[Number(row.dataset.entry),...[...row.cells].map(x=>x.textContent)])))
+  const board=(id='contestTables')=>p.evaluate(id=>[...document.querySelectorAll('#'+id+' table')].map(t=>
+   [...t.tBodies[0].rows].map(row=>[Number(row.dataset.entry),...[...row.cells].map(x=>x.textContent)])),id)
   for(let i=0;i<9;i++)await nextPlan()
   const kinds=['cooking','art','dance']
   for(const [i,kind] of kinds.entries()){
@@ -60,19 +60,36 @@ const {pathToFileURL}=require('node:url')
     [r.winners.map((e,i)=>[e,['技術獎','藝術獎','總優勝'][i],name(e)]),
      r.scores.map(({entry,artistry,grace,total})=>[entry,name(entry),...([artistry,grace,total].map(String))])]:
     [r.rankings.map(({entry,score},i)=>[entry,String(i+1),name(entry),String(score)]),
-     r.scores.map((score,i)=>[i+1,name(i+1),kind==='art'&&i===2&&post.artOpponentAbsent?'未參賽':String(score)])]
+     r.scores.map((score,i)=>[i+1,name(i+1),kind==='art'&&i===2&&score===0?'未參賽':String(score)])]
    a.deepEqual(beforeBoard,expected)
    a.deepEqual(await board(),expected)
    a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
    a.deepEqual([r.kind,post.date.day,post.gold], [kind,1,Math.min(99999,pre.gold+r.prize)])
+   const metric=kind==='cooking'?'householdFestivalBonus':'socialFestivalBonus'
+   a.equal(post[metric]??0,(pre[metric]??0)+r.evaluation)
+   a.deepEqual(post.bag??[],[...(pre.bag??[]),...(r.item==null?[]:[r.item])])
    await enable();await track('G26')
    await hit('festival-return-plan');await track('G06')
    a.ok(await p.locator('#contestBoard').isHidden())
+   const returned=await snap()
+   a.deepEqual([returned.gold,returned.festivalResult],[post.gold,r])
+   a.match(await p.locator('#festivalRecapTitle').textContent(),new RegExp(String(1210+i)))
+   await p.locator('#festivalRecapTitle').click()
+   a.deepEqual(await board('festivalRecapTables'),expected)
    a.deepEqual([(await snap()).queue[0].month,(await snap()).queue[0].lo],kind==='art'?[11,1]:[10,2])
    while((await snap()).phase==='plan'){
     await nextPlan()
     const s=await snap()
-    if(s.date.month===1){await reload();if(i===2)break}
+    if(s.date.month===1){
+     const january=await reload()
+     a.deepEqual(january.festivalResult,r)
+     a.match(await p.locator('#festivalRecapTitle').textContent(),new RegExp(String(1210+i)))
+     await p.locator('#festivalRecapTitle').click()
+     a.ok(await p.locator('#festivalRecapTables table').first().isVisible())
+     a.deepEqual(await board('festivalRecapTables'),expected)
+     a.match(await p.locator('#festivalRecapAward').textContent(),new RegExp('賽事獎金 '+r.prize+'G'))
+     if(i===2)break
+    }
    }
   }
   a.deepEqual((await snap()).date,{year:1213,month:1,day:31})
