@@ -486,7 +486,7 @@ function act(old,a,presentation){
   }
   const guardian=/^north-(?:fight|talk):([1-9][0-9]?)$/.exec(a)
   if(guardian)return startGuardian(s,Number(guardian[1]))
-  const strike=/^(east|south)-attack:([1-9][0-9]?):([1-9])$/.exec(a)
+  const strike=/^(east|south|north)-attack:([1-9][0-9]?):([1-9])$/.exec(a)
   if(strike)return forestAttack(s,Number(strike[2]),Number(strike[3]),strike[1])
   // The lab's map clock is not part of the career seed. Record the
   // sampled outcome, not the wall clock, so return/save replay is deterministic.

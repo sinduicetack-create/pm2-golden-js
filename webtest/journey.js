@@ -622,7 +622,7 @@ function forestCombatAction(action){
 }
  $('forestAttack').onclick=()=>{
   const s=adventureLab
-  if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled)forestCombatAction((s.east?'east':'south')+'-attack:'+s.day+':'+s.encounter.id)
+  if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled)forestCombatAction(s.departure.expedition.region+'-attack:'+s.day+':'+s.encounter.id)
  }
  $('forestHit').onclick=()=>forestCombatAction('forest-hit')
  $('forestSpell').onclick=()=>forestCombatAction('forest-spell')
@@ -643,13 +643,21 @@ $('forestDialog').onclose=()=>{
 $('forestTalk').onchange=$('forestObserve').onchange=()=>{
  const s=adventureLab
  if(!s)return
- if(s.walker.area===3){
+ if(s.walker.area>=3){
+  const southern=s.walker.area===3
   const on=$('forestTalk').checked
+  if(!southern){
+   if(on&&!s.probe){
+    s.probe={draw:Expedition.previewDraw(s.origin.seed),steps:0}
+    s.clock.encounter=Expedition.expeditionEncounterTicks(s.probe.draw(1080))
+   }else if(!on){s.probe=null;s.clock.encounter=0x7fffffff}
+   return
+  }
   const newTimer=on&&!s.southRoll
   if(newTimer)s.southRoll=Expedition.previewDraw(s.origin.seed)
   s.probe=on?{draw:s.southRoll,steps:s.probe?.steps??0}:null
   if(newTimer)s.clock.encounter=Expedition.expeditionEncounterTicks(s.southRoll(1080))
-  if(!on&&!(s.departure?.eastDragonWon&&!s.departure?.southDragonWon)){
+  if(!on&&!(southern&&s.departure?.eastDragonWon&&!s.departure?.southDragonWon)){
    s.southRoll=null
    s.clock.encounter=0x7fffffff
   }
@@ -731,6 +739,13 @@ function runAdventureLight(session){
     observeSouthRegular(session,code)
    }else if(!signal)observeSouthPickup(session)
   }
+  if(session.walker.area>=4&&session.probe&&signal==='encounter-timer'){
+   const code=session.probe.draw(1080)
+   session.clock.encounter=Expedition.expeditionEncounterTicks(code)
+   const {area,cameraX,cameraY,column,row}=session.walker
+   const r=Expedition.northEncounter({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
+   if(r&&session.readEncounter)showForestEncounter(session,r.id)
+  }
   if(signal==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
@@ -775,7 +790,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  adventureLab=session
  $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
- $('forestTalk').closest('p').hidden=!east&&area!=='south'
+ $('forestTalk').closest('p').hidden=west
  $('forestObserve').closest('label').hidden=!east
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
@@ -793,7 +808,6 @@ async function openAdventureLab(planned,area='east',queued=false){
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
-   else if(!east&&area!=='south')warning='可探索及返家，部分區域事件未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
