@@ -1,9 +1,11 @@
 
 const classicLegacy=new URLSearchParams(location.search).get('mode')==='legacy'
 const classicPack=globalThis.PM2HdTexturePack
+const classicBgm=globalThis.PM2BgmPack
 const classicSettings=globalThis.PM2DisplaySettings
 const WEEKDAYS=['日','一','二','三','四','五','六']
 const hdState={db:null,keys:new Set(),urls:new Map(),count:0}
+const bgmState={db:null,keys:new Set(),urls:new Map(),count:0,pending:new Set()}
 let classicPanel='hub'
 
 function classicWeekday(date){
@@ -53,6 +55,29 @@ function applyAudioSettings(){
  if(bgmEl)bgmEl.value=String(Math.round(bgm*100))
  if(voiceEl)voiceEl.value=String(Math.round(voiceVol*100))
  if(muteEl)muteEl.checked=muted
+ syncBgmModeUi()
+}
+function currentBgmStatusText(){
+ const mode=classicSettings.readBgmMode()
+ const label=classicBgm.modeLabel(mode)
+ return '目前配樂：'+label+'　已載入 '+bgmState.count+' 首 MP3'
+}
+function syncBgmModeUi(){
+ const mode=classicSettings.readBgmMode()
+ for(const id of ['settingBgmMode','titleBgmMode']){
+  const node=$(id)
+  if(node&&node.value!==mode)node.value=mode
+ }
+ const status=currentBgmStatusText()
+ if($('settingBgmStatus'))$('settingBgmStatus').textContent=status
+ if($('titleBgmStatus'))$('titleBgmStatus').textContent=status
+ const url=$('bgmPackBaseUrl')
+ if(url&&document.activeElement!==url)url.value=classicSettings.readBgmBaseUrl()
+}
+function setBgmMode(mode){
+ classicSettings.writeBgmMode(mode)
+ syncBgmModeUi()
+ if(typeof refreshSceneAudio==='function')refreshSceneAudio()
 }
 function openClassicOverlay(id){
  const overlay=$(id)
@@ -301,12 +326,145 @@ function bindClassicSettings(){
  $('hdPackFolder')?.addEventListener('change',e=>{void storeHdFiles(e.target.files);e.target.value=''})
  $('hdPackFiles')?.addEventListener('change',e=>{void storeHdFiles(e.target.files);e.target.value=''})
  $('hdPackClear')?.addEventListener('click',()=>void clearHdPack())
+ $('settingBgmMode')?.addEventListener('change',e=>setBgmMode(e.target.value))
+ $('titleBgmMode')?.addEventListener('change',e=>setBgmMode(e.target.value))
+ $('bgmPackBaseUrl')?.addEventListener('change',e=>{
+  classicSettings.writeBgmBaseUrl(e.target.value)
+  e.target.value=classicSettings.readBgmBaseUrl()
+  void preloadBgmPack().then(()=>{syncBgmModeUi();if(typeof refreshSceneAudio==='function')refreshSceneAudio()})
+ })
+ $('bgmPackFolder')?.addEventListener('change',e=>{void storeBgmFiles(e.target.files);e.target.value=''})
+ $('bgmPackFiles')?.addEventListener('change',e=>{void storeBgmFiles(e.target.files);e.target.value=''})
+ $('bgmPackClear')?.addEventListener('click',()=>void clearBgmPack())
  $('bgmVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('bgm',Number(e.target.value)/100);applyAudioSettings()})
  $('voiceVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('voice',Number(e.target.value)/100);applyAudioSettings()})
  $('audioMute')?.addEventListener('change',e=>{classicSettings.writeMuted(e.target.checked);applyAudioSettings()})
  $('legacyLink')?.addEventListener('click',e=>{
   e.preventDefault()
   const url=new URL(location.href);url.searchParams.set('mode','legacy');location.href=url.href
+ })
+}
+async function openBgmDb(){
+ if(bgmState.db)return bgmState.db
+ bgmState.db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('pm2-bgm-pack',1)
+  req.onupgradeneeded=()=>{
+   const db=req.result
+   if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks')
+  }
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+ })
+ return bgmState.db
+}
+async function bgmTx(mode,fn){
+ const db=await openBgmDb()
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('tracks',mode)
+  const store=tx.objectStore('tracks')
+  const result=fn(store)
+  tx.oncomplete=()=>resolve(result)
+  tx.onerror=()=>reject(tx.error)
+ })
+}
+async function refreshBgmInventory(){
+ try{
+  const db=await openBgmDb()
+  const keys=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('tracks','readonly')
+   const req=tx.objectStore('tracks').getAllKeys()
+   req.onsuccess=()=>resolve(req.result.map(String))
+   req.onerror=()=>reject(req.error)
+  })
+  bgmState.keys=new Set(keys)
+  bgmState.count=keys.length
+ }catch{
+  bgmState.keys=new Set();bgmState.count=0
+ }
+ const label=$('bgmPackCount')
+ if(label)label.textContent='已載入 '+bgmState.count+' 首 MP3'
+ syncBgmModeUi()
+ return bgmState.count
+}
+async function localBgmBlob(key){
+ const db=await openBgmDb()
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('tracks','readonly')
+  const req=tx.objectStore('tracks').get(key)
+  req.onsuccess=()=>resolve(req.result||null)
+  req.onerror=()=>reject(req.error)
+ })
+}
+async function ensureBgmUrl(track){
+ const id=classicBgm.normalizeTrack(track)
+ const file=classicBgm.trackFileName(id)
+ if(!id||!file)return null
+ if(bgmState.urls.has(id))return bgmState.urls.get(id)
+ if(bgmState.keys.has(file)){
+  const blob=await localBgmBlob(file)
+  if(blob){
+   const url=URL.createObjectURL(blob)
+   bgmState.urls.set(id,url)
+   return url
+  }
+ }
+ const remote=classicBgm.joinBaseUrl(classicSettings.readBgmBaseUrl(),file)
+ if(remote){
+  try{
+   const response=await fetch(remote,{mode:'cors'})
+   if(response.ok){
+    const blob=await response.blob()
+    const url=URL.createObjectURL(blob)
+    bgmState.urls.set(id,url)
+    return url
+   }
+  }catch{}
+ }
+ return null
+}
+async function preloadBgmPack(){
+ await refreshBgmInventory()
+ await Promise.all(classicBgm.TRACKS.map(track=>ensureBgmUrl(track)))
+ syncBgmModeUi()
+ if(typeof refreshSceneAudio==='function'&&typeof sceneEnabled!=='undefined'&&sceneEnabled)refreshSceneAudio()
+}
+async function storeBgmFiles(fileList){
+ const files=[...fileList||[]]
+ for(const file of files){
+  const parsed=classicBgm.parseTrackFileName(file.name)
+  if(!parsed)continue
+  await bgmTx('readwrite',store=>store.put(file,parsed.key))
+  if(bgmState.urls.has(parsed.id)){
+   URL.revokeObjectURL(bgmState.urls.get(parsed.id))
+   bgmState.urls.delete(parsed.id)
+  }
+ }
+ await preloadBgmPack()
+}
+async function clearBgmPack(){
+ try{await bgmTx('readwrite',store=>store.clear())}catch{}
+ for(const url of bgmState.urls.values())URL.revokeObjectURL(url)
+ bgmState.urls.clear()
+ await refreshBgmInventory()
+ if(typeof refreshSceneAudio==='function')refreshSceneAudio()
+}
+function resolveSceneBgm(track){
+ const id=classicBgm.normalizeTrack(track)
+ const pcm=typeof scenePCM!=='undefined'?scenePCM[id]:null
+ const mp3=id&&bgmState.urls.get(id)
+ if(id&&!mp3&&(bgmState.keys.has(classicBgm.trackFileName(id))||classicSettings.readBgmBaseUrl())&&!bgmState.pending.has(id)){
+  bgmState.pending.add(id)
+  void ensureBgmUrl(id).then(url=>{
+   bgmState.pending.delete(id)
+   if(url&&typeof refreshSceneAudio==='function')refreshSceneAudio()
+  })
+ }
+ return classicBgm.resolveTrack({
+  mode:classicSettings.readBgmMode(),
+  track:id,
+  mp3Url:mp3||null,
+  pcmUrl:pcm||null,
+  sceneAUrl:typeof sceneA!=='undefined'?sceneA:null
  })
 }
 function installCanvasScalingHook(){
@@ -329,6 +487,7 @@ function bootClassicWindow(){
  applySpriteScaling(classicSettings.readScaling())
  applyAudioSettings()
  void refreshHdInventory()
+ void preloadBgmPack()
  syncClassicWindow(typeof current!=='undefined'?current:null)
 }
 bootClassicWindow()

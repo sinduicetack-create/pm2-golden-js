@@ -166,6 +166,12 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new-default" type="button">開始新遊戲</button><!--qa-start-->
 <p id="openingBirthday">女兒生日：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
 <p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select></p>
+<p class="classic-only">配樂來源　<select id="titleBgmMode" aria-label="配樂來源">
+ <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
+ <option value="original-pcm">原版 PCM 音軌</option>
+ <option value="opening-midi">開場選項 MIDI 音效</option>
+</select></p>
+<p class="classic-only"><small id="titleBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
 </div></div>
 <section id="game" hidden>
 <div id="pm2Room">
@@ -253,6 +259,21 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
   <button type="button" id="hdPackClear">清除已載入素材</button></p>
   <p>外部 Base URL　<input id="hdPackBaseUrl" type="url" placeholder="https://example.invalid/hd-portraits" size="36"></p>
   <p><small>檔名格式：年齡_體型_服裝.webp，例如 10_medium_43.webp。缺少的立繪會自動改用原版合成。</small></p>
+ </fieldset>
+ <fieldset><legend>BGM 素材包（MIDI 音色 A MP3）</legend>
+  <p>配樂來源　<select id="settingBgmMode" aria-label="配樂來源">
+   <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
+   <option value="original-pcm">原版 PCM 音軌</option>
+   <option value="opening-midi">開場選項 MIDI 音效</option>
+  </select></p>
+  <p><small id="settingBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
+  <p><small>切換「像素原味 (1997)」只改畫面，不會更改或靜音目前的配樂來源。MP3 未載入或缺曲時，自動改用原版 ISO／PCM。</small></p>
+  <p id="bgmPackCount">已載入 0 首 MP3</p>
+  <p><label class="file-btn">選擇本機資料夾<input id="bgmPackFolder" type="file" webkitdirectory multiple accept=".mp3,audio/mpeg"></label></p>
+  <p><label class="file-btn">選擇多個 MP3<input id="bgmPackFiles" type="file" multiple accept=".mp3,audio/mpeg"></label>
+  <button type="button" id="bgmPackClear">清除已載入 MP3</button></p>
+  <p>外部 Base URL　<input id="bgmPackBaseUrl" type="url" placeholder="https://example.invalid/midi-a" size="36"></p>
+  <p><small>檔名格式：G01.mp3–G31.mp3，大小寫不拘。不會把任何 MP3 寫進版本庫。</small></p>
  </fieldset>
  <fieldset><legend>音量</legend>
   <p>BGM　<input id="bgmVolume" type="range" min="0" max="100" value="70"></p>

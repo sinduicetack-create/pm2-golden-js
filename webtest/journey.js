@@ -822,7 +822,7 @@ function run(fn,action){
 }
 $('new-default').onclick=()=>{
  const start=()=>Journey.fresh($('name').value,$('blood').value,...chosenBirthday())
- if(!scrollPicture||!scenePCM.G02||current)return run(start)
+ if(!scrollPicture||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))||current)return run(start)
  const name=$('name').value,blood=$('blood').value,birthday=chosenBirthday()
  if(!scrollRun)$('openingScroll').click()
  if(!scrollRun)return run(start)
@@ -1054,10 +1054,12 @@ function refreshSceneAudio(){
  const expeditionCue=trip?.lastBattle?undefined:encounter?.id?'ordinary-encounter':
   encounter?.ruins||encounter?.guardian||(encounter?.eastDragon&&trip?.eastDragonPending)?'dragon-audience':undefined
  const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue,endingStage:campaignReview?.stage==='epilogue'?'epilogue':undefined})
- const alternate=track==='G07'&&sceneA
- const url=alternate||scenePCM[track]
+ const resolved=typeof resolveSceneBgm==='function'?resolveSceneBgm(track):null
+ const alternate=resolved?resolved.source==='a-tone':track==='G07'&&sceneA
+ const url=resolved?.url||alternate||scenePCM[track]
+ const sourceLabel=resolved?.source==='mp3'?'MIDI 音色 A ':alternate?'A 音色 ':'光碟 PCM '
  const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G12:'打工',G13:'上課',G14:'武者修行',G15:'特殊遭遇',G16:'一般遭遇',G17:'修行戰鬥',G18:'海邊渡假',G19:'山上渡假',G20:'休息',G21:'藝術展',G22:'中央競技場',G29:'遭遇／決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分',G27:'精靈事件',G28:'來訪事件',G30:'職業結局',G31:'最終回顧'}[track]??'原版場景'
- $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
+ $('sceneAudioStatus').textContent=url?label+' · '+sourceLabel+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
  wanted='scene'
@@ -1208,7 +1210,7 @@ $('openingMonth').onchange=()=>{
 }
 const chosenBirthday=()=>[Number($('openingMonth').value),Number($('openingDay').value)]
 async function prepareScroll(disc){
- if(!scenePCM.G02)return
+ if(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))return
  try{
   const image=await disc.openingArt(9)
   if(disc!==outfitDisc||current||image?.width!==384||image.height!==1224)return
@@ -1241,7 +1243,7 @@ async function prepareScroll(disc){
      lines:lines.map(line=>line.replace(/%s/g,'家長'))}
    }
   }catch{/* Keep earlier scenes available on a partial disc. */}
-  if(openingScene?.royal&&scenePCM.G03)try{
+  if(openingScene?.royal&&(scenePCM.G03||(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)))try{
    const [digits,art,...lines]=await Promise.all([disc.openingArt(10),disc.openingArt(4),
     ...[0xcbf,0xd05,0xd1b,0xd41].map(text=>disc.fatherTalkLine({segment:11,text}))])
    if(disc!==outfitDisc||current)return
@@ -1332,9 +1334,9 @@ const starCues=[0,60,300,360,600,660,900,960]
 function paintStarOpening(run,ticks){
  const index=starCues.filter(t=>t<=ticks).length-1
  if(run.page===30+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
   run.silent=false;run.last=null
-  music.src=scenePCM.G03
+  music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03
   resume()
  }
  run.page=30+index
@@ -1354,8 +1356,8 @@ function paintStoryOpening(run,ticks){
  const index=storyCues.filter(t=>t<=ticks).length-1
  if(run.page===38+index)return
  // Seeking or resuming directly into this section must use the same track.
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=38+index
  const ctx=$('openingCanvas').getContext('2d'),{image,narrator,handOff}=openingScene.story
@@ -1374,8 +1376,8 @@ const guardianCues=[0,30,270,300,600,690,930,960,1200,1230,1470,1500,1800,1920,1
 function paintGuardianOpening(run,ticks){
  const index=guardianCues.filter(t=>t<=ticks).length-1
  if(run.page===43+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=43+index
  const {image,face}=openingScene.guardian,lines=run.guardianLines,ctx=$('openingCanvas').getContext('2d')
@@ -1404,8 +1406,8 @@ function paintOpeningFinale(run,ticks){
  const {index,brushIndex,showCredit}=DiscMedia.endingOpeningMedia.openingFinaleStage(ticks,count)
  const pattern=brushIndex===null?null:brushes[brushIndex]
  if(run.page===58+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=58+index
  const ctx=$('openingCanvas').getContext('2d')
@@ -1516,7 +1518,7 @@ $('openingScroll').onclick=()=>{
   resume();return
  }
  if(scrollRun){finishScroll(true);return}
- if(!scrollPicture||current||!scenePCM.G02)return
+ if(!scrollPicture||current||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url)))return
  ++openingSerial
  stop()
  const birth=Journey.openingProfile(...chosenBirthday())
@@ -1534,7 +1536,7 @@ $('openingScroll').onclick=()=>{
  $('openingPrev').disabled=$('openingNext').disabled=$('openingMusic').disabled=true
  $('openingScroll').textContent='略過並返回標題'
  $('openingCaption').textContent='原版開場第一段 · O009'
- wanted='scroll';music.src=scenePCM.G02;music.loop=true
+ wanted='scroll';music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url)||scenePCM.G02;music.loop=true
  resume()
  paintScroll(run)
 }
@@ -1553,7 +1555,7 @@ async function showOpeningArt(index){
   $('openingCaption').textContent=index?'原版開場素材 '+index+'／10（靜幀預覽）':'黃金合輯原版標題'
   $('openingPrev').disabled=index===0
   $('openingNext').disabled=index===10
-  $('openingMusic').hidden=!scenePCM.G01
+  $('openingMusic').hidden=!(scenePCM.G01||(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G01').url))
  }catch{
   if(ticket===openingSerial&&index)$('openingCaption').textContent='這張開場素材無法解碼'
  }
@@ -1561,7 +1563,7 @@ async function showOpeningArt(index){
 $('openingPrev').onclick=()=>void showOpeningArt(openingIndex-1)
 $('openingNext').onclick=()=>void showOpeningArt(openingIndex+1)
 $('openingMusic').onclick=()=>{
- const url=scenePCM.G01
+ const url=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G01').url)||scenePCM.G01
  if(!url)return
  if(wanted==='opening'&&!music.paused){stop();return}
  wanted='opening'

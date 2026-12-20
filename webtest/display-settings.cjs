@@ -10,7 +10,9 @@
   hdBaseUrl:'pm2-golden-hd-pack-base-url',
   bgmVolume:'pm2-golden-bgm-volume',
   voiceVolume:'pm2-golden-voice-volume',
-  muted:'pm2-golden-audio-muted'
+  muted:'pm2-golden-audio-muted',
+  bgmMode:'pm2-golden-bgm-mode',
+  bgmBaseUrl:'pm2-golden-bgm-base-url'
  })
  function memoryStorage(seed){
   const data=Object.assign(Object.create(null),seed||{})
@@ -97,5 +99,25 @@
  function displayModeLabel(scaling){
   return normalizeScaling(scaling)==='smooth'?'現代畫質 (2026)':'像素原味 (1997)'
  }
- return {KEYS,memoryStorage,normalizeScaling,readScaling,writeScaling,readHdEnabled,writeHdEnabled,normalizeBaseUrl,readHdBaseUrl,writeHdBaseUrl,clampVolume,readVolume,writeVolume,readMuted,writeMuted,applyCanvasScaling,hdOverridesActive,displayModeLabel}
+ function normalizeBgmMode(value){
+  return ['midi-a-mp3','original-pcm','opening-midi'].includes(value)?value:'midi-a-mp3'
+ }
+ function readBgmMode(storage){
+  return normalizeBgmMode(storageOf(storage).getItem(KEYS.bgmMode))
+ }
+ function writeBgmMode(value,storage){
+  const next=normalizeBgmMode(value)
+  storageOf(storage).setItem(KEYS.bgmMode,next)
+  return next
+ }
+ function readBgmBaseUrl(storage){
+  return normalizeBaseUrl(storageOf(storage).getItem(KEYS.bgmBaseUrl)||'')
+ }
+ function writeBgmBaseUrl(value,storage){
+  const next=normalizeBaseUrl(value)
+  if(next)storageOf(storage).setItem(KEYS.bgmBaseUrl,next)
+  else storageOf(storage).removeItem(KEYS.bgmBaseUrl)
+  return next
+ }
+ return {KEYS,memoryStorage,normalizeScaling,readScaling,writeScaling,readHdEnabled,writeHdEnabled,normalizeBaseUrl,readHdBaseUrl,writeHdBaseUrl,clampVolume,readVolume,writeVolume,readMuted,writeMuted,applyCanvasScaling,hdOverridesActive,displayModeLabel,normalizeBgmMode,readBgmMode,writeBgmMode,readBgmBaseUrl,writeBgmBaseUrl}
 })
