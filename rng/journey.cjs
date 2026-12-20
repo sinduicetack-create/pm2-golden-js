@@ -16,7 +16,7 @@ const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
-const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
+const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
@@ -146,6 +146,7 @@ function schedule(s,job,presentation){
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  delete s.lastSeason
  const surveillanceStatus=job==='surveillance'?healthStatus(s):null
+ const sceneHealth=s.healthRules?healthStatus(s):null
  const opening=s.gold,presentationDays=presentation?.allDays===true
  let jobTimers=[0,0,0,0],representativeShown=false
  const pushScene=scene=>presentation.push(presentationDays?{...scene,date:{...s.date}}:scene)
@@ -163,7 +164,7 @@ function schedule(s,job,presentation){
   if(info.holiday)continue
   s.week=info.week
   const show=Array.isArray(presentation)&&(!presentation.length||presentationDays)
-  if(!['science','poetry'].includes(job)&&!Object.hasOwn(repeatRange,job)&&show&&!representativeShown){pushScene({kind:job});representativeShown=true}
+  if(!tier&&!Object.hasOwn(repeatRange,job)&&show&&!representativeShown){pushScene({kind:job});representativeShown=true}
   if(!catalogJob&&job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(!catalogJob&&job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(!catalogJob&&job==='church')church(s,draw)
@@ -181,9 +182,10 @@ function schedule(s,job,presentation){
    // 53:0EE8 selects the ordinary clip from success, unless a prepared
    // mental burden of at least 30 overrides a failure with clip 2.
    // The old save shape has only boolean burden flags, not the exact word.
-   if(job==='poetry'&&show){
-    const variant=passed?0:(s.preparedBodyBurden>=30||!s.flag10)?1:s.flag90?2:undefined
-    pushScene({kind:job,variant,unverified:variant===undefined})
+   if(show&&(job==='poetry'||presentationDays||!representativeShown)){
+    const variant=sceneHealth?courseClip(passed,sceneHealth.illness,sceneHealth.trouble):job!=='poetry'?courseClip(passed,0,0):passed?0:(s.preparedBodyBurden>=30||!s.flag10)?1:s.flag90?2:undefined
+    pushScene({kind:job,variant,unverified:variant===undefined&&job==='poetry'})
+    representativeShown=true
    }
   }
   if(job==='science'){
@@ -192,7 +194,7 @@ function schedule(s,job,presentation){
    const rolls=[a,b,...Array.from({length:5},()=>draw(1,3))]
    if(half+b>=a)for(const x of tier.statChangeInputs)rolls.push(draw(1,x.max-x.min+1))
    const r=scienceDay(s,rolls,tier,s.week)
-   if(show)pushScene({kind:'science',variant:r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
+   if(show)pushScene({kind:'science',variant:sceneHealth?courseClip(r.passed,sceneHealth.illness,sceneHealth.trouble):r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }

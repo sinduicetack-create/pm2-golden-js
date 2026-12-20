@@ -135,14 +135,15 @@ def main():
         }
         extracted={}
         for id,k,init,loop in rows:
-            if id not in dispatch and id!='poetry':continue
+            if id not in dispatch and not 53<=k<=61:continue
             base,size,_=seg[k]
             for caller,v in dispatch.get(id,[]):
                 assert b[base+caller-4:base+caller+1]==bytes([0x6a,v,0x90,0x0e,0xe8])
                 assert caller+3+unpack_from('<h',b,base+caller+1)[0]==loop
-            limit=3 if id=='poetry' else 5
-            if id=='poetry':
-                assert b[base+0xee8:base+0xf0e]==bytes.fromhex('83 3e d9 9a 00 74 04 6a 00 eb 16 83 3e bd 7d 1e 7c 02 eb 0b 83 3e bf 7d 1e 7c 04 6a 02 eb 02 6a 01 90 0e e8 03 00')
+            limit=3 if 53<=k<=61 else 5
+            if 53<=k<=61:
+                # All nine non-science renderers are preceded by the same dispatcher.
+                assert b[base+loop-41:base+loop-3]==bytes.fromhex('83 3e d9 9a 00 74 04 6a 00 eb 16 83 3e bd 7d 1e 7c 02 eb 0b 83 3e bf 7d 1e 7c 04 6a 02 eb 02 6a 01 90 0e e8 03 00'),id
             variants=[inspect(k,init,loop,v) for v in range(limit)]
             assert all(len(v['frames'])==5 for v in variants)
             assert len({json.dumps(v['frames']) for v in variants})==limit
