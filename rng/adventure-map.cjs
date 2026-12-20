@@ -113,3 +113,16 @@ function northTerrain(map,flags={}){
  return {...map,tiles,attributes}
 }
 module.exports.northTerrain=northTerrain
+function southTerrain(map,flags={}){
+ if(map.region!=='RPGS'||!flags.southChests?.length)return map
+ const tiles=map.tiles.slice(),masks=map.masks.slice()
+ for(const id of flags.southChests){
+  const p=[null,[9,45],[107,92],[134,134]][id]
+  if(!p)continue
+  const at=p[1]*map.width+p[0],layer=masks[at]?masks:tiles
+  layer[at]=569
+  layer[at+1]=570
+ }
+ return {...map,tiles,masks}
+}
+module.exports.southTerrain=southTerrain

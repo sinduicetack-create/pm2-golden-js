@@ -11,6 +11,7 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {westGold,ruinsResult}=require('./adventure-motion.cjs')
 const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
+const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
@@ -295,6 +296,19 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  if(/^south-chest:[123]$/.test(a)){
+   const id=Number(a.at(-1)),reward=southAwards[id]
+   check(s.lab&&s.expedition.region==='south'&&!s.southChests?.includes(id))
+   if(reward.item)check((s.bag?.length??0)<50,'行囊已滿')
+   s.southChests=[...(s.southChests??[]),id]
+   if(reward.item)s.bag=[...(s.bag??[]),reward.item]
+   else{
+    const before=s.gold
+    s.gold=creditWallet(before,reward.gold)
+    s.expedition.loot=(s.expedition.loot??0)+s.gold-before
+   }
+   return s
+  }
   if(a==='north-bridge-close'){
    check(s.lab&&s.expedition.region==='north'&&s.northStairsSeen&&!s.northBridgeGone)
    s.northBridgeGone=true

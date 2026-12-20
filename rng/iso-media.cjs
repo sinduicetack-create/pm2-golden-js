@@ -78,7 +78,7 @@ async function openGoldenISO(file){
     return maps.openExpeditionResources(expeditionFile)
    }
   })()
-  return maps.northTerrain(await (await adventure)(name),flags)
+  return maps.southTerrain(maps.northTerrain(await (await adventure)(name),flags),flags)
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()

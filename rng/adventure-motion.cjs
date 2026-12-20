@@ -118,3 +118,23 @@ function northStairs(area,x,y,blessed,seen){
  return {area:6,cameraX:3,cameraY:54,column:13,row:12,facing:0}
 }
 module.exports.northStairs=northStairs
+
+// 48:13E6. Facing north or arriving by a pure northward step.
+function southChest(x,y,facing,dx,dy){
+ if(facing!==0&&(dx!==0||dy!==-1))return 0
+ if(y===47&&x>=8&&x<=10)return 1
+ if(y===94&&x>=106&&x<=108)return 2
+ if(y===136&&x>=133&&x<=135)return 3
+ return 0
+}
+const southAwards=Object.freeze([null,Object.freeze({gold:300}),Object.freeze({item:26}),Object.freeze({item:42})])
+Object.assign(module.exports,{southChest,southAwards})
+
+// 48:10F4 currents, then 31:224B type 7. Finish facing south.
+function southCurrent(w){
+ if(w.area!==3)return null
+ const x=w.cameraX+w.column,y=w.cameraY+w.row+2
+ const distance=y===60&&[33,75,107].includes(x)?20:x===9&&y===106?22:0
+ return distance?{...w,cameraY:w.cameraY+distance,facing:1}:null
+}
+module.exports.southCurrent=southCurrent

@@ -40,3 +40,23 @@ for(const x of [16,17]){
 assert.equal(northApproach(6,18,69),null)
 assert.equal(northApproach(6,17,23),null)
 assert.deepEqual(northRetreat(),northLink(6,16,103))
+
+
+// South-specific rewards respect regional provenance and survive a full return.
+{
+ const j=require('./journey.cjs')
+ let s=j.act(j.create('QA',true),'expedition-south')
+ assert.throws(()=>j.act(s,'west-chest:1'))
+ assert.throws(()=>j.act(s,'east-chest:1'))
+ assert.throws(()=>j.act({...s,bag:Array(50).fill(1)},'south-chest:2'))
+ for(const id of [1,2,3]){
+  s=j.act(s,'south-chest:'+id)
+  assert.throws(()=>j.act(s,'south-chest:'+id))
+ }
+ assert.deepEqual([s.gold,s.bag],[770,[26,42]])
+ s=j.act(s,'expedition-return:3')
+ s=j.load(j.save(s))
+ assert.equal(s.log.at(-1).delta,300)
+ assert.deepEqual(s.southChests,[1,2,3])
+ assert.throws(()=>j.act(j.act(s,'expedition-south'),'south-chest:2'))
+}

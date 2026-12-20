@@ -848,6 +848,25 @@ async function walkAdventure(direction){
      $('westExit').showModal()
      return
     }
+    if(w.area===3){
+     const currentLanding=Expedition.southCurrent(w)
+     if(currentLanding){
+      session.walker=currentLanding
+      return paintAdventureLab(session,'順著水流漂到下游。')
+     }
+     const id=Expedition.southChest(x,y,w.facing,move.dx,move.dy)
+     if(id){
+      if(session.departure.southChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')
+      const before=session.departure
+      const detail=Expedition.southAwards[id]
+      session.walker={...w,row:w.row+1,facing:0}
+      if(detail.item&&(before.bag?.length??0)>=50)return paintAdventureLab(session,'行囊已滿，沒有領取這個寶箱。')
+      session.departure=Journey.act(before,'south-chest:'+id)
+      session.map=Expedition.southTerrain(session.map,session.departure)
+      return paintAdventureLab(session,detail.gold?'寶箱 · +'+(session.departure.gold-before.gold)+'G，返家後保存。':
+       '寶箱 · '+({26:'漆黑的鱗片',42:'妖精之蜜'}[detail.item])+'，返家後保存。')
+     }
+    }
     // 15:02DA latches the flag at departure, not during this visit.
     if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
      if(session.origin.northBlessing){
