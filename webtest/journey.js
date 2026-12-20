@@ -529,6 +529,7 @@ function showForestEncounter(s,id){
  // Use a fixed placeholder only to retrieve the introduction, not to roll a
  // response. The original one-of-three draw occurs after choosing an action.
  const talk=s.readEncounter(id,phase,0,1)
+ $('forestHide').hidden=true
  $('forestPerson').textContent=talk.name
  $('forestIntro').textContent=talk.intro
  for(const [i,key] of ['forestGreet','forestIgnore','forestAttack'].entries())$(key).textContent=talk.buttons[i]
@@ -545,6 +546,7 @@ function showForestEncounter(s,id){
 function answerForest(key){
  const s=adventureLab,e=s?.encounter
  if(!e||$('forestActions').hidden)return
+ if(e.secondary)return answerSouthSpecial(key==='talk'?1:2)
  const action=key==='talk'?0:1
  const roll=action===1&&e.id===2?1:s.probe.draw(3)
  const r=s.readEncounter(e.id,e.phase,action,roll)
@@ -568,7 +570,7 @@ function paintForestCombat(s){
  const pills=s.departure.bag?.filter(id=>id===16).length??0
  $('forestPill').hidden=!battle||battle.guardian||battle.dragon&&!battle.eastDragon||pills===0
  const bombs=s.departure.bag?.filter(id=>id===17).length??0
- $('forestBomb').hidden=!battle?.eastDragon||bombs===0
+ $('forestBomb').hidden=!(battle?.eastDragon||battle?.secondary)||bombs===0
  $('forestBomb').textContent='使用炸彈（'+bombs+'）'
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
@@ -622,7 +624,10 @@ function forestCombatAction(action){
 }
  $('forestAttack').onclick=()=>{
   const s=adventureLab
-  if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled)forestCombatAction(s.departure.expedition.region+'-attack:'+s.day+':'+s.encounter.id)
+  if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled){
+   if(s.encounter.secondary)answerSouthSpecial(0)
+   else forestCombatAction(s.departure.expedition.region+'-attack:'+s.day+':'+s.encounter.id)
+  }
  }
  $('forestHit').onclick=()=>forestCombatAction('forest-hit')
  $('forestSpell').onclick=()=>forestCombatAction('forest-spell')
@@ -631,7 +636,7 @@ function forestCombatAction(action){
  $('forestContinue').onclick=()=>forestCombatAction('forest-battle-continue')
  $('forestDialog').oncancel=e=>{
   const trip=adventureLab?.departure?.expedition
-  if(trip?.battle||trip?.lastBattle)e.preventDefault()
+  if(trip?.battle||trip?.lastBattle||trip?.secondary)e.preventDefault()
  }
  $('forestBack').onclick=()=>$('forestDialog').close()
 $('forestDialog').onclose=()=>{
@@ -706,12 +711,63 @@ function observeRegionalPickup(s,region){
  s.probe.steps=r.steps
  if(r.code===4)awardExpeditionFind(s,region,Expedition.southPickup(s.probe.draw))
 }
+function showSouthSpecial(s){
+ const read=s.readSpecial
+ const name=read(0x24eb),intro=read(0x11,name),choices=read(0x37).split(',')
+ const candidate=Journey.act(s.departure,'south-special-open:'+s.day)
+ s.departure=candidate;s.encounter={secondary:true,name}
+ $('forestPerson').textContent=name;$('forestIntro').textContent=intro
+ for(const [i,key] of ['forestAttack','forestGreet','forestIgnore','forestHide'].entries()){
+  $(key).textContent=choices[i];$(key).hidden=false
+ }
+ $('forestAttack').disabled=false;$('forestAttackHint').textContent=''
+ $('forestActions').hidden=false;$('forestAnswer').hidden=true;$('forestCombat').hidden=true
+ $('forestDialog').showModal()
+}
+function answerSouthSpecial(choice){
+ const s=adventureLab,e=s?.encounter
+ if(!e?.secondary||$('forestActions').hidden)return
+ const before=s.departure
+ try{
+  const cues=[],next=Journey.act(before,'south-special-choice:'+choice,cues)
+  const read=s.readSpecial,name=e.name,hero=before.daughter
+  let lines=[]
+  if(choice===0)lines=[read(0x76,hero,name)]
+  else if(choice===1){
+   lines.push(read(0x96,hero,name))
+   if(next.phase==='expedition-combat')lines.push(read(0xc2,name),read(0xdd))
+   else{
+    const hint=cues[0]?.hint
+    if(hint===0xad||hint===0xb4)lines.push(read(hint,read(before.expedition.secondary.opening.pointers[hint===0xad?4:5])))
+   }
+  }else if(choice===2)lines=[read(0xe8,hero),...(next.phase==='expedition-combat'?[read(0x13f),read(0x158)]:[read(0x107)])]
+  else lines=[read(0x163,hero),...(next.phase==='expedition-secondary'?[read(0x1af,hero,name),read(0x1be)]:[read(0x17a,name,hero)])]
+  s.departure=next
+  $('forestIntro').textContent=lines.join(' ')
+  if(next.phase==='expedition-secondary'){
+   $('forestHide').hidden=true
+   for(const [i,key] of ['forestAttack','forestGreet','forestIgnore'].entries())$(key).textContent=read(0x1d7).split(',')[i]
+  }else if(next.phase==='expedition-combat')paintForestCombat(s)
+  else{
+   $('forestActions').hidden=true;$('forestAnswer').hidden=false
+   $('forestReply').textContent='';$('forestBack').focus()
+  }
+ }catch(e){$('forestAttackHint').textContent=e.message}
+}
+$('forestHide').onclick=()=>answerSouthSpecial(3)
 function observeSouthRegular(s,code){
  if(!s.probe||!s.readEncounter||s.encounter)return
  const {cameraX,cameraY,column,row}=s.walker
  const opponent=Expedition.southEncounter({x:cameraX+column,y:cameraY+row+2,
   signal:code,phase:s.night?2:1},s.probe.draw)
- if(opponent)showForestEncounter(s,opponent.id)
+ if(opponent){showForestEncounter(s,opponent.id);return}
+ if([1,2,3,4].includes(code)||!$('southSpecial').checked||!s.readSpecial||!s.departure||!Journey.forestGearAllowed(s.departure))return
+ const x=cameraX+column,y=cameraY+row+2,w=s.map.width
+ // Dry-ground slice only; skip water and special terrain until their flags are ported.
+ if(x<0||x+1>=w||y<0||y>=s.map.height||![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
+ if(Expedition.southSecondary({x,y},s.probe.draw)===1){
+  try{showSouthSpecial(s)}catch(e){$('adventureStatus').textContent=e.message}
+ }
 }
 function runAdventureLight(session){
  if(adventureLab!==session)return
@@ -793,6 +849,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
  $('forestTalk').closest('p').hidden=false
  $('forestObserve').closest('label').hidden=!east
+ $('southSpecialOption').hidden=area!=='south';$('southSpecial').checked=false;$('southSpecial').disabled=true
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
@@ -811,7 +868,9 @@ async function openAdventureLab(planned,area='east',queued=false){
    if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
    try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
+   if(area==='south')try{session.readSpecial=await disc.southSpecialReader()}catch{}
    if(adventureLab!==session)return
+   $('southSpecial').disabled=!session.readSpecial
    $('forestTalk').disabled=!session.readEncounter
    await paintAdventureLab(session,warning)
    session.lastTick=Math.floor(performance.now()/16)

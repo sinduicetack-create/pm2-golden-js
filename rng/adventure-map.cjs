@@ -207,3 +207,24 @@ function southTerrain(map,flags={}){
  return {...map,tiles,masks}
 }
 module.exports.southTerrain=southTerrain
+
+async function southSpecialReader(exe){
+ const part=await read(exe,481792,26039)
+ const digest=await crypto.subtle.digest('SHA-256',part.buffer)
+ if(Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')!==
+  '3f72f84728fabd06cf881115adf5ccc5e38d26ab3fab496953172e4e5cc2449f')throw Error('Unsupported original special encounter segment')
+ const buf=new Uint8Array(part.buffer),dec=new TextDecoder('big5',{fatal:true}),
+  allowed=new Set([0x11,0x37,0x76,0x96,0xad,0xb4,0xc2,0xdd,0xe8,0x107,0x13f,0x158,0x163,0x17a,
+   0x1af,0x1be,0x1d7,0x24eb,0x2542,0x255b,0x2580,0x25a1,0x25be,0x25e7])
+ return (offset,...args)=>{
+  if(!allowed.has(offset))throw Error('Unsupported original special encounter line')
+  const end=buf.indexOf(0,offset)
+  if(end<=offset||end>offset+192)throw Error('Invalid original special encounter line')
+  let i=0
+  const text=dec.decode(buf.subarray(offset,end))
+  const line=text.replace(/%s/g,()=>String(args[i++]??''))
+  if(i!==args.length)throw Error('Invalid original special encounter format')
+  return line
+ }
+}
+module.exports.southSpecialReader=southSpecialReader

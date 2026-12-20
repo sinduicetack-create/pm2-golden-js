@@ -1,0 +1,111 @@
+'use strict';
+const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const J=require('../rng/journey.cjs'),grown=require('../rng/guardian-trained-route.cjs');
+if(!process.argv[2])throw Error('Pass Golden ISO');
+(async()=>{
+ const b=await chromium.launch({channel:'msedge'});
+ try{
+  for(const move of ['fight','hide','talk','win']){
+   const p=await b.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}}),bad=[];
+   p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
+   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+   if(['talk','win'].includes(move)){
+    const {state}=grown(false);a.ok(state.stamina>=200&&!state.lab);
+    await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
+    await p.waitForFunction(()=>current?.phase==='plan');
+   }else await p.tap('#new');
+   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
+   await p.waitForFunction(()=>!!outfitDisc);
+   await p.clock.install();
+   await p.tap('#adventureSouth');
+   await p.waitForFunction(()=>!adventureLab?.busy&&!!adventureLab?.readSpecial);
+   await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
+   const trace=exit=>p.evaluate(exit=>{
+    const {walker,map}=adventureLab,seen=new Set(),dirs=['north','south','west','east'];
+    const q=[[walker,'']];
+    for(let i=0;i<q.length;i++){
+     const [w,seq]=q[i],x=w.cameraX+w.column,y=w.cameraY+w.row+2;
+     const key=[x,y,w.lastHorizontal,w.lastVertical].join();
+     if(seen.has(key))continue;seen.add(key);
+     if(!exit&&y>=37&&map.attributes[y*map.width+x]===1&&map.attributes[y*map.width+x+1]===1&&
+       Expedition.southSecondaryPool(x,y).join()==='1'&&Expedition.southOpponent(x,y,0,()=>1)===0)return seq;
+     for(let d=0;d<4;d++){
+      let r=Expedition.expeditionTerrainStep(w,dirs[d],map.attributes);
+      for(let n=0;r.forcedDirection!==null&&n<256;n++)r=Expedition.expeditionTerrainStep(r.state,dirs[r.forcedDirection],map.attributes);
+      const v=r.state;
+      const x=v.cameraX+v.column,y=v.cameraY+v.row+2;
+      if(exit&&r.code===7&&Expedition.regionalExit(3,x,y))return seq+d;
+      if(r.code===null)q.push([v,seq+d]);
+     }
+    }
+   },exit);
+   const route=await trace(false);
+   a.ok(route,'No reachable dry-ground location with only native secondary event 1');
+   await p.locator('[data-walk=south]').focus();
+   for(const d of route){await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][+d]);await p.waitForFunction(()=>!adventureLab.busy);}
+   const before=await p.evaluate(()=>Journey.save(current));
+   const returnPath=async()=>{
+    const replyRoute=await trace(true);
+    a.ok(replyRoute);
+    await p.locator('[data-walk=south]').focus();
+    for(const d of replyRoute){await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][+d]);await p.waitForFunction(()=>!adventureLab.busy);}
+    a.ok(await p.isVisible('#westExit'));
+    await p.tap('#westReturn');await p.tap('#resume');
+    return replyRoute.length;
+   };
+   await p.tap('#southSpecial');await p.tap('#forestTalk');
+   for(let i=0;i<300&&await p.isHidden('#forestDialog');i++)await p.clock.runFor(160);
+   a.ok(await p.isVisible('#forestDialog'));
+   a.equal(await p.evaluate(()=>adventureLab.encounter.secondary),true);
+   a.match(await p.textContent('#forestPerson'),/誘拐小孩的人/);
+   a.equal(await p.evaluate(()=>Journey.save(current)),before);
+   if(move==='talk'){
+    await p.tap('#forestGreet');
+    a.ok(await p.isVisible('#forestBack'),await p.textContent('#forestAttackHint'));
+    a.match(await p.textContent('#forestIntro'),/『.+』/);
+    await p.tap('#forestBack');await p.tap('#forestTalk');
+    const replyRoute=await returnPath();
+    a.ok(await p.evaluate(()=>current.log.at(-1).region==='south'&&
+     Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))));
+    a.deepEqual(bad,[]);
+    console.log('Ordinary trained South talk: '+route.length+' out / '+replyRoute+' back; original answer, no battle and strict save.');
+    await p.close();continue;
+   }
+   if(move==='hide'){
+    await p.tap('#forestHide');
+    if(await p.isVisible('#forestBack')){
+     await p.tap('#forestBack');
+     a.equal(await p.evaluate(()=>adventureLab.departure.phase),'expedition');
+     a.equal(await p.evaluate(()=>Journey.save(current)),before);
+     console.log('Ordinary South hide left the special encounter without committing any career state; '+route.length+' moves.');
+     a.deepEqual(bad,[]);await p.close();continue;
+    }
+    a.ok(await p.isHidden('#forestHide'));
+   }
+   await p.tap('#forestAttack');
+   a.ok(await p.isVisible('#forestHit'),await p.textContent('#forestAttackHint'));
+   while(await p.isVisible('#forestHit'))await p.tap('#forestHit');
+   if(move==='win'){
+    const {status,delta}=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle);
+    a.equal(status,1);a.ok(delta>=10&&delta<=150);
+    a.equal(await p.evaluate(()=>Journey.save(current)),before);
+    await p.tap('#forestContinue');await p.tap('#forestTalk');
+    const back=await returnPath();
+    a.deepEqual(await p.evaluate(()=>{
+     const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
+     return [s.secondaryWins,s.log.at(-1).delta,Journey.save(s)===Journey.save(current)];
+    }),[1,delta,true]);a.deepEqual(bad,[]);
+    console.log('Ordinary trained South won '+delta+'G, took '+back+' moves home, and reloaded reward once.');
+    await p.close();continue;
+   }
+   a.equal(await p.evaluate(()=>adventureLab.departure.expedition.lastBattle.status),2);
+   await p.tap('#forestContinue');await p.tap('#resume');
+   a.ok(await p.evaluate(()=>current.log.at(-1).region==='south'&&current.butler===2&&
+    Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))));
+   a.deepEqual(bad,[]);
+   console.log('Ordinary South '+move+' special encounter: '+route.length+' real moves; original text, defeat, home and strict save.');
+   await p.close();
+  }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

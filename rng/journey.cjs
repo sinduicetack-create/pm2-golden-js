@@ -303,12 +303,13 @@ function openSouthSpecial(s,day){
  s.phase='expedition-secondary'
  return s
 }
-function chooseSouthSpecial(s,choice){
+function chooseSouthSpecial(s,choice,presentation){
  const e=s.expedition,q=e.secondary
  const c=/^south-special-choice:([0-3])$/.exec(choice)
  check(q?.event===1&&c&&(!q.retry||c[1]!=='3'))
  const draw=forestDraw(s),result=event1Choice(Number(c[1]),s.stamina,draw)
  e.battleSeed=draw.seed()
+ if(Array.isArray(presentation))presentation.push({kind:'south-special-choice',hint:result.hint})
  if(result.path==='retry'){q.retry=true;q.hint=result.hint;return s}
  delete e.secondary
  if(result.path==='leave'){s.phase='expedition';return s}
@@ -416,7 +417,7 @@ function act(old,a,presentation){
   s.phase='plan'
   return departExpedition(s,region)
  }
- case 'expedition-secondary':return chooseSouthSpecial(s,a)
+ case 'expedition-secondary':return chooseSouthSpecial(s,a,presentation)
  case 'expedition-combat':{
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill','forest-bomb':'bomb'}
   const t=s.expedition.battle
