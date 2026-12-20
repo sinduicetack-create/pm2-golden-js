@@ -41,3 +41,20 @@ d=J.act(d,'expedition-return:'+day);
 a.deepEqual(J.load(J.save(d)),d);
 a.equal(d.eastDragonEncounters,1);
 a.equal(d.eastDragonWon,undefined);
+
+const {regionalDragonOpportunity:r}=require('./east-dragons-study.cjs');
+const south={area:3,x:123,y:129,signal:75,first:1},north={area:4,x:66,y:19,signal:1,second:1};
+const no=()=>{throw Error('unexpected draw');};
+for(const q of [south,north]){
+ let attempts=0;
+ a.equal(r(q,n=>{a.equal(n,3);attempts++;return 2;}),29);
+ a.equal(r({...q,seen:1},n=>{a.equal(n,3);attempts++;return 2;}),0);
+ a.equal(attempts,2);
+}
+a.equal(r({...south,areaFlag:65535},no),0);
+a.equal(r({...south,signal:4},no),0);
+a.equal(r({...south,first:0},no),0);
+a.equal(r({...south,second:1},no),0);
+a.equal(r({...north,signal:75},no),0);
+a.equal(r({...north,area:5},no),0);
+a.equal(r({...north,third:1},no),0);

@@ -12,8 +12,7 @@ function eastDragonProfile(first,second,third){
  const stage=!first?1:!second?2:!third?3:0;
  return {stage,words:dragons[stage-1]??null};
 }
-// Stage 2/3 are reachable once their earlier fights are won, but the forest
-// entry additionally checks 8AB9. Do not infer attainable routes from these rows.
+// Shared scene selection. The three map-specific gates are separate.
 function eastDragonSettlement(stage,{choice,status,region,gold,bag,butler,encounters,direction}){
  const words=dragons[stage-1];
  if(!words||!['spare','fight'].includes(choice)||!Number.isInteger(region)||region<0||region>3||
@@ -34,4 +33,17 @@ function eastDragonTrial(stage,v,gear,magic,power){
    defence:gear.pDef,magic,power,ward:gear.pMDef,critical:gear.critical},
   foe:{hp,mp,skill,attack,defence,magic:spell,power:potency,ward,resolve,escape,critical}};
 }
-module.exports={eastDragonProfile,eastDragonSettlement,eastDragonTrial};
+
+// The coordinates refer to the collision feet, including the original +2.
+// Signal is the original movement/clock return code, not a terrain tile ID.
+function regionalDragonOpportunity({area,x,y,signal,areaFlag=0,first=0,second=0,third=0,seen=0},draw){
+ const eligible=area===3?signal!==1&&signal!==3&&signal!==4&&(areaFlag<<16>>16)>=0&&x>=123&&x<=140&&y>=129&&y<=139&&first!==0&&second===0:
+  area===4&&signal===1&&x>=64&&x<=66&&y===19&&second!==0&&third===0;
+ if(!eligible)return 0;
+ const roll=draw(3);
+ if(![1,2,3].includes(roll))throw RangeError('original dragon draw');
+ // Native consumes the draw before checking the current-travel lock.
+ if(roll!==2||seen!==0)return 0;
+ return 29;
+}
+module.exports={eastDragonProfile,eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity};
