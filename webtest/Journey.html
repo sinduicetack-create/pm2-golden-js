@@ -5585,7 +5585,7 @@ function playFatherVoice(snapshot){
  if(current===snapshot)playVoice(fatherVoiceURL)
 }
 music.loop=true
-let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false
+let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
 function refreshSceneAudio(){
  const button=$('sceneAudio')
  button.setAttribute('aria-pressed',String(sceneEnabled))
@@ -5639,7 +5639,7 @@ function stop(){
 }
 function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
 function resume(){
- if(wanted&&!(wanted==='scroll'&&scrollRun?.silent)&&!document.hidden&&voice.paused&&!voiceSuspended&&music.paused){
+ if(wanted&&!(wanted==='scroll'&&scrollRun?.silent)&&!document.hidden&&!pageAway&&voice.paused&&!voiceSuspended&&music.paused){
   const source=music.getAttribute('src')
   music.play().then(()=>{if(wanted==='scene'&&source===music.getAttribute('src'))refreshSceneAudio()}).catch(err=>{
    if(!wanted||source!==music.getAttribute('src')||err.name==='AbortError')return
@@ -5660,9 +5660,28 @@ function resume(){
  }
 }
 voice.onended=resume
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){voiceSuspended=!voice.paused;music.pause();voice.pause()}else if(voiceSuspended){voiceSuspended=false;voice.play().catch(()=>resume())}else resume()
-})
+// iPad can emit both visibilitychange and pagehide. Do not forget a voice
+// interrupted by the first event when the second sees it already paused.
+function syncMediaLifecycle(){
+ if(scrollRun)scrollRun.last=null
+ if(pageAway||document.hidden){
+  voiceSuspended=voiceSuspended||!voice.paused
+  music.pause();voice.pause()
+  return
+ }
+ if(!voiceSuspended){resume();return}
+ voiceSuspended=false
+ const source=voice.getAttribute('src')
+ if(!source){resume();return}
+ voice.play().catch(err=>{
+  if(source!==voice.getAttribute('src')||pageAway||document.hidden||err.name==='AbortError')return
+  // This voice may need another tap; the original line remains available.
+  resume()
+ })
+}
+document.addEventListener('visibilitychange',syncMediaLifecycle)
+window.addEventListener('pagehide',()=>{pageAway=true;syncMediaLifecycle()})
+window.addEventListener('pageshow',()=>{pageAway=false;syncMediaLifecycle()})
 $('files').onchange=async e=>{
  const files=Array.from(e.target.files)
  const ticket=++serial
@@ -5973,7 +5992,7 @@ function finishScroll(title){
 function paintScroll(run){
  if(scrollRun!==run)return
  const now=performance.now()
- if(!document.hidden&&(run.silent||!music.paused&&!music.seeking&&music.readyState>=2)){
+ if(!document.hidden&&!pageAway&&(run.silent||!music.paused&&!music.seeking&&music.readyState>=2)){
   if(run.last!==null)run.elapsed+=now-run.last
   run.last=now
   const y=Math.min(936,2*Math.floor(run.elapsed/96))
@@ -5988,7 +6007,6 @@ function paintScroll(run){
  }else run.last=null
  run.frame=requestAnimationFrame(()=>paintScroll(run))
 }
-document.addEventListener('visibilitychange',()=>{if(scrollRun)scrollRun.last=null})
 $('openingSkipBlocked').onclick=()=>finishScroll(true)
 $('openingScroll').onclick=()=>{
  if(scrollRun?.needsGesture){

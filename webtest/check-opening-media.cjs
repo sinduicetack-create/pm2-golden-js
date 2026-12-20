@@ -3,6 +3,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 if(!process.argv[2])throw Error('Pass Golden ISO')
 ;(async()=>{
+ const quick=process.argv.includes('--quick')
  const visible=process.argv.includes('--visible'), b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
  try{
   const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}})
@@ -42,6 +43,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   await p.waitForFunction(()=>openingIndex===0&&music.paused)
   assert.equal((await image()).hash,title.hash)
   await hit('openingScroll')
+  if(!quick){
   const samples=await p.evaluate(()=>new Promise(resolve=>{
    const start=performance.now(),seen=[],pages=[]
    const check=()=>{
@@ -100,6 +102,22 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   await p.waitForFunction(()=>openingIndex===0&&music.paused&&!document.querySelector('#openingNext').disabled)
   assert.equal((await image()).hash,title.hash)
   await hit('openingScroll')
+  }
+  const pauseAt=await p.evaluate(()=>{
+   Object.defineProperty(document,'hidden',{configurable:true,value:true})
+   document.dispatchEvent(new Event('visibilitychange'))
+   window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))
+   return scrollRun.elapsed
+  })
+  await new Promise(resolve=>setTimeout(resolve,500))
+  assert(await p.evaluate(t=>scrollRun.elapsed===t&&music.paused&&pageAway,pauseAt))
+  await p.evaluate(()=>{
+   Object.defineProperty(document,'hidden',{configurable:true,value:false})
+   window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+   delete document.hidden
+  })
+  await p.waitForFunction(t=>scrollRun.elapsed>t+50&&!music.paused&&music.src===scenePCM.G02,pauseAt)
+  assert(await p.evaluate(t=>scrollRun.elapsed<t+400,pauseAt))
   await p.evaluate(()=>{scrollRun.elapsed=94500})
   await p.waitForFunction(()=>scrollRun?.page===19)
   await hit('openingScroll')

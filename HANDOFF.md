@@ -174,3 +174,8 @@ O003 後先等 60 tick，O010 以原盤數字圖繪 1 月 2 日（本網頁固�
 `Journey.html` 從玩家自備 ISO 播放固定 1/2 開場預覽。接續 O006：11:193B 先切黑等 60 tick，再把 O007 畫在 (0,40)；120 tick 後把 O008 和 O008M 合成於左上 448×218；再等 60 tick 才按 11:1912 原版 24 字元繪版權列，180 tick 後回標題。合成圖、原本位置與 G03 不重新啟動已對照原版呼叫。原版 style 1 轉場與 GDI 字型用簡單切畫面、瀏覽器字型近似；不是原版逐幀播放，生日與守護星仍是固定預覽。
 開場可略過、返回後可按新局。若 G03 換曲遭阻擋，仍需用「點按恢復開場配樂」解鎖；開新局後以場景配樂按鈕啟用 G07。原盤重讀、父女語音與配樂交接分別有 Edge 測試。Windows Playwright WebKit 選檔期間仍有 NotFoundError，無法在該環境驗證音訊；iPad Safari 真機仍待用檔案 App 選 ISO、點按開場／跳過、開新局、播語音與恢復配樂。
 兩種 Edge 尺寸各完整播放約 190 秒（62 個檢查點）；O007 原圖、O008 遮罩、G03 不中斷、略過、再讀 ISO、新局與 G07 全部通過。
+
+### iPad Safari 媒體驗收：選檔、解鎖、回前景
+- 目前 Windows Edge 4K、390px 觸控回歸（含人工發出的 visibilitychange／pagehide／pageshow 與拒絕播放）已通過。頁面離開暫停音訊和開場時鐘；回來先恢復原正在播的語音，若瀏覽器拒絕，保留語音按鈕，照當前場景決定是否恢復配樂。不要把模擬事件當成實際鎖定或切 App 的 iPad 記錄。
+- 真機：記錄 iPad 型號、iPadOS 版本和檔案來源。由可信 HTTPS 頁開啟，使用檔案 App 本機自備 ISO；確認同檔重讀、手動 G01、點按原版開場、日期卡靜音、G03 若阻擋可重新點按、略過回標題、開新局啟用 G07。播父女語音中切 App 回來，再鎖定／解鎖重試；分別確認語音可續播或可重點、退出對話時場景音樂正常。最後匯出 JSON、重新開頁匯入並重選 ISO。不要使用「檔案」快速預覽當成 Safari。
+- 監測項目用 `node webtest/check-media-gesture.cjs <合輯 ISO> --visible` 及 `node webtest/check-opening-media.cjs <合輯 ISO> --quick --visible`；不加 --visible 是 390px Edge。拿掉 --quick 則跑完整自然時序和 62 個畫面檢查。Windows Playwright WebKit 選檔切片 NotFoundError 仍不是 iPad 結論，勿假報已修。
