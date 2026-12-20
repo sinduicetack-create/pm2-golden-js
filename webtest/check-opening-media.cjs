@@ -42,9 +42,17 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   assert.equal((await image()).hash,title.hash)
   await hit('openingScroll')
   const samples=await p.evaluate(()=>new Promise(resolve=>{
-   const start=performance.now(),seen=[]
+   const start=performance.now(),seen=[],pages=[]
    const check=()=>{
-    if(!scrollRun){resolve([seen,performance.now()-start]);return}
+    if(!scrollRun){resolve([seen,performance.now()-start,pages]);return}
+    if(scrollRun.page===pages.length){
+     const ctx=document.querySelector('#openingCanvas').getContext('2d')
+     const data=ctx.getImageData(0,40,640,300).data
+     const ok=data.every((v,i)=>v===openingScene.image.data[i])
+     const cap=document.querySelector('#openingCaption').textContent
+     pages.push([scrollRun.page,Math.floor((scrollRun.elapsed-45024)/16),ok,
+      music.src===scenePCM.G02&&!music.paused,cap.length,cap.includes('�')])
+    }
     const y=scrollRun.y
     if(y>=(seen.length===0?0:seen.length===1?468:936)&&seen.length<3){
      const c=document.querySelector('#openingCanvas'),ctx=c.getContext('2d')
@@ -62,9 +70,21 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    assert.equal(y%2,0);assert.deepEqual(actual,[true,640,480,true])
   }
   assert.equal(samples[0][2][0],936)
-  assert(samples[1]>=44928&&samples[1]<50000)
+  assert(samples[1]>=57504&&samples[1]<63000)
+  assert.equal(samples[2].length,4)
+  for(const [page,tick,ok,sound,len,broken] of samples[2]){
+   assert(ok&&sound&&len>5&&!broken)
+   assert(Math.abs(tick-[0,60,270,540][page])<10)
+  }
   await p.waitForFunction(()=>openingIndex===0&&music.paused&&!document.querySelector('#openingNext').disabled)
   assert.equal((await image()).hash,title.hash)
+  await hit('openingScroll')
+  await p.evaluate(()=>{scrollRun.elapsed=47000})
+  await p.waitForFunction(()=>scrollRun?.page===1)
+  await hit('openingScroll')
+  await p.waitForFunction(()=>!scrollRun&&music.paused)
+  await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
+  await p.waitForFunction(()=>!!openingScene&&!document.querySelector('#openingScroll').hidden)
   await hit('openingScroll')
   await hit('new');assert(await p.evaluate(()=>music.paused&&current.phase==='plan'))
   await hit('sceneAudio')
