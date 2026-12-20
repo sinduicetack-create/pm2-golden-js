@@ -1,4 +1,5 @@
 'use strict'
+const {creditWallet}=require('./wallet.cjs')
 const {next,scale}=require('./core.cjs')
 // The clock and the 80-count check are independent. Native branch priority matters.
 function forestSignal(light,encounter,steps,sense,draw){
@@ -74,8 +75,8 @@ function forestTerrain(x,y){
  return boxes.find(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)?.[4]??'1639'
 }
 function forestGold(wallet,gold){
- if(!Number.isInteger(wallet)||wallet<0||wallet>99999||!Number.isInteger(gold)||gold<1||gold>50)throw RangeError('forest gold')
- return Math.min(99999,wallet+gold)
+ if(!Number.isInteger(wallet)||wallet< -2147483648||wallet>99999||!Number.isInteger(gold)||gold<1||gold>50)throw RangeError('forest gold')
+ return creditWallet(wallet,gold)
 }
 module.exports.forestTerrain=forestTerrain
 module.exports.forestGold=forestGold
