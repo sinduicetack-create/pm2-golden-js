@@ -2,18 +2,21 @@
 const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
 ;(async()=>{
- const visible=process.argv.includes('--visible')
+ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('--mobile')
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
  try{
-  const p=await b.newPage({offline:true,viewport:visible?null:{width:1600,height:850}})
+  const p=await b.newPage({offline:true,hasTouch:mobile,viewport:visible?null:{width:mobile?390:1600,height:850}})
   p.setDefaultTimeout(6500)
   const issues=[];p.on('pageerror',e=>issues.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))issues.push(r.url())})
-  const hit=id=>p.locator('[id="'+id+'"]').click()
+  const hit=id=>p.locator('[id="'+id+'"]')[mobile?'tap':'click']()
   const snap=()=>p.evaluate(()=>current)
   const plan=async()=>{for(const l of await p.locator('#planner select').all())await l.selectOption('free');await hit('confirm')}
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
   await hit('new');await hit('daily-visitors-enable')
-  await p.keyboard.press('Control+z');await hit('town');await hit('mystery');await hit('grant10')
+  if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
+  if(mobile){await p.locator('#planner summary').tap();await hit('touch-shortcut')}
+  else await p.keyboard.press('Control+z')
+ await hit('town');await hit('mystery');await hit('grant10')
   await plan();await plan()
   await hit('merchant-offer:105');await hit('merchant-confirm')
   await hit('home-items');await hit('home-item-offer:0');await hit('back')
