@@ -236,3 +236,70 @@ for kind,count,result in [(20,20,4),(7,60,3)]:
   assert rounds.stopped
  assert rounds.get(0x9c93)==result and rounds.get(0x9ca7)==count and actions==[0x19e6,0x1a0c]*count
 print('75:19DE round limits passed (actions stubbed)')
+
+# Region exits and north links. Retain the coordinate operations, omit UI.
+regional=[]
+for seg,start,hold,done,rects in [
+ (48,0x151,0x4a3,0x788,[(96,8),(60,2)]),
+ (49,0x156,0x559,0x846,[(64,76),(100,78)])]:
+ gate=native.Oracle(seg)
+ targets={i-1:(m,k) for i,t,f,m,k in reloc(seg)}
+ def dispatch(vm,a,size,_):
+  ip=a-native.CODE
+  if ip in (hold,done,0x111,0x10c):
+   return gate.stop(vm,a,size,None)
+  if size!=5 or vm.mem_read(a,1)[0]!=0x9a:return
+  args=unpack('<5H',vm.mem_read(native.STACK+vm.reg_read(UC_X86_REG_SP),10))
+  target=targets[ip]
+  if target==(22,0x1e):gate.set(0x789d,choice)
+  if target==(31,0x2ace):
+   move.call(0x2ace)
+   for field in (0x7861,0x7863):gate.set(field,move.get(field))
+  if target==(31,0x29a6):move.set(0x4b10,args[0])
+  if target==(31,0x29d9):move.set(0x4b20,args[0])
+  if target==(31,0x2a26):move.call(target[1],*args)
+  if target==(31,0x28a4):move.call(target[1],*args[:4],0) # omit optional draw
+  vm.reg_write(UC_X86_REG_IP,ip+5)
+ gate.u.hook_add(UC_HOOK_CODE,dispatch)
+ def approach(area,x,y):
+  for field,value in [(0x9f27,x),(0x9f29,y),(0x8b6d,0)]:gate.set(field,value)
+  move.set(0x4b10,area)
+  move.call(0x28a4,x-12,max(0,y-23),12,min(21,y-2),0)
+  gate.call(start)
+  return gate.u.reg_read(UC_X86_REG_IP)
+ for index,(left,y) in enumerate(rects):
+  for x in range(left,left+4):
+   for choice in (0,1):
+    assert approach(seg-45,x,y)==(hold if choice else done)
+    if not choice:
+     assert gate.get(0x8b6d)==int(index==0)
+    else:
+     regional.append([seg-45,x,y,move.get(0x4b1c)+move.get(0x4b18)+2-y,move.get(0x4b20)])
+for flag in (0,1):
+ for heading in (0,1):
+  gate.set(0x8ad7,flag)
+  gate.set(0x9f2b,heading)
+  gate.set(0x9f31,1 if heading else 65535)
+  assert approach(5,16,33)==0x111
+  assert move.get(0x4b1c)==21+3*flag
+  assert all(not gate.get(i) for i in (0x9f33,0x9f37,0x9f39))
+print('North second map 16,33 clear and blocked approaches matched')
+links=[]
+for area,y,last in [(4,2,131),(5,95,130)]:
+ for x in [14,32,*range(128,last+1)]:
+  assert approach(area,x,y)==0x111
+  links.append([area,x,y,[move.get(i) for i in (0x4b10,0x4b16,0x4b18,0x4b1a,0x4b1c,0x4b20)]])
+for area,y in [(5,2),(6,103)]:
+ assert approach(area,16,y)==0x111
+ links.append([area,16,y,[move.get(i) for i in (0x4b10,0x4b16,0x4b18,0x4b1a,0x4b1c,0x4b20)]])
+script="""
+const [exits,links]=JSON.parse(require('fs').readFileSync(0,'utf8'))
+const a=require('node:assert/strict'),e=require('./rng/adventure-motion.cjs')
+for(const [area,x,y,dy,facing] of exits)a.deepEqual(e.regionalExit(area,x,y),{dy,facing})
+for(const [area,x,y,expected] of links){
+ const v=e.northLink(area,x,y)
+ a.deepEqual([v.area,v.cameraX,v.cameraY,v.column,v.row,v.facing],expected)
+}
+console.log(exits.length*2+' exit choices and '+links.length+' north transitions passed')
+"""
+subprocess.run(['node','-e',script],cwd=root,input=json.dumps([regional,links]),text=True,check=True)

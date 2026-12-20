@@ -42,6 +42,8 @@ function expeditionTerrainStep(s,direction,attributes){
  // Native tries straight, then two offsets; the order differs by axis.
  const attempts=dx?[[dx,0],[dx,vy],[dx,-vy]]:[[0,dy],[-hx,dy],[hx,dy]]
  for(const [mx,my] of attempts){
+  // The footprint is two rows below the sprite origin.
+  if(y+my<2)continue
   const terrain=pair(x+mx,y+my)
   if(terrain.includes(0))continue
   const code=[7,4,5].find(k=>terrain.includes(k))??null
@@ -80,3 +82,20 @@ function ruinsResult(gold,choice,status=0){
  return {offered,combat,gold:gold-(paid?200:0),column:home?95:pass?93:97,cleared,pass,route:home?173:87}
 }
 Object.assign(module.exports,{ruinsGate,ruinsResult})
+
+// Coordinates refer to the left foot, after the shared movement check.
+function regionalExit(area,x,y){
+ if(area===3&&((x>=96&&x<=99&&y===8)||(x>=60&&x<=63&&y===2)))return {dy:2,facing:1}
+ if(area===4&&x>=64&&x<=67&&y===76)return {dy:-2,facing:0}
+ if(area===4&&x>=100&&x<=103&&y===78)return {dy:-1,facing:0}
+ return null
+}
+function northLink(area,x,y){
+ if(x===16&&area===5&&y===2)return {area:6,region:'RPGN3',cameraX:3,cameraY:80,column:13,row:21,facing:0}
+ if(x===16&&area===6&&y===103)return {area:5,region:'RPGN2',cameraX:3,cameraY:0,column:13,row:0,facing:1}
+ const up=area===4&&y===2,down=area===5&&y>=93&&y<=95
+ if(!(up||down)||!(x===14||x===32||(x>=128&&x<=(up?131:130))))return null
+ const cameraX=x<128?x-12:117
+ return {area:up?5:4,region:up?'RPGN2':'RPGN1',cameraX,cameraY:up?72:0,column:x-cameraX,row:up?21:0,facing:up?0:1}
+}
+Object.assign(module.exports,{regionalExit,northLink})

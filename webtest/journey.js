@@ -679,7 +679,7 @@ async function openAdventureLab(planned,area='east'){
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
-   else if(!east)warning='僅開放首張地圖探索與返家，未接區域事件。'
+   else if(!east)warning='可探索及返家，部分區域事件未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
@@ -715,16 +715,17 @@ $('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
- if(!s?.west||!s.encounter?.exit)return
+ if(!s?.encounter?.exit)return
  const at=s.encounter.at
- s.walker={...at,column:at.column-2,facing:2}
+ const back=s.encounter.back
+ s.walker=back?{...at,row:at.row+back.dy,facing:back.facing}:{...at,column:at.column-2,facing:2}
  s.encounter=null
  void paintAdventureLab(s,'已取消返家。')
  s.lastTick=Math.floor(performance.now()/16)
 }
 $('westReturn').onclick=()=>{
  const s=adventureLab
- if(s?.west&&$('westExit').open&&current===s.origin)run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
+ if(s?.encounter?.exit&&$('westExit').open&&current===s.origin)run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
 }
 $('adventurePlan').onclick=()=>void openAdventureLab(true)
 $('adventureClose').onclick=()=>{
@@ -786,7 +787,32 @@ async function walkAdventure(direction){
    return
   }
   if(move.code===7){
-   if(!session.east)return paintAdventureLab(session,'此區域事件尚未開放。')
+   if(!session.east){
+    const back=Expedition.regionalExit(w.area,x,y)
+    if(back){
+     session.encounter={exit:true,at:w,back}
+     $('westExit').showModal()
+     return
+    }
+    // 49:141B. Only the initial story state is currently playable.
+    if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
+     session.walker=w
+     return paintAdventureLab(session)
+    }
+    const link=Expedition.northLink(w.area,x,y)
+    if(!link||!(move.dx||move.dy))return paintAdventureLab(session,'此區域事件尚未開放。')
+    session.busy=true
+    try{
+     const map=await session.disc.adventureMap(link.region)
+     if(adventureLab!==session)return
+     session.map=map
+     session.walker={...w,...link}
+     return paintAdventureLab(session,['北部第一區','北部第二區','北部第三區'][link.area-4])
+    }catch{
+     if(adventureLab===session)return paintAdventureLab(session,'無法讀取下一張地圖，保留原位置。')
+     return
+    }
+   }
    const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){
     const handler=Expedition.forestTerrain(x,y)

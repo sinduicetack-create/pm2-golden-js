@@ -39,7 +39,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight" disabled>向龍挑戰（尚未開放）</button></dialog>
-<dialog id="westExit"><p>已抵達沙漠出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
+<dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
 </section>
 <div id="error" role="alert"></div></main>
@@ -2386,6 +2386,8 @@ function expeditionTerrainStep(s,direction,attributes){
  // Native tries straight, then two offsets; the order differs by axis.
  const attempts=dx?[[dx,0],[dx,vy],[dx,-vy]]:[[0,dy],[-hx,dy],[hx,dy]]
  for(const [mx,my] of attempts){
+  // The footprint is two rows below the sprite origin.
+  if(y+my<2)continue
   const terrain=pair(x+mx,y+my)
   if(terrain.includes(0))continue
   const code=[7,4,5].find(k=>terrain.includes(k))??null
@@ -2424,6 +2426,23 @@ function ruinsResult(gold,choice,status=0){
  return {offered,combat,gold:gold-(paid?200:0),column:home?95:pass?93:97,cleared,pass,route:home?173:87}
 }
 Object.assign(module.exports,{ruinsGate,ruinsResult})
+
+// Coordinates refer to the left foot, after the shared movement check.
+function regionalExit(area,x,y){
+ if(area===3&&((x>=96&&x<=99&&y===8)||(x>=60&&x<=63&&y===2)))return {dy:2,facing:1}
+ if(area===4&&x>=64&&x<=67&&y===76)return {dy:-2,facing:0}
+ if(area===4&&x>=100&&x<=103&&y===78)return {dy:-1,facing:0}
+ return null
+}
+function northLink(area,x,y){
+ if(x===16&&area===5&&y===2)return {area:6,region:'RPGN3',cameraX:3,cameraY:80,column:13,row:21,facing:0}
+ if(x===16&&area===6&&y===103)return {area:5,region:'RPGN2',cameraX:3,cameraY:0,column:13,row:0,facing:1}
+ const up=area===4&&y===2,down=area===5&&y>=93&&y<=95
+ if(!(up||down)||!(x===14||x===32||(x>=128&&x<=(up?131:130))))return null
+ const cameraX=x<128?x-12:117
+ return {area:up?5:4,region:up?'RPGN2':'RPGN1',cameraX,cameraY:up?72:0,column:x-cameraX,row:up?21:0,facing:up?0:1}
+}
+Object.assign(module.exports,{regionalExit,northLink})
 
 },
 "./adventure-clock.cjs":function(module,exports,require){
@@ -3494,7 +3513,7 @@ async function openAdventureLab(planned,area='east'){
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
-   else if(!east)warning='僅開放首張地圖探索與返家，未接區域事件。'
+   else if(!east)warning='可探索及返家，部分區域事件未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
@@ -3530,16 +3549,17 @@ $('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
- if(!s?.west||!s.encounter?.exit)return
+ if(!s?.encounter?.exit)return
  const at=s.encounter.at
- s.walker={...at,column:at.column-2,facing:2}
+ const back=s.encounter.back
+ s.walker=back?{...at,row:at.row+back.dy,facing:back.facing}:{...at,column:at.column-2,facing:2}
  s.encounter=null
  void paintAdventureLab(s,'已取消返家。')
  s.lastTick=Math.floor(performance.now()/16)
 }
 $('westReturn').onclick=()=>{
  const s=adventureLab
- if(s?.west&&$('westExit').open&&current===s.origin)run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
+ if(s?.encounter?.exit&&$('westExit').open&&current===s.origin)run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
 }
 $('adventurePlan').onclick=()=>void openAdventureLab(true)
 $('adventureClose').onclick=()=>{
@@ -3601,7 +3621,32 @@ async function walkAdventure(direction){
    return
   }
   if(move.code===7){
-   if(!session.east)return paintAdventureLab(session,'此區域事件尚未開放。')
+   if(!session.east){
+    const back=Expedition.regionalExit(w.area,x,y)
+    if(back){
+     session.encounter={exit:true,at:w,back}
+     $('westExit').showModal()
+     return
+    }
+    // 49:141B. Only the initial story state is currently playable.
+    if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
+     session.walker=w
+     return paintAdventureLab(session)
+    }
+    const link=Expedition.northLink(w.area,x,y)
+    if(!link||!(move.dx||move.dy))return paintAdventureLab(session,'此區域事件尚未開放。')
+    session.busy=true
+    try{
+     const map=await session.disc.adventureMap(link.region)
+     if(adventureLab!==session)return
+     session.map=map
+     session.walker={...w,...link}
+     return paintAdventureLab(session,['北部第一區','北部第二區','北部第三區'][link.area-4])
+    }catch{
+     if(adventureLab===session)return paintAdventureLab(session,'無法讀取下一張地圖，保留原位置。')
+     return
+    }
+   }
    const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){
     const handler=Expedition.forestTerrain(x,y)

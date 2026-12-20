@@ -16,3 +16,17 @@ for(const region of ['south','north']){
   assert.equal(back.gold,470)
  }
 }
+
+const {northLink,regionalExit,expeditionTerrainStep}=require('./adventure-motion.cjs')
+for(const args of [[4,127,2],[4,132,2],[5,131,95],[6,16,102],[5,16,3],[3,14,2]])assert.equal(northLink(...args),null)
+assert.equal(regionalExit(5,101,78),null)
+assert.equal(regionalExit(3,64,2),null)
+assert.equal(regionalExit(4,101,78).dy,-1)
+assert.equal(regionalExit(4,64,76).dy,-2)
+const landing=northLink(5,130,95)
+assert.equal(landing.region,'RPGN1')
+const blocked=expeditionTerrainStep(landing,'north',new Uint8Array(160*80).fill(1))
+assert.equal(blocked.dy,0)
+assert.equal(blocked.state.row,0)
+assert.equal(northLink(5,16,2).region,'RPGN3')
+assert.equal(northLink(6,16,103).region,'RPGN2')
