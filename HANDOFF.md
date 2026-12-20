@@ -154,3 +154,6 @@ Journey.html 選擇自備合輯 ISO，點「播放開場前兩段（G02）」。
 
 ### 開場第三段（O002）
 `Journey.html` 選本機合輯 ISO 後用「播放開場前三段（G02）」。原版 11:05CB 的 O002、F198 和字幕已接在 O001 後。`node webtest/check-opening-media.cjs <合輯 ISO> --visible` 跑實體 Edge，不加旗標跑 390px 觸控模擬。下一段從 11:0924 的 O003 開始；接續 11:0B10 日期畫面，再追 11:0DE9 內 0E14 換 G03。勿公開原版圖音、ISO 或存檔；iPad Safari 不以 Edge 模擬驗收。
+
+### 開場第四幕（O003）
+11:0924 使用 O003 → F086／F085 → 王城後續敘事，仍是 G02。原版五個字幕指標與 13 個等待參數可用 rng/check-opening-second-local.py 核對。下一幕原版 11:0180→0B10：O010 是日期數字圖，畫布上切 50px 高，月份用 7D99、日期用 7D95，原版座標 x=368／476，y=210；未接。其後 11:0185→0DE9 載 O004，0E14 才切 G03，不要提早換曲。原指令以三組生日隔離核對月份、日期與切曲入口：rng/check-op-date-transition-local.py。

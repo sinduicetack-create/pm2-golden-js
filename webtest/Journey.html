@@ -2925,8 +2925,9 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
- async function openingFace(){
-  const f=await asset('DATA/FACE/F198.DAT','application/octet-stream',131072)
+ async function openingFace(id=198){
+  if(![85,86,198].includes(id))return null
+  const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
   return pic.width===96&&pic.height===104?pic:null
@@ -5436,15 +5437,49 @@ async function prepareScroll(disc){
      pages:[[],words.slice(0,2),words.slice(2,4),[],[words[4]],[],[words[5]],[],[words[6]],[],[words[7]],words.slice(8)]}
    }
   }catch{/* Keep the already validated opening section. */}
+  if(openingScene?.next)try{
+   const [art,king,minister,...lines]=await Promise.all([disc.openingArt(3),disc.openingFace(86),disc.openingFace(85),
+    ...[0x7b4,0x7d7,0x830,0x88f,0x8e2].map(text=>disc.fatherTalkLine({segment:11,text}))])
+   if(disc!==outfitDisc||current)return
+   if(art?.width===640&&art.height===400&&king&&minister){
+    openingScene.royal={image:new ImageData(art.rgba,640,400),
+     king:new ImageData(king.rgba,96,104),minister:new ImageData(minister.rgba,96,104),
+     lines:lines.map(line=>line.replace(/%s/g,'家長'))}
+   }
+  }catch{/* Keep earlier scenes available on a partial disc. */}
   if(disc!==outfitDisc||current)return
   $('openingScroll').textContent=openingLabel()
   $('openingScroll').hidden=false
  }catch{/* Manual still selection reports unreadable assets. */}
 }
-const openingLabel=()=>openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
+const openingLabel=()=>openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
 // 11:038A and 1AB7. Default speed word 2. The next cue replaces the
 // previous caption only after the 30-tick wait on the backing surface.
+const royalCues=[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440]
+function paintRoyalOpening(run,ticks){
+ const index=royalCues.filter(t=>t<=ticks).length-1
+ if(run.page===16+index)return
+ run.page=16+index
+ const {image,king,minister,lines}=openingScene.royal,ctx=$('openingCanvas').getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ if(index<11)ctx.putImageData(image,0,40)
+ const line=lines[({2:0,4:1,7:2,9:3,12:4})[index]]??''
+ ctx.font='bold 16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+ ctx.textBaseline='top'
+ if(index>=1&&index<=9){
+  ctx.fillStyle='#151121';ctx.fillRect(36,304,568,112)
+  ctx.putImageData(index===6||index===7?minister:king,40,308)
+  ctx.fillStyle='white';ctx.textAlign='left'
+  const chars=Array.from(line)
+  for(let i=0;i<chars.length;i+=25)ctx.fillText(chars.slice(i,i+25).join(''),150,335+i/25*24,440)
+ }else if(line){
+  ctx.fillStyle='white';ctx.textAlign='center'
+  ctx.fillText(line,320,353,624)
+ }
+ $('openingCaption').textContent=line||'原版開場第四段 · O003'
+}
 function paintOpeningScene(run,ticks){
+ if(ticks>=2670){paintRoyalOpening(run,ticks-2670);return}
  const next=ticks>=780
  const scene=next?openingScene.next:openingScene
  const index=next?[0,60,330,570,600,780,810,990,1020,1260,1320,1590].filter(t=>t<=ticks-780).length-1
@@ -5495,7 +5530,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
