@@ -4,7 +4,7 @@ const {create,act,save,load}=require('./journey.cjs')
 let s=create('QA',true)
 const ordinary=create('QA')
 assert.equal(act(ordinary,'expedition-east').phase,'expedition')
-for(const region of ['south','north','west'])assert.throws(()=>act(ordinary,'expedition-'+region))
+for(const region of ['south','north','west'])assert.equal(act(ordinary,'expedition-'+region).expedition.region,region)
 assert.throws(()=>act({...ordinary,age:18,monthClosed:true},'expedition-east'))
 assert.throws(()=>act(s,'month:expedition-east,free,free'))
 const period=s.queue[0], seed=s.seed
@@ -148,7 +148,7 @@ assert.equal(mixed.phase,'plan')
 assert.deepEqual(mixed.log.map(x=>x.job),['farm','expedition','free'])
 assert.equal(mixed.itinerary,undefined)
 assert.deepEqual(load(save(mixed)),mixed)
-assert.throws(()=>act(ordinary,'itinerary:farm,expedition-south,free'))
+assert.equal(act(ordinary,'itinerary:farm,expedition-south,free').phase,'itinerary')
 
 for(const region of ['east','west','south','north']){
  const pending=act(create('QA',true),'itinerary:expedition-'+region+',free,free')

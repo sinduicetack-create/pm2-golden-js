@@ -493,8 +493,10 @@ function refreshAdventureAvailability(){
  $('adventureOpen').hidden=!east||!current.lab
  $('adventurePlan').hidden=!east
  $('adventurePlan').textContent=current?.lab?'排入行程：東部森林出發驗證':'武者修行：東部森林（試作）'
- for(const [id,region] of [['adventureSouth','south'],['adventureNorth','north'],['adventureWest','west']])
+ for(const [id,region] of [['adventureSouth','south'],['adventureNorth','north'],['adventureWest','west']]){
   $(id).hidden=!allowed||!Journey.expeditionAvailable(current,region)
+  $(id).textContent=(current?.lab?'排入行程：':'武者修行：')+expeditionNames[region]+(current?.lab?'出發驗證':'（試作）')
+ }
 }
 function endAdventureLab(reveal=true){
  if($('eastDragon').open)$('eastDragon').close()

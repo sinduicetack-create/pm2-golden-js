@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const {create,act,save,load}=require('./journey.cjs')
 const {westExit,beginExpedition}=require('./adventure-motion.cjs')
-assert.throws(()=>act(create('QA'),'expedition-west'))
+assert.equal(act(create('QA'),'expedition-west').expedition.region,'west')
 const s=act(create('QA',true),'expedition-west')
 assert.equal(s.expedition.region,'west')
 assert.deepEqual(load(save(s)),s)

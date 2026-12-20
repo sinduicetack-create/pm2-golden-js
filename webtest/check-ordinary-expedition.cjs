@@ -23,8 +23,48 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
   a.ok(await p.isVisible('#adventurePlan'));
-  for(const id of ['adventureOpen','adventureWest','adventureSouth','adventureNorth'])a.ok(await p.isHidden('#'+id));
+  a.ok(await p.isHidden('#adventureOpen'));
+  for(const id of ['adventureWest','adventureSouth','adventureNorth'])a.ok(await p.isVisible('#'+id));
   a.deepEqual(await p.evaluate(()=>[current.lab,current.warrior,current.magic,current.gold]),[false,0,0,500]);
+  if(process.argv.includes('--all-regions')){
+   for(const [id,region,start,direction,steps,retry] of [
+    ['adventureWest','west','193,34','east',4,2],
+    ['adventureSouth','south','61,6','north',6,2],
+    ['adventureNorth','north','101,71','south',5,1],
+    ['adventurePlan','east','4,60','west',3,2]
+   ]){
+    if(region!=='west'){
+     await p.reload();await p.tap('#new');
+     await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
+     await p.waitForFunction(()=>!!outfitDisc);
+    }
+    const before=await p.evaluate(()=>Journey.save(current));
+    await p.tap('#'+id);
+    await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
+    a.equal(await p.getAttribute('#adventureCanvas','data-position'),start);
+    a.ok(await p.isHidden('#adventureClose'));
+    const step=async()=>{
+     await p.tap('[data-walk='+direction+']');
+     await p.waitForFunction(()=>!adventureLab?.busy);
+    };
+    for(let i=0;i<steps;i++)await step();
+    a.ok(await p.isVisible('#westExit'),region+' near exit');
+    await p.tap('#westStay');
+    await p.waitForFunction(()=>!adventureLab?.encounter&&!adventureLab?.busy);
+    a.equal(await p.evaluate(()=>Journey.save(current)),before);
+    for(let i=0;i<retry;i++)await step();
+    a.ok(await p.isVisible('#westExit'),region+' retry');
+    await p.tap('#westReturn');await p.tap('#resume');
+    a.deepEqual(await p.evaluate(()=>{
+     const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
+     return [s.lab,s.warrior,s.magic,s.gold,s.log.at(-1).region,s.log.at(-1).returnedDay,s.queue[0].lo,Journey.save(s)===Journey.save(current)];
+    }),[false,0,0,470,region,3,13,true]);
+    console.log(region+' ordinary natural exit, cancelled then confirmed, original stats and strict replay.');
+   }
+   a.deepEqual(errors,[]);
+   return;
+  }
+
   if(mixed){
    await p.tap('#confirm');
    a.deepEqual(await p.evaluate(()=>[current.phase,current.log.map(x=>x.job),current.itinerary]),

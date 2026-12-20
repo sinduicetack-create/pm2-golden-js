@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {create,act,load,save}=require('./journey.cjs')
 for(const region of ['south','north']){
  const a='expedition-'+region
- assert.throws(()=>act(create('QA'),a))
+ assert.equal(act(create('QA'),a).expedition.region,region)
  const s=act(create('QA',true),a)
  assert.deepEqual(load(save(s)),s)
  for(const bad of ['east-item:2','east-chest:1','west-chest:2','west-pay','west-item:1','expedition-east','expedition-return:13'])

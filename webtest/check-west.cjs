@@ -9,7 +9,8 @@ const {pathToFileURL}=require('node:url')
   p.on('pageerror',e=>bad.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
-  await p.tap('#lab')
+  const ordinary=process.argv.includes('--ordinary-loss')
+  await p.tap(ordinary?'#new':'#lab')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.waitForFunction(()=>!!outfitDisc)
   await p.clock.install()
@@ -89,7 +90,7 @@ const {pathToFileURL}=require('node:url')
   }
   console.log('Target '+target+' with '+route.length+' arrow inputs',await p.getAttribute('#adventureCanvas','data-position'))
   }
-  if(process.argv.includes('--dragon-win')||process.argv.includes('--dragon-loss')){
+  if(ordinary||process.argv.includes('--dragon-win')||process.argv.includes('--dragon-loss')){
    const trained=process.argv.includes('--dragon-win')
    if(trained){
     const {state}=require('../rng/guardian-trained-route.cjs')()

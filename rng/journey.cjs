@@ -162,7 +162,7 @@ function schedule(s,job,presentation){
 // departure effects are verified, no normal play action exposes this slice.
 function expeditionAvailable(s,region){
  return s?.phase==='plan'&&s.queue.length>0&&!(s.age>=18&&s.monthClosed)&&
-  (region==='east'||s.lab&&['west','south','north'].includes(region))
+  ['east','west','south','north'].includes(region)
 }
 function expeditionRegion(a){
  return /^expedition-(east|west|south|north)$/.exec(a)?.[1]
@@ -236,7 +236,7 @@ function forestAttack(s,day,id){
 }
 function startGuardian(s,day){
  const e=s.expedition
- check(s.lab&&e.region==='north'&&!s.guardianCleared&&day>=s.date.day&&day<=e.period.hi)
+ check(e.region==='north'&&!s.guardianCleared&&day>=s.date.day&&day<=e.period.hi)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0,'沒有足夠生命參戰。')
@@ -247,7 +247,7 @@ function startGuardian(s,day){
 }
 function startDragon(s,day){
  const e=s.expedition
- check(s.lab&&e.region==='west'&&!s.westDragonCleared&&!e.insideRuins&&s.gold>=200&&
+ check(e.region==='west'&&!s.westDragonCleared&&!e.insideRuins&&s.gold>=200&&
   day>=s.date.day&&day<=e.period.hi)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
@@ -405,7 +405,7 @@ function act(old,a,presentation){
   const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){
    const e=s.expedition,day=Number(east[2]),choice=east[1],area={east:1,south:3,north:4}[e.region]
-   check(area&&(area===1||s.lab)&&day>=s.date.day&&day<=e.period.hi)
+   check(area&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    const draw=forestDraw(s)
    if(choice==='gate'){
@@ -455,7 +455,7 @@ function act(old,a,presentation){
   }
   if(/^south-chest:[123]$/.test(a)){
    const id=Number(a.at(-1)),reward=southAwards[id]
-   check(s.lab&&s.expedition.region==='south'&&!s.southChests?.includes(id))
+   check(s.expedition.region==='south'&&!s.southChests?.includes(id))
    if(reward.item)check((s.bag?.length??0)<50,'行囊已滿')
    s.southChests=[...(s.southChests??[]),id]
    if(reward.item)s.bag=[...(s.bag??[]),reward.item]
@@ -467,17 +467,17 @@ function act(old,a,presentation){
    return s
   }
   if(a==='north-bridge-close'){
-   check(s.lab&&s.expedition.region==='north'&&s.northStairsSeen&&!s.northBridgeGone)
+   check(s.expedition.region==='north'&&s.northStairsSeen&&!s.northBridgeGone)
    s.northBridgeGone=true
    return s
   }
   if(a==='north-stairs'){
-   check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&s.northBlessing&&!s.northStairsSeen)
+   check(s.expedition.region==='north'&&s.guardianCleared&&s.northBlessing&&!s.northStairsSeen)
    s.northStairsSeen=true
    return s
   }
   if(a==='north-blessing'){
-   check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&!s.northBlessing)
+   check(s.expedition.region==='north'&&s.guardianCleared&&!s.northBlessing)
    const stat=['temperament','sense','moral','intelligence','faith','charm','temperament','sense','intelligence','sense'][s.planet]
    check(stat&&Number.isInteger(s[stat]))
    s[stat]=add16(s[stat],100)
@@ -506,7 +506,7 @@ function act(old,a,presentation){
   const dragon=/^west-fight:([1-9][0-9]?)$/.exec(a)
   if(dragon)return startDragon(s,Number(dragon[1]))
   if(a==='west-pay'||a==='west-leave'||a==='west-out'){
-   check(s.lab&&s.expedition.region==='west')
+   check(s.expedition.region==='west')
    const inside=!!s.expedition.insideRuins
    check(inside===(a==='west-out'))
    if(inside)delete s.expedition.insideRuins
@@ -524,7 +524,7 @@ function act(old,a,presentation){
   }
   if(a==='west-item:1'){
    check(s.expedition.insideRuins||s.westDragonCleared)
-   check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(1))
+   check(s.expedition.region==='west'&&!s.westChests?.includes(1))
    check((s.bag?.length??0)<50,'行囊已滿')
    s.westChests=[...(s.westChests??[]),1]
    s.bag=[...(s.bag??[]),28]
@@ -532,7 +532,7 @@ function act(old,a,presentation){
   }
   if(/^west-chest:[234]$/.test(a)){
    const id=Number(a.at(-1))
-   check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(id))
+   check(s.expedition.region==='west'&&!s.westChests?.includes(id))
    const before=s.gold
    s.gold=creditWallet(before,westGold(id))
    s.westChests=[...(s.westChests??[]),id]
