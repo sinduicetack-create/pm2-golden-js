@@ -32,6 +32,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p id="forestMeters"></p><p id="forestCombatLog" role="status"></p>
 <button id="forestHit">普通攻擊</button> <button id="forestSpell">魔法（10 MP）</button>
 <button id="forestPill" hidden>使用快癒丸</button>
+<button id="forestBomb" hidden>使用炸彈</button>
 <button id="forestContinue" hidden>繼續</button>
 </div>
 <div id="forestAnswer" hidden><p id="forestReply"></p><button id="forestBack">繼續探索</button></div>
@@ -39,6 +40,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
+<dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
 <dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>

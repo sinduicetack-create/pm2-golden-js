@@ -140,7 +140,12 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').sacredTreeReader(expeditionFile)
  }
- return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader}
+ const eastDragonReader=async()=>{
+  if(!adventure)await adventureMap('RPGE')
+  await adventure
+  return require('./adventure-map.cjs').eastDragonReader(expeditionFile)
+ }
+ return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader,eastDragonReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){

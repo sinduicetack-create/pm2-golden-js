@@ -463,6 +463,7 @@ function refreshAdventureAvailability(){
  $('adventureSouth').hidden=$('adventureNorth').hidden=$('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('eastDragon').open)$('eastDragon').close()
  if($('sacredTree').open)$('sacredTree').close()
  if($('northGuardian').open)$('northGuardian').close()
  if($('ruins').open)$('ruins').close()
@@ -529,7 +530,10 @@ function paintForestCombat(s){
  $('forestHit').hidden=$('forestSpell').hidden=!battle
  $('forestSpell').disabled=hero.mp<10
  const pills=s.departure.bag?.filter(id=>id===16).length??0
- $('forestPill').hidden=!battle||battle.guardian||battle.dragon||pills===0
+ $('forestPill').hidden=!battle||battle.guardian||battle.dragon&&!battle.eastDragon||pills===0
+ const bombs=s.departure.bag?.filter(id=>id===17).length??0
+ $('forestBomb').hidden=!battle?.eastDragon||bombs===0
+ $('forestBomb').textContent='使用炸彈（'+bombs+'）'
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
@@ -541,7 +545,7 @@ function paintForestCombat(s){
   $('forestContinue').focus()
  }else{
   $('forestCombatLog').textContent=battle.log.length?battle.log.map(r=>
-   r.item===16?'快癒丸：回復 '+r.gained+' 生命':(r.side==='opponent'?'我方':'對手')+'：'+(r.hit?'傷害 '+r.damage+(r.critical?'（會心）':''):'未命中')).join('；'):'選擇行動。'
+   r.item===16?'快癒丸：回復 '+r.gained+' 生命':r.item===17?'炸彈：傷害 '+r.damage:(r.side==='opponent'?'我方':'對手')+'：'+(r.hit?'傷害 '+r.damage+(r.critical?'（會心）':''):'未命中')).join('；'):'選擇行動。'
   if(document.activeElement===$('forestAttack')||document.activeElement===$('forestSpell')&&$('forestSpell').disabled)$('forestHit').focus()
  }
 }
@@ -583,6 +587,7 @@ function forestCombatAction(action){
  $('forestHit').onclick=()=>forestCombatAction('forest-hit')
  $('forestSpell').onclick=()=>forestCombatAction('forest-spell')
  $('forestPill').onclick=()=>forestCombatAction('forest-pill')
+ $('forestBomb').onclick=()=>forestCombatAction('forest-bomb')
  $('forestContinue').onclick=()=>forestCombatAction('forest-battle-continue')
  $('forestDialog').oncancel=e=>{
   const trip=adventureLab?.departure?.expedition
@@ -712,6 +717,38 @@ async function openAdventureLab(planned,area='east'){
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
  }
 }
+function chooseEastDragon(spare){
+ const s=adventureLab
+ if(!s?.encounter?.eastDragon||!s.departure.expedition.eastDragonPending)return
+ try{
+  const before=s.departure.gold
+  s.departure=Journey.act(s.departure,'east-dragon-'+(spare?'spare':'fight')+':'+s.day)
+  if(spare){
+   $('eastDragonLines').textContent=s.dragonText.spare.join('\n')+'\n獲得 '+(s.departure.gold-before)+'G。'
+   $('eastDragonSpare').hidden=$('eastDragonFight').hidden=true
+   $('eastDragonBack').hidden=false
+   $('eastDragonBack').focus()
+  }else{
+   $('eastDragon').close()
+   $('forestPerson').textContent=s.dragonText.name
+   $('forestIntro').textContent='東部森林・龍戰'
+   $('forestDialog').showModal()
+   paintForestCombat(s)
+   $('forestHit').focus()
+  }
+ }catch(error){$('eastDragonError').textContent=error.message}
+}
+$('eastDragonSpare').onclick=()=>chooseEastDragon(true)
+$('eastDragonFight').onclick=()=>chooseEastDragon(false)
+$('eastDragonBack').onclick=()=>{
+ const s=adventureLab
+ if(!s?.encounter?.eastDragon||s.departure.expedition.eastDragonPending)return
+ $('eastDragon').close()
+ s.encounter=null
+ s.lastTick=Math.floor(performance.now()/16)
+ void paintAdventureLab(s,'繼續探索。')
+}
+$('eastDragon').oncancel=e=>{e.preventDefault();if(!$('eastDragonBack').hidden)$('eastDragonBack').click()}
 function dismissSacredTree(){
  const s=adventureLab
  if(!s?.encounter?.sacredTree)return
@@ -1015,7 +1052,31 @@ async function walkAdventure(direction){
       return
      }
     }
-    return paintAdventureLab(session,['134B','14F4'].includes(handler)?'已通過。其餘劇情尚未接入。':'已通過。')
+    if(handler==='14F4'&&trip&&!trip.eastDragonWon){
+     session.busy=true
+     try{
+      session.dragonText??=await session.disc.eastDragonReader()
+      if(adventureLab!==session)return
+      session.departure=Journey.act(trip,'east-dragon-gate:'+session.day)
+      if(!session.departure.expedition.eastDragonPending)return paintAdventureLab(session,'已通過。')
+      const d=session.dragonText
+      $('eastDragonTitle').textContent=d.name
+      $('eastDragonLines').textContent=d.intro.join('\n')
+      $('eastDragonSpare').textContent=d.choice[0]
+      $('eastDragonFight').textContent=d.choice[1]
+      $('eastDragonFight').disabled=!Journey.forestGearAllowed(session.departure)
+      $('eastDragonSpare').hidden=$('eastDragonFight').hidden=false
+      $('eastDragonBack').hidden=true
+      $('eastDragonError').textContent=''
+      session.encounter={eastDragon:true}
+      $('eastDragon').showModal()
+      return paintAdventureLab(session,'東部森林遭遇。')
+     }catch{
+      if(adventureLab===session)return paintAdventureLab(session,'東部遭遇未能載入，仍可繼續探索。')
+      return
+     }
+    }
+    return paintAdventureLab(session,'已通過。')
    }
    if(session.departure){
     const id=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,[])

@@ -17,7 +17,8 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
-const {forestTreeVisit}=require('./forest-story-study.cjs')
+const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
+const {eastDragonSettlement,eastDragonTrial}=require('./east-dragons-study.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
@@ -232,13 +233,25 @@ function guardianOutcome(s,t,draw){
  }
  return {gold:s.gold,item,butler:status===2?Math.min(100,s.butler+2):s.butler}
 }
+function concludeEastDragon(s,status,choice,draw){
+ const e=s.expedition
+ const r=eastDragonSettlement(1,{choice,status,region:0,gold:s.gold,bag:s.bag?.length??0,
+  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:1})
+ for(const n of r.draws)draw(n)
+ s.eastDragonEncounters=r.encounters
+ e.eastDragonSeen=r.tripLock
+ delete e.eastDragonPending
+ if(r.marked)s.eastDragonWon=true
+ return r
+}
 function concludeForestRound(s,draw){
  const e=s.expedition,t=e.battle
  if(t.status){
   const r=t.guardian?guardianOutcome(s,t,draw):
+   t.eastDragon?concludeEastDragon(s,t.status,'fight',draw):
    t.dragon?dragonReward(t.status,s.butler,s.bag?.length??0,s.gold,draw):
    aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
-  if(t.dragon&&(t.status===1||t.status===4)){
+  if(t.dragon&&!t.eastDragon&&(t.status===1||t.status===4)){
    e.insideRuins=true
    s.westDragonCleared=true
   }
@@ -303,12 +316,14 @@ function act(old,a,presentation){
   },s)
  }
  case 'expedition-combat':{
-  const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill'}
-  check(Object.hasOwn(action,a)&&!((s.expedition.battle.guardian||s.expedition.battle.dragon)&&a==='forest-pill'))
+  const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill','forest-bomb':'bomb'}
+  const t=s.expedition.battle
+  check(Object.hasOwn(action,a)&&!(a==='forest-pill'&&(t.guardian||t.dragon&&!t.eastDragon))&&
+    (a!=='forest-bomb'||t.eastDragon))
   const draw=forestDraw(s)
-  if(a==='forest-pill'){
-   const i=s.bag?.indexOf(16)??-1
-   check(i>=0,'行囊沒有快癒丸。')
+  if(a==='forest-pill'||a==='forest-bomb'){
+   const i=s.bag?.indexOf(a==='forest-pill'?16:17)??-1
+   check(i>=0,'行囊沒有這件道具。')
    s.bag.splice(i,1)
   }
   s.expedition.battle=runTrialRound(s.expedition.battle,action[a],draw)
@@ -323,6 +338,36 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)$/.exec(a)
+  if(east){
+   const e=s.expedition,day=Number(east[2]),choice=east[1]
+   check(s.lab&&e.region==='east'&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   const draw=forestDraw(s)
+   if(choice==='gate'){
+    check(!e.eastDragonPending)
+    const event=forestStoryTrigger(53,49,{priorChain:Number(!!s.eastDragonWon),
+     dragonEncounter:Number(!!e.eastDragonSeen)},draw)
+    if(event)e.eastDragonPending=true
+    e.battleSeed=draw.seed()
+    return s
+   }
+   check(e.eastDragonPending)
+   if(choice==='spare'){
+    const r=concludeEastDragon(s,0,'spare',draw)
+    e.loot=(e.loot??0)+r.gold-s.gold
+    s.gold=r.gold
+    return s
+   }
+   check(forestGearAllowed(s),'這組裝備的原版效果尚未核對。')
+   const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+   check(v.hp>0,'沒有足夠生命參戰。')
+   e.vitals=v
+   e.battle=eastDragonTrial(1,v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+   s.phase='expedition-combat'
+   return s
+  }
+  check(!s.expedition.eastDragonPending)
   const tree=/^east-tree:(no|yes):([1-9][0-9]?)$/.exec(a)
   if(tree){
    const day=Number(tree[2]),accept=tree[1]==='yes'

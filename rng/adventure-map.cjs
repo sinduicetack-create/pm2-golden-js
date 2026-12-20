@@ -113,6 +113,24 @@ async function sacredTreeReader(exe){
 }
 module.exports.sacredTreeReader=sacredTreeReader
 
+async function eastDragonReader(exe){
+ const part=await read(exe,648704,11200)
+ const digest=await crypto.subtle.digest('SHA-256',part)
+ const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='324cc5fe78d7fafb59ad7b288cfa8dcac4b055934f840c37fbf8cb30334cdc96')throw Error('Unsupported East dragon segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ function line(at){
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid East dragon line')
+  return decoder.decode(bytes.subarray(at,end))
+ }
+ const name=line(0x1da4),intro=[2,0x1dbe,0x1d,0x1ded].map(line),choice=line(0x28).split(',')
+ const spare=[0x3a,0x1e22].map(line)
+ if(choice.length!==2)throw Error('Invalid East dragon menu')
+ return {name,intro,choice,spare}
+}
+module.exports.eastDragonReader=eastDragonReader
+
 
 // 31:2E46/2E92 mutate CHIP and ATTR of northern level three, not MASK.
 function northTerrain(map,flags={}){

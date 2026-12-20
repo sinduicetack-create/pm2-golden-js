@@ -32,6 +32,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p id="forestMeters"></p><p id="forestCombatLog" role="status"></p>
 <button id="forestHit">普通攻擊</button> <button id="forestSpell">魔法（10 MP）</button>
 <button id="forestPill" hidden>使用快癒丸</button>
+<button id="forestBomb" hidden>使用炸彈</button>
 <button id="forestContinue" hidden>繼續</button>
 </div>
 <div id="forestAnswer" hidden><p id="forestReply"></p><button id="forestBack">繼續探索</button></div>
@@ -39,6 +40,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
+<dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
 <dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
@@ -788,7 +790,8 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
-const {forestTreeVisit}=require('./forest-story-study.cjs')
+const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
+const {eastDragonSettlement,eastDragonTrial}=require('./east-dragons-study.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
@@ -1003,13 +1006,25 @@ function guardianOutcome(s,t,draw){
  }
  return {gold:s.gold,item,butler:status===2?Math.min(100,s.butler+2):s.butler}
 }
+function concludeEastDragon(s,status,choice,draw){
+ const e=s.expedition
+ const r=eastDragonSettlement(1,{choice,status,region:0,gold:s.gold,bag:s.bag?.length??0,
+  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:1})
+ for(const n of r.draws)draw(n)
+ s.eastDragonEncounters=r.encounters
+ e.eastDragonSeen=r.tripLock
+ delete e.eastDragonPending
+ if(r.marked)s.eastDragonWon=true
+ return r
+}
 function concludeForestRound(s,draw){
  const e=s.expedition,t=e.battle
  if(t.status){
   const r=t.guardian?guardianOutcome(s,t,draw):
+   t.eastDragon?concludeEastDragon(s,t.status,'fight',draw):
    t.dragon?dragonReward(t.status,s.butler,s.bag?.length??0,s.gold,draw):
    aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
-  if(t.dragon&&(t.status===1||t.status===4)){
+  if(t.dragon&&!t.eastDragon&&(t.status===1||t.status===4)){
    e.insideRuins=true
    s.westDragonCleared=true
   }
@@ -1074,12 +1089,14 @@ function act(old,a,presentation){
   },s)
  }
  case 'expedition-combat':{
-  const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill'}
-  check(Object.hasOwn(action,a)&&!((s.expedition.battle.guardian||s.expedition.battle.dragon)&&a==='forest-pill'))
+  const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill','forest-bomb':'bomb'}
+  const t=s.expedition.battle
+  check(Object.hasOwn(action,a)&&!(a==='forest-pill'&&(t.guardian||t.dragon&&!t.eastDragon))&&
+    (a!=='forest-bomb'||t.eastDragon))
   const draw=forestDraw(s)
-  if(a==='forest-pill'){
-   const i=s.bag?.indexOf(16)??-1
-   check(i>=0,'行囊沒有快癒丸。')
+  if(a==='forest-pill'||a==='forest-bomb'){
+   const i=s.bag?.indexOf(a==='forest-pill'?16:17)??-1
+   check(i>=0,'行囊沒有這件道具。')
    s.bag.splice(i,1)
   }
   s.expedition.battle=runTrialRound(s.expedition.battle,action[a],draw)
@@ -1094,6 +1111,36 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)$/.exec(a)
+  if(east){
+   const e=s.expedition,day=Number(east[2]),choice=east[1]
+   check(s.lab&&e.region==='east'&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   const draw=forestDraw(s)
+   if(choice==='gate'){
+    check(!e.eastDragonPending)
+    const event=forestStoryTrigger(53,49,{priorChain:Number(!!s.eastDragonWon),
+     dragonEncounter:Number(!!e.eastDragonSeen)},draw)
+    if(event)e.eastDragonPending=true
+    e.battleSeed=draw.seed()
+    return s
+   }
+   check(e.eastDragonPending)
+   if(choice==='spare'){
+    const r=concludeEastDragon(s,0,'spare',draw)
+    e.loot=(e.loot??0)+r.gold-s.gold
+    s.gold=r.gold
+    return s
+   }
+   check(forestGearAllowed(s),'這組裝備的原版效果尚未核對。')
+   const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+   check(v.hp>0,'沒有足夠生命參戰。')
+   e.vitals=v
+   e.battle=eastDragonTrial(1,v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+   s.phase='expedition-combat'
+   return s
+  }
+  check(!s.expedition.eastDragonPending)
   const tree=/^east-tree:(no|yes):([1-9][0-9]?)$/.exec(a)
   if(tree){
    const day=Number(tree[2]),accept=tree[1]==='yes'
@@ -1834,7 +1881,12 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').sacredTreeReader(expeditionFile)
  }
- return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader}
+ const eastDragonReader=async()=>{
+  if(!adventure)await adventureMap('RPGE')
+  await adventure
+  return require('./adventure-map.cjs').eastDragonReader(expeditionFile)
+ }
+ return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader,eastDragonReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -2470,6 +2522,24 @@ async function sacredTreeReader(exe){
  })
 }
 module.exports.sacredTreeReader=sacredTreeReader
+
+async function eastDragonReader(exe){
+ const part=await read(exe,648704,11200)
+ const digest=await crypto.subtle.digest('SHA-256',part)
+ const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='324cc5fe78d7fafb59ad7b288cfa8dcac4b055934f840c37fbf8cb30334cdc96')throw Error('Unsupported East dragon segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ function line(at){
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid East dragon line')
+  return decoder.decode(bytes.subarray(at,end))
+ }
+ const name=line(0x1da4),intro=[2,0x1dbe,0x1d,0x1ded].map(line),choice=line(0x28).split(',')
+ const spare=[0x3a,0x1e22].map(line)
+ if(choice.length!==2)throw Error('Invalid East dragon menu')
+ return {name,intro,choice,spare}
+}
+module.exports.eastDragonReader=eastDragonReader
 
 
 // 31:2E46/2E92 mutate CHIP and ATTR of northern level three, not MASK.
@@ -3118,6 +3188,46 @@ function syncTreeEffective(effective,modifier,previous){
 module.exports={forestStoryTrigger,forestTreeBranch,forestTreeVisit,syncTreeEffective};
 
 },
+"./east-dragons-study.cjs":function(module,exports,require){
+'use strict';
+const {add16,i16}=require('./win16-width.cjs');
+const {creditWallet}=require('./wallet.cjs');
+
+// Original 71:1E78, 2042, 2221, named/read only from the owner's disc.
+const dragons=Object.freeze([
+ [55,65,35,30,0,0,7,850,0,15,319,0,30,80,500,11,98,0x1da4,0x1dbe,0x1ded,0x1e22,0x1e51],
+ [75,70,40,35,18,0,45,880,0,25,380,0,286,200,1500,12,498,0x1f54,0x1f7a,0x1fc5,0x2006,0x201f],
+ [86,82,55,45,58,50,60,970,0,20,492,80,386,500,3500,14,2980,0x211e,0x2151,0x218c,0x21c5,0x21e4]
+].map(Object.freeze));
+function eastDragonProfile(first,second,third){
+ const stage=!first?1:!second?2:!third?3:0;
+ return {stage,words:dragons[stage-1]??null};
+}
+// Stage 2/3 are reachable once their earlier fights are won, but the forest
+// entry additionally checks 8AB9. Do not infer attainable routes from these rows.
+function eastDragonSettlement(stage,{choice,status,region,gold,bag,butler,encounters,direction}){
+ const words=dragons[stage-1];
+ if(!words||!['spare','fight'].includes(choice)||!Number.isInteger(region)||region<0||region>3||
+   (choice==='fight'&&![1,2,3,4].includes(status)))throw RangeError('dragon scene result');
+ const victory=choice==='fight'&&status===1,lost=choice==='fight'&&status===2;
+ const credit=choice==='spare'?words[13]:victory?words[12]:0;
+ return {gold:creditWallet(gold,credit),item:victory&&bag<50?words[15]:0,
+  draws:victory?[100]:[],butler:lost?Math.min(100,add16(butler,2)):i16(butler),
+  marked:victory?stage:0,encounters:add16(encounters,1),tripLock:true,
+  route:lost?0xad:0x56+region,sidestep:!lost&&direction===4?2:0};
+}
+function eastDragonTrial(stage,v,gear,magic,power){
+ const row=dragons[stage-1];
+ if(!row)throw RangeError('dragon stage');
+ const [skill,attack,defence,,spell,potency,ward,resolve,escape,critical,hp,mp]=row;
+ return {eastDragon:stage,dragon:true,turn:0,status:0,log:[],
+  hero:{hp:v.hp,maxHp:v.maxHp,mp:v.mp,resolve:v.resolve,skill:gear.pSkill,attack:gear.pAtk,
+   defence:gear.pDef,magic,power,ward:gear.pMDef,critical:gear.critical},
+  foe:{hp,mp,skill,attack,defence,magic:spell,power:potency,ward,resolve,escape,critical}};
+}
+module.exports={eastDragonProfile,eastDragonSettlement,eastDragonTrial};
+
+},
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
 "./harvest-fixed-fighters.json":function(module){module.exports={"2":[245,0,230,67,58,41,0,0,0,10,9999],"3":[611,0,280,48,80,30,10,0,0,0,9999],"4":[225,0,200,85,45,28,30,40,0,18,9999],"5":[185,0,150,67,45,24,20,0,0,24,9999],"6":[300,150,250,55,60,70,0,45,70,29,9999],"7":[118,0,60,50,45,55,20,0,0,30,9999],"8":[480,0,400,65,75,25,15,0,0,15,9999],"9":[148,80,128,78,35,18,45,60,25,22,9999],"10":[180,0,170,82,45,23,35,0,0,40,9999],"11":[395,0,380,88,70,45,0,0,0,3,9999],"12":[298,355,240,70,70,38,0,77,80,32,9999],"13":[298,0,250,80,60,5,15,70,0,5,9999],"14":[222,0,185,45,38,20,20,0,0,0,9999],"15":[820,0,780,75,89,60,0,0,0,0,9999],"16":[328,0,300,90,75,46,30,0,0,25,9999]}},
 "./course-oracle.json":function(module){module.exports={"courses":[{"name":"科學","segment":52,"normalPaidAttendanceFatigue":1,"walletDebit":"52:09CC","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":30,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":4},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":0},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":0}],"entry":"52:06B6","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":0,"7CDB":0},"upper":{"7D27":4,"7D2F":0,"7CDB":0}}},{"fee":40,"statChangeInputs":[{"field":"7D27","operation":"add","min":2,"max":6},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":1},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:06E2","isolatedGainEndpoints":{"lower":{"7D27":2,"7D2F":0,"7CDB":0},"upper":{"7D27":6,"7D2F":-1,"7CDB":-1}}},{"fee":50,"statChangeInputs":[{"field":"7D27","operation":"add","min":3,"max":8},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":2},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:0702","isolatedGainEndpoints":{"lower":{"7D27":3,"7D2F":0,"7CDB":0},"upper":{"7D27":8,"7D2F":-2,"7CDB":-1}}},{"fee":60,"statChangeInputs":[{"field":"7D27","operation":"add","min":4,"max":12},{"field":"7D2F","operation":"subtract-with-floor","min":1,"max":3},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:0722","isolatedGainEndpoints":{"lower":{"7D27":4,"7D2F":-1,"7CDB":0},"upper":{"7D27":12,"7D2F":-3,"7CDB":-1}}}],"decision":{"routine":"52:0EA3","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"詩詞","segment":53,"normalPaidAttendanceFatigue":1,"walletDebit":"53:075B","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":1},{"field":"7D27","operation":"add","min":0,"max":1},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:045E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":1,"7D27":1,"7CDF":1,"7D29":1}}},{"fee":60,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":2},{"field":"7D27","operation":"add","min":0,"max":2},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:047E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":2,"7D27":2,"7CDF":1,"7D29":1}}},{"fee":80,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":4},{"field":"7D27","operation":"add","min":0,"max":3},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:049E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":4,"7D27":3,"7CDF":1,"7D29":1}}},{"fee":100,"statChangeInputs":[{"field":"7D33","operation":"add","min":2,"max":5},{"field":"7D27","operation":"add","min":0,"max":4},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:04BE","isolatedGainEndpoints":{"lower":{"7D33":2,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":5,"7D27":4,"7CDF":1,"7D29":1}}}],"decision":{"routine":"53:0D3E","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"神學","segment":54,"normalPaidAttendanceFatigue":1,"walletDebit":"54:0755","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":1},{"field":"7D2F","operation":"add","min":1,"max":2},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:0465","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":1,"7D2F":2,"7CDB":1}}},{"fee":60,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":1},{"field":"7D2F","operation":"add","min":1,"max":3},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:0485","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":1,"7D2F":3,"7CDB":1}}},{"fee":80,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":2},{"field":"7D2F","operation":"add","min":1,"max":4},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:04A5","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":2,"7D2F":4,"7CDB":1}}},{"fee":90,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":3},{"field":"7D2F","operation":"add","min":1,"max":5},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:04C5","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":3,"7D2F":5,"7CDB":1}}}],"decision":{"routine":"54:0D11","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"軍學","segment":55,"normalPaidAttendanceFatigue":1,"walletDebit":"55:06F5","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":50,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":2},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:041C","isolatedGainEndpoints":{"lower":{"7D27":1,"7CD1":0,"7D33":0},"upper":{"7D27":2,"7CD1":1,"7D33":-1}}},{"fee":70,"statChangeInputs":[{"field":"7D27","operation":"add","min":2,"max":3},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0430","isolatedGainEndpoints":{"lower":{"7D27":2,"7CD1":0,"7D33":0},"upper":{"7D27":3,"7CD1":1,"7D33":-1}}},{"fee":90,"statChangeInputs":[{"field":"7D27","operation":"add","min":3,"max":4},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0444","isolatedGainEndpoints":{"lower":{"7D27":3,"7CD1":0,"7D33":0},"upper":{"7D27":4,"7CD1":1,"7D33":-1}}},{"fee":110,"statChangeInputs":[{"field":"7D27","operation":"add","min":4,"max":5},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0458","isolatedGainEndpoints":{"lower":{"7D27":4,"7CD1":0,"7D33":0},"upper":{"7D27":5,"7CD1":1,"7D33":-1}}}],"decision":{"routine":"55:0C3F","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"劍術","segment":56,"normalPaidAttendanceFatigue":1,"walletDebit":"56:06A3","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":1}],"entry":"56:0409","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":1}}},{"fee":70,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":2}],"entry":"56:0429","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":2}}},{"fee":130,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":3}],"entry":"56:0449","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":3}}},{"fee":190,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":4}],"entry":"56:0469","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":4}}}],"decision":{"routine":"56:0CB7","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"格鬥術","segment":57,"normalPaidAttendanceFatigue":1,"walletDebit":"57:06D6","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":30,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":1},{"field":"7CD5","operation":"add","min":0,"max":0}],"entry":"57:0430","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":1,"7CD5":0}}},{"fee":40,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":1},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0450","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":1,"7CD5":1}}},{"fee":50,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":2},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0464","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":2,"7CD5":1}}},{"fee":60,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":3},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0478","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":3,"7CD5":1}}}],"decision":{"routine":"57:0C15","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"魔法","segment":58,"normalPaidAttendanceFatigue":1,"walletDebit":"58:067A","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":60,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":1},{"field":"7CD9","operation":"add","min":0,"max":2}],"entry":"58:03E0","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":1,"7CD9":2}}},{"fee":70,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":2},{"field":"7CD9","operation":"add","min":0,"max":3}],"entry":"58:0400","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":2,"7CD9":3}}},{"fee":80,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":3},{"field":"7CD9","operation":"add","min":0,"max":4}],"entry":"58:0420","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":3,"7CD9":4}}},{"fee":90,"statChangeInputs":[{"field":"7CD7","operation":"add","min":2,"max":4},{"field":"7CD9","operation":"add","min":0,"max":5}],"entry":"58:0440","isolatedGainEndpoints":{"lower":{"7CD7":2,"7CD9":0},"upper":{"7CD7":4,"7CD9":5}}}],"decision":{"routine":"58:0BB9","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"禮儀","segment":59,"normalPaidAttendanceFatigue":1,"walletDebit":"59:0713","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":1},{"field":"7D29","operation":"add","min":1,"max":1}],"entry":"59:0455","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":1,"7D29":1}}},{"fee":50,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":2},{"field":"7D29","operation":"add","min":1,"max":2}],"entry":"59:0475","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":2,"7D29":2}}},{"fee":60,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":3},{"field":"7D29","operation":"add","min":1,"max":3}],"entry":"59:0495","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":3,"7D29":3}}},{"fee":70,"statChangeInputs":[{"field":"7CDD","operation":"add","min":2,"max":4},{"field":"7D29","operation":"add","min":1,"max":4}],"entry":"59:04B5","isolatedGainEndpoints":{"lower":{"7CDD":2,"7D29":1},"upper":{"7CDD":4,"7D29":4}}}],"decision":{"routine":"59:0C48","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"繪畫","segment":60,"normalPaidAttendanceFatigue":1,"walletDebit":"60:061C","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":1},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:039C","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":1,"7D33":1}}},{"fee":50,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":2},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03B0","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":2,"7D33":1}}},{"fee":60,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":3},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03C4","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":3,"7D33":1}}},{"fee":80,"statChangeInputs":[{"field":"7CDF","operation":"add","min":2,"max":4},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03E4","isolatedGainEndpoints":{"lower":{"7CDF":2,"7D33":0},"upper":{"7CDF":4,"7D33":1}}}],"decision":{"routine":"60:0BBC","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"舞蹈","segment":61,"normalPaidAttendanceFatigue":1,"walletDebit":"61:06C6","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":50,"statChangeInputs":[{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D2B","operation":"add","min":0,"max":1},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0412","isolatedGainEndpoints":{"lower":{"7CDF":0,"7D2B":0,"7D23":1},"upper":{"7CDF":1,"7D2B":1,"7D23":1}}},{"fee":70,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":1},{"field":"7D2B","operation":"add","min":0,"max":1},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0420","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":0,"7D23":1},"upper":{"7CDF":1,"7D2B":1,"7D23":1}}},{"fee":90,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":2},{"field":"7D2B","operation":"add","min":0,"max":2},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0440","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":0,"7D23":1},"upper":{"7CDF":2,"7D2B":2,"7D23":1}}},{"fee":110,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":3},{"field":"7D2B","operation":"add","min":1,"max":2},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:045A","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":1,"7D23":1},"upper":{"7CDF":3,"7D2B":2,"7D23":1}}}],"decision":{"routine":"61:0C5E","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"}],"evidence":"original machine code in isolation plus static range association"}},
@@ -3593,6 +3703,7 @@ function refreshAdventureAvailability(){
  $('adventureSouth').hidden=$('adventureNorth').hidden=$('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('eastDragon').open)$('eastDragon').close()
  if($('sacredTree').open)$('sacredTree').close()
  if($('northGuardian').open)$('northGuardian').close()
  if($('ruins').open)$('ruins').close()
@@ -3659,7 +3770,10 @@ function paintForestCombat(s){
  $('forestHit').hidden=$('forestSpell').hidden=!battle
  $('forestSpell').disabled=hero.mp<10
  const pills=s.departure.bag?.filter(id=>id===16).length??0
- $('forestPill').hidden=!battle||battle.guardian||battle.dragon||pills===0
+ $('forestPill').hidden=!battle||battle.guardian||battle.dragon&&!battle.eastDragon||pills===0
+ const bombs=s.departure.bag?.filter(id=>id===17).length??0
+ $('forestBomb').hidden=!battle?.eastDragon||bombs===0
+ $('forestBomb').textContent='使用炸彈（'+bombs+'）'
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
@@ -3671,7 +3785,7 @@ function paintForestCombat(s){
   $('forestContinue').focus()
  }else{
   $('forestCombatLog').textContent=battle.log.length?battle.log.map(r=>
-   r.item===16?'快癒丸：回復 '+r.gained+' 生命':(r.side==='opponent'?'我方':'對手')+'：'+(r.hit?'傷害 '+r.damage+(r.critical?'（會心）':''):'未命中')).join('；'):'選擇行動。'
+   r.item===16?'快癒丸：回復 '+r.gained+' 生命':r.item===17?'炸彈：傷害 '+r.damage:(r.side==='opponent'?'我方':'對手')+'：'+(r.hit?'傷害 '+r.damage+(r.critical?'（會心）':''):'未命中')).join('；'):'選擇行動。'
   if(document.activeElement===$('forestAttack')||document.activeElement===$('forestSpell')&&$('forestSpell').disabled)$('forestHit').focus()
  }
 }
@@ -3713,6 +3827,7 @@ function forestCombatAction(action){
  $('forestHit').onclick=()=>forestCombatAction('forest-hit')
  $('forestSpell').onclick=()=>forestCombatAction('forest-spell')
  $('forestPill').onclick=()=>forestCombatAction('forest-pill')
+ $('forestBomb').onclick=()=>forestCombatAction('forest-bomb')
  $('forestContinue').onclick=()=>forestCombatAction('forest-battle-continue')
  $('forestDialog').oncancel=e=>{
   const trip=adventureLab?.departure?.expedition
@@ -3842,6 +3957,38 @@ async function openAdventureLab(planned,area='east'){
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
  }
 }
+function chooseEastDragon(spare){
+ const s=adventureLab
+ if(!s?.encounter?.eastDragon||!s.departure.expedition.eastDragonPending)return
+ try{
+  const before=s.departure.gold
+  s.departure=Journey.act(s.departure,'east-dragon-'+(spare?'spare':'fight')+':'+s.day)
+  if(spare){
+   $('eastDragonLines').textContent=s.dragonText.spare.join('\n')+'\n獲得 '+(s.departure.gold-before)+'G。'
+   $('eastDragonSpare').hidden=$('eastDragonFight').hidden=true
+   $('eastDragonBack').hidden=false
+   $('eastDragonBack').focus()
+  }else{
+   $('eastDragon').close()
+   $('forestPerson').textContent=s.dragonText.name
+   $('forestIntro').textContent='東部森林・龍戰'
+   $('forestDialog').showModal()
+   paintForestCombat(s)
+   $('forestHit').focus()
+  }
+ }catch(error){$('eastDragonError').textContent=error.message}
+}
+$('eastDragonSpare').onclick=()=>chooseEastDragon(true)
+$('eastDragonFight').onclick=()=>chooseEastDragon(false)
+$('eastDragonBack').onclick=()=>{
+ const s=adventureLab
+ if(!s?.encounter?.eastDragon||s.departure.expedition.eastDragonPending)return
+ $('eastDragon').close()
+ s.encounter=null
+ s.lastTick=Math.floor(performance.now()/16)
+ void paintAdventureLab(s,'繼續探索。')
+}
+$('eastDragon').oncancel=e=>{e.preventDefault();if(!$('eastDragonBack').hidden)$('eastDragonBack').click()}
 function dismissSacredTree(){
  const s=adventureLab
  if(!s?.encounter?.sacredTree)return
@@ -4145,7 +4292,31 @@ async function walkAdventure(direction){
       return
      }
     }
-    return paintAdventureLab(session,['134B','14F4'].includes(handler)?'已通過。其餘劇情尚未接入。':'已通過。')
+    if(handler==='14F4'&&trip&&!trip.eastDragonWon){
+     session.busy=true
+     try{
+      session.dragonText??=await session.disc.eastDragonReader()
+      if(adventureLab!==session)return
+      session.departure=Journey.act(trip,'east-dragon-gate:'+session.day)
+      if(!session.departure.expedition.eastDragonPending)return paintAdventureLab(session,'已通過。')
+      const d=session.dragonText
+      $('eastDragonTitle').textContent=d.name
+      $('eastDragonLines').textContent=d.intro.join('\n')
+      $('eastDragonSpare').textContent=d.choice[0]
+      $('eastDragonFight').textContent=d.choice[1]
+      $('eastDragonFight').disabled=!Journey.forestGearAllowed(session.departure)
+      $('eastDragonSpare').hidden=$('eastDragonFight').hidden=false
+      $('eastDragonBack').hidden=true
+      $('eastDragonError').textContent=''
+      session.encounter={eastDragon:true}
+      $('eastDragon').showModal()
+      return paintAdventureLab(session,'東部森林遭遇。')
+     }catch{
+      if(adventureLab===session)return paintAdventureLab(session,'東部遭遇未能載入，仍可繼續探索。')
+      return
+     }
+    }
+    return paintAdventureLab(session,'已通過。')
    }
    if(session.departure){
     const id=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,[])
