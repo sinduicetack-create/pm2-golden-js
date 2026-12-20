@@ -5530,11 +5530,19 @@ async function prepareScroll(disc){
    }
   }catch{/* Earlier cues remain usable if a later asset is missing. */}
   if(disc!==outfitDisc||current)return
+  if(openingScene?.star)try{
+   const [art,narrator,handOff]=await Promise.all([disc.openingArt(5),
+    ...[0xd81,0xdb9].map(text=>disc.fatherTalkLine({segment:11,text}))])
+   if(disc!==outfitDisc||current)return
+   if(art?.width===640&&art.height===400){
+    openingScene.story={image:new ImageData(art.rgba,640,400),narrator:narrator.replace(/%s/g,'家長'),handOff}
+   }
+  }catch{/* The star scene still works without this later section. */}
   $('openingScroll').textContent=openingLabel()
   $('openingScroll').hidden=false
  }catch{/* Manual still selection reports unreadable assets. */}
 }
-const openingLabel=()=>openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
+const openingLabel=()=>openingScene?.story?'播放開場至 O005（G02 → G03）':openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
 // 11:038A and 1AB7. Default speed word 2. The next cue replaces the
 // previous caption only after the 30-tick wait on the backing surface.
 const royalCues=[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440]
@@ -5594,7 +5602,30 @@ function paintStarOpening(run,ticks){
  pages[index].forEach((line,i)=>{ctx.strokeText(line,320,353+24*i,624);ctx.fillText(line,320,353+24*i,624)})
  $('openingCaption').textContent=pages[index].join(' ')||'原版開場第五段 · O004'
 }
+// 11:0F07–0FBF. G03 continues; the black narration and empty pause
+// precede the original illustration, with no new WAV request.
+const storyCues=[0,10,250,310,430]
+function paintStoryOpening(run,ticks){
+ const index=storyCues.filter(t=>t<=ticks).length-1
+ if(run.page===38+index)return
+ // Seeking or resuming directly into this section must use the same track.
+ if(run.silent||music.src!==scenePCM.G03){
+  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ }
+ run.page=38+index
+ const ctx=$('openingCanvas').getContext('2d'),{image,narrator,handOff}=openingScene.story
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ if(index>=3)ctx.putImageData(image,0,40)
+ const line=index===1?narrator:index===4?handOff:''
+ if(line){
+  ctx.font='bold 16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+  ctx.textAlign='center';ctx.textBaseline='top';ctx.strokeStyle='black';ctx.lineWidth=3;ctx.fillStyle='white'
+  ctx.strokeText(line,320,353,624);ctx.fillText(line,320,353,624)
+ }
+ $('openingCaption').textContent=line||(index>=3?'原版開場第六段 · O005':'原版開場 · 敘事轉場')
+}
 function paintOpeningScene(run,ticks){
+ if(ticks>=5730){paintStoryOpening(run,ticks-5730);return}
  if(ticks>=4530){paintStarOpening(run,ticks-4530);return}
  if(ticks>=4410){paintOpeningDate(run);return}
  if(ticks>=4350)return // The original waits 60 ticks before drawing the date.
@@ -5650,7 +5681,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
