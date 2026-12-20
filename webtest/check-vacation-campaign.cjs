@@ -26,7 +26,21 @@ const {pathToFileURL}=require('node:url')
   a.deepEqual(s.log.slice(-3,-1).map(x=>[x.vacation.paid,x.delta]),[[false,0],[false,0]])
   a.match(await p.locator('#notes').textContent(),/旅費不足/)
   await p.reload();await hit('resume');a.deepEqual(await snap(),s)
+  // Shop normally until the wallet holds exactly the trip price after monthly upkeep.
+  await p.reload();await hit('new')
+  for(const id of ['health-enable','care-enable','vacation-enable','town','clothes','buy44','buy45','back','market'])await hit(id)
+  for(const id of [18,16,16]){
+   await p.locator('[id="market-offer:'+id+'"]')[mobile?'tap':'click']()
+   await hit('market-confirm')
+  }
+  await hit('back');await hit('back')
+  a.equal((await snap()).gold,130)
+  for(const [i,id] of ['vacation-coast','free','free'].entries())await p.selectOption('#period'+i,id)
+  await hit('confirm')
+  const exact=await snap()
+  a.deepEqual([exact.gold,exact.vacations,exact.log.at(-3).vacation.paid,exact.log.at(-3).delta],[0,1,true,-100])
+  await p.reload();await hit('resume');a.deepEqual(await snap(),exact)
   a.deepEqual(bad,[])
-  console.log('Edge: winter travel in both destinations, followed by shortfall without deduction; exact reload across months.')
+  console.log('Edge: winter travel, exact fare paid, and shortfall without deduction; exact reload across months.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
