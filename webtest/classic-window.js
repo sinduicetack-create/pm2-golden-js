@@ -42,6 +42,7 @@ function applySpriteScaling(mode){
   if(typeof outfitKey!=='undefined')outfitKey=null
   if(typeof current!=='undefined'&&current&&typeof refreshOutfitArt==='function')void refreshOutfitArt()
   else void applyHdPortrait()
+  if(typeof refreshRoomArt==='function')void refreshRoomArt()
  }
  return scaling
 }

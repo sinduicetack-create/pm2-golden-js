@@ -123,7 +123,7 @@ function render(s){
   text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
   options=['back'];break
  }
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -479,11 +479,13 @@ function render(s){
    canvas.hidden=false
   }).catch(()=>{})
  }
- if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['grant1','grant10','festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode&&classicLegacyMode())options=options.filter(id=>!['grant1','grant10'].includes(id)&& (id!=='mystery'||s.special||s.phase!=='town'))
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
  b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+  a==='mystery'&&s.phase==='town'&&!s.special?enterMysteryShop(s):
   takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
@@ -820,6 +822,17 @@ async function playMartialMotion(state,entry){
   }
   step()
  }catch{if(epoch===martialEpoch)stopMartialPresentation()}
+}
+function classicLegacyMode(){
+ return new URLSearchParams(location.search).get('mode')==='legacy'
+}
+function enterMysteryShop(state){
+ let next=state
+ if(next.phase==='town'&&!next.special){
+  next=Journey.act(next,'back')
+  next=Journey.act(next,'town-z')
+ }
+ return takeAction(next,'mystery')
 }
 function takeAction(state,action){
  const scene=[]

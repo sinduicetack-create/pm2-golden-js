@@ -63,13 +63,27 @@ body.classic-window input,body.classic-window select{background:#fff8ea;color:#2
  filter:drop-shadow(0 8px 10px #0007)}
 body.classic-window.in-game #pm2Standin{display:block}
 body.classic-window:has(#wardrobeArt:not([hidden])) #pm2Standin,body.classic-window:has(#discPortrait:not([hidden])) #pm2Standin{display:none}
-#wardrobeArt,#discPortrait,#hdPortrait{position:relative;z-index:2}
-#discPortrait{height:auto;width:min(42%,192px);aspect-ratio:12/13;border:3px double #c6a15a;background:#0000}
-#wardrobeArt{width:min(58%,220px);text-align:center;margin:0}
-#wardrobeArt canvas,#hdPortrait{display:block;width:100%;height:min(52cqh,280px);object-fit:contain;background:transparent;border:0}
+#wardrobeArt,#discPortrait,#hdPortrait{position:relative;z-index:2;background:transparent!important;border:0;box-shadow:none}
+#discPortrait{height:auto;width:min(42%,192px);aspect-ratio:12/13;background:transparent!important}
+#wardrobeArt{width:min(58%,220px);text-align:center;margin:0;background:transparent!important}
+#wardrobeArt canvas,#hdPortrait,#outfitCanvas{display:block;width:100%;height:min(52cqh,280px);object-fit:contain;background:transparent!important;border:0;filter:drop-shadow(0 8px 10px #0006)}
 #outfitCaption{font-size:.85em;color:#f3d48a}
-#gameCopy{grid-column:1/-1;grid-row:2;min-height:0;max-height:28cqh;overflow:auto;background:linear-gradient(#f7edd2,#ead7a4);
+#gameCopy{grid-column:1/-1;grid-row:2;min-height:0;max-height:28cqh;overflow:hidden;background:linear-gradient(#f7edd2,#ead7a4);
  border-top:3px solid #6b4a22;padding:.4em .55em;color:#3b2714;box-shadow:inset 0 1px 0 #fff6d8}
+body.classic-window.in-game #gameCopy #activityDaily,
+body.classic-window.in-game #gameCopy label:has(#activityDaily),
+body.classic-window.in-game #activitySkip,
+body.classic-window.in-game #sceneAudio,
+body.classic-window.in-game #sceneAudioStatus,
+body.classic-window.in-game #adventureOpen,
+body.classic-window.in-game #adventurePlan,
+body.classic-window.in-game #adventureWest,
+body.classic-window.in-game #adventureSouth,
+body.classic-window.in-game #adventureNorth,
+body.classic-window.in-game #notes{display:none!important}
+body.classic-window.qa-mode.in-game #gameCopy label:has(#activityDaily),
+body.classic-window.qa-mode.in-game #sceneAudio,
+body.classic-window.qa-mode.in-game #sceneAudioStatus{display:revert!important}
 #status{color:#6b4a22}#date{margin:.15em 0;font-size:1.05em;color:#5a3a16}
 #info{background:#fff6dc;padding:.4em;border:2px solid #8d6a32;white-space:pre-line;margin:.3em 0;color:#3b2714}
 #event,#calendar,#notes{white-space:pre-line;margin:.3em 0}
@@ -81,11 +95,15 @@ body.classic-window:has(#wardrobeArt:not([hidden])) #pm2Standin,body.classic-win
 #plannerCatalog{max-height:28cqh;overflow:auto;border:2px solid #8d6a32;background:#fff6dc;padding:.35em}
 #plannerCatalog .locked{opacity:.72}
 #pm2SchedulePanel,#pm2StatsPanel,#pm2SettingsPanel,#pm2DietPanel,#pm2FilesPanel{position:absolute;inset:.45em;z-index:8;
- background:linear-gradient(#f7edd2,#e6d3a3);border:4px solid #6b4a22;padding:.55em;overflow:auto;color:#3b2714;
+ background:linear-gradient(#f7edd2,#e6d3a3);border:4px solid #6b4a22;padding:.55em;overflow-x:hidden;overflow-y:auto;color:#3b2714;
  box-shadow:inset 0 0 0 2px #fff6d8,0 8px 24px #0006}
+#pm2SettingsPanel input,#pm2SettingsPanel select,#pm2SettingsPanel p,#pm2SettingsPanel fieldset{max-width:100%}
 #pm2SchedulePanel[hidden],#pm2StatsPanel[hidden],#pm2SettingsPanel[hidden],#pm2DietPanel[hidden],#pm2FilesPanel[hidden]{display:none!important}
 #pm2Tools{display:flex;flex-wrap:wrap;align-items:center;gap:.3em;padding:.2em .45em;background:#efe0b8;border-top:2px solid #6b4a22;font-size:clamp(9px,1.8cqh,12px);max-height:14cqh;overflow:auto;color:#3b2714}
-body.classic-window.in-game:not(.qa-mode) #actions{display:none}
+body.classic-window.in-game:not(.qa-mode)[data-phase=plan] #actions{display:none}
+body.classic-window.in-game:not(.qa-mode):not([data-phase=plan]) #actions{
+ display:grid;left:auto;right:.45em;top:auto;bottom:30cqh;width:min(46%,240px);max-height:42cqh
+}
 #pm2Tools details{margin:0;padding:.15em .35em}
 body.classic-window:not(.in-game) #pm2Commands,body.classic-window.in-adventure #pm2Commands{display:none}
 .file-btn input[type=file],#read{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -7789,7 +7807,7 @@ function render(s){
   text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
   options=['back'];break
  }
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -8145,11 +8163,13 @@ function render(s){
    canvas.hidden=false
   }).catch(()=>{})
  }
- if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['grant1','grant10','festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode&&classicLegacyMode())options=options.filter(id=>!['grant1','grant10'].includes(id)&& (id!=='mystery'||s.special||s.phase!=='town'))
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
  b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+  a==='mystery'&&s.phase==='town'&&!s.special?enterMysteryShop(s):
   takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
@@ -8486,6 +8506,17 @@ async function playMartialMotion(state,entry){
   }
   step()
  }catch{if(epoch===martialEpoch)stopMartialPresentation()}
+}
+function classicLegacyMode(){
+ return new URLSearchParams(location.search).get('mode')==='legacy'
+}
+function enterMysteryShop(state){
+ let next=state
+ if(next.phase==='town'&&!next.special){
+  next=Journey.act(next,'back')
+  next=Journey.act(next,'town-z')
+ }
+ return takeAction(next,'mystery')
 }
 function takeAction(state,action){
  const scene=[]
@@ -11192,6 +11223,7 @@ function applySpriteScaling(mode){
   if(typeof outfitKey!=='undefined')outfitKey=null
   if(typeof current!=='undefined'&&current&&typeof refreshOutfitArt==='function')void refreshOutfitArt()
   else void applyHdPortrait()
+  if(typeof refreshRoomArt==='function')void refreshRoomArt()
  }
  return scaling
 }
