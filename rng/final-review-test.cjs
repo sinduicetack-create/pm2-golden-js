@@ -15,3 +15,10 @@ const before=J.save(s),v=R.recapValues(s)
 a.equal(v.length,16)
 a.deepEqual(v[0],{text:0x4d0,value:s.stamina})
 a.equal(J.save(s),before)
+
+const result=R.recapAssessment(s)
+a.equal(result.total,result.base+result.occupation+result.resultVariant+result.single+result.marriage)
+const base={stats:[80,80,80,80,200,30,80,80],sin:0,careerScore:100,variant:2,partner:0,moral:30,charm:200}
+a.deepEqual(R.originalReviewScore(base),{total:328,base:88,occupation:100,resultVariant:100,single:40,marriage:0,rank:0x10bc})
+a.equal(R.originalReviewScore({...base,partner:1}).total,488)
+a.deepEqual([49,50,399,400,699,700,999,1000].map(R.scoreRank),[0x10db,0x10bc,0x10bc,0x1097,0x1097,0x1074,0x1074,0x104b])

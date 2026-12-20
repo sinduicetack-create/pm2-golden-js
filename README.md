@@ -4,6 +4,8 @@
 
 獨立研發專案，與 PM123 Windows 攜帶版分開維護。以 **2002 年精訊黃金合輯的正體中文版**為準，不混用綺麗版或 Steam 版。長期目標是在 **iPad Safari** 用觸控遊玩完整 PM2，保留原版數值、事件、版面和語音。目前發行候選版已用 Windows Edge 驗收，能從新局玩到成年結算；不宣稱原版逐格重現，iPad Safari 真機仍待驗收。
 
+[JS 接口與 Android 接法](https://github.com/sinduicetack-create/pm2-golden-js/blob/lab/android-personal/JS-INTERFACES.md) 已另外公開，內容只有程式、接口與本機建置方法，不含原版素材或自用 APK。
+
 ## 現行入口
 
 | 入口 | 目前範圍 |

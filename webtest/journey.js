@@ -977,6 +977,7 @@ async function openCampaignReview(state){
  const go=$('campaignReviewContinue')
  $('campaignReviewTitle').textContent='成年回顧'
  $('campaignReviewStats').replaceChildren()
+ const score=$('campaignReviewScore');score.hidden=true;score.textContent='';delete score.dataset.total
  $('campaignReviewCreditList').replaceChildren()
  $('campaignReviewNames').hidden=true;$('campaignReviewNames').open=false
  const c=$('campaignReviewCanvas')
@@ -995,6 +996,9 @@ async function openCampaignReview(state){
   const el=row=>{const li=document.createElement('li');li.textContent=row;return li}
   $('campaignReviewStats').hidden=false
   $('campaignReviewStats').replaceChildren(...data.rows.map(el))
+  score.dataset.total=String(data.assessment.total)
+  score.textContent=data.assessment.label+'\n'+data.assessment.judgment
+  score.hidden=false
   $('campaignReviewCreditList').replaceChildren(...data.credits.map(r=>el(r.line)))
   status.textContent='本局已核對的數值。回顧不會更動養成、評分或存檔。'
   go.disabled=false
@@ -1007,7 +1011,7 @@ async function openCampaignReview(state){
    }
    run.stage='epilogue'
    $('campaignReviewTitle').textContent='原版製作名單'
-   $('campaignReviewStats').hidden=true
+   $('campaignReviewStats').hidden=true;score.hidden=true
    $('campaignReviewNames').hidden=false
    go.textContent='略過捲動'
    status.textContent='原版 G31；可略過捲動或直接回到結局。'
