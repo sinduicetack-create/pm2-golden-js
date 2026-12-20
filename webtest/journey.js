@@ -1127,7 +1127,7 @@ async function refreshFestivalArt(){
  const phase=current?.phase==='festival-contest-result'?current.festivalResult?.kind:
   {'festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
    'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[current?.phase]
- const canvas=$('festivalArt'),disc=outfitDisc
+ const canvas=$('festivalArt'),caption=$('festivalCue'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
  const age=current?.age,weapon=current?.weapon??null
  const judging=(phase==='art'||phase==='cooking')&&current.phase==='festival-contest-result'
@@ -1137,11 +1137,15 @@ async function refreshFestivalArt(){
  festivalCurrent=key
  clearTimeout(festivalMotion);festivalMotion=null
  const epoch=++festivalEpoch
- canvas.hidden=true
+ canvas.hidden=caption.hidden=true
+ caption.textContent=''
  if(!key)return
  try{
   if(!festivalCache.has(assetKey))festivalCache.set(assetKey,disc.festivalArt(phase,opponent,age,weapon))
-  const pic=await festivalCache.get(assetKey)
+  const [pic,judgeLines]=await Promise.all([festivalCache.get(assetKey),
+   phase==='cooking'&&judging&&disc.fatherTalkLine?Promise.allSettled(
+    [0x1495,0x14a0,0x14ab].map(async text=>[text,await disc.fatherTalkLine({segment:25,text})])):[]])
+  const judges=new Map(judgeLines.filter(row=>row.status==='fulfilled').map(row=>row.value))
   if(epoch!==festivalEpoch||!pic)return
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
@@ -1157,10 +1161,14 @@ async function refreshFestivalArt(){
     if(reduced.matches){
      ctx.putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
      delete canvas.dataset.judgingFrame
+     caption.hidden=true
      return
     }
     if(document.hidden){festivalMotion=setTimeout(pass,192);return}
     ctx.putImageData(new ImageData(frames[tick],width,height),left,top)
+    const line=phase==='cooking'?judges.get(DiscMedia.cookingJudgeCue(tick)):null
+    if(line&&caption.textContent!==line)caption.textContent=line
+    caption.hidden=!line
     canvas.dataset.judgingFrame=String(++tick)
     if(tick<frames.length)festivalMotion=setTimeout(pass,192)
    }

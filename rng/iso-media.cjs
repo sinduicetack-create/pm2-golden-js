@@ -189,6 +189,7 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
    47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
    70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
    73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
@@ -292,11 +293,21 @@ const cookingWarmupFrames=[
 function cookingWarmupFrame(tick){
  return cookingWarmupPositions.map(([x,y],i)=>[i<6?2:3,x,y,cookingWarmupFrames[i][tick%cookingWarmupFrames[i].length]])
 }
-// 25:1E7A / 1C3C, the 120-unit window before the first serving cue.
+// 25:1E7A / 1C3C, six independent tile loops across all 45 draws.
+const cookingServingCycles=[
+ [0,0,...Array(13).fill(1),0,2,3,2,3,2,3,2,3,2,3,2,2,2,2],
+ [4,5,4,5,4,5,4,5,4,5,4,4,4,4],
+ [6,7,6,7,6,7,6,7,6,7,7,7,7,7],
+ [8,9,8,9,8,9,8,9,8,9,8,9,8,9,8,9,10,10,10,10,10,10],
+ [11,12],
+ [14,13,14,13,14,13,14,13,14,15,13,14,13,14,15,13,14,13,14,13]
+]
 function cookingServingIntroFrame(tick){
- return [5,18,26,32,42,47].map((x,i)=>[2,x,89,[
-  tick<2?0:1,4+tick%2,6+tick%2,8+tick%2,11+tick%2,tick===9?15:14-tick%2
- ][i]])
+ return [5,18,26,32,42,47].map((x,i)=>[2,x,89,cookingServingCycles[i][tick%cookingServingCycles[i].length]])
+}
+// Judge identifiers follow the 120+60 native clocks, not the shuffled dishes.
+function cookingJudgeCue(frame){
+ return frame>=51&&frame<86&&(frame-51)%15<5?[0x1495,0x14a0,0x14ab][Math.floor((frame-51)/15)]:null
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -507,7 +518,7 @@ function goldenMedia(asset){
       if(chef&&chefMask&&service&&serviceMask){
        const serviceAtlas=maskedLayer(chef,chefMask),serviceCounter=maskedLayer(service,serviceMask)
        if(serviceAtlas.width===520&&serviceAtlas.height===160&&serviceCounter.width===432&&serviceCounter.height===180)
-        for(let i=0;i<10;i++)frames.push(compose(cookingServingIntroFrame(i),next,serviceAtlas,serviceCounter))
+        for(let i=0;i<45;i++)frames.push(compose(cookingServingIntroFrame(i),next,serviceAtlas,serviceCounter))
       }
       scene.judging={frames,width:432,height:180,left:104,top:94}
      }
@@ -760,4 +771,4 @@ function openGoldenPack(pack){
   return new Blob([data],{type:mime})
  })
 }
-module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame}
+module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}

@@ -76,20 +76,26 @@ const {pathToFileURL}=require('node:url')
      const ctx=c.getContext('2d'),pixels=ctx.getImageData(104,94,432,180).data
      let hash=0
      for(let i=0;i<pixels.length;i+=4)hash=(31*hash+pixels[i]+3*pixels[i+1]+5*pixels[i+2])|0
-     judgingFrames.push([Number(c.dataset.judgingFrame),hash])
+     const cue=document.querySelector('#festivalCue')
+     judgingFrames.push([Number(c.dataset.judgingFrame),hash,cue.hidden?'':cue.textContent])
     }).observe(c,{attributeFilter:['data-judging-frame']})
    })
    await hit({cooking:'festival-cook',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
    await track('G26')
    if(iso&&kind!=='dance'){
-    const settled=await snap(),count=kind==='cooking'?51:20
-    await p.waitForFunction(n=>window.judgingFrames?.length===n,count,{timeout:15000})
+    const settled=await snap(),count=kind==='cooking'?86:20
+    await p.waitForFunction(n=>window.judgingFrames?.length===n,count,{timeout:25000})
     const trace=await p.evaluate(()=>judgingFrames)
     a.deepEqual(trace.map(t=>t[0]),Array.from({length:count},(_,i)=>i+1))
     a.ok(new Set(trace.map(t=>t[1])).size>=6)
     if(kind==='cooking'){
      a.ok(new Set(trace.slice(41).map(t=>t[1])).size>=4)
      a.ok(trace.slice(41).every(t=>t[1]!==trace[40][1]))
+     const labels=['審查員木里','審查員宮澤','審查員暮瀨']
+     for(const [i,t] of trace.entries()){
+      const p=i-51
+      a.equal(t[2],p>=0&&p%15<5?labels[Math.floor(p/15)]:'')
+     }
     }
     a.deepEqual(await snap(),settled)
     await p.emulateMedia({reducedMotion:'reduce'})
@@ -112,7 +118,7 @@ const {pathToFileURL}=require('node:url')
    await enable();await track('G26');await venue(kind)
    if(iso&&kind!=='dance'){
     a.equal(await p.locator('#festivalArt').getAttribute('data-judging-frame'),null)
-    console.log(kind==='art'?'Original art: 20 judging passes.':'Original cooking: 40 warmup passes, counter change and 10 formal passes before serving.')
+    console.log(kind==='art'?'Original art: 20 judging passes.':'Original cooking: 40 warmup passes, counter change and 45 formal passes with three judge labels.')
     console.log('Reduced-motion reload and unchanged settlement.')
     await p.emulateMedia({reducedMotion:'no-preference'})
    }

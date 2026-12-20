@@ -30,15 +30,12 @@ tick=deadline=0
 def observe(u,address,size,_):
  global tick,deadline
  ip=address-c.CODE
- if ip==0x1f21: # Stop before the first dish dialogue, not the scoring routine.
-    v.stopped=True
-    u.emu_stop()
-    return
  t=far.get(ip)
  if not t:return
  args=unpack('<6H',u.mem_read(c.STACK+u.reg_read(UC_X86_REG_SP),12))
  if t==(13,0xdb2):trace.append(('shuffle',args[0]));v.set(0x7c93,1)
- if t==(10,0x8b):trace.append(names[args[0]])
+ if t==(10,0x8b):trace.append(names.get(args[0],args[0]))
+ if t==(10,0x2604) and args[1] in (0x1495,0x14a0,0x14ab):trace.append(('judge',args[1],tick))
  if t==(30,0x10b0):trace.append('frame')
  if t==(30,0x1190):trace.append('paint')
  if t==(29,0x12c1):deadline=tick+args[0]
@@ -66,23 +63,26 @@ trace.clear();v.call(0x1e1a)
 assert trace==['frame',*intro,'C001B3M.DAT','C001B3.DAT',(1,0,0,0),'paint']
 trace.clear();v.call(0x20c0)
 assert trace==['C002AM.DAT','C002A.DAT','C001B4M.DAT','C001B4.DAT']
-v.set(0x4884,120);v.call(0x1991)
-trace.clear();v.call(0x1e7a)
+v.set(0x4884,120);v.set(0x4886,60);v.call(0x1991)
+trace.clear();tick=0;v.call(0x1e7a)
 assert trace.count(('shuffle',6))==40
 serving=[]
 for cmd in trace:
  if cmd=='frame':serving.append([])
  elif isinstance(cmd,tuple) and cmd[0]==2:serving[-1].append(cmd)
-assert len(serving)==10 and all(len(frame)==6 for frame in serving)
-assert trace.count((1,0,0,0))==trace.count((4,0,0,0))==10
-assert trace.count(('hold',12))==10
+assert len(serving)==45 and all(len(frame)==6 for frame in serving)
+assert trace.count((1,0,0,0))==trace.count((4,0,0,0))==45
+assert trace.count(('hold',12))==45
+judges=[(pos,time) for at,pos,time in (t for t in trace if isinstance(t,tuple) and t[0]=='judge')]
+assert judges==[(0x1495,120),(0x14a0,300),(0x14ab,480)]
 import json,subprocess
 root=Path(__file__).resolve().parents[1]
 js='''
-const a=require('node:assert/strict'),{cookingWarmupFrame,cookingServingIntroFrame}=require('./rng/iso-media.cjs')
-const [warmup,serving]=JSON.parse(require('node:fs').readFileSync(0,'utf8'))
+const a=require('node:assert/strict'),{cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}=require('./rng/iso-media.cjs')
+const [warmup,serving,judges]=JSON.parse(require('node:fs').readFileSync(0,'utf8'))
 for(const [i,blits] of warmup.entries())a.deepEqual(cookingWarmupFrame(i),blits)
 for(const [i,blits] of serving.entries())a.deepEqual(cookingServingIntroFrame(i),blits)
+for(let i=0;i<45;i++)a.equal(cookingJudgeCue(i+41),judges.find(([,time])=>i*12>=time&&i*12<time+60)?.[0]??null)
 '''
-subprocess.run(['node','-e',js],input=json.dumps([frames,serving]),text=True,cwd=root,check=True)
-print('40 original cooking warmup passes, 320 masked sprite draws, two timed windows, the counter transition, and 10 formal cooking passes (60 draws, before first dish cue).')
+subprocess.run(['node','-e',js],input=json.dumps([frames,serving,judges]),text=True,cwd=root,check=True)
+print('40 original cooking warmup passes, 320 masked sprite draws, two timed windows, the counter transition, and 45 formal cooking passes (270 draws) and the timing of three original judge labels.')
