@@ -35,6 +35,37 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   }
   assert.equal(hashes.size,11)
   await hit('openingPrev');await p.waitForFunction(()=>openingIndex===9)
+  await hit('openingScroll')
+  await p.waitForFunction(()=>music.src===scenePCM.G02&&!music.paused&&music.currentTime>0)
+  await hit('openingScroll')
+  await p.waitForFunction(()=>openingIndex===0&&music.paused)
+  assert.equal((await image()).hash,title.hash)
+  await hit('openingScroll')
+  const samples=await p.evaluate(()=>new Promise(resolve=>{
+   const start=performance.now(),seen=[]
+   const check=()=>{
+    if(!scrollRun){resolve([seen,performance.now()-start]);return}
+    const y=scrollRun.y
+    if(y>=(seen.length===0?0:seen.length===1?468:936)&&seen.length<3){
+     const c=document.querySelector('#openingCanvas'),ctx=c.getContext('2d')
+     const data=ctx.getImageData(128,96,384,288).data
+     const ok=data.every((v,i)=>v===scrollPicture.data[y*384*4+i])
+     seen.push([y,ok,c.width,c.height,music.src===scenePCM.G02])
+    }
+    requestAnimationFrame(check)
+   }
+   check()
+  }))
+  console.log(samples)
+  assert.equal(samples[0].length,3)
+  for(const [y,...actual] of samples[0]){
+   assert.equal(y%2,0);assert.deepEqual(actual,[true,640,480,true])
+  }
+  assert.equal(samples[0][2][0],936)
+  assert(samples[1]>=44928&&samples[1]<50000)
+  await p.waitForFunction(()=>openingIndex===0&&music.paused&&!document.querySelector('#openingNext').disabled)
+  assert.equal((await image()).hash,title.hash)
+  await hit('openingScroll')
   await hit('new');assert(await p.evaluate(()=>music.paused&&current.phase==='plan'))
   await hit('sceneAudio')
   await p.waitForFunction(()=>!music.paused&&music.currentTime>0.1&&music.src===scenePCM.G07)

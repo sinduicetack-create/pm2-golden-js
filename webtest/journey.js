@@ -21,6 +21,7 @@ document.addEventListener('keydown',e=>{
 })
 function render(s){
  if(current!==s)clearFatherVoice()
+ finishScroll(false);scrollPicture=null
  if(wanted==='opening')stop()
  current=s;shortcut=false
  if(adventureLab)endAdventureLab(false)
@@ -480,6 +481,7 @@ $('sceneA').onchange=async e=>{
  }catch(err){if(n===sceneSerial)status.textContent=err.message}
 }
 music.addEventListener('error',()=>{
+ if(wanted==='scroll'){finishScroll(true);warn(Error('開場配樂無法播放'));return}
  if(wanted==='scene'&&sceneA&&music.getAttribute('src')===sceneA){
   const failed=sceneA;sceneA='';URL.revokeObjectURL(failed)
   $('sceneAStatus').textContent='A 音色檔無法播放；若已載入光碟配樂，改用 PCM。'
@@ -496,6 +498,7 @@ function resume(){
   music.play().then(()=>{if(wanted==='scene'&&source===music.getAttribute('src'))refreshSceneAudio()}).catch(err=>{
    if(!wanted||source!==music.getAttribute('src')||err.name==='AbortError')return
    warn(err)
+   if(wanted==='scroll'){finishScroll(true);return}
    if(wanted==='scene'){
     $('sceneAudio').textContent='點按播放／恢復配樂'
     $('sceneAudioStatus').textContent='瀏覽器需要點按才能播放配樂'
@@ -555,6 +558,59 @@ $('say').onclick=()=>{
  playVoice($('voices').value)
 }
 
+let scrollPicture=null,scrollRun=null
+async function prepareScroll(disc){
+ if(!scenePCM.G02)return
+ try{
+  const image=await disc.openingArt(9)
+  if(disc!==outfitDisc||current||image?.width!==384||image.height!==1224)return
+  scrollPicture=new ImageData(image.rgba,384,1224)
+  $('openingScroll').hidden=false
+ }catch{/* Manual still selection reports unreadable assets. */}
+}
+function finishScroll(title){
+ if(!scrollRun)return
+ cancelAnimationFrame(scrollRun.frame)
+ scrollRun=null
+ if(wanted==='scroll')stop()
+ music.loop=true
+ $('openingScroll').textContent='播放開場第一段（G02）'
+ $('openingMusic').disabled=false
+ if(title)void showOpeningArt(0)
+}
+function paintScroll(run){
+ if(scrollRun!==run)return
+ const now=performance.now()
+ if(!document.hidden&&!music.paused&&!music.seeking&&music.readyState>=2){
+  if(run.last!==null)run.elapsed+=now-run.last
+  run.last=now
+  const y=Math.min(936,2*Math.floor(run.elapsed/96))
+  if(y!==run.y){
+   run.y=y
+   $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
+  }else if(y===936&&run.elapsed>=45024){finishScroll(true);return}
+ }else run.last=null
+ run.frame=requestAnimationFrame(()=>paintScroll(run))
+}
+document.addEventListener('visibilitychange',()=>{if(scrollRun)scrollRun.last=null})
+$('openingScroll').onclick=()=>{
+ if(scrollRun){finishScroll(true);return}
+ if(!scrollPicture||current||!scenePCM.G02)return
+ ++openingSerial
+ stop()
+ const run=scrollRun={elapsed:0,last:null,y:0}
+ const c=$('openingCanvas')
+ c.width=640;c.height=480
+ const ctx=c.getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ ctx.putImageData(scrollPicture,128,96,0,0,384,288)
+ $('openingPrev').disabled=$('openingNext').disabled=$('openingMusic').disabled=true
+ $('openingScroll').textContent='略過並返回標題'
+ $('openingCaption').textContent='原版開場第一段 · O009'
+ wanted='scroll';music.src=scenePCM.G02;music.loop=true
+ resume()
+ paintScroll(run)
+}
 let openingIndex=0,openingSerial=0
 async function showOpeningArt(index){
  const disc=outfitDisc,ticket=++openingSerial
@@ -585,8 +641,8 @@ $('openingMusic').onclick=()=>{
  if(music.getAttribute('src')!==url)music.src=url
  resume()
 }
-music.addEventListener('playing',()=>{if(wanted==='opening')$('openingMusic').textContent='停止開場配樂'})
-music.addEventListener('pause',()=>{$('openingMusic').textContent='播放開場配樂'})
+music.addEventListener('playing',()=>{if(wanted==='opening')$('openingMusic').textContent='停止 G01'})
+music.addEventListener('pause',()=>{$('openingMusic').textContent='試聽 G01'})
 
 // The original ISO remains a user-owned File; only selected extents become local objects.
 let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
@@ -1544,6 +1600,7 @@ async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
  stop();clearFatherVoice()
+ finishScroll(false);scrollPicture=null;$('openingScroll').hidden=true
  ++openingSerial;$('openingArt').hidden=true
  const button=$('father-voice')
  if(button){button.disabled=true;button.textContent='讀取原版語音…'}
@@ -1579,7 +1636,7 @@ async function loadGolden(open){
    scenePCM[id]=url
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
-  void showOpeningArt(0)
+  void showOpeningArt(0);void prepareScroll(disc)
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
