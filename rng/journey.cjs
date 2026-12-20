@@ -295,6 +295,11 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  if(a==='north-stairs'){
+   check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&s.northBlessing&&!s.northStairsSeen)
+   s.northStairsSeen=true
+   return s
+  }
   if(a==='north-blessing'){
    check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&!s.northBlessing)
    const stat=['temperament','sense','moral','intelligence','faith','charm','temperament','sense','intelligence','sense'][s.planet]

@@ -369,3 +369,35 @@ for done in (0,1):
  depart15.call(0x2da)
  assert depart15.get(0x8ad7)==done
 print('Ten controlled guardian planet bonuses and two next-departure branches passed')
+
+
+# Event 55 after the blessing routes AC to its own scene, not the initial bonus.
+main.u.reg_write(UC_X86_REG_SI,0xac)
+main.call(0x2a3)
+assert main.u.reg_read(UC_X86_REG_IP)==0x6cf
+scene=native.Oracle(81)
+def stairs_hook(vm,a,size,_):
+ ip=a-native.CODE
+ if size!=5 or vm.mem_read(a,1)[0]!=0x9a:return
+ sp=vm.reg_read(UC_X86_REG_SP)
+ if ip==0x17c6:
+  args=unpack('<5H',vm.mem_read(native.STACK+sp,10))
+  move.call(0x28a4,*args[:4],0)
+ if ip==0x17d0:
+  move.set(0x4b20,unpack('<H',vm.mem_read(native.STACK+sp,2))[0])
+ # Two Win16 drawing imports pop their own arguments.
+ if ip in (0x1887,0x1899):vm.reg_write(UC_X86_REG_SP,sp+(12 if ip==0x1887 else 8))
+ vm.reg_write(UC_X86_REG_IP,ip+5)
+scene.u.hook_add(UC_HOOK_CODE,stairs_hook)
+scene.set(0x8a55,0)
+scene.set(0x7e85,49)
+try:scene.call(0x16fb)
+except AssertionError:
+ for _ in range(4):
+  if scene.stopped:break
+  scene.u.emu_start(native.CODE+scene.u.reg_read(UC_X86_REG_IP),native.CODE+native.RET+1,count=3000)
+assert scene.stopped
+assert scene.u.reg_read(UC_X86_REG_AX)==0x59
+assert scene.get(0x8a55)==1 and scene.get(0x7e85)==49
+assert [move.get(i) for i in (0x4b16,0x4b18,0x4b1a,0x4b1c,0x4b20)]==[3,54,13,12,0]
+print('Northern stair scene resumes at 16,66, increments the scene counter and returns 59')

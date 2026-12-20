@@ -11,9 +11,11 @@ let hits=0
 while(s.phase==='expedition-combat'&&hits<60){s=Journey.act(s,'forest-hit');hits++}
 assert.equal(hits,12)
 assert.equal(s.expedition.lastBattle.status,1)
-s=['forest-battle-continue','north-blessing','expedition-return:1'].reduce(Journey.act,s)
+s=['forest-battle-continue','north-blessing','north-stairs','expedition-return:1'].reduce(Journey.act,s)
 assert.deepEqual([s.guardianCleared,s.bag.filter(id=>id===9).length,s.northBlessing],[true,1,'temperament'])
 assert.deepEqual(Journey.load(Journey.save(s)),s)
 const again=Journey.act(s,'expedition-north')
 assert.throws(()=>Journey.act(again,'north-blessing'))
+assert.equal(again.northStairsSeen,true)
+assert.throws(()=>Journey.act(again,'north-stairs'))
 assert.throws(()=>Journey.act(again,'north-fight:'+again.date.day))

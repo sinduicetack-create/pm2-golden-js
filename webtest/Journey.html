@@ -1065,6 +1065,11 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  if(a==='north-stairs'){
+   check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&s.northBlessing&&!s.northStairsSeen)
+   s.northStairsSeen=true
+   return s
+  }
   if(a==='north-blessing'){
    check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&!s.northBlessing)
    const stat=['temperament','sense','moral','intelligence','faith','charm','temperament','sense','intelligence','sense'][s.planet]
@@ -2489,6 +2494,13 @@ function northRetreat(){
 }
 Object.assign(module.exports,{northApproach,northRetreat})
 
+// Northern event 55: 49:192E -> return AC -> 81:16FB -> 31:28A4 / 29D9.
+function northStairs(area,x,y,blessed,seen){
+ if(area!==6||y!==33||![17,18].includes(x)||!blessed||seen)return null
+ return {area:6,cameraX:3,cameraY:54,column:13,row:12,facing:0}
+}
+module.exports.northStairs=northStairs
+
 },
 "./adventure-clock.cjs":function(module,exports,require){
 'use strict'
@@ -3756,7 +3768,13 @@ async function walkAdventure(direction){
       session.departure=Journey.act(session.departure,'north-blessing')
       const label={temperament:'氣質',sense:'感受',moral:'道德',intelligence:'智力',faith:'信仰',charm:'魅力'}
       session.walker={...w,cameraY:w.cameraY-10,row:w.row+12}
-      return paintAdventureLab(session,'守護星祝福 · '+label[session.departure.northBlessing]+' +100。後續事件尚未開放，請使用返家按鈕。')
+      return paintAdventureLab(session,'守護星祝福 · '+label[session.departure.northBlessing]+' +100。')
+     }
+     const landing=Expedition.northStairs(w.area,x,y,session.departure.northBlessing,session.departure.northStairsSeen)
+     if(landing){
+      session.departure=Journey.act(session.departure,'north-stairs')
+      session.walker={...w,...landing}
+      return paintAdventureLab(session,'武神道別後，通往天界的階梯消失了。')
      }
     }
     const event=Expedition.northApproach(w.area,x,y)

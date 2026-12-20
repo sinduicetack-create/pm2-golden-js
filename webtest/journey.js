@@ -866,7 +866,13 @@ async function walkAdventure(direction){
       session.departure=Journey.act(session.departure,'north-blessing')
       const label={temperament:'氣質',sense:'感受',moral:'道德',intelligence:'智力',faith:'信仰',charm:'魅力'}
       session.walker={...w,cameraY:w.cameraY-10,row:w.row+12}
-      return paintAdventureLab(session,'守護星祝福 · '+label[session.departure.northBlessing]+' +100。後續事件尚未開放，請使用返家按鈕。')
+      return paintAdventureLab(session,'守護星祝福 · '+label[session.departure.northBlessing]+' +100。')
+     }
+     const landing=Expedition.northStairs(w.area,x,y,session.departure.northBlessing,session.departure.northStairsSeen)
+     if(landing){
+      session.departure=Journey.act(session.departure,'north-stairs')
+      session.walker={...w,...landing}
+      return paintAdventureLab(session,'武神道別後，通往天界的階梯消失了。')
      }
     }
     const event=Expedition.northApproach(w.area,x,y)

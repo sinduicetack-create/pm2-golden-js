@@ -111,3 +111,10 @@ function northRetreat(){
  return {area:5,region:'RPGN2',cameraX:3,cameraY:0,column:13,row:0,facing:1}
 }
 Object.assign(module.exports,{northApproach,northRetreat})
+
+// Northern event 55: 49:192E -> return AC -> 81:16FB -> 31:28A4 / 29D9.
+function northStairs(area,x,y,blessed,seen){
+ if(area!==6||y!==33||![17,18].includes(x)||!blessed||seen)return null
+ return {area:6,cameraX:3,cameraY:54,column:13,row:12,facing:0}
+}
+module.exports.northStairs=northStairs
