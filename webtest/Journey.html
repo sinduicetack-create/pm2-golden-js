@@ -918,6 +918,7 @@ function schedule(s,job,presentation){
  check(tier||job==='free'||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
+ snapshotWorkConditions(s,p)
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  const care=s.careRules&&Object.hasOwn(careKinds,job)?careStart(s,job,p.hi-p.lo+1):null
  const catalogJob=s.workRules?workByKey[job]:null
@@ -946,7 +947,7 @@ function schedule(s,job,presentation){
   if(!catalogJob&&job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(!catalogJob&&job==='church')church(s,draw)
   if(!catalogJob&&job==='job43')tavernDay(s,draw)
-  if(catalogJob&&ordinaryWorkIds.includes(job))ordinaryWorkDay(s,job,draw)
+  if(catalogJob&&ordinaryWorkIds.includes(job))ordinaryWorkDay(s,job,draw,s.workConditions)
   if(show&&Object.hasOwn(repeatRange,job)){
    if(presentationDays){
     const clip=jobClipStep(job,jobTimers,s.ok,!!s.flag10,clock(draw.seed()))
@@ -987,7 +988,7 @@ function schedule(s,job,presentation){
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(care?{care}:{})})
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
@@ -1018,9 +1019,16 @@ function runItinerarySlot(s,presentation){
  if(s.itinerary?.length){check(s.phase==='plan');s.phase='itinerary'}
  return s
 }
+function snapshotWorkConditions(s,period){
+ if(s.workConditionsRules){
+  const key=period.year*12+period.month
+  if(s.workConditions?.key!==key)s.workConditions={key,trouble:healthStatus(s).trouble}
+ }
+}
 function departExpedition(s,region){
  check(expeditionAvailable(s,region))
  const [period]=s.queue
+ snapshotWorkConditions(s,period)
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  s=advanceDate(s,{year:period.year,month:period.month,day:period.lo})
  s.phase='expedition'
@@ -1208,6 +1216,7 @@ function act(old,a,presentation){
  switch(s.phase){
  case 'plan':{
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
+  if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
@@ -2044,7 +2053,7 @@ const plans={
  nightclub:[8,[['charm',3],['sin',1],['temperament',-2],['intelligence',-1],['serviceHidden','-?']],[['charm',70],['art',30]]]
 }
 const normalized=new Set(['fightHidden','magicDefenseHidden','serviceHidden','cleaningHidden','cookingHidden','conversationHidden','familyRelation'])
-function ordinaryWorkDay(s,id,draw){
+function ordinaryWorkDay(s,id,draw,conditions){
  const spec=plans[id];if(!spec)throw RangeError('unknown ordinary job')
  const [fatigue,fields,tests]=spec
  for(const [key,op] of fields){
@@ -2056,6 +2065,10 @@ function ordinaryWorkDay(s,id,draw){
  s.stress=add16(s.stress,fatigue)
  s.work=add16(s.work,1)
  const scores=tests.map(([key])=>sub16(key==='art'?(s.artHidden??s.art):s[key],draw(0,s.stress)))
+ // Only the first score is annulled; the second test and its roll still run.
+ if(conditions?.scandal&&draw(1,100)<=20)scores[0]=0
+ const trouble=conditions?.trouble??0
+ if(trouble>=10&&draw(1,100)<=(trouble>=30?80:40))scores[0]=0
  s.ok=Number(scores.every((v,i)=>v>=tests[i][1]))
  if(s.ok){s.wins=add16(s.wins,1);if(id!=='housework')s.wage=add16(s.wage,s.rate)}
  return scores
@@ -4287,7 +4300,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -4319,7 +4332,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break

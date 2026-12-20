@@ -29,3 +29,9 @@
 - 開網頁後點「啟用全工種（一般工作日試作）」。安排時顯示目前日薪，結算紀錄顯示成功天數、實領、經驗與下期加薪。舊存檔未開時照原路徑重演。
 
 重跑：`python -B rng/check-all-work-local.py`、`python -B rng/check-ordinary-work-local.py`、`node webtest/check-work-campaign.cjs --visible`、`--mobile`。原版指令隔離使用合法本機遊戲、不改原版或正式存檔。觸控模擬非 iPad 真機。
+
+### 異常打工判定
+
+- 原版隔離測試：15 工種 × 96 組，核對疲勞、兩個判定值、薪資、抽取順序。原版 7DD9 開啟時抽 1–100（≤20 作廢）；不良程度 10–29 抽 1–100（≤40 作廢），30 以上改為 ≤80。兩種只會清除第一判定，且依序各自抽取，並非禁止出勤。
+- 網頁在健康與全工種模式額外啟用；一輪起點記不良程度，避免日常疲勞當天臨時更動判定。跨事件重算時機未核完。7DD9 只在原指令及核心測試，暫不由網頁事件設定。
+- Edge 實體 4K 及 390px 模擬：同一局播過一月正常工作、二月不良工作並精確重載、三月續玩。未驗證真機 Safari。可重跑 `python -B rng/check-ordinary-work-local.py --conditions`、`node webtest/check-work-conditions.cjs --visible`。

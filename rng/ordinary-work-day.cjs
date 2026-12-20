@@ -20,7 +20,7 @@ const plans={
  nightclub:[8,[['charm',3],['sin',1],['temperament',-2],['intelligence',-1],['serviceHidden','-?']],[['charm',70],['art',30]]]
 }
 const normalized=new Set(['fightHidden','magicDefenseHidden','serviceHidden','cleaningHidden','cookingHidden','conversationHidden','familyRelation'])
-function ordinaryWorkDay(s,id,draw){
+function ordinaryWorkDay(s,id,draw,conditions){
  const spec=plans[id];if(!spec)throw RangeError('unknown ordinary job')
  const [fatigue,fields,tests]=spec
  for(const [key,op] of fields){
@@ -32,6 +32,10 @@ function ordinaryWorkDay(s,id,draw){
  s.stress=add16(s.stress,fatigue)
  s.work=add16(s.work,1)
  const scores=tests.map(([key])=>sub16(key==='art'?(s.artHidden??s.art):s[key],draw(0,s.stress)))
+ // Only the first score is annulled; the second test and its roll still run.
+ if(conditions?.scandal&&draw(1,100)<=20)scores[0]=0
+ const trouble=conditions?.trouble??0
+ if(trouble>=10&&draw(1,100)<=(trouble>=30?80:40))scores[0]=0
  s.ok=Number(scores.every((v,i)=>v>=tests[i][1]))
  if(s.ok){s.wins=add16(s.wins,1);if(id!=='housework')s.wage=add16(s.wage,s.rate)}
  return scores

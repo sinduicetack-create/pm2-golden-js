@@ -136,6 +136,7 @@ function schedule(s,job,presentation){
  check(tier||job==='free'||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
+ snapshotWorkConditions(s,p)
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  const care=s.careRules&&Object.hasOwn(careKinds,job)?careStart(s,job,p.hi-p.lo+1):null
  const catalogJob=s.workRules?workByKey[job]:null
@@ -164,7 +165,7 @@ function schedule(s,job,presentation){
   if(!catalogJob&&job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(!catalogJob&&job==='church')church(s,draw)
   if(!catalogJob&&job==='job43')tavernDay(s,draw)
-  if(catalogJob&&ordinaryWorkIds.includes(job))ordinaryWorkDay(s,job,draw)
+  if(catalogJob&&ordinaryWorkIds.includes(job))ordinaryWorkDay(s,job,draw,s.workConditions)
   if(show&&Object.hasOwn(repeatRange,job)){
    if(presentationDays){
     const clip=jobClipStep(job,jobTimers,s.ok,!!s.flag10,clock(draw.seed()))
@@ -205,7 +206,7 @@ function schedule(s,job,presentation){
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(care?{care}:{})})
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
@@ -236,9 +237,16 @@ function runItinerarySlot(s,presentation){
  if(s.itinerary?.length){check(s.phase==='plan');s.phase='itinerary'}
  return s
 }
+function snapshotWorkConditions(s,period){
+ if(s.workConditionsRules){
+  const key=period.year*12+period.month
+  if(s.workConditions?.key!==key)s.workConditions={key,trouble:healthStatus(s).trouble}
+ }
+}
 function departExpedition(s,region){
  check(expeditionAvailable(s,region))
  const [period]=s.queue
+ snapshotWorkConditions(s,period)
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  s=advanceDate(s,{year:period.year,month:period.month,day:period.lo})
  s.phase='expedition'
@@ -426,6 +434,7 @@ function act(old,a,presentation){
  switch(s.phase){
  case 'plan':{
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
+  if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
