@@ -53,7 +53,62 @@ function expeditionTerrainStep(s,direction,attributes){
  return {state:{...s,facing:heading,lastHorizontal:horizontal,lastVertical:vertical},dx:0,dy:0,
   code:pair(x,y).includes(7)?7:null,forcedDirection:null}
 }
-module.exports={beginExpedition,shiftExpeditionCamera,expeditionTerrainStep}
+// A click names the visible left-foot tile, not the sprite's top-left origin.
+// Plan only inputs, with the native movement evaluator. Scripted tiles may
+// be the destination, never a shortcut through an event or region transition.
+function expeditionTapTile(w,xf,yf){
+ if(!w||!Number.isFinite(xf)||!Number.isFinite(yf)||xf<0||xf>=1||yf<0||yf>=1)return null
+ const x=Math.floor(xf*28),y=Math.floor(yf*24)
+ if(x===27&&y<6)return null // clipped column in the first six rows of the original viewport
+ return {x:w.cameraX+x,y:w.cameraY+y}
+}
+const expeditionFoot=w=>({x:w.cameraX+w.column,y:w.cameraY+w.row+2})
+const plannerDirections=Object.freeze(Object.keys(directions))
+function expeditionTapRoute(walker,attributes,target){
+ const dims=sizes[walker?.region]
+ if(!dims||!target||!Number.isInteger(target.x)||!Number.isInteger(target.y))return null
+ const [width,height]=dims
+ if(attributes?.length!==width*height||target.x<0||target.x>=width-1||target.y<2||target.y>=height)return null
+ const start=expeditionFoot(walker)
+ if(start.x===target.x&&start.y===target.y)return []
+ const minX=Math.min(walker.cameraX,start.x,target.x)-6,maxX=Math.max(walker.cameraX+27,start.x,target.x)+6
+ const minY=Math.min(walker.cameraY,start.y,target.y)-6,maxY=Math.max(walker.cameraY+23,start.y,target.y)+6
+ if(Math.abs(target.x-start.x)>40||Math.abs(target.y-start.y)>36)return null
+ function candidate(from,dir){
+  let m
+  const forced=new Set()
+  while(true){
+   m=expeditionTerrainStep(from,dir,attributes)
+   if(m.forcedDirection===null)return m
+   from=m.state;dir=plannerDirections[m.forcedDirection]
+   const at=expeditionFoot(from),key=at.x+':'+at.y+':'+dir
+   if(forced.has(key)||forced.size>=64)return null
+   forced.add(key)
+  }
+ }
+ const key=w=>{const {x,y}=expeditionFoot(w);return x+':'+y+':'+(w.lastHorizontal===3?3:2)+':'+(w.lastVertical===1?1:0)}
+ const q=[{w:walker,prev:-1,dir:null,length:0}],seen=new Set([key(walker)])
+ for(let n=0;n<q.length&&n<9000;n++){
+  if(q[n].length>=48)continue
+  for(const dir of plannerDirections){
+   const m=candidate(q[n].w,dir)
+   if(!m)continue
+   const {x,y}=expeditionFoot(m.state)
+   if(x===target.x&&y===target.y){
+    const result=[dir]
+    for(let j=n;q[j].prev!==-1;j=q[j].prev)result.push(q[j].dir)
+    return result.reverse()
+   }
+   if(m.code===7||x<minX||x>maxX||y<minY||y>maxY)continue
+   const id=key(m.state)
+   if(seen.has(id))continue
+   seen.add(id);q.push({w:m.state,prev:n,dir,length:q[n].length+1})
+  }
+ }
+ return null
+}
+
+module.exports={beginExpedition,shiftExpeditionCamera,expeditionTerrainStep,expeditionFoot,expeditionTapTile,expeditionTapRoute}
 
 // 47:0163 and 01EE, using the foot row. Call only for event terrain.
 module.exports.eastExit=function(x,y){
