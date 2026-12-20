@@ -13,3 +13,15 @@ a.equal(s(1,{...input,choice:'fight',status:2,butler:99}).butler,100);
 a.equal(s(1,{...input,choice:'fight',status:2}).route,0xad);
 a.equal(s(1,{...input,choice:'fight',status:4}).marked,0);
 a.equal(s(3,{...input,gold:99998}).gold,99999);
+
+const {eastDragonTrial}=require('./east-dragons-study.cjs');
+const {runTrialRound}=require('./forest-attack-study.cjs');
+const t=eastDragonTrial(1,{hp:70,maxHp:140,mp:19,resolve:10},{pSkill:55,pAtk:70,pDef:30,pMDef:30,critical:3},6,8);
+a.deepEqual([t.foe.hp,t.foe.resolve,t.foe.mp],[319,850,0]);
+t.foe.hp=5;
+t.lastDamage=0;
+const q=runTrialRound(t,'bomb',n=>{a.equal(n,80);return 80;});
+a.equal(q.status,1);
+a.equal(q.foe.hp,0);
+a.equal(q.turn,0);
+a.equal(t.foe.hp,5);

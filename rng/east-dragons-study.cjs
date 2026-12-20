@@ -25,4 +25,13 @@ function eastDragonSettlement(stage,{choice,status,region,gold,bag,butler,encoun
   marked:victory?stage:0,encounters:add16(encounters,1),tripLock:true,
   route:lost?0xad:0x56+region,sidestep:!lost&&direction===4?2:0};
 }
-module.exports={eastDragonProfile,eastDragonSettlement};
+function eastDragonTrial(stage,v,gear,magic,power){
+ const row=dragons[stage-1];
+ if(!row)throw RangeError('dragon stage');
+ const [skill,attack,defence,,spell,potency,ward,resolve,escape,critical,hp,mp]=row;
+ return {eastDragon:stage,dragon:true,turn:0,status:0,log:[],
+  hero:{hp:v.hp,maxHp:v.maxHp,mp:v.mp,resolve:v.resolve,skill:gear.pSkill,attack:gear.pAtk,
+   defence:gear.pDef,magic,power,ward:gear.pMDef,critical:gear.critical},
+  foe:{hp,mp,skill,attack,defence,magic:spell,power:potency,ward,resolve,escape,critical}};
+}
+module.exports={eastDragonProfile,eastDragonSettlement,eastDragonTrial};
