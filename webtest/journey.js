@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
-const labels={'mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+const labels={'bounty-enable':'啟用月底龍族懸賞（驗證）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -31,7 +31,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe'];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe',...(s.lab&&!s.dragonBounties?['bounty-enable']:[])];break
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','church-visit',...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
@@ -41,6 +41,18 @@ function render(s){
   for(const [key,char] of Object.entries(Journey.castleVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
   labels['castle-knight']='近衛騎士（談話 40）'
   options=Journey.guardAllowed(s)?['castle-guard','castle-knight',...Object.keys(Journey.castleVisitors).filter(key=>key!=='jester'||roster.jester).map(key=>'castle-'+key),...(roster.officer?['castle-officer']:[]),'back']:[...(roster.officer?['castle-officer']:[]),'back'];break
+ case 'dragon-bounty':{
+  const r=Journey.bountyPreview(s)
+  text='月底・王城官員來訪\n可領 '+r.count+' 份懸賞，合計 '+r.pay+'G。'+(r.kind===1?'戰士':'魔法')+'評價 +'+r.bonus+'。'
+  if(r.amount!==r.pay)text+='因持有金額上限，實際入帳 '+r.amount+'G。'
+  options=['bounty-claim']
+  const disc=outfitDisc
+  if(disc?.dragonBountyReader)void disc.dragonBountyReader().then(reader=>{
+   if(current===s&&outfitDisc===disc)$('event').textContent=reader(s,r).join('\n')+
+    (r.amount!==r.pay?'\n因持有金額上限，實際入帳 '+r.amount+'G。':'')
+  }).catch(()=>{})
+  break
+ }
  case 'jester-home':
   if(s.jesterHomeVisits===1)text='宮廷小丑來訪，留下一個線索：有位青年每年一月才會回到王城。'
   else if(s.jesterHomeVisits===2)text='小丑第二次登門，帶來王家的豎琴。'+((s.bag?.length??0)>=50?'行囊已滿，這版無法收下。':'繼續後將放進行囊。')
@@ -120,6 +132,9 @@ function render(s){
  case 'ending':text=s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  const notices=Journey.notices(s)
+ const bounty=s.lastDragonBounty
+ if(bounty&&bounty.date.year===s.date.year&&bounty.date.month===s.date.month&&bounty.date.day===s.date.day)
+  notices.push('龍族懸賞：入帳 '+bounty.amount+'G，'+(bounty.kind===1?'戰士':'魔法')+'評價 +'+bounty.bonus)
  if(s.monthClosed&&s.lastSeason){
   const w=s.lastSeason
   notices.push((w.kind==='heat'?'酷暑':'寒流')+'：體力 −'+w.loss+'，疲勞 −'+w.relief)

@@ -19,6 +19,7 @@ const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
 const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
+const {dragonBountyGate,dragonBounty}=require('./dragon-bounty.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
@@ -36,7 +37,21 @@ function create(name,lab=false,blood='A'){
  return {...s,lab,rivals,seed:1,phase:'plan',queue:monthlyPeriods(nextDate(s.date)),farmExp:0,
    warrior:lab?700:0,magic:lab?535:0,butler:0,months:0,annual:0,history:[],log:[],awards:[]}
 }
+function bountyPreview(s){
+ const flags=['eastDragonWon','southDragonWon','northDragonWon'].map((f,i)=>
+  s[f]?(s.dragonBountyPaid?.includes(i+1)?2:1):0)
+ if(!dragonBountyGate(flags))return null
+ const q=dragonBounty({flags,warrior:s.warrior,magic:s.magic,gold:s.gold,visits:s.dragonBountyVisits??0})
+ return {...q,ids:[1,2,3].filter(i=>flags[i-1]===1),amount:q.gold-s.gold,bonus:q.count*30}
+}
 function finish(s,draw,resumed=false){
+ // 7:019C is ahead of ordinary weather. Earlier unported month
+ // events may take priority in the original.
+ if(s.lab&&s.dragonBounties&&bountyPreview(s)){
+  s.phase='dragon-bounty'
+  s.seed=draw.seed()
+  return s
+ }
  if(s.seasonalWardrobe&&!resumed){
   const eligible=weatherEligibility(s.date.month,s)
   Object.assign(s,eligible.flags)
@@ -297,6 +312,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='bounty-enable'){check(s.lab&&!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
    check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
    const result=career63(careerInput(s))
@@ -542,6 +558,15 @@ function act(old,a,presentation){
   s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
   s.phase='castle-guard'
   return s
+ case 'dragon-bounty':{
+  check(a==='bounty-claim'&&s.lab&&s.dragonBounties)
+  const r=bountyPreview(s)
+  check(r)
+  Object.assign(s,{gold:r.gold,warrior:r.warrior,magic:r.magic,dragonBountyVisits:r.visits,
+   dragonBountyPaid:r.flags.flatMap((flag,i)=>flag===2?[i+1]:[]),
+   lastDragonBounty:{date:{...s.date},kind:r.kind,bonus:r.bonus,pay:r.pay,amount:r.amount}})
+  return finish(s,clock(s.seed))
+ }
  case 'jester-home':
   check(a==='jester-continue')
   if(s.jesterHomeVisits===2&&(s.bag?.length??0)<50)s.bag=[...s.bag??[],38]
@@ -669,4 +694,4 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview}

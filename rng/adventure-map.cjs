@@ -136,6 +136,32 @@ async function eastDragonReader(exe){
 }
 module.exports.eastDragonReader=eastDragonReader
 
+async function dragonBountyReader(exe){
+ const part=await read(exe,747008,2916)
+ const digest=await crypto.subtle.digest('SHA-256',part)
+ const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+ if(hash!=='20841455973b00e9ba408ee88b1c8a877c4b7db8878a309f35a642b9d2c679ab')throw Error('Unsupported dragon bounty segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ const line=at=>{
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid dragon bounty line')
+  return decoder.decode(bytes.subarray(at,end))
+ }
+ const names=[0x72,0x7e,0x8a].map(line)
+ const format=(at,...values)=>{
+  let i=0
+  const result=line(at).replace(/%s/g,()=>String(values[i++]))
+  if(i!==values.length)throw Error('Unexpected bounty format')
+  return result
+ }
+ return (state,reward)=>{
+  const named=reward.ids.map(id=>names[id-1]).join(line(0x7b))
+  return [line(0x93),format(0xb4,named,state.parent,state.daughter),format(0xf3,named),line(0x11c),line(0x13d),
+   format(reward.kind===1?0x173:0x18a,state.daughter,reward.bonus),format(0x1a1,reward.pay)]
+ }
+}
+module.exports.dragonBountyReader=dragonBountyReader
+
 
 // 31:2E46/2E92 mutate CHIP and ATTR of northern level three, not MASK.
 function northTerrain(map,flags={}){

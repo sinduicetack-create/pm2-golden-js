@@ -12,12 +12,13 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   await p.tap('#lab');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
-  const chain=process.argv.includes('--chain'),win=chain||process.argv.includes('--win'),lose=process.argv.includes('--lose');
+  const bounty=process.argv.includes('--bounty'),chain=bounty||process.argv.includes('--chain'),win=chain||process.argv.includes('--win'),lose=process.argv.includes('--lose');
   if(win){
    const {state}=require('../rng/guardian-trained-route.cjs')();
    await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
    await p.waitForFunction(y=>current.date.year===y,state.date.year);
   }
+  if(bounty)await p.tap('#bounty-enable');
   await p.clock.install();
   await p.tap('#adventurePlan');
   await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
@@ -161,6 +162,30 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
     return [s.eastDragonWon,s.southDragonWon,s.northDragonWon,s.eastDragonEncounters,s.bag,
      s.log.slice(-3).map(x=>x.delta),Journey.save(current)===Journey.save(s)];
    }),[true,true,true,3,[11,12,14],[30,286,386],true]);
+   if(bounty){
+    a.ok(await p.isVisible('#bounty-claim'));
+    const expected=await p.evaluate(async()=>{
+     const reader=await outfitDisc.dragonBountyReader();
+     return reader(current,Journey.bountyPreview(current)).join('\n');
+    });
+    await p.waitForFunction(v=>document.querySelector('#event').textContent===v,expected,{timeout:5000});
+    await p.tap('#resume');
+    a.ok(await p.isVisible('#bounty-claim'));
+    const at=await p.evaluate(()=>[current.gold,current.warrior,current.magic]);
+    await p.tap('#bounty-claim');
+    a.ok(await p.isHidden('#bounty-claim'));
+    a.deepEqual(await p.evaluate(()=>[current.gold,current.warrior,current.magic,current.dragonBountyPaid,current.dragonBountyVisits]),
+       [at[0]+5500,at[1]+90,at[2],[1,2,3],1]);
+    await p.tap('#resume');
+    a.ok(await p.isHidden('#bounty-claim'));
+    a.deepEqual(await p.evaluate(()=>[current.gold,current.warrior,current.dragonBountyPaid]),[at[0]+5500,at[1]+90,[1,2,3]]);
+    await p.tap('#confirm');
+    a.equal(await p.evaluate(()=>Journey.bountyPreview(current)),null);
+    a.equal(await p.evaluate(()=>current.dragonBountyVisits),1);
+    a.ok(await p.isHidden('#bounty-claim'));
+    a.ok(await p.evaluate(()=>Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))));
+    console.log('Original bounty dialogue read from ISO; 5500G and 90 Warrior paid once, reloaded and advanced another month.');
+   }
    console.log('Three-region chain: '+south+' South moves, '+north+' North moves, won in '+hits+'/'+r2+'/'+r3+' rounds, replayed all prizes.');
   }
   a.deepEqual(errors,[]);
