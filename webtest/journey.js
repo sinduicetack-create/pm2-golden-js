@@ -700,11 +700,11 @@ function awardExpeditionFind(s,region,r){
     '拾金 · +'+(s.departure.gold-before.gold)+'G，返家後保存。'
   }catch(e){$('adventureStatus').textContent=e.message}
  }
-function observeSouthPickup(s){
+function observeRegionalPickup(s,region){
  if(!s.probe||s.probe.steps<80||s.encounter)return
  const r=Expedition.forestSignal(s.clock.light,s.clock.encounter,s.probe.steps,s.departure.sense,s.probe.draw)
  s.probe.steps=r.steps
- if(r.code===4)awardExpeditionFind(s,'south',Expedition.southPickup(s.probe.draw))
+ if(r.code===4)awardExpeditionFind(s,region,Expedition.southPickup(s.probe.draw))
 }
 function observeSouthRegular(s,code){
  if(!s.probe||!s.readEncounter||s.encounter)return
@@ -737,7 +737,7 @@ function runAdventureLight(session){
      session.timer=setTimeout(()=>runAdventureLight(session),32);return
     }
     observeSouthRegular(session,code)
-   }else if(!signal)observeSouthPickup(session)
+   }else if(!signal)observeRegionalPickup(session,'south')
   }
   if(session.walker.area>=4&&session.probe&&signal==='encounter-timer'){
    const code=session.probe.draw(1080)
@@ -745,7 +745,7 @@ function runAdventureLight(session){
    const {area,cameraX,cameraY,column,row}=session.walker
    const r=Expedition.northEncounter({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
    if(r&&session.readEncounter)showForestEncounter(session,r.id)
-  }
+  }else if(session.walker.area>=4&&!signal)observeRegionalPickup(session,'north')
   if(signal==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
