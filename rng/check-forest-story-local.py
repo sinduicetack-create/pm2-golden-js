@@ -64,6 +64,27 @@ for sensitivity,weapon,armour in itertools.product([0,199,200,201,999,32767,3276
     assert tree.get(0x8ac7) == (1 if observed[0]!='tree-only' else 0)
     terrain.append([sensitivity,weapon,armour,observed[0]])
 
+# Complete the low-sensitivity main wrapper instead of stopping at a branch.
+whole = n.Oracle(72)
+lines = []
+def whole_hook(vm, address, size, _):
+    ip = address - n.CODE
+    if ip in (0x1165,0x11ba):
+        args = unpack('<6H', vm.mem_read(n.STACK+vm.reg_read(UC_X86_REG_SP), 12))
+        lines.append(args[2] if ip == 0x1165 else args[1])
+    if ip != 0xbc6 and size == 5 and vm.mem_read(address, 1)[0] == 0x9a:
+        vm.reg_write(UC_X86_REG_IP, ip+5)
+whole.u.hook_add(UC_HOOK_CODE, whole_hook)
+for region in range(4):
+    whole.set(0x7863,region)
+    whole.set(0x7d33,199)
+    whole.set(0x8ac7,0)
+    whole.set(0x8a25,0)
+    lines.clear()
+    assert whole.call(0xb34) == 0x56+region
+    assert lines == [0xc40,0xc6d],lines
+    assert whole.get(0x8a25) == whole.get(0x8ac7) == 0
+
 js = """
 const a=require('node:assert/strict');
 const {forestStoryTrigger:f,forestTreeBranch:b}=require('./rng/forest-story-study.cjs');

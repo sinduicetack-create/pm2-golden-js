@@ -93,6 +93,23 @@ async function encounterReader(exe){
 }
 module.exports.encounterReader=encounterReader
 
+// Segment and offsets verified against the exact Golden Edition. Do not
+// publish the strings: decode the two bounded fields from the owner's disc.
+async function sacredTreeReader(exe){
+ const part=await read(exe,663040,6689)
+ const digest=await crypto.subtle.digest('SHA-256',part)
+ const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='97609b5ecd3738a58832516abe1797a7612bd12fb9e546f28520b49bd531d8cb')throw Error('Unsupported sacred tree segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ const lines=[0xc40,0xc6d].map(at=>{
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>126)throw Error('Invalid sacred tree line')
+  return decoder.decode(bytes.subarray(at,end))
+ })
+ return name=>lines.map(line=>line.replace(/%s/g,()=>name))
+}
+module.exports.sacredTreeReader=sacredTreeReader
+
 
 // 31:2E46/2E92 mutate CHIP and ATTR of northern level three, not MASK.
 function northTerrain(map,flags={}){

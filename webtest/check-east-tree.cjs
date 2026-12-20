@@ -1,0 +1,78 @@
+'use strict';
+const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+if(!process.argv[2])throw Error('Pass the Golden ISO');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge'});
+ try{
+  const p=await browser.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}});
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+  await p.tap('#lab');
+  await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
+  await p.waitForFunction(()=>!!outfitDisc);
+  await p.clock.install();
+  const before=await p.evaluate(()=>Journey.save(current));
+  const target='#adventureCanvas';
+  await p.tap('#adventurePlan');
+  await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
+  a.equal(await p.getAttribute(target,'data-position'),'4,60');
+  a.ok(await p.evaluate(()=>adventureLab.departure.sense<200));
+  await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
+  const dirs=['north','south','west','east'];
+  const route=await p.evaluate(dirs=>{
+   const {walker,map}=adventureLab,seen=new Set(),q=[[walker,'']];
+   for(let i=0;i<q.length;i++){
+    const [w,path]=q[i],key=[w.cameraX+w.column,w.cameraY+w.row,w.lastHorizontal,w.lastVertical].join();
+    if(seen.has(key))continue;
+    seen.add(key);
+    for(let d=0;d<4;d++){
+     let m=Expedition.expeditionTerrainStep(w,dirs[d],map.attributes);
+     for(let n=0;m.forcedDirection!==null&&n<256;n++)
+      m=Expedition.expeditionTerrainStep(m.state,dirs[m.forcedDirection],map.attributes);
+     const v=m.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2;
+     if(!(m.dx||m.dy))continue;
+     if(m.code!==7){q.push([v,path+d]);continue;}
+     if(Expedition.forestTerrain(x,y)==='134B')return path+d;
+     const landing=Expedition.forestLanding(x,y,v.facing);
+     if(landing)q.push([{...v,...landing},path+d]);
+    }
+   }
+   throw Error('No path to original tree entrance');
+  },dirs);
+  const keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+  await p.locator('[data-walk=east]').focus();
+  for(const char of route){
+   await p.keyboard.press(keys[Number(char)]);
+   await p.waitForFunction(()=>!adventureLab?.busy);
+  }
+  a.ok(await p.isVisible('#sacredTree'));
+  a.equal(await p.getAttribute(target,'data-position'),'103,54');
+  const lines=await p.evaluate(()=>[
+   ...adventureLab.readTree(adventureLab.departure.daughter),
+   document.querySelector('#sacredTreeScene').textContent,
+   document.querySelector('#sacredTreeLine').textContent
+  ]);
+  a.deepEqual(lines.slice(0,2),lines.slice(2));a.ok(lines.every(l=>l.length>8&&!l.includes('%s')));
+  a.ok(await p.evaluate(()=>document.querySelector('#sacredTree').scrollWidth<=document.querySelector('#sacredTree').clientWidth));
+  const light=await p.evaluate(()=>adventureLab.clock.light);
+  await p.keyboard.press('ArrowRight');
+  await p.clock.runFor(250);
+  a.equal(await p.getAttribute(target,'data-position'),'103,54');
+  a.equal(await p.evaluate(()=>adventureLab.clock.light),light);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>!adventureLab?.busy);
+  a.ok(await p.isHidden('#sacredTree'));
+  a.equal(await p.evaluate(()=>Journey.save(current)),before);
+  a.ok(await p.evaluate(()=>!adventureLab.encounter));
+  await p.tap('#adventureClose');
+  a.deepEqual(await p.evaluate(()=>[
+   current.log.at(-1).region,current.log.at(-1).delta,current.bag??[],
+   Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))
+  ]),['east',0,[],true]);
+  a.deepEqual(errors,[]);
+  console.log('Sacred tree: '+route.length+' real directions, authentic local dialogue, no state reward, correct landing, return and reload.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

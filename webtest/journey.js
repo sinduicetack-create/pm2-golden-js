@@ -463,6 +463,7 @@ function refreshAdventureAvailability(){
  $('adventureSouth').hidden=$('adventureNorth').hidden=$('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('sacredTree').open)$('sacredTree').close()
  if($('northGuardian').open)$('northGuardian').close()
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
@@ -711,6 +712,16 @@ async function openAdventureLab(planned,area='east'){
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
  }
 }
+function dismissSacredTree(){
+ const s=adventureLab
+ if(!s?.encounter?.sacredTree)return
+ s.encounter=null
+ if($('sacredTree').open)$('sacredTree').close()
+ s.lastTick=Math.floor(performance.now()/16)
+ void paintAdventureLab(s,'離開精靈神木，繼續探索。')
+}
+$('sacredTreeBack').onclick=dismissSacredTree
+$('sacredTree').oncancel=e=>{e.preventDefault();dismissSacredTree()}
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
 $('adventureWest').onclick=()=>void openAdventureLab(true,'west')
 $('adventureSouth').onclick=()=>void openAdventureLab(true,'south')
@@ -959,7 +970,26 @@ async function walkAdventure(direction){
    if(dest){
     const handler=Expedition.forestTerrain(x,y)
     session.walker={...w,...dest}
-    return paintAdventureLab(session,['134B','14F4'].includes(handler)?'已通過。附帶劇情尚未接入。':'已通過。')
+    const trip=session.departure
+    if(handler==='134B'&&trip&&Expedition.forestStoryTrigger(x,y,{treeEncounter:0})===31&&
+      Expedition.forestTreeBranch(trip.sense,0,0)==='tree-only'){
+     // The low-sensitivity route sets no persistent story flag.
+     session.busy=true
+     try{
+      session.readTree??=await session.disc.treeReader()
+      if(adventureLab!==session)return
+      const [scene,line]=session.readTree(trip.daughter)
+      $('sacredTreeScene').textContent=scene
+      $('sacredTreeLine').textContent=line
+      session.encounter={sacredTree:true}
+      $('sacredTree').showModal()
+      return paintAdventureLab(session,'抵達精靈神木。')
+     }catch{
+      if(adventureLab===session)return paintAdventureLab(session,'神木文字無法讀取，仍可繼續探索。')
+      return
+     }
+    }
+    return paintAdventureLab(session,['134B','14F4'].includes(handler)?'已通過。其餘劇情尚未接入。':'已通過。')
    }
    if(session.departure){
     const id=Expedition.forestChest(x,y,w.facing,move.dx,move.dy,[])
