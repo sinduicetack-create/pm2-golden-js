@@ -31,4 +31,17 @@ function settleCooking(s,r){
  return {...s,gold:creditWallet(s.gold,r.prize),householdFestivalBonus:add16(s.householdFestivalBonus??0,r.evaluation),
   bag:r.item?[...s.bag??[],r.item]:s.bag}
 }
-module.exports={cookingVariation,cookingContest,settleCooking}
+// 7:051C is before both egg checks. Only evaluate it while an egg event is pending.
+function priorEggGate(s,health,draw){
+ if(s.age>=18||(s.age===17&&(s.birth.month-s.date.month+12)%12<=3&&s.date.month!==s.birth.month)||health.illness>=90)return false
+ if(health.trouble>=60&&draw(1,20)===4)return true
+ if(!s.sense||s.sense<Math.max(s.stamina,s.strength,s.intelligence,s.temperament,s.charm,s.faith,s.sin??0))return false
+ return draw(1,s.moral<20?4:Math.trunc(s.moral/4))===1
+}
+function consumeEgg(s,field){
+ const index=s.bag?.indexOf(34)??-1
+ if(index<0||!['stamina','sense'].includes(field))throw Error('缺少天堂鳥的蛋')
+ s.bag.splice(index,1)
+ s[field]=add16(s[field],field==='stamina'?50:100)
+}
+module.exports={priorEggGate,consumeEgg,cookingVariation,cookingContest,settleCooking}

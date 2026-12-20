@@ -37,7 +37,7 @@ const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
 const {danceCostume,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
-const {cookingContest,settleCooking}=require('./cooking-festival.cjs')
+const {priorEggGate,consumeEgg,cookingContest,settleCooking}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
@@ -59,10 +59,22 @@ function bountyPreview(s){
  const q=dragonBounty({flags,warrior:s.warrior,magic:s.magic,gold:s.gold,visits:s.dragonBountyVisits??0})
  return {...q,ids:[1,2,3].filter(i=>flags[i-1]===1),amount:q.gold-s.gold,bonus:q.count*30}
 }
-function finish(s,draw,resumed=false,modeledSlotResolved=false){
+function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
- if(s.dragonBounties&&bountyPreview(s)){
+ if(!resumed&&s.eggRules&&(s.eggAward||s.eggDeferred)){
+  if(s.seasonalWardrobe)Object.assign(s,weatherEligibility(s.date.month,s).flags)
+  if(priorEggGate(s,healthStatus(s),draw)){
+   // Earlier event occupies this slot. Its own story is not modeled.
+   s.eggDelay={...s.date}
+   eggSlot=resumed=modeledSlotResolved=true
+  }else if(s.eggAward||s.bag?.includes(34)){
+   s.seed=draw.seed()
+   s.phase=s.eggAward?'egg-choice':'egg-hatch'
+   return s
+  }else delete s.eggDeferred
+ }
+ if(!eggSlot&&s.dragonBounties&&bountyPreview(s)){
   s.phase='dragon-bounty'
   s.seed=draw.seed()
   return s
@@ -464,6 +476,7 @@ function act(old,a,presentation){
  switch(s.phase){
  case 'plan':{
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
+  if(a==='egg-enable'){check(!s.eggRules);s.eggRules=true;return s}
   if(a==='festival-prizes-enable'){check(s.artFestivalRules&&!s.festivalPrizeRules);s.festivalPrizeRules=true;return s}
   if(a==='festival-art-enable'){check(!s.artFestivalRules);s.artFestivalRules=true;return s}
   if(a==='coastal-charm-enable'){check(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules);s.coastalCharmRules=true;return s}
@@ -967,10 +980,24 @@ function act(old,a,presentation){
   {
    check(a==='festival-cook')
    const draw=clock(s.seed),result=cookingContest(s,draw)
+   if(s.eggRules&&result.item===34)s.eggAward=true
    s=settleCooking(s,result);s.seed=draw.seed()
    s.festivalResult={kind:'cooking',year:s.date.year,...result};s.phase='festival-contest-result'
    return s
   }
+ case 'egg-choice':
+  check(a==='egg-eat'||a==='egg-keep')
+  delete s.eggAward
+  if(a==='egg-eat')consumeEgg(s,'stamina')
+  else s.eggDeferred=true
+  s.phase='plan'
+  return finish(s,clock(s.seed),true,true,true)
+ case 'egg-hatch':
+  check(a==='egg-continue')
+  consumeEgg(s,'sense')
+  delete s.eggDeferred
+  s.phase='plan'
+  return finish(s,clock(s.seed),true,true,true)
  case 'festival-contest-result':
   check(a==='festival-return-plan')
   delete s.danceDress
