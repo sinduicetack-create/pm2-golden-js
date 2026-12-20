@@ -62,3 +62,16 @@ assert.deepEqual(returned.bag,[])
 assert.equal(returned.gold,440)
 assert.equal(returned.log.at(-1).returnedDay,3)
 assert.deepEqual(load(save(returned)),returned)
+
+const {mealPurchase}=require('./restaurant.cjs')
+for(const [id,base,fatigue,weight,stamina] of [[39,80,50,100,0],[40,120,30,30,0],[41,200,0,120,15]]){
+ for(const discountWord of [0,100,500,1000])for(const stress of [0,22,35,53,120]){
+  const cost=base-Math.trunc(base*discountWord/2000)
+  const state={gold:cost,stress,stamina:30,discountWord,date:{year:1210,month:1,day:20}}
+  const r=mealPurchase(state,id)
+  assert.deepEqual(r.receipt,{id,cost,relief:Math.min(stress,fatigue),weight,stamina})
+  assert.deepEqual([r.state.gold,r.state.stress,r.state.mealWeightDelta,r.state.stamina],[0,Math.max(0,stress-fatigue),weight,30+stamina])
+  assert.throws(()=>mealPurchase(r.state,id))
+  assert.throws(()=>mealPurchase({...state,gold:cost-1},id))
+ }
+}

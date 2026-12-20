@@ -12,7 +12,7 @@ const full=path.resolve(iso),mode=args.includes('--visible')?'--visible':args.in
 const suites=[
  ['daily-campaign',true],['health-campaign',true],['care-campaign',false],
  ['work-conditions',false],['course-campaign',true],['surveillance',true],
- ['vacation-campaign',false],['home-items',false],['coastal-charm-campaign',false],['month-priority-campaign',false]
+ ['restaurant',false],['vacation-campaign',false],['home-items',false],['coastal-charm-campaign',false],['month-priority-campaign',false]
 ]
 let passed=0
 for(const [name,needsISO] of suites){

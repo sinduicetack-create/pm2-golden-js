@@ -17,6 +17,7 @@ const {chestAmount,chestItem,forestPickupAward,trailFindItems}=require('./forest
 const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
+const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
@@ -821,6 +822,12 @@ function act(old,a,presentation){
   if(a==='hospital'){check(s.careRules);s.phase='hospital';delete s.special;return s}
   if(a==='church-visit'){s.phase='church-visit';return s}
   if(a==='market'){delete s.special;s.phase='market';s.seed=next(s.seed);return s}
+  if(a==='restaurant'){
+   delete s.special
+   s.phase='restaurant'
+   if(s.lastMeal!==mealDate(s))s.seed=next(s.seed)
+   return s
+  }
   if(a==='donate'){
    check(s.gold>=100,'持有金額不足')
    s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
@@ -908,6 +915,20 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='town';return s}
   check(a==='donate'&&s.gold>=100,'捐獻金額不足')
   s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
+ case 'restaurant':{
+  if(a==='back'){s.phase='town';return s}
+  check(s.lastMeal!==mealDate(s),'今天已經用過餐')
+  const id=Number(/^restaurant-order:(39|40|41)$/.exec(a)?.[1])
+  check(meals.some(row=>row[0]===id))
+  s.mealOffer=id;s.phase='restaurant-offer';return s
+ }
+ case 'restaurant-offer':
+  check(a==='back'||a==='restaurant-confirm')
+  if(a==='back'){delete s.mealOffer;s.phase='restaurant';return s}
+  {const result=mealPurchase(s,s.mealOffer);s={...result.state,mealReceipt:result.receipt}
+   delete s.mealOffer;s.phase='restaurant-result';return s}
+ case 'restaurant-result':
+  check(a==='back');delete s.mealReceipt;s.phase='town';return s
  case 'market':{
   if(a==='back'){s.phase='town';return s}
   const item=/^market-offer:(1[6-9]|2[01])$/.exec(a)
@@ -1086,4 +1107,4 @@ function butlerOutcome(s){
  if(s.temperament>=200||Math.max(s.moral,s.faith)>=16384)return null
  return {primary:3,marriageScore:0}
 }
-module.exports={butlerOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={meals,mealCost,mealDate,butlerOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

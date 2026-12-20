@@ -4,7 +4,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -83,7 +83,7 @@ function render(s){
   text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
   options=['back'];break
  }
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -147,6 +147,22 @@ function render(s){
   options=['back'];break
  }
  case 'illness-ending':text='久病結局：女兒因病離世。';options=[];break
+ case 'restaurant':
+  text=s.lastMeal===Journey.mealDate(s)?'餐廳 · 今天已經用過餐。':'餐廳 · 選擇餐點'
+  options=(s.lastMeal===Journey.mealDate(s)?[]:Journey.meals.map(row=>{
+   const key='restaurant-order:'+row[0]
+   labels[key]=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G';return key
+  })).concat('back');break
+ case 'restaurant-offer':{
+  const row=Journey.meals.find(row=>row[0]===s.mealOffer)
+  text=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G。要點餐嗎？'
+  options=['restaurant-confirm','back'];break
+ }
+ case 'restaurant-result':{
+  const r=s.mealReceipt,row=Journey.meals.find(row=>row[0]===r.id)
+  text=row[2]+'，支付 '+r.cost+'G。疲勞 −'+r.relief+'，體重 +'+(r.weight/100).toFixed(2)+' kg，體力 +'+r.stamina+'。'
+  options=['back'];break
+ }
  case 'market':
   text='雜貨店 · 選擇物品查看價格'
   options=Journey.marketStock.map(([id,,name])=>{

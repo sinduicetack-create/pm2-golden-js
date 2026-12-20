@@ -809,6 +809,7 @@ const {chestAmount,chestItem,forestPickupAward,trailFindItems}=require('./forest
 const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
+const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
@@ -1613,6 +1614,12 @@ function act(old,a,presentation){
   if(a==='hospital'){check(s.careRules);s.phase='hospital';delete s.special;return s}
   if(a==='church-visit'){s.phase='church-visit';return s}
   if(a==='market'){delete s.special;s.phase='market';s.seed=next(s.seed);return s}
+  if(a==='restaurant'){
+   delete s.special
+   s.phase='restaurant'
+   if(s.lastMeal!==mealDate(s))s.seed=next(s.seed)
+   return s
+  }
   if(a==='donate'){
    check(s.gold>=100,'持有金額不足')
    s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
@@ -1700,6 +1707,20 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='town';return s}
   check(a==='donate'&&s.gold>=100,'捐獻金額不足')
   s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
+ case 'restaurant':{
+  if(a==='back'){s.phase='town';return s}
+  check(s.lastMeal!==mealDate(s),'今天已經用過餐')
+  const id=Number(/^restaurant-order:(39|40|41)$/.exec(a)?.[1])
+  check(meals.some(row=>row[0]===id))
+  s.mealOffer=id;s.phase='restaurant-offer';return s
+ }
+ case 'restaurant-offer':
+  check(a==='back'||a==='restaurant-confirm')
+  if(a==='back'){delete s.mealOffer;s.phase='restaurant';return s}
+  {const result=mealPurchase(s,s.mealOffer);s={...result.state,mealReceipt:result.receipt}
+   delete s.mealOffer;s.phase='restaurant-result';return s}
+ case 'restaurant-result':
+  check(a==='back');delete s.mealReceipt;s.phase='town';return s
  case 'market':{
   if(a==='back'){s.phase='town';return s}
   const item=/^market-offer:(1[6-9]|2[01])$/.exec(a)
@@ -1878,7 +1899,7 @@ function butlerOutcome(s){
  if(s.temperament>=200||Math.max(s.moral,s.faith)>=16384)return null
  return {primary:3,marriageScore:0}
 }
-module.exports={butlerOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={meals,mealCost,mealDate,butlerOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1962,6 +1983,32 @@ function forestGear(s){
  return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}
 }
 Object.assign(module.exports,{forestGearAllowed,forestGear})
+
+},
+"./restaurant.cjs":function(module,exports,require){
+'use strict'
+const {add16,sub16}=require('./win16-width.cjs')
+const {debitWalletFloor}=require('./wallet.cjs')
+// Original 83:205D menu. Weight units are hundredths of a kilogram.
+const meals=Object.freeze([
+ [39,80,'蛋糕',50,100,0],[40,120,'海鮮特餐',30,30,0],[41,200,'雞肉特餐',0,120,15]
+].map(Object.freeze))
+function mealCost(row,word){
+ return row[1]-Math.trunc(row[1]*Math.min(50,Math.max(0,Math.trunc(word/100)*5))/100)
+}
+function mealDate(s){const {year,month,day}=s.date;return year+'/'+month+'/'+day}
+function mealPurchase(s,id){
+ const row=meals.find(x=>x[0]===id)
+ if(!row)throw Error('沒有這道餐點')
+ if(s.lastMeal===mealDate(s))throw Error('今天已經用過餐')
+ const cost=mealCost(row,s.discountWord??0)
+ if(s.gold<cost)throw Error('持有金額不足')
+ const stress=Math.max(0,sub16(s.stress,row[3]))
+ return {state:{...s,lastMeal:mealDate(s),gold:debitWalletFloor(s.gold,cost),stress,
+  stamina:add16(s.stamina,row[5]),mealWeightDelta:add16(s.mealWeightDelta??0,row[4])},
+  receipt:{id,cost,relief:s.stress-stress,weight:row[4],stamina:row[5]}}
+}
+module.exports={meals,mealCost,mealDate,mealPurchase}
 
 },
 "./visiting-merchant.cjs":function(module,exports,require){
@@ -3487,7 +3534,7 @@ function appearance(s){
  }
  const base=appearanceMonths.get(months)
  const travelWeight=s.vacationWeightDelta?Math.min(8000,Math.max(2500,base.weight+s.vacationWeightDelta)):base.weight
- const body={...base,weight:travelWeight+(s.itemWeightDelta??0),bust:base.bust+(s.itemBustDelta??0)}
+ const body={...base,weight:travelWeight+(s.itemWeightDelta??0)+(s.mealWeightDelta??0),bust:base.bust+(s.itemBustDelta??0)}
  const h=s.healthRules?healthStatus(s):null
  const pose=(h?h.severeSick:(s.preparedBodyBurdenWord??0)>=90)?'sick':(h?h.severeBad:s.flag90)?'delinquent':'standing'
  return {...body,form:frameBody(body,s.age),pose}
@@ -3539,7 +3586,7 @@ const {healthStatus}=require('./health.cjs')
 // Original normal home dispatchers at NE 6:01BB and 12:006C.
 const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
-const townPhases=new Set(['town','arms','clothes','market','market-offer','mystery','mystery-upper','mystery-lower'])
+const townPhases=new Set(['town','arms','clothes','market','market-offer','restaurant','restaurant-offer','restaurant-result','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
  // NE 23:09F2, 25:064B, 26:09E1 -> 12:1CCA. Scoring is synchronous here.
  if(state?.phase==='festival-contest-result'&&['art','cooking','dance'].includes(state.festivalResult?.kind))return 'G26'
@@ -4970,7 +5017,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -5049,7 +5096,7 @@ function render(s){
   text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
   options=['back'];break
  }
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -5113,6 +5160,22 @@ function render(s){
   options=['back'];break
  }
  case 'illness-ending':text='久病結局：女兒因病離世。';options=[];break
+ case 'restaurant':
+  text=s.lastMeal===Journey.mealDate(s)?'餐廳 · 今天已經用過餐。':'餐廳 · 選擇餐點'
+  options=(s.lastMeal===Journey.mealDate(s)?[]:Journey.meals.map(row=>{
+   const key='restaurant-order:'+row[0]
+   labels[key]=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G';return key
+  })).concat('back');break
+ case 'restaurant-offer':{
+  const row=Journey.meals.find(row=>row[0]===s.mealOffer)
+  text=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G。要點餐嗎？'
+  options=['restaurant-confirm','back'];break
+ }
+ case 'restaurant-result':{
+  const r=s.mealReceipt,row=Journey.meals.find(row=>row[0]===r.id)
+  text=row[2]+'，支付 '+r.cost+'G。疲勞 −'+r.relief+'，體重 +'+(r.weight/100).toFixed(2)+' kg，體力 +'+r.stamina+'。'
+  options=['back'];break
+ }
  case 'market':
   text='雜貨店 · 選擇物品查看價格'
   options=Journey.marketStock.map(([id,,name])=>{
