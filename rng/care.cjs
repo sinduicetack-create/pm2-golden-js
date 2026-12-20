@@ -2,6 +2,7 @@
 const {debitWalletFloor}=require('./wallet.cjs')
 const {i16,add16,sub16,percentLong16}=require('./win16-width.cjs')
 const {healthStatus}=require('./health.cjs')
+const {travelKinds}=require('./vacation.cjs')
 function hospitalQuote(s){
  const h=healthStatus(s)
  const listPrice=2*h.illness
@@ -23,7 +24,7 @@ const careKinds=Object.freeze({
 })
 function restOptions(s){
  const h=healthStatus(s)
- return h.sick?Object.keys(careKinds):h.bad&&s.workConditionsRules?['free','surveillance']:['free']
+ return h.sick?Object.keys(careKinds):['free',...(s.vacationRules?Object.keys(travelKinds):[]),...(h.bad&&s.workConditionsRules?['surveillance']:[])]
 }
 // 118:0932–0956; includes Sundays. Birthday and annual events live outside this loop.
 function surveillanceDay(s){

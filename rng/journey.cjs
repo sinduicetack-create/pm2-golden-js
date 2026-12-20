@@ -34,6 +34,7 @@ const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
+const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -134,7 +135,8 @@ function jobAllowed(s,key){
 function canWatch(s,job){return s.careRules&&job==='surveillance'&&restOptions(s).includes(job)}
 function schedule(s,job,presentation){
  const tier=course(job,s.log)
- check(tier||job==='free'||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
+ const traveling=s.vacationRules&&Object.hasOwn(travelKinds,job)
+ check(tier||job==='free'||traveling||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  snapshotWorkConditions(s,p)
@@ -147,13 +149,15 @@ function schedule(s,job,presentation){
  delete s.lastSeason
  const surveillanceStatus=job==='surveillance'?healthStatus(s):null
  const sceneHealth=s.healthRules?healthStatus(s):null
- const opening=s.gold,presentationDays=presentation?.allDays===true
+ const opening=s.gold, vacation=traveling?vacationStart(s,job,dateInfo({year:p.year,month:p.month,day:p.lo}).season,appearance(s).weight):null
+ const presentationDays=presentation?.allDays===true
  let jobTimers=[0,0,0,0],representativeShown=false
  const pushScene=scene=>presentation.push(presentationDays?{...scene,date:{...s.date}}:scene)
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
   if(care){careDay(s,care);continue}
+  if(vacation){vacationDay(s,vacation);continue}
   if(job==='surveillance'){surveillanceDay(s);continue}
   if(job==='free'){
    const rest=freeActionDay(s.stress,s.familyRelation??0)
@@ -211,15 +215,17 @@ function schedule(s,job,presentation){
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
+ if(vacation)vacationClose(s,vacation)
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
  if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
 function checkRestMenu(s,job){
+ if(Object.hasOwn(travelKinds,job))check(s.vacationRules&&restOptions(s).includes(job),'請在未生病時安排渡假。')
  if(job==='surveillance')check(canWatch(s,job),'監視活動須在不良、未生病時安排。')
  if(s.careRules&&[...Object.keys(careKinds),'free'].includes(job))
   check(restOptions(s).includes(job),'請改選符合目前健康狀況的休養方式')
@@ -441,6 +447,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='vacation-enable'){check(s.careRules&&!s.vacationRules);s.vacationRules=true;return s}
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
@@ -467,7 +474,7 @@ function act(old,a,presentation){
    for(const job of agenda){
     checkRestMenu(s,job)
     const to=expeditionRegion(job)
-    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||canWatch(s,job)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
+    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||canWatch(s,job)||(s.vacationRules&&Object.hasOwn(travelKinds,job))||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
    }
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
@@ -904,4 +911,4 @@ function notices(s){
  }
  return events
 }
-module.exports={scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

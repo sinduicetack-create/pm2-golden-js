@@ -816,6 +816,7 @@ const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
+const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -916,7 +917,8 @@ function jobAllowed(s,key){
 function canWatch(s,job){return s.careRules&&job==='surveillance'&&restOptions(s).includes(job)}
 function schedule(s,job,presentation){
  const tier=course(job,s.log)
- check(tier||job==='free'||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
+ const traveling=s.vacationRules&&Object.hasOwn(travelKinds,job)
+ check(tier||job==='free'||traveling||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  snapshotWorkConditions(s,p)
@@ -929,13 +931,15 @@ function schedule(s,job,presentation){
  delete s.lastSeason
  const surveillanceStatus=job==='surveillance'?healthStatus(s):null
  const sceneHealth=s.healthRules?healthStatus(s):null
- const opening=s.gold,presentationDays=presentation?.allDays===true
+ const opening=s.gold, vacation=traveling?vacationStart(s,job,dateInfo({year:p.year,month:p.month,day:p.lo}).season,appearance(s).weight):null
+ const presentationDays=presentation?.allDays===true
  let jobTimers=[0,0,0,0],representativeShown=false
  const pushScene=scene=>presentation.push(presentationDays?{...scene,date:{...s.date}}:scene)
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
   if(care){careDay(s,care);continue}
+  if(vacation){vacationDay(s,vacation);continue}
   if(job==='surveillance'){surveillanceDay(s);continue}
   if(job==='free'){
    const rest=freeActionDay(s.stress,s.familyRelation??0)
@@ -993,15 +997,17 @@ function schedule(s,job,presentation){
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
+ if(vacation)vacationClose(s,vacation)
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
  if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
 function checkRestMenu(s,job){
+ if(Object.hasOwn(travelKinds,job))check(s.vacationRules&&restOptions(s).includes(job),'請在未生病時安排渡假。')
  if(job==='surveillance')check(canWatch(s,job),'監視活動須在不良、未生病時安排。')
  if(s.careRules&&[...Object.keys(careKinds),'free'].includes(job))
   check(restOptions(s).includes(job),'請改選符合目前健康狀況的休養方式')
@@ -1223,6 +1229,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='vacation-enable'){check(s.careRules&&!s.vacationRules);s.vacationRules=true;return s}
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
@@ -1249,7 +1256,7 @@ function act(old,a,presentation){
    for(const job of agenda){
     checkRestMenu(s,job)
     const to=expeditionRegion(job)
-    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||canWatch(s,job)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
+    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||canWatch(s,job)||(s.vacationRules&&Object.hasOwn(travelKinds,job))||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
    }
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
@@ -1686,7 +1693,7 @@ function notices(s){
  }
  return events
 }
-module.exports={scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1955,6 +1962,7 @@ module.exports={healthStatus,healthNotice,healthNotices}
 const {debitWalletFloor}=require('./wallet.cjs')
 const {i16,add16,sub16,percentLong16}=require('./win16-width.cjs')
 const {healthStatus}=require('./health.cjs')
+const {travelKinds}=require('./vacation.cjs')
 function hospitalQuote(s){
  const h=healthStatus(s)
  const listPrice=2*h.illness
@@ -1976,7 +1984,7 @@ const careKinds=Object.freeze({
 })
 function restOptions(s){
  const h=healthStatus(s)
- return h.sick?Object.keys(careKinds):h.bad&&s.workConditionsRules?['free','surveillance']:['free']
+ return h.sick?Object.keys(careKinds):['free',...(s.vacationRules?Object.keys(travelKinds):[]),...(h.bad&&s.workConditionsRules?['surveillance']:[])]
 }
 // 118:0932–0956; includes Sundays. Birthday and annual events live outside this loop.
 function surveillanceDay(s){
@@ -2020,6 +2028,42 @@ function chronicIllness(prior,illness,skip=false){
  return {months,terminal:!skip&&months>=2}
 }
 module.exports={scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}
+
+},
+"./vacation.cjs":function(module,exports,require){
+'use strict'
+const {add16,sub16}=require('./win16-width.cjs')
+const {debitWalletFloor}=require('./wallet.cjs')
+const travelKinds=Object.freeze({'vacation-mountain':'渡假：山上','vacation-coast':'渡假：海邊'})
+// 8:3F77; 119:0208–02B8 charges the whole block once and spends the
+// scheduled days even if the family cannot afford the fare.
+const vacationFee=age=>100+10*Math.max(0,Math.min(7,age-10))
+function vacationStart(s,job,season,weight){
+ const fee=vacationFee(s.age),paid=s.gold>=fee
+ if(paid)s.gold=debitWalletFloor(s.gold,fee)
+ return {job,season,fee,paid,days:0,weightChange:0,weight}
+}
+function vacationDay(s,v){
+ v.days++
+ if(!v.paid)return
+ const coast=v.job==='vacation-coast',fall=v.season===3
+ const relief=coast?([1,3].includes(v.season)?3:v.season===2?6:2):fall?6:3
+ s.stress=Math.max(0,sub16(s.stress,relief))
+ if(!coast)s.sense=add16(s.sense,fall?2:1)
+ if(coast?v.season===2:fall){
+  const old=v.weight
+  v.weight=coast?Math.max(1000,sub16(old,10)):add16(old,10)
+  v.weightChange+=v.weight-old
+ }
+}
+function vacationClose(s,v){
+ delete v.weight
+ if(!v.paid)return
+ s.familyRelation=Math.min(100,add16(s.familyRelation??0,3))
+ if(v.weightChange)s.vacationWeightDelta=(s.vacationWeightDelta??0)+v.weightChange
+ s.vacations=add16(s.vacations??0,1)
+}
+module.exports={travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}
 
 },
 "./work-catalog.cjs":function(module,exports,require){
@@ -2916,7 +2960,8 @@ function appearance(s){
   for(let i=0;i<months;i++)body=growPhysique(body,10+Math.trunc(i/12),draw)
   appearanceMonths.set(months,Object.freeze(body))
  }
- const body=appearanceMonths.get(months)
+ const base=appearanceMonths.get(months)
+ const body=s.vacationWeightDelta?{...base,weight:Math.min(8000,Math.max(2500,base.weight+s.vacationWeightDelta))}:base
  const h=s.healthRules?healthStatus(s):null
  const pose=(h?h.severeSick:(s.preparedBodyBurdenWord??0)>=90)?'sick':(h?h.severeBad:s.flag90)?'delinquent':'standing'
  return {...body,form:frameBody(body,s.age),pose}
@@ -4330,7 +4375,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -4362,7 +4407,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
@@ -4554,7 +4599,7 @@ function render(s){
     const job=f.value,t=Journey.course(job,log)
     log.push({job})
     const w=s.workRules&&Journey.workByKey[job]
-    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':w&&w.paid?' 目前日薪 '+Journey.jobRate(job,s[w.experienceKey]??0)+'G':'')
+    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':Object.hasOwn(Journey.travelKinds,job)?' 旅費 '+Journey.vacationFee(s.age)+'G':w&&w.paid?' 目前日薪 '+Journey.jobRate(job,s[w.experienceKey]??0)+'G':'')
    }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
    const warning=s.careRules?Journey.scheduleCareWarning(s,fields.map(f=>f.value)):0
    if(warning)cost.textContent+=warning===2?'　病情嚴重，這份行程沒有安排休養。':'　她身體不適，可以安排休養。'
@@ -4593,7 +4638,7 @@ function render(s){
  if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>id===28?'龍之牙':id===104?'古代的牛奶':items[id]??outfits[id]).join('、')
  const last=s.log.at(-1)
  refreshSceneAudio()
- $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
+ $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。':'　旅費不足，這期沒有出遊。'):'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':''):'')).join('\n')
 }
