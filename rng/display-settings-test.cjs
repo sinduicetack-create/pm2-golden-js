@@ -20,6 +20,8 @@ assert.equal(settings.writeHdBaseUrl('https://cdn.example/pack/',store),'https:/
 assert.equal(settings.readHdBaseUrl(store),'https://cdn.example/pack')
 assert.equal(settings.writeHdBaseUrl('http://insecure.example',store),'')
 assert.equal(settings.readHdBaseUrl(store),'')
+assert.equal(settings.writeHdBaseUrl('http://localhost:8080/hd/',store),'http://localhost:8080/hd')
+assert.equal(settings.writeHdBaseUrl('http://127.0.0.1:4173/pack',store),'http://127.0.0.1:4173/pack')
 assert.equal(settings.normalizeBaseUrl('not a url'),'')
 
 assert.equal(settings.writeVolume('bgm',0.25,store),0.25)

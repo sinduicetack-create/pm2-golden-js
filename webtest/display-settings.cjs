@@ -50,7 +50,8 @@
   if(!text)return ''
   try{
    const url=new URL(text)
-   if(url.protocol!=='https:')return ''
+   const local=url.protocol==='http:'&&(url.hostname==='localhost'||url.hostname==='127.0.0.1')
+   if(url.protocol!=='https:'&&!local)return ''
    return url.href.replace(/\/+$/,'')
   }catch{return ''}
  }

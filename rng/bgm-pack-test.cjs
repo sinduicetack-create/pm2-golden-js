@@ -12,6 +12,8 @@ assert.equal(pack.parseTrackFileName('G07.m4a'),null)
 assert.equal(pack.parseTrackFileName('notes.mp3'),null)
 assert.equal(pack.joinBaseUrl('https://cdn.example/bgm/','G01.mp3'),'https://cdn.example/bgm/G01.mp3')
 assert.equal(pack.joinBaseUrl('http://cdn.example/bgm','G01.mp3'),null)
+assert.equal(pack.joinBaseUrl('http://localhost:9000/bgm','G01.mp3'),'http://localhost:9000/bgm/G01.mp3')
+assert.equal(pack.joinBaseUrl('http://127.0.0.1/bgm','G31.mp3'),'http://127.0.0.1/bgm/G31.mp3')
 
 const store=settings.memoryStorage()
 assert.equal(settings.readBgmMode(store),'midi-a-mp3')

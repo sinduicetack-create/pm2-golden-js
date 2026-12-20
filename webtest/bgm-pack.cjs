@@ -26,7 +26,7 @@
  }
  function joinBaseUrl(baseUrl,fileName){
   const base=String(baseUrl||'').trim().replace(/\/+$/,'')
-  if(!/^https:\/\//i.test(base)||!fileName)return null
+  if(!fileName||!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)/i.test(base))return null
   return base+'/'+fileName
  }
  function normalizeMode(value){

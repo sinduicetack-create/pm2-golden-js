@@ -96,9 +96,14 @@ function setClassicPanel(panel){
  document.body.dataset.panel=panel
  const stats=$('pm2StatsPanel')
  if(stats)stats.hidden=panel!=='stats'
+ if(panel==='schedule')openClassicOverlay('pm2SchedulePanel')
+ else closeClassicOverlay('pm2SchedulePanel')
+ if(panel==='diet')openClassicOverlay('pm2DietPanel')
+ else closeClassicOverlay('pm2DietPanel')
+ if(panel==='files')openClassicOverlay('pm2FilesPanel')
+ else closeClassicOverlay('pm2FilesPanel')
  if(panel==='settings')openClassicOverlay('pm2SettingsPanel')
  else closeClassicOverlay('pm2SettingsPanel')
- if(panel==='schedule')$('planner')?.scrollIntoView({block:'nearest'})
 }
 function fillStatsPanel(s){
  const box=$('pm2StatsBody')
@@ -129,6 +134,7 @@ function syncClassicHud(s){
  if(!hud)return
  if(!s){
   $('hudDate').textContent='新的育成'
+  if($('hudName'))$('hudName').textContent='女兒'
   $('hudAge').textContent='—'
   $('hudGold').textContent='—'
   $('hudStress').textContent='—'
@@ -137,6 +143,7 @@ function syncClassicHud(s){
  }
  const week=classicWeekday(s.date)
  $('hudDate').textContent=s.date.year+'年 '+s.date.month+'月 '+s.date.day+'日　星期'+week
+ if($('hudName'))$('hudName').textContent=s.daughter
  $('hudAge').textContent=s.age+' 歲'
  $('hudGold').textContent=s.gold+' G'
  $('hudStress').textContent='疲勞 '+s.stress
@@ -150,8 +157,7 @@ function clickIfPresent(id){
  return false
 }
 function showPlanner(){
- setClassicPanel('hub')
- $('planner')?.scrollIntoView({block:'nearest'})
+ setClassicPanel('schedule')
  $('confirm')?.focus()
 }
 function bindCommandBar(){
@@ -161,7 +167,9 @@ function bindCommandBar(){
   cmdOut(){if(!clickIfPresent('town')&&!clickIfPresent('castle'))$('event').textContent='現在無法外出。'},
   cmdWardrobe(){if(!clickIfPresent('wardrobe')&&!clickIfPresent('home-items'))setClassicPanel('hub')},
   cmdStats(){setClassicPanel(classicPanel==='stats'?'hub':'stats')},
-  cmdFiles(){setClassicPanel('settings')}
+  cmdDiet(){setClassicPanel(classicPanel==='diet'?'hub':'diet')},
+  cmdFiles(){setClassicPanel(classicPanel==='files'?'hub':'files')},
+  cmdSettings(){setClassicPanel(classicPanel==='settings'?'hub':'settings')}
  }
  for(const [id,fn] of Object.entries(map))if($(id))$(id).onclick=fn
 }
@@ -296,7 +304,8 @@ function syncClassicWindow(s){
  document.body.classList.toggle('in-setup',!!$('setup')&&!$('setup').hidden)
  document.body.classList.toggle('in-adventure',!!$('adventureLab')&&!$('adventureLab').hidden)
  syncClassicHud(s)
- if(s&&classicPanel==='schedule')setClassicPanel('hub')
+ if(qaMode&&s?.phase==='plan')setClassicPanel('schedule')
+ else if(s&&classicPanel==='schedule'&&s.phase!=='plan')setClassicPanel('hub')
  const hdToggle=$('hdPackToggle')
  if(hdToggle)hdToggle.checked=classicSettings.readHdEnabled()
  const hdUrl=$('hdPackBaseUrl')
@@ -311,6 +320,9 @@ function bindClassicSettings(){
  $('settingScaleToggle')?.addEventListener('click',()=>applySpriteScaling(classicSettings.readScaling()==='pixel'?'smooth':'pixel'))
  $('settingsClose')?.addEventListener('click',()=>setClassicPanel('hub'))
  $('statsClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('scheduleClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('dietClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('filesClose')?.addEventListener('click',()=>setClassicPanel('hub'))
  $('hdPackToggle')?.addEventListener('change',e=>{
   classicSettings.writeHdEnabled(e.target.checked)
   if(typeof outfitKey!=='undefined')outfitKey=null
@@ -481,6 +493,19 @@ function bootClassicWindow(){
   return
  }
  document.body.classList.add('classic-window')
+ if(qaMode)document.body.classList.add('qa-mode')
+ else{
+  const tools=$('pm2Tools')
+  const placeTools=()=>{
+   if(!tools)return
+   const host=!$('setup')?.hidden?$('titleTools'):$('settingsToolsSlot')
+   if(host&&tools.parentElement!==host)host.append(tools)
+  }
+  placeTools()
+  const setup=$('setup'),game=$('game')
+  new MutationObserver(placeTools).observe(setup,{attributes:true,attributeFilter:['hidden']})
+  new MutationObserver(placeTools).observe(game,{attributes:true,attributeFilter:['hidden']})
+ }
  installCanvasScalingHook()
  bindCommandBar()
  bindClassicSettings()

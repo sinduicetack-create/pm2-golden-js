@@ -501,12 +501,29 @@ function render(s){
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
    const repayment=!!s.restaurantDebt&&i===0
-   for(const id of repayment?['job37']:[...restIds,...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   const groups=repayment?[['抵餐費',['job37']]]:[
+    ['休息',restIds],
+    ['打工',workIds],
+    ['課程',Object.keys(Journey.courseNames)],
+    ['修行',tours]
+   ]
+   for(const [name,ids] of groups){
+    if(!ids.length)continue
+    const group=document.createElement('optgroup');group.label=name
+    for(const id of ids){
+     const course=Journey.course(id,s.log)
+     const work=s.workRules&&Journey.workByKey[id]
+     const extra=course?' L'+course.level+' 每堂 '+course.fee+'G':work&&work.paid?' 日薪 '+Journey.jobRate(id,s[work.experienceKey]??0)+'G':Object.hasOwn(Journey.travelKinds,id)?' 旅費 '+Journey.vacationFee(s.age)+'G':''
+     group.append(new Option(labels[id]+extra,id))
+    }
+    select.append(group)
+   }
    if(repayment){select.disabled=true;select.options[0].textContent+='（無薪抵餐費）'}
    panel.append(span,select)
-   select.onchange=preview
+   select.onchange=()=>{preview();paintPlannerCatalog(s,fields)}
    return select
   })
+  paintPlannerCatalog(s,fields)
   const action=()=>(fields.some(f=>f.value.startsWith('expedition-'))?'itinerary:':'month:')+fields.map(f=>f.value).join(',')
   function preview(){
    const log=s.log.slice()
@@ -590,6 +607,61 @@ function render(s){
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
  if(typeof syncClassicWindow==='function')syncClassicWindow(s)
+ if(typeof refreshRoomArt==='function')void refreshRoomArt(s)
+}
+function paintPlannerCatalog(s,fields){
+ const panel=$('planner')
+ if(!panel)return
+ panel.querySelector('#plannerTabs')?.remove()
+ panel.querySelector('#plannerCatalog')?.remove()
+ const tabs=document.createElement('div');tabs.id='plannerTabs'
+ const catalog=document.createElement('div');catalog.id='plannerCatalog'
+ const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
+ const restIds=s.careRules?Journey.restOptions(s):['free']
+ const rows=[
+  ['課程',Object.keys(Journey.courseNames).map(id=>{
+   const tier=Journey.course(id,s.log)
+   return {id,ok:true,detail:'L'+tier.level+' 每堂 '+tier.fee+'G'}
+  })],
+  ['打工',Journey.workCatalog.map(row=>{
+   const ok=workIds.includes(row.key)
+   const reason=!s.workRules&&!['nursery','farm','church','job43'].includes(row.key)?'需啟用全工種':s.age<row.age?'需年滿 '+row.age+' 歲':ok?'':'目前不可安排'
+   return {id:row.key,ok,detail:ok?(row.paid?'日薪 '+Journey.jobRate(row.key,s[row.experienceKey]??0)+'G':'無薪'):reason}
+  })],
+  ['修行',Object.keys(expeditionNames).map(to=>({id:'expedition-'+to,ok:Journey.expeditionAvailable(s,to),detail:Journey.expeditionAvailable(s,to)?'可排入本期':'目前不可出發'}))],
+  ['休息',[
+   ...['free',...Object.keys(Journey.travelKinds||{}),...Object.keys(Journey.careKinds||{}),'surveillance'].map(id=>{
+    const ok=restIds.includes(id)
+    const reason=ok?'可安排':id==='free'?'生病時改為休養':Object.hasOwn(Journey.travelKinds||{},id)?(!s.vacationRules?'需啟用渡假':'生病時不可渡假'):Object.hasOwn(Journey.careKinds||{},id)?'僅生病時可安排':!s.workConditionsRules?'需啟用不良狀態規則':'僅不良且未生病時可安排'
+    return {id,ok,detail:ok&&Object.hasOwn(Journey.travelKinds||{},id)?'旅費 '+Journey.vacationFee(s.age)+'G':reason}
+   })
+  ]]
+ ]
+ let active='課程'
+ function draw(){
+  catalog.replaceChildren()
+  const group=rows.find(([name])=>name===active)?.[1]||[]
+  for(const row of group){
+   const line=document.createElement('button')
+   line.type='button'
+   line.className=row.ok?'':'locked'
+   line.disabled=!row.ok
+   line.textContent=(labels[row.id]||row.id)+'　'+row.detail
+   line.onclick=()=>{
+    const select=fields[0]
+    if(select&&[...select.options].some(o=>o.value===row.id)){select.value=row.id;select.dispatchEvent(new Event('change'))}
+   }
+   catalog.append(line)
+  }
+ }
+ for(const [name] of rows){
+  const tab=document.createElement('button')
+  tab.type='button';tab.textContent=name
+  tab.onclick=()=>{active=name;draw()}
+  tabs.append(tab)
+ }
+ panel.append(tabs,catalog)
+ draw()
 }
 // 118:13A2. Replaying this settled scene never runs the event again.
 const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]
@@ -1577,6 +1649,28 @@ music.addEventListener('pause',()=>{$('openingMusic').textContent='試聽 G01'})
 let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
 const wardrobePictures=new Map()
 $('bodyPreview').onchange=refreshOutfitArt
+async function refreshRoomArt(s=current){
+ const canvas=$('roomCanvas'),room=$('pm2Room')
+ if(!canvas||!room)return
+ const disc=outfitDisc
+ if(!disc?.roomArt||!s){
+  canvas.hidden=true
+  room.classList.remove('has-room-art')
+  return
+ }
+ try{
+  const pic=await disc.roomArt(s)
+  if(!pic||disc!==outfitDisc||current!==s)return
+  canvas.width=pic.width;canvas.height=pic.height
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  canvas.hidden=false
+  canvas.dataset.asset=pic.path||''
+  room.classList.add('has-room-art')
+ }catch{
+  canvas.hidden=true
+  room.classList.remove('has-room-art')
+ }
+}
 async function refreshOutfitArt(){
  const id=current?.outfit??43
  const app=current&&Journey.appearance(current)
@@ -3237,7 +3331,7 @@ async function loadGolden(open){
   outfitDisc=disc
   if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
  else if(current)void renderCityService(current)
-  refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
+  refreshAdventureAvailability();refreshOutfitArt();void refreshRoomArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url

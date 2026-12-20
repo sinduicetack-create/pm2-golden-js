@@ -17,6 +17,8 @@ assert.equal(pack.expectedPortraitCount(),8*3*11)
 
 assert.equal(pack.joinBaseUrl('https://cdn.example/hd/','10_medium_43.webp'),'https://cdn.example/hd/10_medium_43.webp')
 assert.equal(pack.joinBaseUrl('http://cdn.example/hd','10_medium_43.webp'),null)
+assert.equal(pack.joinBaseUrl('http://localhost:8080/hd','10_medium_43.webp'),'http://localhost:8080/hd/10_medium_43.webp')
+assert.equal(pack.joinBaseUrl('http://127.0.0.1/hd','10_medium_43.webp'),'http://127.0.0.1/hd/10_medium_43.webp')
 assert.equal(pack.joinBaseUrl('','10_medium_43.webp'),null)
 
 const off=pack.resolvePortrait({enabled:false,age:10,bodyForm:'medium',outfitId:43,localKeys:['10_medium_43.webp'],baseUrl:'https://cdn.example/hd'})
