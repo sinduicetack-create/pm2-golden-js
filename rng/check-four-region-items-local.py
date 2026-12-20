@@ -34,9 +34,24 @@ for seg,start,entries in [
  for roll in range(1,101):
   seen=[];q.call(start);assert len(seen)==1
   picks.append([seg,roll,seen[0]])
-js="""const a=require('node:assert/strict'),F=require('./rng/forest-events.cjs'),M=require('./rng/forest-attack-study.cjs'),[heal,pick]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+carry=[]
+from rel import b,seg
+chest=seg[48][0]
+for start,item in [(0x1479,26),(0x14c2,42)]:
+ assert b[chest+start:chest+start+6]==bytes.fromhex('c7 06 69 79')+bytes((item,0))
+assert b[chest+0x148f:chest+0x1491]==bytes.fromhex('eb 47')
+assert b[chest+0x14d8:chest+0x14de]==bytes.fromhex('c7 06 f5 98 a0 0f')
+v=n.Oracle(13)
+fields={'defenseHidden':0x7d43,'forestCrystalCount':0x8a83,'warrior':0x7d37,'coastalCharmCount':0x8a85,'magicDefenseHidden':0x7d49,'stamina':0x7d23,'stress':0x7d35,'charm':0x7d2b}
+for item,value in itertools.product([26,27,28,29,30,36,42],[0,1,9,10,100,999]):
+ for a in fields.values():v.set(a,value)
+ v.call(0x324,item)
+ carry.append([[item,value],{k:v.get(a) for k,a in fields.items()}])
+js="""const a=require('node:assert/strict'),F=require('./rng/forest-events.cjs'),M=require('./rng/forest-attack-study.cjs'),[heal,pick,carry]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const C=require('./rng/forest-carry.cjs')
+for(const [[item,value],expected] of carry){const s={trailCarryRules:true};for(const k of Object.keys(expected))s[k]=value;C.forestCarry(s,item,4000);for(const k of Object.keys(expected))a.equal(s[k],expected[k],item+'/'+value+'/'+k)}
 for(const [[maxHp,hp,n],expected] of heal){const r=M.expeditionMedicine({hp,maxHp},m=>{a.equal(m,50);return n});a.deepEqual([r.hp,r.gained],expected)}
 for(const [seg,n,item] of pick){const r=F.forestPickupResult(m=>m===100?n:50);a.deepEqual(r,{item,gold:item?0:50},seg+'/'+n)}
 """
-subprocess.run(['node','-e',js],cwd=root,input=json.dumps([heals,picks]),text=True,check=True)
-print(f'{len(heals)} original field healing and {len(picks)} native pickup branch comparisons matched.')
+subprocess.run(['node','-e',js],cwd=root,input=json.dumps([heals,picks,carry]),text=True,check=True)
+print(f'{len(heals)} original field healing and {len(picks)} native pickup branches and {len(carry)} passive items matched.')

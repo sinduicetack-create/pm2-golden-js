@@ -12,6 +12,7 @@ const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {westGold,ruinsResult}=require('./adventure-motion.cjs')
+const {forestCarry}=require('./forest-carry.cjs')
 const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
 const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
@@ -20,7 +21,7 @@ const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./act
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
-const {secondaryOpening,supportsSecondary}=require('./secondary-registry.cjs')
+const {secondaryOpening,supportsSecondary,secondaryDropEffect}=require('./secondary-registry.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
 const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
@@ -418,7 +419,7 @@ function concludeForestRound(s,draw){
   const delta=r.gold-s.gold
   if(delta)e.loot=(e.loot??0)+delta
   s.gold=r.gold;s.butler=r.butler
-  if(r.item)s.bag=[...(s.bag??[]),r.item]
+  if(r.item)forestCarry(s,r.item,t.secondary?secondaryDropEffect(t.specialEvent):0)
   Object.assign(e.vitals,{hp:t.hero.hp,mp:t.hero.mp,resolve:t.hero.resolve})
   e.lastBattle={status:t.status,delta,item:r.item,turn:t.turn}
   delete e.battle
@@ -456,6 +457,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
   if(a==='festival-art-enable'){check(!s.artFestivalRules);s.artFestivalRules=true;return s}
   if(a==='vacation-enable'){check(s.careRules&&!s.vacationRules);s.vacationRules=true;return s}
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
@@ -614,7 +616,7 @@ function act(old,a,presentation){
    check(s.expedition.region==='south'&&!s.southChests?.includes(id))
    if(reward.item)check((s.bag?.length??0)<50,'行囊已滿')
    s.southChests=[...(s.southChests??[]),id]
-   if(reward.item)s.bag=[...(s.bag??[]),reward.item]
+   if(reward.item)forestCarry(s,reward.item,4000)
    else{
     const before=s.gold
     s.gold=creditWallet(before,reward.gold)
@@ -652,7 +654,7 @@ function act(old,a,presentation){
    check(s.expedition.region===found[1]&&day>=s.date.day&&day<=s.expedition.period.hi)
    const award=forestPickupAward(s.gold,s.bag?.length??0,item?value:0,item?0:value)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
-   if(award.item)s.bag=[...(s.bag??[]),award.item]
+   if(award.item)forestCarry(s,award.item,[26,42].includes(award.item)?4000:0)
    if(award.gold!==s.gold){
     s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
     s.gold=award.gold

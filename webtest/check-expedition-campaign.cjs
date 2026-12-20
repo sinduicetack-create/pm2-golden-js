@@ -12,8 +12,10 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   p.on('pageerror',e=>bad.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
-  const bagTest=process.argv.includes('--bag');
+  const carryTest=process.argv.includes('--carry');
+  const bagTest=carryTest||process.argv.includes('--bag');
   let {state}=grown(false);
+  if(carryTest)state=J.act(state,'trail-carry-enable');
   if(bagTest)for(const action of ['town','market',...Array.from({length:4},()=>['market-offer:16','market-confirm']).flat(),'back','back'])state=J.act(state,action);
   await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
   await p.waitForFunction(()=>current?.phase==='plan');
@@ -93,6 +95,19 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
     await p.clock.runFor(40);
     a.equal(await p.evaluate(()=>adventureLab.departure.gold),purse+50,region+' timer code 4 pickup');
     a.ok(await p.isHidden('#forestDialog'));
+    if(carryTest){
+     const before=await p.evaluate(()=>({charm:adventureLab.departure.charm,def:adventureLab.departure.defenseHidden??0}));
+     await p.evaluate(rare=>{
+      const s=adventureLab,original=s.probe.draw,draws=[4,rare];
+      const once=n=>draws.length?draws.shift():original(n);
+      s.probe.draw=once;
+      if(s.walker.area===3)s.southRoll=once;
+      s.clock.encounter=0;
+     },region==='east'||region==='north'?5:1);
+     await p.clock.runFor(40);
+     const after=await p.evaluate(()=>({charm:adventureLab.departure.charm,def:adventureLab.departure.defenseHidden??0,item:adventureLab.departure.bag.at(-1)}));
+     a.deepEqual(after,region==='east'||region==='north'?{...before,charm:before.charm+10,item:42}:{...before,def:before.def+3,item:26});
+    }
     await hit('#forestTalk');
    }
    const view=await p.evaluate(()=>{

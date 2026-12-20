@@ -48,4 +48,5 @@ function dropFor(id){
  const row=extra[id]?.[3];
  return legacy[id]??(row?.[15]?[row[15],row[18]]:null);
 }
-module.exports={supportsSecondary,secondaryOpening,secondaryQuoteOffsets,dropFor};
+function secondaryDropEffect(id){return ({13:4000,23:4000,24:4000})[id]??extra[id]?.[3]?.[17]??0}
+module.exports={secondaryDropEffect,supportsSecondary,secondaryOpening,secondaryQuoteOffsets,dropFor};
