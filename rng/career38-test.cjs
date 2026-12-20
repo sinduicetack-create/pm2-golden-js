@@ -34,3 +34,21 @@ for(const [target,experience,fitness,variant] of [[10,10,303,2],[17,18,441,1]]){
  a.deepEqual(j.load(j.save(final)),final)
  a.deepEqual(j.load(j.save({...final,ending:{code:null}})),final)
 }
+
+// Balance the rating categories through ordinary lessons and earn the
+// salon/construction experience through paid periods, never preset stats.
+for(const salon of [true,false]){
+ let x=j.act(j.create('QA'),'work-enable')
+ for(let month=0;month<97;month++){
+  if(x.phase==='announcement')x=j.act(j.act(x,'continue'),'skip')
+  const xp=salon?x.hairdresserExp:x.constructionExp
+  const k=month===0?'combat':x.farmExp<(salon?18:14)?'farm'
+   :(x.artHidden??x.art)<(salon?40:35)&&x.gold>=280?'painting'
+   :x.age>=(salon?11:12)&&(xp??0)<20?(salon?'hairdresser':'job39'):'free'
+  x=j.act(x,'month:'+k+','+(['farm','hairdresser','job39'].includes(k)?k:'free')+',free')
+ }
+ const result=j.act(x,'adulthood')
+ a.deepEqual(result.ending,{code:salon?30:31,variant:salon?3:1,occupationScore:50})
+ a.deepEqual(j.load(j.save(result)),result)
+ a.deepEqual(j.load(j.save({...result,ending:{code:null}})),result)
+}

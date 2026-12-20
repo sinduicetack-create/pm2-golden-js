@@ -21,17 +21,25 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  const nursery=process.argv.includes('--nursery')
  const lumber=process.argv.includes('--lumber')
  const lumberLimit=Number(process.argv.find(x=>x.startsWith('--lumber-exp='))?.split('=')[1]??10)
- const code=lumber?29:farm?26:church?27:nursery?24:38
- if(lumber)await p.click('#work-enable')
+ const salon=process.argv.includes('--salon'),construction=process.argv.includes('--construction')
+ const newWork=salon||construction
+ const code=salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
+ if(lumber||newWork)await p.click('#work-enable')
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
+ const variant=salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
  const face=lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
   const preLumber=lumber?await p.evaluate(()=>current):null
+  const worker=newWork?await p.evaluate(({salon})=>{
+   if(current.farmExp<(salon?18:14))return 'farm'
+   if((current.artHidden??current.art)<(salon?40:35)&&current.gold>=280)return 'painting'
+   const xp=salon?current.hairdresserExp:current.constructionExp
+   return current.age>=(salon?11:12)&&(xp??0)<20?(salon?'hairdresser':'job39'):'free'
+  },{salon}):null
   const working=farm?await p.evaluate(limit=>current.farmExp<limit,farmLimit):church?await p.evaluate(()=>(current.churchExp??0)<10):nursery&&await p.evaluate(()=>current.experience<10)
-  for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
+  for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
   await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
   if(i%12===0){
@@ -76,6 +84,12 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   const s=JSON.parse(saved).state
   assert.deepEqual([s.farmExp,s.lumberExp,s.stamina+s.strength,s.ending],[2,lumberLimit===10?10:18,lumberLimit===10?303:441,{code:29,variant,occupationScore:50}])
   assert.match(scene,/和樹木為伍的.*職業分 50/)
+ }
+ if(newWork){
+  const s=JSON.parse(saved).state
+  assert.deepEqual([s.farmExp,salon?s.hairdresserExp:s.constructionExp,salon?s.artHidden:s.stamina,s.ending],
+   salon?[19,21,42,{code:30,variant:3,occupationScore:50}]:[15,20,605,{code:31,variant:1,occupationScore:50}])
+  assert.match(scene,salon?/美髮師.*職業分 50/:/水泥匠.*職業分 50/)
  }
  if(church){
   const s=JSON.parse(saved).state

@@ -212,7 +212,7 @@ async function openGoldenISO(file){
  }
  async function occupationArt(s){
   const v=s.ending?.variant
-  if(![24,26,27,29,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  if(![24,26,27,29,30,31,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
   const offsets=s.ending.code===26
    ?[null,[0x659,0x676,0x6e7,0x738],[0x765,0x782,0x7b9,0x7fe],[0x819,0x836,0x87d,0x930,0x96b]][v]
    :s.ending.code===24
@@ -221,9 +221,13 @@ async function openGoldenISO(file){
    ?[null,[0x9a0,0x9b7,0xa30,0xa85],[0xab2,0xac9,0xb6a],[0xb97,0xbae,0xbe1,0xc6c,0xc99]][v]
    :s.ending.code===29
    ?[null,[0xf8e,0xfa5,0x1020,0x104b],[0x1072,0x1089,0x10be,0x10fb,0x112e],[0x114f,0x1166,0x11b1,0x11de,0x1283,0x12be]][v]
+   :s.ending.code===30
+   ?[null,[0x12e5,0x12fe,0x136b,0x139c,0x13fd],[0x1434,0x144e,0x147f,0x14c2,0x1501],[0x1540,0x1559,0x15b2,0x1621,0x166e,0x16a7]][v]
+   :s.ending.code===31
+   ?[null,[0x16da,0x16f7,0x175e,0x179f],[0x17d0,0x17ed,0x181c,0x1885],[0x18a8,0x18c5,0x190c,0x19ad,0x19e4]][v]
    :[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
   const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
-  const face=s.ending.code===29&&v===1?'F030':[null,'F021','F020','F031'][v]
+  const face=[29,30].includes(s.ending.code)&&v===1?'F030':[null,'F021','F020','F031'][v]
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
   const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
   // 113:1782/1837 use the common occupation title and backdrop.

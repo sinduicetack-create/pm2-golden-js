@@ -36,9 +36,9 @@ while c.w(p):
 assert table[0x14d]==b'ENDING\\Z074.DAT'
 assert table[0x14b]==b'ENDING\\W017A.DAT'
 assert b'LAST\\Z038.DAT' not in table.values()
-for code in (26,29,38):
+for code in (26,29,30,31,38):
     v.set(0x9c35,code)
     events.clear()
     v.call(0x1782);v.call(0x1837)
     assert events==[(0x8b,(0x14d,0)),(0xc89,(0,0)),(0x8b,(0x14b,0)),(0xc89,(0,0))],events
-print('Original common career title Z074 and background W017A at (0,0) for codes 26, 29 and 38.')
+print('Original common career title Z074 and background W017A at (0,0) for codes 26, 29–31 and 38.')

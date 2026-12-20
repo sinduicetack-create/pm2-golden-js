@@ -66,6 +66,11 @@ function occupation(s){
     const fitness=i16(i16(s.stamina)+i16(s.strength))
     return {code:29,variant:fitness>=400?1:fitness>=150?2:3,occupationScore:50}
    }
+   if(job===6)return {code:30,variant:art>=80?1:art>=50?2:3,occupationScore:50}
+   if(job===7){
+    const stamina=i16(s.stamina)
+    return {code:31,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
+   }
    if(job!==2)return {code:null}
    const stamina=i16(s.stamina)
    return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
