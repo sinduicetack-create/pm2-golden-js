@@ -203,8 +203,10 @@ async function openGoldenISO(file){
  }
  async function occupationArt(s){
   const v=s.ending?.variant
-  if(s.ending?.code!==38||![1,2,3].includes(v))throw Error('Unknown occupation scene')
-  const offsets=[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
+  if(![26,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  const offsets=s.ending.code===26
+   ?[null,[0x659,0x676,0x6e7,0x738],[0x765,0x782,0x7b9,0x7fe],[0x819,0x836,0x87d,0x930,0x96b]][v]
+   :[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
   const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
   const face=[null,'F021','F020','F031'][v]
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)

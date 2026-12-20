@@ -16,9 +16,13 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   await p.locator('#discFile').setInputFiles(require('path').resolve(process.argv[2]))
   await p.waitForFunction(()=>!!outfitDisc)
  }
+ const farm=process.argv.includes('--farm')
+ const code=farm?26:38
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
-  for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':'free');await p.click('#confirm')
+  const working=farm&&await p.evaluate(()=>current.farmExp<10)
+  for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':working&&k<2?'farm':'free')
+  await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
   if(i%12===0){
    await p.reload();await p.click('#resume')
@@ -33,20 +37,26 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  await p.waitForSelector('#careerFace[data-asset=F031]')
  const scene=await p.innerText('#event');assert(scene.length>60&&!scene.includes('%s'))
  assert(await p.evaluate(()=>new Set(document.querySelector('#careerFace').getContext('2d').getImageData(0,0,32,32).data).size>4))
- assert.match(await p.innerText('#event'),/職業代碼 38/)
+ assert.match(await p.innerText('#event'),new RegExp('職業代碼 '+code))
  assert.equal(await p.locator('#confirm').count(),0)
  const saved=await p.evaluate(()=>localStorage.getItem('pm2-journey-v1'))
  assert.equal(JSON.parse(saved).state.gold,JSON.parse(pre).state.gold)
+ if(farm){
+  const s=JSON.parse(saved).state
+  assert.deepEqual([s.farmExp,s.stamina,s.ending],[10,121,{code:26,variant:3,occupationScore:50}])
+  assert.match(scene,/職業分 50/)
+  assert.equal(scene.split('\n').length,6)
+ }
  const downloadPromise=p.waitForEvent('download')
  await p.click('#save')
  const download=await downloadPromise
  await p.reload();await p.click('#resume')
- assert.match(await p.innerText('#event'),/職業代碼 38/)
+ assert.match(await p.innerText('#event'),new RegExp('職業代碼 '+code))
  await p.locator('#read').setInputFiles(await download.path())
  assert.equal(await p.innerText('#error'),'')
  assert.equal(await p.evaluate(()=>localStorage.getItem('pm2-journey-v1')),saved)
  await disc();await p.waitForSelector('#careerFace[data-asset=F031]');assert.equal(await p.innerText('#event'),scene)
- console.log('1218/1/31 occupation 38, JSON export/import and browser resume pass')
+ console.log('1218/1/31 occupation '+code+', JSON export/import and browser resume pass')
  assert.deepEqual(errors,[])
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

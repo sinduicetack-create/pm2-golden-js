@@ -231,7 +231,7 @@ function render(s){
   if(r.item)lines.push('獲得 '+r.item.name)
   text=lines.join('\n');options=['return'];break
  }
- case 'ending':text=s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
+ case 'ending':text=s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  const notices=Journey.notices(s)
  if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
@@ -248,7 +248,7 @@ function render(s){
  $('event').textContent=text
  const face=$('careerFace')
  face.hidden=true
- if(s.phase==='ending'&&s.ending.code===38){
+ if(s.phase==='ending'&&[26,38].includes(s.ending.code)){
   const disc=outfitDisc
   $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
   if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id})=>{

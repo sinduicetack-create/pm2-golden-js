@@ -24,3 +24,19 @@ assert.equal(result.gold,s.gold)
 assert.equal(result.seed,s.seed)
 assert.deepEqual(j.load(j.save(result)),result)
 assert.throws(()=>j.act(result,'free'),/成年結算/)
+
+const {occupation}=require('./career-ending.cjs')
+let f=j.create('晴')
+for(let i=0;i<97;i++){
+ if(f.phase==='announcement')f=['continue','skip'].reduce(j.act,f)
+ f=j.act(f,i===0?'month:combat,farm,free':f.farmExp<10?'month:farm,farm,free':'month:free,free,free')
+}
+assert.deepEqual([f.farmExp,f.stamina,careerInput(f).ratings],[10,121,[25,28,41,69]])
+for(const stamina of [121,149,150,399,400,401])for(const farmExp of [9,10,11]){
+ const r=occupation({...f,stamina,farmExp})
+ assert.deepEqual(r,farmExp===9?{code:38,variant:3}:{code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50})
+}
+assert.equal(occupation({...f,experience:10}).code,null)
+const end=j.act(f,'adulthood')
+assert.deepEqual(j.load(j.save(end)),end)
+assert.deepEqual(j.load(j.save({...end,ending:{code:null}})),end)

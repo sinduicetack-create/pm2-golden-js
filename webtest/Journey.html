@@ -1820,8 +1820,8 @@ function load(raw){
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
- // A v1 replay made before occupation 38 could only show an unresolved result.
- if(s.phase==='ending'&&s.ending.code===38&&doc.state.ending?.code===null)compatible.ending={code:null}
+ // A v1 replay made before occupations 26 or 38 could only show an unresolved result.
+ if(s.phase==='ending'&&[26,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
   if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]
@@ -2704,19 +2704,29 @@ function careerInput(s){
 module.exports={career63,careerInput}
 
 // 86:0B9D. Paid job counters 8951..896B. Only the maximum is needed here.
-function workPeak(s){
+function workScores(s){
  const keys=['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp']
  const xp=keys.map((key,i)=>{
   const n=i16(s[key]??0)
   return i16(i<9?n:i===9?n+Math.trunc(n/2):i<12?n*2:i===12?2*n+Math.trunc(n/2):n*4)
  })
- return Math.max(0,...xp)
+ return xp
+}
+function workPeak(s){
+ return Math.max(0,...workScores(s))
 }
 function occupation(s){
  const input=careerInput(s),{ratings,skills,sin,moral,art}=input
  const peak=Math.max(...ratings)
  if(sin<0||(moral===0&&sin>=100)||(moral<30&&sin>=250)||(firstMax(skills)===7&&art>=80))return {code:null}
- if(peak<211&&peak-Math.min(...ratings)<50&&workPeak(s)<10){
+ if(peak<211&&peak-Math.min(...ratings)<50){
+  const xp=workScores(s)
+  if(Math.max(0,...xp)>=10){
+   // 86:0B9D retains earlier jobs on ties. 86:041B job 4 -> 26.
+   if(firstMax(xp)!==2)return {code:null}
+   const stamina=i16(s.stamina)
+   return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
+  }
   const relation=i16(s.familyRelation??0)
   return {code:38,variant:relation>=80?1:relation>=30?2:3}
  }
@@ -2931,8 +2941,10 @@ async function openGoldenISO(file){
  }
  async function occupationArt(s){
   const v=s.ending?.variant
-  if(s.ending?.code!==38||![1,2,3].includes(v))throw Error('Unknown occupation scene')
-  const offsets=[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
+  if(![26,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  const offsets=s.ending.code===26
+   ?[null,[0x659,0x676,0x6e7,0x738],[0x765,0x782,0x7b9,0x7fe],[0x819,0x836,0x87d,0x930,0x96b]][v]
+   :[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
   const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
   const face=[null,'F021','F020','F031'][v]
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
@@ -5017,7 +5029,7 @@ function render(s){
   if(r.item)lines.push('獲得 '+r.item.name)
   text=lines.join('\n');options=['return'];break
  }
- case 'ending':text=s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
+ case 'ending':text=s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  const notices=Journey.notices(s)
  if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
@@ -5034,7 +5046,7 @@ function render(s){
  $('event').textContent=text
  const face=$('careerFace')
  face.hidden=true
- if(s.phase==='ending'&&s.ending.code===38){
+ if(s.phase==='ending'&&[26,38].includes(s.ending.code)){
   const disc=outfitDisc
   $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
   if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id})=>{

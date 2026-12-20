@@ -34,19 +34,29 @@ function careerInput(s){
 module.exports={career63,careerInput}
 
 // 86:0B9D. Paid job counters 8951..896B. Only the maximum is needed here.
-function workPeak(s){
+function workScores(s){
  const keys=['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp']
  const xp=keys.map((key,i)=>{
   const n=i16(s[key]??0)
   return i16(i<9?n:i===9?n+Math.trunc(n/2):i<12?n*2:i===12?2*n+Math.trunc(n/2):n*4)
  })
- return Math.max(0,...xp)
+ return xp
+}
+function workPeak(s){
+ return Math.max(0,...workScores(s))
 }
 function occupation(s){
  const input=careerInput(s),{ratings,skills,sin,moral,art}=input
  const peak=Math.max(...ratings)
  if(sin<0||(moral===0&&sin>=100)||(moral<30&&sin>=250)||(firstMax(skills)===7&&art>=80))return {code:null}
- if(peak<211&&peak-Math.min(...ratings)<50&&workPeak(s)<10){
+ if(peak<211&&peak-Math.min(...ratings)<50){
+  const xp=workScores(s)
+  if(Math.max(0,...xp)>=10){
+   // 86:0B9D retains earlier jobs on ties. 86:041B job 4 -> 26.
+   if(firstMax(xp)!==2)return {code:null}
+   const stamina=i16(s.stamina)
+   return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
+  }
   const relation=i16(s.familyRelation??0)
   return {code:38,variant:relation>=80?1:relation>=30?2:3}
  }
