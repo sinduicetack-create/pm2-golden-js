@@ -23,11 +23,25 @@ function vacationDay(s,v){
   v.weightChange+=v.weight-old
  }
 }
+// 119:0946–0974 and 119:0E54–0E59; 119:0E9A removes all copies of item 29.
+// 82:1451 is an inventory lookup, not a confirmation prompt.
+function coastalCharmEvent(s,v){
+ if(!s.coastalCharmRules||!v.paid||v.job!=='vacation-coast'||!s.coastalCharmCount||!s.bag?.includes(29))return null
+ let removed=0
+ s.bag=s.bag.filter(item=>{if(item!==29)return true;removed++;return false})
+ s.coastalCharmCount=0
+ s.coastSpriteVisits=add16(s.coastSpriteVisits??0,1)
+ s.charm=add16(s.charm??0,50)
+ s.sense=add16(s.sense,20)
+ return {removed,charm:50,sense:20}
+}
 function vacationClose(s,v){
  delete v.weight
  if(!v.paid)return
  s.familyRelation=Math.min(100,add16(s.familyRelation??0,3))
  if(v.weightChange)s.vacationWeightDelta=(s.vacationWeightDelta??0)+v.weightChange
+ const event=coastalCharmEvent(s,v)
+ if(event)v.coastalCharm=event
  s.vacations=add16(s.vacations??0,1)
 }
-module.exports={travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}
+module.exports={travelKinds,vacationFee,vacationStart,vacationDay,vacationClose,coastalCharmEvent}

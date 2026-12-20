@@ -23,3 +23,18 @@ s=J.act(s,plan)
 a.equal(s.gold,10)
 a.deepEqual(s.log.slice(-3,-1).map(x=>[x.vacation.paid,x.delta,x.vacation.days]),[[false,0,10],[false,0,10]])
 a.deepEqual(J.load(J.save(s)),s)
+
+for(const [job,gold,count,bag,coastalCharmRules,wanted] of [
+ ['vacation-coast',100,2,[29,16,29],true,true],
+ ['vacation-coast',99,2,[29,16,29],true,false],
+ ['vacation-coast',100,2,[16],true,false],
+ ['vacation-coast',100,0,[29],true,false],
+ ['vacation-mountain',100,1,[29],true,false],
+ ['vacation-coast',100,1,[29],false,false]
+]){
+ const st={age:10,gold,sense:10,charm:20,coastalCharmCount:count,bag,coastalCharmRules}
+ const v=V.vacationStart(st,job,4,3000)
+ V.vacationClose(st,v)
+ a.deepEqual([st.charm,st.sense,st.coastSpriteVisits,st.coastalCharmCount,st.bag,v.coastalCharm],
+  wanted?[70,30,1,0,[16],{removed:2,charm:50,sense:20}]:[20,10,undefined,count,bag,undefined])
+}
