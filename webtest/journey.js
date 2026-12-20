@@ -255,6 +255,10 @@ function render(s){
  }
  case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===25?'成年結局 · 經營旅館的（職業代碼 25）　職業分 '+s.ending.occupationScore:s.ending.code===28?'成年結局 · 餐廳的店員（職業代碼 28）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===30?'成年結算 · 美髮師（職業代碼 30）　職業分 '+s.ending.occupationScore:s.ending.code===31?'成年結算 · 水泥匠（職業代碼 31）　職業分 '+s.ending.occupationScore:s.ending.code===32?'成年結算 · 獵人（職業代碼 32）　職業分 '+s.ending.occupationScore:s.ending.code===33?'成年結算 · 守墓者（職業代碼 33）　職業分 '+s.ending.occupationScore:s.ending.code===34?'成年結算 · 家庭教師（職業代碼 34）　職業分 '+s.ending.occupationScore:s.ending.code===35?'成年結算 · 酒家的店員（職業代碼 35）　職業分 '+s.ending.occupationScore:s.ending.code===36?'成年結算 · 不正當場所的女主人（職業代碼 36）　職業分 '+s.ending.occupationScore:s.ending.code===37?'成年結算 · 舞蹈師（職業代碼 37）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
+ if(s.phase==='plan'&&s.restaurantDebt&&options.includes('town')){
+  options=['job37',...options.filter(a=>!['nursery','farm','science','free'].includes(a))]
+  text+='\n餐費尚未付清：第一期先在餐廳無薪打工，後續仍可安排休養或其他行程。'
+ }
  const notices=Journey.notices(s)
  if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
   notices.push(Journey.healthNotices[s.lastHealthNotice.id])
@@ -303,7 +307,7 @@ function render(s){
   else line.textContent+=' · 載入合輯 ISO 可讀取婚姻敘事'
  }
  $('actions').replaceChildren(...options.map(a=>{
- const b=document.createElement('button');b.id=a;b.textContent=labels[a];
+ const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
  b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
   takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
@@ -1187,12 +1191,13 @@ $('wideMapToggle').onclick=()=>{
 }
 function refreshAdventureAvailability(){
  const allowed=!!outfitDisc?.adventureView
- const east=allowed&&Journey.expeditionAvailable(current,'east')
+ const ready=allowed&&!current?.restaurantDebt
+ const east=ready&&Journey.expeditionAvailable(current,'east')
  $('adventureOpen').hidden=!east||!current.lab
  $('adventurePlan').hidden=!east
  $('adventurePlan').textContent=current?.lab?'排入行程：東部森林出發驗證':'武者修行：東部森林（試作）'
  for(const [id,region] of [['adventureSouth','south'],['adventureNorth','north'],['adventureWest','west']]){
-  $(id).hidden=!allowed||!Journey.expeditionAvailable(current,region)
+  $(id).hidden=!ready||!Journey.expeditionAvailable(current,region)
   $(id).textContent=(current?.lab?'排入行程：':'武者修行：')+expeditionNames[region]+(current?.lab?'出發驗證':'（試作）')
  }
 }
