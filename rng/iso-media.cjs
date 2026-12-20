@@ -207,6 +207,7 @@ async function openGoldenISO(file){
    120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
    68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
    113:f7.source.slice(1),
+   88:(()=>{const {offset,length,sha256}=require('./final-review.cjs').source;return [offset,length,sha256]})(),
    62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
    92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
    93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
@@ -271,6 +272,16 @@ async function openGoldenISO(file){
     if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])spirit.rgba[i+3]=0
   }
   return {scene,lines,daughter,other,spirit,restore}
+ }
+ async function campaignReview(state){
+  const {source,creditRows,creditPan,recapValues}=require('./final-review.cjs')
+  const read=text=>fatherTalkLine({segment:source.segment,text})
+  const art=await asset('DATA/ENDING/W016.DAT','application/octet-stream',400000)
+  if(!art)throw Error('Missing original review image')
+  const portrait=indexedBMP(unpackDat(await art.arrayBuffer(),1400000))
+  const rows=await Promise.all(recapValues(state).map(async ({text,value})=>(await read(text)).replace(/%4d/,String(value)).trimEnd()))
+  const credits=await Promise.all(creditRows.map(async ({text,y})=>({y,line:(await read(text)).trim()})))
+  return {portrait,rows,credits,pan:creditPan}
  }
  async function endingAssessmentVoice(id){
   if(!Number.isInteger(id)||id<285||id>349)return null
@@ -470,7 +481,7 @@ async function openGoldenISO(file){
   ])
   return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.

@@ -393,6 +393,17 @@ function render(s){
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
  face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
  $('careerCueControls')?.remove()
+ const oldReview=$('openCampaignReview')
+ if(oldReview)oldReview.remove()
+ if(s.phase==='ending'){
+  const button=document.createElement('button')
+  button.id='openCampaignReview';button.type='button'
+  button.textContent='成年回顧與原版製作名單'
+  button.disabled=!outfitDisc?.campaignReview
+  if(button.disabled)button.title='載入原版 ISO 後開啟'
+  button.onclick=()=>void openCampaignReview(s)
+  $('event').after(button)
+ }
  const presentationCode=s.phase==='ending'?Journey.careerPresentationCode(s):null
  if(presentationCode){
   const disc=outfitDisc
@@ -914,6 +925,98 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+let campaignReview=null
+function paintCampaignReview(run,offset=null){
+ const c=$('campaignReviewCanvas'),ctx=c.getContext('2d')
+ ctx.putImageData(run.picture,0,0)
+ if(offset===null)return
+ const {x,y,width,height,sourceY}=run.data.pan
+ ctx.save()
+ ctx.beginPath();ctx.rect(x,y,width,height);ctx.clip()
+ ctx.textAlign='center';ctx.textBaseline='top'
+ ctx.font='16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+ ctx.fillStyle='#fff';ctx.shadowColor='#121212';ctx.shadowOffsetX=1;ctx.shadowOffsetY=1
+ for(const line of run.data.credits){
+  const top=y+line.y-sourceY-offset
+  if(top>y-18&&top<y+height)ctx.fillText(line.line,x+width/2,top,width-8)
+ }
+ ctx.restore()
+ c.dataset.reviewOffset=String(offset)
+}
+function stopCampaignReview(){
+ if(campaignReview)cancelAnimationFrame(campaignReview.frame)
+ campaignReview=null
+ refreshSceneAudio()
+}
+$('campaignReview').onclose=stopCampaignReview
+$('campaignReviewClose').onclick=()=>$('campaignReview').close()
+document.addEventListener('visibilitychange',()=>{if(campaignReview)campaignReview.last=null})
+async function openCampaignReview(state){
+ const disc=outfitDisc,d=$('campaignReview'),status=$('campaignReviewStatus')
+ if(d.open||current!==state||!disc?.campaignReview)return
+ pauseEndingAssessment(endingReview,false)
+ const run=campaignReview={state,disc,stage:'recap',frame:0,last:null,elapsed:0}
+ const go=$('campaignReviewContinue')
+ $('campaignReviewTitle').textContent='成年回顧'
+ $('campaignReviewStats').replaceChildren()
+ $('campaignReviewCreditList').replaceChildren()
+ $('campaignReviewNames').hidden=true;$('campaignReviewNames').open=false
+ const c=$('campaignReviewCanvas')
+ c.hidden=true;delete c.dataset.reviewOffset
+ status.textContent='讀取原版素材…'
+ go.hidden=false;go.disabled=true;go.textContent='繼續至製作名單';go.onclick=null
+ d.showModal()
+ refreshSceneAudio()
+ try{
+  const data=await disc.campaignReview(state)
+  if(campaignReview!==run||current!==state||disc!==outfitDisc||!d.open)return
+  run.data=data
+  if(data.portrait.width!==640||data.portrait.height!==480)throw Error('Unrecognized original ending image')
+  run.picture=new ImageData(data.portrait.rgba,640,480)
+  paintCampaignReview(run);c.hidden=false
+  const el=row=>{const li=document.createElement('li');li.textContent=row;return li}
+  $('campaignReviewStats').hidden=false
+  $('campaignReviewStats').replaceChildren(...data.rows.map(el))
+  $('campaignReviewCreditList').replaceChildren(...data.credits.map(r=>el(r.line)))
+  status.textContent='本局已核對的數值。回顧不會更動養成、評分或存檔。'
+  go.disabled=false
+  go.onclick=()=>{
+   if(run.stage==='epilogue'){
+    cancelAnimationFrame(run.frame)
+    go.hidden=true;$('campaignReviewNames').open=true
+    status.textContent='可在下方查看完整原版製作名單。'
+    return
+   }
+   run.stage='epilogue'
+   $('campaignReviewTitle').textContent='原版製作名單'
+   $('campaignReviewStats').hidden=true
+   $('campaignReviewNames').hidden=false
+   go.textContent='略過捲動'
+   status.textContent='原版 G31；可略過捲動或直接回到結局。'
+   refreshSceneAudio()
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    paintCampaignReview(run,0)
+    go.hidden=true;$('campaignReviewNames').open=true
+    return
+   }
+   const step=time=>{
+    if(campaignReview!==run||current!==state||!d.open)return
+    if(!document.hidden){
+     if(run.last!==null)run.elapsed+=Math.min(120,time-run.last)
+     run.last=time
+     const n=Math.min(data.pan.lastY,Math.floor(run.elapsed/(16*data.pan.ticksPerStep))*data.pan.step)
+     if(c.dataset.reviewOffset!==String(n))paintCampaignReview(run,n)
+     if(n===data.pan.lastY){go.hidden=true;return}
+    }
+    run.frame=requestAnimationFrame(step)
+   }
+   paintCampaignReview(run,0)
+   run.frame=requestAnimationFrame(step)
+  }
+ }catch{
+  if(campaignReview===run)status.textContent='未能從這張 ISO 讀取原版回顧，請確認光碟版本。'
+ }
+}
 let northernAudio
 function refreshSceneAudio(){
  const button=$('sceneAudio')
@@ -927,7 +1030,7 @@ function refreshSceneAudio(){
  const encounter=trail?.encounter,trip=trail?.departure?.expedition
  const expeditionCue=trip?.lastBattle?undefined:encounter?.id?'ordinary-encounter':
   encounter?.ruins||encounter?.guardian||(encounter?.eastDragon&&trip?.eastDragonPending)?'dragon-audience':undefined
- const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue})
+ const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue,endingStage:campaignReview?.stage==='epilogue'?'epilogue':undefined})
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
  const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G12:'打工',G13:'上課',G14:'武者修行',G15:'特殊遭遇',G16:'一般遭遇',G17:'修行戰鬥',G18:'海邊渡假',G19:'山上渡假',G20:'休息',G21:'藝術展',G22:'中央競技場',G29:'遭遇／決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分',G27:'精靈事件',G28:'來訪事件',G30:'職業結局',G31:'最終回顧'}[track]??'原版場景'

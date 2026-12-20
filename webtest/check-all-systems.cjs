@@ -6,6 +6,7 @@ if(!iso||!existsSync(iso)||!width)throw Error('Pass local Golden ISO and --visib
 const matrix=[
  ['opening','check-opening-media.cjs','--quick'],
  ['original ending voice and O008','check-ending-opening-media.cjs'],
+ ['adult review and G31','check-final-review.cjs'],
  ['scene music and audio restore','check-scene-bgm.cjs'],
  ['new and v1 save','check-standard-start.cjs'],
  ['daily jobs, classes, shops, condition and travel','check-daily-regression.cjs'],

@@ -94,6 +94,14 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <button id="play">循環配樂</button> <button id="stop">停止</button>
 <p><select id="voices" aria-label="語音"></select> <button id="say">播放語音</button></p>
 </details>
+<dialog id="campaignReview" aria-labelledby="campaignReviewTitle" style="width:min(42rem,90vw);max-height:88dvh;overflow:auto">
+ <h2 id="campaignReviewTitle">成年回顧</h2>
+ <canvas width="640" height="480" id="campaignReviewCanvas" style="width:100%;height:auto;display:block;image-rendering:pixelated"></canvas>
+ <p id="campaignReviewStatus" role="status"></p>
+ <ul id="campaignReviewStats" style="columns:2;column-width:10rem"></ul>
+ <details id="campaignReviewNames" hidden><summary>製作名單文字</summary><ol id="campaignReviewCreditList"></ol></details>
+ <div><button type="button" id="campaignReviewContinue">繼續至製作名單</button> <button type="button" id="campaignReviewClose">回結局</button></div>
+</dialog>
 <script>(()=>{const mods={"./calendar-periods.cjs":function(module,exports,require){
 'use strict'
 // Static Windows NE scheduler, segment 15:0B8D..0BFE.
@@ -4134,6 +4142,7 @@ async function openGoldenISO(file){
    120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
    68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
    113:f7.source.slice(1),
+   88:(()=>{const {offset,length,sha256}=require('./final-review.cjs').source;return [offset,length,sha256]})(),
    62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
    92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
    93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
@@ -4198,6 +4207,16 @@ async function openGoldenISO(file){
     if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])spirit.rgba[i+3]=0
   }
   return {scene,lines,daughter,other,spirit,restore}
+ }
+ async function campaignReview(state){
+  const {source,creditRows,creditPan,recapValues}=require('./final-review.cjs')
+  const read=text=>fatherTalkLine({segment:source.segment,text})
+  const art=await asset('DATA/ENDING/W016.DAT','application/octet-stream',400000)
+  if(!art)throw Error('Missing original review image')
+  const portrait=indexedBMP(unpackDat(await art.arrayBuffer(),1400000))
+  const rows=await Promise.all(recapValues(state).map(async ({text,value})=>(await read(text)).replace(/%4d/,String(value)).trimEnd()))
+  const credits=await Promise.all(creditRows.map(async ({text,y})=>({y,line:(await read(text)).trim()})))
+  return {portrait,rows,credits,pan:creditPan}
  }
  async function endingAssessmentVoice(id){
   if(!Number.isInteger(id)||id<285||id>349)return null
@@ -4397,7 +4416,7 @@ async function openGoldenISO(file){
   ])
   return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -6841,6 +6860,36 @@ function openingFinaleStage(ticks,count){
 module.exports={assessRaw,endingAssessment,openingFinaleStage}
 
 },
+"./final-review.cjs":function(module,exports,require){
+'use strict'
+const {careerInput}=require('./career-ending.cjs')
+const source=Object.freeze({segment:88,offset:821760,length:7463,sha256:'319710525adaa58d0ced5f3a7fc8c3080499038618a390ba9afb372eae77587c'})
+const gaps=[4,3,2,1,1,0,0,0,0,0,0,1,1,1,1,1,0,3,2,1,0,1,1,1,0,0,0,0,0,1,0,0,0,1,1,0,1,1,1,1,1,0,1,9,1,0]
+// 88:1903..1d26 formats the ordered CP950 credit rows; 88:040B
+// renders each at current y+13, then increases y by 18*(gap+1).
+const creditRows=[]
+let y=0x144
+for(const [i,gap] of gaps.entries()){
+ creditRows.push(Object.freeze({text:i===45?0x18ce:0x11c5+i*40,gap,y:y+13}))
+ y+=18*(gap+1)
+}
+Object.freeze(creditRows)
+const creditPan=Object.freeze({x:32,y:204,width:320,height:284,sourceX:160,sourceY:98,step:2,ticksPerStep:6,lastY:y-160})
+function recapValues(s){
+ if(s?.phase!=='ending'||!s.ending)throw new RangeError('Final campaign required')
+ const ratings=careerInput(s).ratings
+ const w=x=>Number.isFinite(x)?x:0
+ const values=[
+  [0x4d0,s.stamina],[0x4e8,s.strength],[0x500,s.intelligence],[0x518,s.temperament],
+  [0x530,s.charm],[0x548,s.moral],[0x560,s.faith],[0x578,s.sin],[0x590,s.sense],
+  ...[0x5a8,0x5f2,0x63c,0x686].map((id,i)=>[id,ratings[i]]),
+  [0x8b4,s.familyRelation],[0x8cc,s.butler],[0x8e4,s.officerRelation]
+ ]
+ return values.map(([text,value])=>({text,value:w(value)}))
+}
+module.exports={source,creditRows,creditPan,recapValues}
+
+},
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
 "./harvest-fixed-fighters.json":function(module){module.exports={"2":[245,0,230,67,58,41,0,0,0,10,9999],"3":[611,0,280,48,80,30,10,0,0,0,9999],"4":[225,0,200,85,45,28,30,40,0,18,9999],"5":[185,0,150,67,45,24,20,0,0,24,9999],"6":[300,150,250,55,60,70,0,45,70,29,9999],"7":[118,0,60,50,45,55,20,0,0,30,9999],"8":[480,0,400,65,75,25,15,0,0,15,9999],"9":[148,80,128,78,35,18,45,60,25,22,9999],"10":[180,0,170,82,45,23,35,0,0,40,9999],"11":[395,0,380,88,70,45,0,0,0,3,9999],"12":[298,355,240,70,70,38,0,77,80,32,9999],"13":[298,0,250,80,60,5,15,70,0,5,9999],"14":[222,0,185,45,38,20,20,0,0,0,9999],"15":[820,0,780,75,89,60,0,0,0,0,9999],"16":[328,0,300,90,75,46,30,0,0,25,9999]}},
 "./course-oracle.json":function(module){module.exports={"courses":[{"name":"科學","segment":52,"normalPaidAttendanceFatigue":1,"walletDebit":"52:09CC","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":30,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":4},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":0},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":0}],"entry":"52:06B6","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":0,"7CDB":0},"upper":{"7D27":4,"7D2F":0,"7CDB":0}}},{"fee":40,"statChangeInputs":[{"field":"7D27","operation":"add","min":2,"max":6},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":1},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:06E2","isolatedGainEndpoints":{"lower":{"7D27":2,"7D2F":0,"7CDB":0},"upper":{"7D27":6,"7D2F":-1,"7CDB":-1}}},{"fee":50,"statChangeInputs":[{"field":"7D27","operation":"add","min":3,"max":8},{"field":"7D2F","operation":"subtract-with-floor","min":0,"max":2},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:0702","isolatedGainEndpoints":{"lower":{"7D27":3,"7D2F":0,"7CDB":0},"upper":{"7D27":8,"7D2F":-2,"7CDB":-1}}},{"fee":60,"statChangeInputs":[{"field":"7D27","operation":"add","min":4,"max":12},{"field":"7D2F","operation":"subtract-with-floor","min":1,"max":3},{"field":"7CDB","operation":"subtract-with-floor","min":0,"max":1}],"entry":"52:0722","isolatedGainEndpoints":{"lower":{"7D27":4,"7D2F":-1,"7CDB":0},"upper":{"7D27":12,"7D2F":-3,"7CDB":-1}}}],"decision":{"routine":"52:0EA3","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"詩詞","segment":53,"normalPaidAttendanceFatigue":1,"walletDebit":"53:075B","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":1},{"field":"7D27","operation":"add","min":0,"max":1},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:045E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":1,"7D27":1,"7CDF":1,"7D29":1}}},{"fee":60,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":2},{"field":"7D27","operation":"add","min":0,"max":2},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:047E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":2,"7D27":2,"7CDF":1,"7D29":1}}},{"fee":80,"statChangeInputs":[{"field":"7D33","operation":"add","min":1,"max":4},{"field":"7D27","operation":"add","min":0,"max":3},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:049E","isolatedGainEndpoints":{"lower":{"7D33":1,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":4,"7D27":3,"7CDF":1,"7D29":1}}},{"fee":100,"statChangeInputs":[{"field":"7D33","operation":"add","min":2,"max":5},{"field":"7D27","operation":"add","min":0,"max":4},{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D29","operation":"add","min":0,"max":1}],"entry":"53:04BE","isolatedGainEndpoints":{"lower":{"7D33":2,"7D27":0,"7CDF":0,"7D29":0},"upper":{"7D33":5,"7D27":4,"7CDF":1,"7D29":1}}}],"decision":{"routine":"53:0D3E","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"神學","segment":54,"normalPaidAttendanceFatigue":1,"walletDebit":"54:0755","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":1},{"field":"7D2F","operation":"add","min":1,"max":2},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:0465","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":1,"7D2F":2,"7CDB":1}}},{"fee":60,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":1},{"field":"7D2F","operation":"add","min":1,"max":3},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:0485","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":1,"7D2F":3,"7CDB":1}}},{"fee":80,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":2},{"field":"7D2F","operation":"add","min":1,"max":4},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:04A5","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":2,"7D2F":4,"7CDB":1}}},{"fee":90,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":3},{"field":"7D2F","operation":"add","min":1,"max":5},{"field":"7CDB","operation":"add","min":0,"max":1}],"entry":"54:04C5","isolatedGainEndpoints":{"lower":{"7D27":1,"7D2F":1,"7CDB":0},"upper":{"7D27":3,"7D2F":5,"7CDB":1}}}],"decision":{"routine":"54:0D11","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"軍學","segment":55,"normalPaidAttendanceFatigue":1,"walletDebit":"55:06F5","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":50,"statChangeInputs":[{"field":"7D27","operation":"add","min":1,"max":2},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:041C","isolatedGainEndpoints":{"lower":{"7D27":1,"7CD1":0,"7D33":0},"upper":{"7D27":2,"7CD1":1,"7D33":-1}}},{"fee":70,"statChangeInputs":[{"field":"7D27","operation":"add","min":2,"max":3},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0430","isolatedGainEndpoints":{"lower":{"7D27":2,"7CD1":0,"7D33":0},"upper":{"7D27":3,"7CD1":1,"7D33":-1}}},{"fee":90,"statChangeInputs":[{"field":"7D27","operation":"add","min":3,"max":4},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0444","isolatedGainEndpoints":{"lower":{"7D27":3,"7CD1":0,"7D33":0},"upper":{"7D27":4,"7CD1":1,"7D33":-1}}},{"fee":110,"statChangeInputs":[{"field":"7D27","operation":"add","min":4,"max":5},{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7D33","operation":"subtract-with-floor","min":0,"max":1}],"entry":"55:0458","isolatedGainEndpoints":{"lower":{"7D27":4,"7CD1":0,"7D33":0},"upper":{"7D27":5,"7CD1":1,"7D33":-1}}}],"decision":{"routine":"55:0C3F","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"劍術","segment":56,"normalPaidAttendanceFatigue":1,"walletDebit":"56:06A3","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":1}],"entry":"56:0409","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":1}}},{"fee":70,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":2}],"entry":"56:0429","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":2}}},{"fee":130,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":3}],"entry":"56:0449","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":3}}},{"fee":190,"statChangeInputs":[{"field":"7CD1","operation":"add","min":0,"max":1},{"field":"7CD3","operation":"add","min":1,"max":4}],"entry":"56:0469","isolatedGainEndpoints":{"lower":{"7CD1":0,"7CD3":1},"upper":{"7CD1":1,"7CD3":4}}}],"decision":{"routine":"56:0CB7","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"格鬥術","segment":57,"normalPaidAttendanceFatigue":1,"walletDebit":"57:06D6","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":30,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":1},{"field":"7CD5","operation":"add","min":0,"max":0}],"entry":"57:0430","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":1,"7CD5":0}}},{"fee":40,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":1},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0450","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":1,"7CD5":1}}},{"fee":50,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":2},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0464","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":2,"7CD5":1}}},{"fee":60,"statChangeInputs":[{"field":"7CD1","operation":"add","min":1,"max":3},{"field":"7CD5","operation":"add","min":0,"max":1}],"entry":"57:0478","isolatedGainEndpoints":{"lower":{"7CD1":1,"7CD5":0},"upper":{"7CD1":3,"7CD5":1}}}],"decision":{"routine":"57:0C15","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"魔法","segment":58,"normalPaidAttendanceFatigue":1,"walletDebit":"58:067A","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":60,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":1},{"field":"7CD9","operation":"add","min":0,"max":2}],"entry":"58:03E0","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":1,"7CD9":2}}},{"fee":70,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":2},{"field":"7CD9","operation":"add","min":0,"max":3}],"entry":"58:0400","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":2,"7CD9":3}}},{"fee":80,"statChangeInputs":[{"field":"7CD7","operation":"add","min":1,"max":3},{"field":"7CD9","operation":"add","min":0,"max":4}],"entry":"58:0420","isolatedGainEndpoints":{"lower":{"7CD7":1,"7CD9":0},"upper":{"7CD7":3,"7CD9":4}}},{"fee":90,"statChangeInputs":[{"field":"7CD7","operation":"add","min":2,"max":4},{"field":"7CD9","operation":"add","min":0,"max":5}],"entry":"58:0440","isolatedGainEndpoints":{"lower":{"7CD7":2,"7CD9":0},"upper":{"7CD7":4,"7CD9":5}}}],"decision":{"routine":"58:0BB9","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"禮儀","segment":59,"normalPaidAttendanceFatigue":1,"walletDebit":"59:0713","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":1},{"field":"7D29","operation":"add","min":1,"max":1}],"entry":"59:0455","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":1,"7D29":1}}},{"fee":50,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":2},{"field":"7D29","operation":"add","min":1,"max":2}],"entry":"59:0475","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":2,"7D29":2}}},{"fee":60,"statChangeInputs":[{"field":"7CDD","operation":"add","min":1,"max":3},{"field":"7D29","operation":"add","min":1,"max":3}],"entry":"59:0495","isolatedGainEndpoints":{"lower":{"7CDD":1,"7D29":1},"upper":{"7CDD":3,"7D29":3}}},{"fee":70,"statChangeInputs":[{"field":"7CDD","operation":"add","min":2,"max":4},{"field":"7D29","operation":"add","min":1,"max":4}],"entry":"59:04B5","isolatedGainEndpoints":{"lower":{"7CDD":2,"7D29":1},"upper":{"7CDD":4,"7D29":4}}}],"decision":{"routine":"59:0C48","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"繪畫","segment":60,"normalPaidAttendanceFatigue":1,"walletDebit":"60:061C","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":40,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":1},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:039C","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":1,"7D33":1}}},{"fee":50,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":2},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03B0","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":2,"7D33":1}}},{"fee":60,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":3},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03C4","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D33":0},"upper":{"7CDF":3,"7D33":1}}},{"fee":80,"statChangeInputs":[{"field":"7CDF","operation":"add","min":2,"max":4},{"field":"7D33","operation":"add","min":0,"max":1}],"entry":"60:03E4","isolatedGainEndpoints":{"lower":{"7CDF":2,"7D33":0},"upper":{"7CDF":4,"7D33":1}}}],"decision":{"routine":"60:0BBC","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"},{"name":"舞蹈","segment":61,"normalPaidAttendanceFatigue":1,"walletDebit":"61:06C6","tierThresholdInputs":[0,6,11,16],"tiers":[{"fee":50,"statChangeInputs":[{"field":"7CDF","operation":"add","min":0,"max":1},{"field":"7D2B","operation":"add","min":0,"max":1},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0412","isolatedGainEndpoints":{"lower":{"7CDF":0,"7D2B":0,"7D23":1},"upper":{"7CDF":1,"7D2B":1,"7D23":1}}},{"fee":70,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":1},{"field":"7D2B","operation":"add","min":0,"max":1},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0420","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":0,"7D23":1},"upper":{"7CDF":1,"7D2B":1,"7D23":1}}},{"fee":90,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":2},{"field":"7D2B","operation":"add","min":0,"max":2},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:0440","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":0,"7D23":1},"upper":{"7CDF":2,"7D2B":2,"7D23":1}}},{"fee":110,"statChangeInputs":[{"field":"7CDF","operation":"add","min":1,"max":3},{"field":"7D2B","operation":"add","min":1,"max":2},{"field":"7D23","operation":"add","min":1,"max":1}],"entry":"61:045A","isolatedGainEndpoints":{"lower":{"7CDF":1,"7D2B":1,"7D23":1},"upper":{"7CDF":3,"7D2B":2,"7D23":1}}}],"decision":{"routine":"61:0C5E","normalBranches":[{"stamina":25,"fatigue":26,"rolls":[12,0],"passed":true},{"stamina":25,"fatigue":26,"rolls":[13,0],"passed":false},{"stamina":25,"fatigue":26,"rolls":[24,12],"passed":true},{"stamina":25,"fatigue":26,"rolls":[25,12],"passed":false}],"scope":"shared body; special status routines excluded"},"scope":"tuition+fatigue executed; gain ranges from setup and stat writes; not full game"}],"evidence":"original machine code in isolation plus static range association"}},
@@ -7253,6 +7302,17 @@ function render(s){
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
  face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
  $('careerCueControls')?.remove()
+ const oldReview=$('openCampaignReview')
+ if(oldReview)oldReview.remove()
+ if(s.phase==='ending'){
+  const button=document.createElement('button')
+  button.id='openCampaignReview';button.type='button'
+  button.textContent='成年回顧與原版製作名單'
+  button.disabled=!outfitDisc?.campaignReview
+  if(button.disabled)button.title='載入原版 ISO 後開啟'
+  button.onclick=()=>void openCampaignReview(s)
+  $('event').after(button)
+ }
  const presentationCode=s.phase==='ending'?Journey.careerPresentationCode(s):null
  if(presentationCode){
   const disc=outfitDisc
@@ -7774,6 +7834,98 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+let campaignReview=null
+function paintCampaignReview(run,offset=null){
+ const c=$('campaignReviewCanvas'),ctx=c.getContext('2d')
+ ctx.putImageData(run.picture,0,0)
+ if(offset===null)return
+ const {x,y,width,height,sourceY}=run.data.pan
+ ctx.save()
+ ctx.beginPath();ctx.rect(x,y,width,height);ctx.clip()
+ ctx.textAlign='center';ctx.textBaseline='top'
+ ctx.font='16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+ ctx.fillStyle='#fff';ctx.shadowColor='#121212';ctx.shadowOffsetX=1;ctx.shadowOffsetY=1
+ for(const line of run.data.credits){
+  const top=y+line.y-sourceY-offset
+  if(top>y-18&&top<y+height)ctx.fillText(line.line,x+width/2,top,width-8)
+ }
+ ctx.restore()
+ c.dataset.reviewOffset=String(offset)
+}
+function stopCampaignReview(){
+ if(campaignReview)cancelAnimationFrame(campaignReview.frame)
+ campaignReview=null
+ refreshSceneAudio()
+}
+$('campaignReview').onclose=stopCampaignReview
+$('campaignReviewClose').onclick=()=>$('campaignReview').close()
+document.addEventListener('visibilitychange',()=>{if(campaignReview)campaignReview.last=null})
+async function openCampaignReview(state){
+ const disc=outfitDisc,d=$('campaignReview'),status=$('campaignReviewStatus')
+ if(d.open||current!==state||!disc?.campaignReview)return
+ pauseEndingAssessment(endingReview,false)
+ const run=campaignReview={state,disc,stage:'recap',frame:0,last:null,elapsed:0}
+ const go=$('campaignReviewContinue')
+ $('campaignReviewTitle').textContent='成年回顧'
+ $('campaignReviewStats').replaceChildren()
+ $('campaignReviewCreditList').replaceChildren()
+ $('campaignReviewNames').hidden=true;$('campaignReviewNames').open=false
+ const c=$('campaignReviewCanvas')
+ c.hidden=true;delete c.dataset.reviewOffset
+ status.textContent='讀取原版素材…'
+ go.hidden=false;go.disabled=true;go.textContent='繼續至製作名單';go.onclick=null
+ d.showModal()
+ refreshSceneAudio()
+ try{
+  const data=await disc.campaignReview(state)
+  if(campaignReview!==run||current!==state||disc!==outfitDisc||!d.open)return
+  run.data=data
+  if(data.portrait.width!==640||data.portrait.height!==480)throw Error('Unrecognized original ending image')
+  run.picture=new ImageData(data.portrait.rgba,640,480)
+  paintCampaignReview(run);c.hidden=false
+  const el=row=>{const li=document.createElement('li');li.textContent=row;return li}
+  $('campaignReviewStats').hidden=false
+  $('campaignReviewStats').replaceChildren(...data.rows.map(el))
+  $('campaignReviewCreditList').replaceChildren(...data.credits.map(r=>el(r.line)))
+  status.textContent='本局已核對的數值。回顧不會更動養成、評分或存檔。'
+  go.disabled=false
+  go.onclick=()=>{
+   if(run.stage==='epilogue'){
+    cancelAnimationFrame(run.frame)
+    go.hidden=true;$('campaignReviewNames').open=true
+    status.textContent='可在下方查看完整原版製作名單。'
+    return
+   }
+   run.stage='epilogue'
+   $('campaignReviewTitle').textContent='原版製作名單'
+   $('campaignReviewStats').hidden=true
+   $('campaignReviewNames').hidden=false
+   go.textContent='略過捲動'
+   status.textContent='原版 G31；可略過捲動或直接回到結局。'
+   refreshSceneAudio()
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    paintCampaignReview(run,0)
+    go.hidden=true;$('campaignReviewNames').open=true
+    return
+   }
+   const step=time=>{
+    if(campaignReview!==run||current!==state||!d.open)return
+    if(!document.hidden){
+     if(run.last!==null)run.elapsed+=Math.min(120,time-run.last)
+     run.last=time
+     const n=Math.min(data.pan.lastY,Math.floor(run.elapsed/(16*data.pan.ticksPerStep))*data.pan.step)
+     if(c.dataset.reviewOffset!==String(n))paintCampaignReview(run,n)
+     if(n===data.pan.lastY){go.hidden=true;return}
+    }
+    run.frame=requestAnimationFrame(step)
+   }
+   paintCampaignReview(run,0)
+   run.frame=requestAnimationFrame(step)
+  }
+ }catch{
+  if(campaignReview===run)status.textContent='未能從這張 ISO 讀取原版回顧，請確認光碟版本。'
+ }
+}
 let northernAudio
 function refreshSceneAudio(){
  const button=$('sceneAudio')
@@ -7787,7 +7939,7 @@ function refreshSceneAudio(){
  const encounter=trail?.encounter,trip=trail?.departure?.expedition
  const expeditionCue=trip?.lastBattle?undefined:encounter?.id?'ordinary-encounter':
   encounter?.ruins||encounter?.guardian||(encounter?.eastDragon&&trip?.eastDragonPending)?'dragon-audience':undefined
- const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue})
+ const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue,endingStage:campaignReview?.stage==='epilogue'?'epilogue':undefined})
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
  const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G12:'打工',G13:'上課',G14:'武者修行',G15:'特殊遭遇',G16:'一般遭遇',G17:'修行戰鬥',G18:'海邊渡假',G19:'山上渡假',G20:'休息',G21:'藝術展',G22:'中央競技場',G29:'遭遇／決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分',G27:'精靈事件',G28:'來訪事件',G30:'職業結局',G31:'最終回顧'}[track]??'原版場景'

@@ -1,6 +1,8 @@
 # PM2 黃金合輯｜網頁版進度與交接
 
 ## 目前使用入口與相容性
+
+- 成年時可按「成年回顧與原版製作名單」；回顧保留原結局資料，製作名單開始才切 G31，關閉會回原結局配樂。原盤的 W016 與字幕只在本機載入。iPad 真機請多測一次進入、略過、返回及重讀。
 - 開發分支是 `lab/m1-state`。從這個分支取得 `webtest/Journey.html`，在 Edge 開啟，原版影音用「載入合輯 ISO」從本機讀。公開版不附遊戲素材。需要自行重建時執行 `npm run build`；`npm test` 跑 Node，`node webtest/check-all-systems.cjs "<本機 ISO>" --visible` 跑 4K 實體 Edge，`--mobile` 跑 390px 觸控 Edge。
 - 「開始新遊戲」用固定的 `standard-v1` 預設；「舊版預設（重播相容）」保留原本起點。匯入舊 JSON 不會開啟額外規則。標準局支援 4,096 筆操作，舊局維持原限制。不要改列已發布的 `standard-v1`；若未來調整預設，新增預設版本。
 - [iPad Safari 檢查表](#ipad-safari-真機驗收清單) 仍待真機。以下原始筆記依開發順序保留；若和現行行為不同，以 `PROGRESS.md` 最上面較新的驗收為準。
