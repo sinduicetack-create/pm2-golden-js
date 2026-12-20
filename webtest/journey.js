@@ -290,13 +290,14 @@ function render(s){
   }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這份映像的結局素材。'})
  }
  $('marriage')?.remove()
- const marriage=Journey.butlerOutcome(s)
+ const marriage=Journey.marriageOutcome(s)
  if(marriage){
   const line=document.createElement('p'),disc=outfitDisc
   line.id='marriage'
-  line.textContent='婚姻結算 · 管家（代碼 3）　婚姻分 '+marriage.marriageScore
+  const [spouse,offset]=marriage.primary===1?['青年武官',0xc71]:['管家',0xf09]
+  line.textContent='婚姻結算 · '+spouse+'（代碼 '+marriage.primary+'）　婚姻分 '+marriage.marriageScore
   $('event').after(line)
-  if(disc?.fatherTalkLine)disc.fatherTalkLine({segment:85,text:0xf09}).then(value=>{
+  if(disc?.fatherTalkLine)disc.fatherTalkLine({segment:85,text:offset}).then(value=>{
    if(current===s&&disc===outfitDisc)line.textContent+='\n'+value
   }).catch(()=>{line.textContent+=' · 無法讀取原版婚姻敘事'})
   else line.textContent+=' · 載入合輯 ISO 可讀取婚姻敘事'

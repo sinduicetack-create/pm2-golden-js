@@ -1107,4 +1107,13 @@ function butlerOutcome(s){
  if(s.temperament>=200||Math.max(s.moral,s.faith)>=16384)return null
  return {primary:3,marriageScore:0}
 }
-module.exports={meals,mealCost,mealDate,butlerOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+// The public campaign currently reaches the first narrative branch (planet 6).
+// Keep candidate 3's existing proof gate and do not infer candidate 2, 4 or 5.
+function marriageOutcome(s){
+ if(s.phase!=='ending'||s.age!==18||s.planet!==6)return null
+ const {officerMarriageEligible}=require('./butler-ending.cjs')
+ if(officerMarriageEligible({relationship:s.officerRelation??0,charm:s.charm,temperament:s.temperament,moral:s.moral,sin:s.sin??0}))
+  return {primary:1,marriageScore:200}
+ return butlerOutcome(s)
+}
+module.exports={meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
