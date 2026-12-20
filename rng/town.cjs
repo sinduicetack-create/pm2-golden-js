@@ -21,6 +21,11 @@ function purchase(s,id,shelf=stock){
 // Normal general store uses the native 12:0D20 on-carry effects.
 function purchaseMarket(s,id){
  const next=purchase(s,id,marketStock)
+ applyMarketCarry(next,id)
+ return next
+}
+function applyMarketCarry(next,id){
+ const s=next
  switch(id){
  case 18:next.sense=Math.max(0,add16(s.sense,5));next.stress=Math.max(0,sub16(s.stress,40));break
  case 19:next.temperament=Math.max(0,add16(s.temperament,10));break
@@ -49,7 +54,7 @@ function wearClothing(s,id){
   throw Error('背包沒有這件服裝')
  return {...s,outfit:id}
 }
-module.exports={purchaseMarket,stock,marketStock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
+module.exports={purchaseMarket,applyMarketCarry,stock,marketStock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
 
 // Numeric modifiers from the two equipment tables in guest segment 13.
 // Recompute from base values to avoid mutating learned stats on load.

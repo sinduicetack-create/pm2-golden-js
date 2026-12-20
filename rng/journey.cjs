@@ -525,6 +525,7 @@ function act(old,a,presentation){
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
+  if(a==='allowance-market-enable'){check(s.allowanceOutingRules&&!s.allowanceMarketRules);s.allowanceMarketRules=true;return s}
   if(a==='rest-outing-enable'){check(s.allowanceOutingRules&&!s.restOutingRules);s.restOutingRules=true;return s}
   if(a==='allowance-outing-enable'){check(s.healthRules&&!s.allowanceOutingRules);s.allowanceOutingRules=true;return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}

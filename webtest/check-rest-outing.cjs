@@ -5,7 +5,8 @@ const {chromium}=require('playwright-core')
  const visible=process.argv.includes('--visible'),mobile=!visible
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
  try{
- for(const rules of [true,false]){
+ for(const mode of ['original','legacy','off']){
+  const rules=mode!=='off'
   const p=await b.newPage({offline:true,viewport:visible?null:{width:390,height:850},hasTouch:mobile})
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   const hit=id=>p.locator('[id="'+id+'"]')[mobile?'tap':'click']()
@@ -20,7 +21,7 @@ const {chromium}=require('playwright-core')
   }
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
-  for(const id of ['new','health-enable','allowance-outing-enable',...(rules?['rest-outing-enable']:[])])await hit(id)
+  for(const id of ['new','health-enable','allowance-outing-enable',...(rules?['rest-outing-enable']:[]),...(mode==='original'?['allowance-market-enable']:[])])await hit(id)
   await month('farm');await month('farm')
   for(const id of ['father-talk','father-allowance','back','back'])await hit(id)
   const before=await snap();a.deepEqual([before.date.month,before.gold,before.parentalAllowanceRebel],[2,530,true])
@@ -29,7 +30,7 @@ const {chromium}=require('playwright-core')
    await hit('free');const after=await snap(),last=after.log.at(-1)
    a.deepEqual([after.date.month,after.date.day,last.job],[3,date,'free'])
    a.equal(after.gold,rules?[430,310,310][i]:500)
-   a.equal(after.stress,[98,48,2][i])
+   a.equal(after.stress,(mode==='original'?[98,8,2]:[98,48,2])[i])
    if(rules&&i<2){
     a.deepEqual([last.restOuting.date,last.restOuting.kind,last.restOuting.id,last.restOuting.paid],
      [after.date,i===0?'clothes':'general',i===0?44:18,i===0?70:120])
@@ -45,6 +46,6 @@ const {chromium}=require('playwright-core')
   a.deepEqual(errors,[])
   await p.close()
  }
- console.log('Ordinary work → allowance → free rest: paid March 10 & 20, exact replay, no repeats in April and old rules unchanged.')
+ console.log('Ordinary work → allowance → free rest: paid March 10 & 20, original doll fatigue relief, exact replay, no repeats in April and old rules unchanged.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -34,3 +34,13 @@ for(const [profile,gold,pending,roll,result,calls] of [
  a.equal(restAllowanceGate(s,profile,(lo,hi)=>{used++;a.deepEqual([lo,hi],[1,100]);return roll}),result)
  a.deepEqual(s,{gold});a.equal(used,calls)
 }
+
+for(const stress of [0,18,39,40,41,95]){
+ for(const original of [false,true]){
+  const s={gold:200,stress,sense:30,...(original?{allowanceMarketRules:true}:{})}
+  rolls=[1,require('./town.cjs').marketStock.findIndex(row=>row[0]===18)+1]
+  const r=f(s,show)
+  a.deepEqual([r.id,r.paid,s.gold,s.sense,s.stress,s.bag,rolls],
+   [18,120,80,35,original?Math.max(0,stress-40):stress,[18],[]])
+ }
+}

@@ -1,5 +1,5 @@
 'use strict'
-const {clothingStock,marketStock,price}=require('./town.cjs')
+const {clothingStock,marketStock,price,applyMarketCarry}=require('./town.cjs')
 const {meals}=require('./restaurant.cjs')
 const {debitWalletFloor}=require('./wallet.cjs')
 const {i16,add16,sub16}=require('./win16-width.cjs')
@@ -26,7 +26,9 @@ function finishAllowanceOuting(s,draw){
  }else{
   s.bag=[...(s.bag??[]),id]
   const effect=kind==='general'&&carryGoods[id]
-  if(effect){
+  // Replay logs that predate this explicit action keep their historical result.
+  if(kind==='general'&&s.allowanceMarketRules)applyMarketCarry(s,id)
+  else if(effect){
    const [field,delta]=effect
    s[field]=add16(s[field]??0,delta)
   }
