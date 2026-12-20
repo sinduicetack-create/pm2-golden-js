@@ -17,7 +17,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
-const {event1Opening,event1Choice}=require('./secondary-opening.cjs')
+const {event1Opening,event2Opening,secondaryChoice}=require('./secondary-opening.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
 const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
@@ -285,12 +285,12 @@ function concludeEastDragon(s,status,choice,draw){
 }
 function secondaryOutcome(s,t,draw){
  const result=event1Settlement({status:t.status,reward:t.reward,gold:s.gold,sin:s.sin??0,
-  wins:s.secondaryWins??0,butler:s.butler,bag:s.bag?.length??0},draw)
+  wins:s.secondaryWins??0,butler:s.butler,bag:s.bag?.length??0,event:t.specialEvent},draw)
  if(t.status===1){s.sin=result.sin;s.secondaryWins=result.wins}
  return result
 }
 // Engine only. A browser caller still needs verified scheduling and original local dialogue.
-function openSouthSpecial(s,day){
+function openSouthSpecial(s,day,event=1){
  const e=s.expedition
  check(e.region==='south'&&!e.eastDragonPending&&day>=s.date.day&&day<=e.period.hi)
  check(forestGearAllowed(s))
@@ -298,7 +298,7 @@ function openSouthSpecial(s,day){
  check(v.hp>0)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const draw=forestDraw(s)
- e.secondary={event:1,opening:event1Opening(s.stamina,draw),retry:false}
+ e.secondary={event,opening:event===1?event1Opening(s.stamina,draw):event2Opening(s.sense,draw),retry:false}
  e.battleSeed=draw.seed()
  s.phase='expedition-secondary'
  return s
@@ -306,8 +306,8 @@ function openSouthSpecial(s,day){
 function chooseSouthSpecial(s,choice,presentation){
  const e=s.expedition,q=e.secondary
  const c=/^south-special-choice:([0-3])$/.exec(choice)
- check(q?.event===1&&c&&(!q.retry||c[1]!=='3'))
- const draw=forestDraw(s),result=event1Choice(Number(c[1]),s.stamina,draw)
+ check([1,2].includes(q?.event)&&c&&(!q.retry||c[1]!=='3'))
+ const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[1]),s.stamina,draw)
  e.battleSeed=draw.seed()
  if(Array.isArray(presentation))presentation.push({kind:'south-special-choice',hint:result.hint})
  if(result.path==='retry'){q.retry=true;q.hint=result.hint;return s}
@@ -441,8 +441,8 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
-  const special=/^south-special-open:([1-9][0-9]?)$/.exec(a)
-  if(special)return openSouthSpecial(s,Number(special[1]))
+  const special=/^south-special-open:([1-9][0-9]?)(?::(2))?$/.exec(a)
+  if(special)return openSouthSpecial(s,Number(special[1]),special[2]?2:1)
   const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){
    const e=s.expedition,day=Number(east[2]),choice=east[1],area={east:1,south:3,north:4}[e.region]

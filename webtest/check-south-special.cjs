@@ -6,11 +6,11 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
 (async()=>{
  const b=await chromium.launch({channel:'msedge'});
  try{
-  for(const move of ['fight','hide','talk','win']){
+  for(const move of process.argv.includes('--amoeba')?['amoeba']:['fight','hide','talk','win']){
    const p=await b.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}}),bad=[];
    p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
    await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
-   if(['talk','win'].includes(move)){
+   if(['talk','win','amoeba'].includes(move)){
     const {state}=grown(false);a.ok(state.stamina>=200&&!state.lab);
     await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
     await p.waitForFunction(()=>current?.phase==='plan');
@@ -21,7 +21,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    await p.tap('#adventureSouth');
    await p.waitForFunction(()=>!adventureLab?.busy&&!!adventureLab?.readSpecial);
    await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
-   const trace=exit=>p.evaluate(exit=>{
+   const trace=exit=>p.evaluate(({exit,ammo})=>{
     const {walker,map}=adventureLab,seen=new Set(),dirs=['north','south','west','east'];
     const q=[[walker,'']];
     for(let i=0;i<q.length;i++){
@@ -29,17 +29,19 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
      const key=[x,y,w.lastHorizontal,w.lastVertical].join();
      if(seen.has(key))continue;seen.add(key);
      if(!exit&&y>=37&&map.attributes[y*map.width+x]===1&&map.attributes[y*map.width+x+1]===1&&
-       Expedition.southSecondaryPool(x,y).join()==='1'&&Expedition.southOpponent(x,y,0,()=>1)===0)return seq;
+       Expedition.southSecondaryPool(x,y).join()===(ammo?'2,1':'1')&&Expedition.southOpponent(x,y,0,()=>1)===0)return seq;
      for(let d=0;d<4;d++){
       let r=Expedition.expeditionTerrainStep(w,dirs[d],map.attributes);
       for(let n=0;r.forcedDirection!==null&&n<256;n++)r=Expedition.expeditionTerrainStep(r.state,dirs[r.forcedDirection],map.attributes);
       const v=r.state;
       const x=v.cameraX+v.column,y=v.cameraY+v.row+2;
       if(exit&&r.code===7&&Expedition.regionalExit(3,x,y))return seq+d;
-      if(r.code===null)q.push([v,seq+d]);
+      const current=r.code===7?Expedition.southCurrent(v):null;
+      if(current)q.push([current,seq+d]);
+      else if(r.code===null)q.push([v,seq+d]);
      }
     }
-   },exit);
+   },{exit,ammo:move==='amoeba'});
    const route=await trace(false);
    a.ok(route,'No reachable dry-ground location with only native secondary event 1');
    await p.locator('[data-walk=south]').focus();
@@ -55,10 +57,15 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
     return replyRoute.length;
    };
    await p.tap('#southSpecial');await p.tap('#forestTalk');
-   for(let i=0;i<300&&await p.isHidden('#forestDialog');i++)await p.clock.runFor(160);
+   for(let attempt=0;attempt<12;attempt++){
+    for(let i=0;i<300&&await p.isHidden('#forestDialog');i++)await p.clock.runFor(160);
+    if(move!=='amoeba'||await p.textContent('#forestPerson')==='阿米巴'||await p.isHidden('#forestDialog'))break;
+    // Ordinary trained talk skips an intervening event 1 without changing the terrain or injecting a new draw.
+    await p.tap('#forestGreet');a.ok(await p.isVisible('#forestBack'));await p.tap('#forestBack');
+   }
    a.ok(await p.isVisible('#forestDialog'));
    a.equal(await p.evaluate(()=>adventureLab.encounter.secondary),true);
-   a.match(await p.textContent('#forestPerson'),/誘拐小孩的人/);
+   a.match(await p.textContent('#forestPerson'),move==='amoeba'?/阿米巴/:/誘拐小孩的人/);
    a.equal(await p.evaluate(()=>Journey.save(current)),before);
    if(move==='talk'){
     await p.tap('#forestGreet');
@@ -86,17 +93,17 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    await p.tap('#forestAttack');
    a.ok(await p.isVisible('#forestHit'),await p.textContent('#forestAttackHint'));
    while(await p.isVisible('#forestHit'))await p.tap('#forestHit');
-   if(move==='win'){
+   if(move==='win'||move==='amoeba'){
     const {status,delta}=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle);
-    a.equal(status,1);a.ok(delta>=10&&delta<=150);
+    a.equal(status,1);a.ok(move==='amoeba'?delta===0:delta>=10&&delta<=150);
     a.equal(await p.evaluate(()=>Journey.save(current)),before);
     await p.tap('#forestContinue');await p.tap('#forestTalk');
     const back=await returnPath();
     a.deepEqual(await p.evaluate(()=>{
      const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
-     return [s.secondaryWins,s.log.at(-1).delta,Journey.save(s)===Journey.save(current)];
-    }),[1,delta,true]);a.deepEqual(bad,[]);
-    console.log('Ordinary trained South won '+delta+'G, took '+back+' moves home, and reloaded reward once.');
+     return [s.secondaryWins,s.log.at(-1).delta,!!s.southDragonWon,Journey.save(s)===Journey.save(current)];
+    }),[1,delta,false,true]);a.deepEqual(bad,[]);
+    console.log('Ordinary trained South '+move+' won '+delta+'G, took '+back+' moves home, and reloaded reward once.');
     await p.close();continue;
    }
    a.equal(await p.evaluate(()=>adventureLab.departure.expedition.lastBattle.status),2);

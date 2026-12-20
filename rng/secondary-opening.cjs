@@ -14,16 +14,28 @@ function event1Opening(stamina,draw){
   eligible:i16(stamina)>=200};
 }
 // 51:0551–0976, first choice only. No combat or movement is simulated.
-function event1Choice(action,stamina,draw){
- stamina=i16(stamina);
+function event2Opening(sense,draw){
+ const skill=24+draw(21),hp=19+draw(81)
+ return {opponent:2,name:0x26a7,menu:0x37,opening:0x11,combat:[30,0,hp,0],
+  stats:[10,skill,18,18,0,0,100,80,30,0,3,0,0,0,0],
+  pointers:[0x26ae,0,1,0x26b9,0x26ce,0x26e1,0x26ee,0x2707,0x2720],
+  eligible:i16(sense)>=200}
+}
+function secondaryChoice(opening,action,stamina,draw){
+ stamina=i16(stamina)
+ const [size,,,,,,,escape]=opening.stats;
+ const eligible=opening.eligible;
  if(action===0)return {path:'fight',hint:null};
- if(action===1)return stamina>=200?{path:'leave',hint:draw(100)<=80?0xad:0xb4}:{path:'fight',hint:0xdd};
- if(action===2)return draw(100)<=70?{path:'leave',hint:0x107}:{path:'fight',hint:0x158};
+ if(action===1)return eligible?{path:'leave',hint:draw(100)<=80?0xad:0xb4}:{path:'fight',hint:0xdd};
+ if(action===2)return draw(100)<=escape?{path:'leave',hint:0x107}:{path:'fight',hint:0x158};
  if(action===3){
-  const hunt=i16(stamina+50);
+  const hunt=i16(stamina+size);
   const threshold=hunt===0?100:i16(Math.trunc(stamina*100/hunt));
-  return draw(100)<=threshold||stamina>=150?{path:'leave',hint:0x17a}:{path:'retry',hint:0x1be};
+  return draw(100)<=threshold||stamina>=i16(size*3)?{path:'leave',hint:0x17a}:{path:'retry',hint:0x1be};
  }
  return {path:'leave',hint:null};
 }
-module.exports={event1Opening,event1Choice};
+function event1Choice(action,stamina,draw){
+ return secondaryChoice({eligible:i16(stamina)>=200,stats:[50,0,0,0,0,0,0,70]},action,stamina,draw)
+}
+module.exports={event1Opening,event2Opening,event1Choice,secondaryChoice};
