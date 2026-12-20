@@ -5740,7 +5740,16 @@ function render(s){
    if(action().startsWith('itinerary:')&&!outfitDisc){$('error').textContent='安排武者修行前，請先載入自備的黃金合輯 ISO。';return}
    takeAction(s,action())
   }
-  panel.append(cost,submit);preview()
+  panel.append(cost,submit)
+  if(fields.length){
+   const first=document.createElement('button')
+   first.type='button';first.id='confirm-first';first.textContent='只執行本期'
+   function updateFirst(){first.disabled=fields[0].value.startsWith('expedition-')}
+   first.onclick=()=>takeAction(s,fields[0].value)
+   fields[0].addEventListener('change',updateFirst);updateFirst()
+   panel.append(first)
+  }
+  preview()
  }
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
   const details=document.createElement('details')

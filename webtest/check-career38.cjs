@@ -14,7 +14,10 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  const cabaret=process.argv.includes('--cabaret'),club=process.argv.includes('--club'),tavern=process.argv.includes('--tavern'),evening=cabaret||club||tavern
  await p.goto(url)
  if(evening){await p.selectOption('#openingMonth','11');await p.selectOption('#openingDay','1')}
+ const family=Number(process.argv.find(x=>x.startsWith('--family='))?.split('=')[1]??0)
+ if(family){assert([30,81].includes(family));await p.selectOption('#blood','O')}
  await p.click('#new')
+ if(family)for(const id of ['health-enable','care-enable','vacation-enable'])await p.click('#'+id)
  console.log('physical screen',await p.evaluate(()=>[screen.width*devicePixelRatio,screen.height*devicePixelRatio]))
  const disc=async()=>{
   await p.locator('#discFile').setInputFiles(require('path').resolve(process.argv[2]))
@@ -35,7 +38,7 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  const code=tavern?35:cabaret?36:club?37:tutor?34:hunter?32:grave?33:inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
  if(lumber||newWork||hospitality||fieldWork||tutor||evening)await p.click('#work-enable')
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=tavern?3:cabaret?2:club?1:tutor?3:hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
+ const variant=family?(family>=80?1:2):tavern?3:cabaret?2:club?1:tutor?3:hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
  const face=tavern?'F028':cabaret?'F038':club?'F030':tutor?'F023':hunter?'F030':grave?'F038':lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
@@ -92,7 +95,16 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   },{salon}):null
   const working=farm?await p.evaluate(limit=>current.farmExp<limit,farmLimit):church?await p.evaluate(()=>(current.churchExp??0)<10):nursery&&await p.evaluate(()=>current.experience<10)
   if(!hospitality&&!fieldWork&&!tutor&&!evening)for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
-  await p.click('#confirm')
+  if(family&&i>=(family===81?71:88)){
+   const queue=await p.evaluate(()=>current.queue.length)
+   for(let k=0;k<queue;k++){
+    for(const id of ['father-talk','father-recent','back','back'])await p.click('#'+id)
+    const option=await p.evaluate(()=>Journey.healthStatus(current).sick?'care-steward':'vacation-coast')
+    await p.selectOption('#period0',option)
+    await p.click('#confirm-first')
+    assert.equal(await p.innerText('#error'),'')
+   }
+  }else await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
   if(i%12===0){
    await p.reload();await p.click('#resume')
@@ -126,6 +138,12 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  assert.equal(await p.locator('#confirm').count(),0)
  const saved=await p.evaluate(()=>localStorage.getItem('pm2-journey-v1'))
  assert.equal(JSON.parse(saved).state.gold,JSON.parse(pre).state.gold)
+ if(family){
+  const s=JSON.parse(saved).state
+  assert.deepEqual([s.familyRelation,s.ending,s.gold],[family,{code:38,variant},-2650])
+  assert.deepEqual(careerInput(s).ratings,[25,28,41,69])
+  assert.ok(s.fatherRecentCount>=family)
+ }
  if(farm){
   const s=JSON.parse(saved).state
   assert.deepEqual([s.farmExp,s.stamina,s.ending],[farmLimit,{10:121,30:291,50:462}[farmLimit],{code:26,variant,occupationScore:50}])
