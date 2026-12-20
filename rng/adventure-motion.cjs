@@ -99,3 +99,15 @@ function northLink(area,x,y){
  return {area:up?5:4,region:up?'RPGN2':'RPGN1',cameraX,cameraY:up?72:0,column:x-cameraX,row:up?21:0,facing:up?0:1}
 }
 Object.assign(module.exports,{regionalExit,northLink})
+
+// Initial northern expedition only. The later 8A55 event is not enabled.
+function northApproach(area,x,y){
+ if(area!==6||x<16||x>17)return null
+ if(y===94)return 'path'
+ if(y===69)return 'guardian'
+ return null
+}
+function northRetreat(){
+ return {area:5,region:'RPGN2',cameraX:3,cameraY:0,column:13,row:0,facing:1}
+}
+Object.assign(module.exports,{northApproach,northRetreat})

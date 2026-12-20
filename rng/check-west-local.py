@@ -303,3 +303,63 @@ for(const [area,x,y,expected] of links){
 console.log(exits.length*2+' exit choices and '+links.length+' north transitions passed')
 """
 subprocess.run(['node','-e',script],cwd=root,input=json.dumps([regional,links]),text=True,check=True)
+
+gate.u.hook_add(UC_HOOK_CODE,stop_at,gate,begin=native.CODE+0x1983,end=native.CODE+0x1983)
+gate.u.hook_add(UC_HOOK_CODE,stop_at,gate,begin=native.CODE+0x8ce,end=native.CODE+0x8ce)
+for flag in (0,1):
+ for x,y,field in [(16,94,0x8a55),(16,69,0x8ad1),(17,23,0x8acf)]:
+  gate.set(field,flag)
+  gate.set(0x9f31,65535);gate.set(0x9f2b,0)
+  assert approach(6,x,y)=={94:[0x111,0x1983],69:[0x8ce,0x111],23:[0x8ce,0x111]}[y][flag]
+  if not flag and y!=94:assert gate.u.reg_read(UC_X86_REG_AX)==(0xaa if y==69 else 0xab)
+  if y==23:assert move.get(0x4b1c)==(23 if flag else 33)
+def route(vm,a,size,_):
+ if size==5 and vm.mem_read(a,1)[0]==0x9a:main.stop(vm,a,size,None)
+main.u.hook_add(UC_HOOK_CODE,route)
+for code in (0xaa,0xab,0x97):
+ main.u.reg_write(UC_X86_REG_SI,code)
+ main.call(0x2a3)
+ assert main.u.reg_read(UC_X86_REG_IP)=={0xaa:0x6bf,0xab:0x6c7,0x97:0x6b6}[code]
+ if code==0x97:assert unpack('<H',main.u.mem_read(native.STACK+main.u.reg_read(UC_X86_REG_SP),2))[0]==7
+def skip_media(vm,a,size,oracle):
+ ip=a-native.CODE
+ if size==5 and vm.mem_read(a,1)[0]==0x9a:
+  if oracle is duel51 and ip==0xb9c:
+   args=unpack('<5H',vm.mem_read(native.STACK+vm.reg_read(UC_X86_REG_SP),10))
+   move.call(0x28a4,*args[:4],0)
+  vm.reg_write(UC_X86_REG_IP,ip+5)
+duel51=native.Oracle(51)
+duel51.u.hook_add(UC_HOOK_CODE,skip_media,duel51)
+for end in (0xc13,0x116f):
+ duel51.u.hook_add(UC_HOOK_CODE,stop_at,duel51,begin=native.CODE+end,end=native.CODE+end)
+duel51.call(0x3fed,7)
+assert [duel51.get(i) for i in (0x9cb3,0x9c91,0x9cdb)]==[7,0,780]
+for choice,status in [(2,0),(1,0),(0,0),(0,1),(0,2),(0,3),(0,4)]:
+ duel51.set(0x789d,choice);duel51.set(0x9c93,status);duel51.set(0x8ad1,0)
+ move.call(0x28a4,3,40,13,15,0)
+ duel51.call(0x979 if status else 0x538)
+ if not status and choice!=2:
+  assert duel51.u.reg_read(UC_X86_REG_IP)==0x116f
+  continue
+ assert duel51.u.reg_read(UC_X86_REG_IP)==0xc13
+ assert duel51.u.reg_read(UC_X86_REG_AX)==(0xad if status==2 else 0x59)
+ assert duel51.get(0x8ad1)==int(status in (1,4))
+ if status in (0,3):
+  assert [move.get(i) for i in (0x4b16,0x4b18,0x4b1a,0x4b1c)]==[3,0,13,0]
+print('Guardian menu, retreat and four controlled post-battle outcomes passed')
+reward=native.Oracle(81)
+reward.u.hook_add(UC_HOOK_CODE,skip_media,reward)
+for planet in range(10):
+ reward.set(0x7da5,planet);reward.set(0x8acf,0)
+ for off in range(0x7d23,0x7d37,2):reward.set(off,10)
+ assert reward.call(0)==0x59 and reward.get(0x8acf)==1
+ field=[0x7d29,0x7d33,0x7d2d,0x7d27,0x7d2f,0x7d2b,0x7d29,0x7d33,0x7d27,0x7d33][planet]
+ assert all(reward.get(off)==(110 if off==field else 10) for off in range(0x7d23,0x7d37,2))
+# Simulate the next departure separately. Do not infer a win from a flag.
+depart15=native.Oracle(15)
+depart15.u.hook_add(UC_HOOK_CODE,stop_at,depart15,begin=native.CODE+0x2e7,end=native.CODE+0x2e7)
+for done in (0,1):
+ depart15.set(0x8acf,done);depart15.set(0x8ad7,0)
+ depart15.call(0x2da)
+ assert depart15.get(0x8ad7)==done
+print('Ten controlled guardian planet bonuses and two next-departure branches passed')

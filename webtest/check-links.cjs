@@ -29,8 +29,9 @@ const {pathToFileURL}=require('node:url')
      for(let n=0;m.forcedDirection!==null&&n<256;n++)
       m=Expedition.expeditionTerrainStep(m.state,dirs[m.forcedDirection],map.attributes)
      const v=m.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2
-     if(!(v.area===5&&target===4&&x<128)&&m.code===7&&(m.dx||m.dy)&&(typeof target==='number'?Expedition.northLink(v.area,x,y)?.area===target:Expedition.regionalExit(v.area,x,y)))return path+d
-     if(m.code===null||(m.code===7&&v.area===5&&x===16&&y===33&&!m.dx&&m.dy))q.push([v,path+d])
+     if(target==='guardian'&&m.code===7&&v.area===6&&y===69&&[16,17].includes(x))return path+d
+     if(!(v.area===5&&target===4&&x<128)&&m.code===7&&(m.dx||m.dy)&&(target!=='guardian'&&(typeof target==='number'?Expedition.northLink(v.area,x,y)?.area===target:Expedition.regionalExit(v.area,x,y))))return path+d
+     if(m.code===null||(m.code===7&&v.area===6&&y===94&&[16,17].includes(x))||(m.code===7&&v.area===5&&x===16&&y===33&&!m.dx&&m.dy))q.push([v,path+d])
     }
    }
    throw Error('No route to '+target+' from '+map.region)
@@ -72,7 +73,15 @@ const {pathToFileURL}=require('node:url')
   await p.keyboard.press('ArrowUp')
   await p.waitForFunction(()=>!adventureLab.busy)
   assert.equal(await pos(),'16,100')
-  await reach(5)
+  if(process.argv.includes('--guardian')){
+   const before=await p.evaluate(()=>Journey.save(adventureLab.departure))
+   await reach('guardian')
+   assert(await p.isVisible('#northGuardian'))
+   await p.tap('#northRun')
+   await p.waitForFunction(()=>!adventureLab.busy&&!adventureLab.encounter)
+   assert.equal(await p.evaluate(()=>adventureLab.map.region),'RPGN2')
+   assert.equal(await p.evaluate(()=>Journey.save(adventureLab.departure)),before)
+  }else await reach(5)
   assert.equal(await pos(),'16,0')
   await reach(4)
   assert.equal(await p.evaluate(()=>adventureLab.map.region),'RPGN1')

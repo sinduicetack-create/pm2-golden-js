@@ -30,3 +30,13 @@ assert.equal(blocked.dy,0)
 assert.equal(blocked.state.row,0)
 assert.equal(northLink(5,16,2).region,'RPGN3')
 assert.equal(northLink(6,16,103).region,'RPGN2')
+
+const {northApproach,northRetreat}=require('./adventure-motion.cjs')
+for(const x of [16,17]){
+ assert.equal(northApproach(6,x,69),'guardian')
+ assert.equal(northApproach(6,x,94),'path')
+ assert.equal(northApproach(5,x,69),null)
+}
+assert.equal(northApproach(6,18,69),null)
+assert.equal(northApproach(6,17,23),null)
+assert.deepEqual(northRetreat(),northLink(6,16,103))

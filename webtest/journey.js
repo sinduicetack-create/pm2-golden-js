@@ -463,6 +463,7 @@ function refreshAdventureAvailability(){
  $('adventureSouth').hidden=$('adventureNorth').hidden=$('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
 }
 function endAdventureLab(reveal=true){
+ if($('northGuardian').open)$('northGuardian').close()
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
  if($('forestDialog').open)$('forestDialog').close()
@@ -735,6 +736,29 @@ $('adventureClose').onclick=()=>{
   run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
  }else endAdventureLab()
 }
+async function retreatNorth(){
+ const s=adventureLab
+ if(!s?.encounter?.guardian||s.busy)return
+ s.busy=true
+ const dest=Expedition.northRetreat()
+ try{
+  const map=await s.disc.adventureMap(dest.region)
+  if(adventureLab!==s)return
+  s.map=map
+  s.walker={...s.walker,...dest}
+  s.encounter=null
+  $('northGuardian').close()
+  s.lastTick=Math.floor(performance.now()/16)
+  await paintAdventureLab(s,'已撤退至北部第二區。')
+ }catch{
+  if(adventureLab===s){
+   s.busy=false
+   $('northError').textContent='無法讀取北部第二區，請重試。'
+  }
+ }
+}
+$('northRun').onclick=retreatNorth
+$('northGuardian').oncancel=e=>{e.preventDefault();void retreatNorth()}
 async function walkAdventure(direction){
  const session=adventureLab
  if(!session?.map||session.busy||session.encounter)return
@@ -798,6 +822,17 @@ async function walkAdventure(direction){
     if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
      session.walker=w
      return paintAdventureLab(session)
+    }
+    const event=Expedition.northApproach(w.area,x,y)
+    if(event==='path'){
+     session.walker=w
+     return paintAdventureLab(session)
+    }
+    if(event==='guardian'){
+     session.encounter={guardian:true}
+     $('northError').textContent=''
+     $('northGuardian').showModal()
+     return
     }
     const link=Expedition.northLink(w.area,x,y)
     if(!link||!(move.dx||move.dy))return paintAdventureLab(session,'此區域事件尚未開放。')
