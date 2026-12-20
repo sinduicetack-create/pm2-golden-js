@@ -89,6 +89,48 @@ const {pathToFileURL}=require('node:url')
   }
   console.log('Target '+target+' with '+route.length+' arrow inputs',await p.getAttribute('#adventureCanvas','data-position'))
   }
+  if(process.argv.includes('--dragon-win')||process.argv.includes('--dragon-loss')){
+   const trained=process.argv.includes('--dragon-win')
+   if(trained){
+    const {state}=require('../rng/guardian-trained-route.cjs')()
+    const j=require('../rng/journey.cjs')
+    await p.locator('#read').setInputFiles({name:'trained-lab.json',mimeType:'application/json',buffer:Buffer.from(j.save(state))})
+    await p.waitForFunction(()=>current.date.year===1214)
+    await go()
+   }
+   const gold=await p.evaluate(()=>adventureLab.departure.gold)
+   await reach('ruins')
+   await p.tap('#ruinsFight')
+   assert.match(await p.textContent('#forestMeters'),/對手生命 245/)
+   let hits=0
+   while(await p.isVisible('#forestHit')&&hits<20){await p.tap('#forestHit');hits++}
+   const result=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle)
+   assert.equal(result.status,trained?1:2)
+   await p.tap('#forestContinue')
+   if(trained){
+    await p.clock.runFor(32)
+    await p.waitForFunction(()=>!adventureLab.encounter&&!adventureLab.busy)
+    assert.match(await p.getAttribute('#adventureCanvas','data-position'),/^93,/)
+    await reach(1)
+    assert.match(await p.textContent('#adventureStatus'),/龍之牙/)
+    await p.tap('#adventureClose')
+   }
+   const read=()=>p.evaluate(()=>{
+    const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
+    return [s.gold,s.bag??[],s.westDragonCleared??false,s.butler,Journey.save(s)===Journey.save(current)]
+   })
+   assert.deepEqual(await read(),trained?[gold+200,[16,28],true,0,true]:[gold,[],false,2,true])
+   if(trained){
+    await go()
+    await reach('ruins')
+    assert(await p.locator('#ruins').isHidden())
+    await p.tap('[data-walk=west]');await p.waitForFunction(()=>!adventureLab.busy)
+    assert.match(await p.getAttribute('#adventureCanvas','data-position'),/^95,/)
+   }
+   assert.deepEqual(bad,[])
+   console.log('Dragon '+(trained?'victory, no toll, 200G + pill + fang, repeat entrance':'defeat, no toll, compulsory return')+'; '+hits+' attacks, strict replay')
+   return
+  }
   for(const id of [4,2,3]){
    await reach(id)
    assert.match(await p.textContent('#adventureStatus'),id===1?/龍之牙/:new RegExp([800,600,350][id-2]+'G'))

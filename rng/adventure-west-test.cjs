@@ -56,3 +56,33 @@ assert.throws(()=>act(act(create('QA',true),'expedition-east'),tooth))
 const found=load(save(act(act(paid,tooth),'expedition-return:4')))
 assert.deepEqual(found.bag,[28])
 assert.throws(()=>act(act(found,'expedition-west'),tooth))
+
+
+// The same legal trained lab career can beat the ruins dragon, without paying.
+{
+ const J=require('./journey.cjs')
+ const train=require('./guardian-trained-route.cjs')
+ for(const [origin,expect] of [[J.create('QA',true),2],[train().state,1]]){
+  let s=J.act(origin,'expedition-west')
+  const lo=s.date.day,gold=s.gold
+  assert.throws(()=>J.act({...s,gold:199},'west-fight:'+lo))
+  s=J.act(s,'west-fight:'+lo)
+  assert.equal(s.gold,gold)
+  assert.throws(()=>J.act(s,'forest-pill'))
+  for(let n=0;n<20&&s.phase==='expedition-combat';n++)s=J.act(s,'forest-hit')
+  assert.equal(s.expedition.lastBattle.status,expect)
+  s=J.act(s,'forest-battle-continue')
+  if(expect===1){
+   assert.equal(s.westDragonCleared,true)
+   assert.deepEqual(s.bag,[16])
+   s=J.act(J.act(s,'west-item:1'),'expedition-return:'+lo)
+   assert.equal(s.gold,gold+200)
+   const revisit=J.act(s,'expedition-west')
+   assert.throws(()=>J.act(revisit,'west-fight:'+revisit.date.day))
+  }else{
+   assert.equal(s.gold,gold)
+   assert.equal(s.butler,2)
+  }
+  assert.deepEqual(J.load(J.save(s)),s)
+ }
+}

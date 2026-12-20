@@ -119,9 +119,12 @@ function runTrialRound(state,action,draw){
   if(result.hit){t.lastDamage=result.damage;hit('opponent',t.foe,result.damage)}
  }
  if(t.status)return t
- // All nine ordinary East Forest encounters begin with zero opponent MP.
- draw(100)
- const result=strike(t.foe,t.hero,false,draw)
+ const choice=draw(100)
+ // Unlike ordinary forest encounters and the guardian, the ruins dragon
+ // starts with MP and chooses magic from its current MP/(HP+MP) ratio.
+ const enemySpell=!!t.dragon&&t.foe.mp>=10&&choice<=Math.trunc(100*t.foe.mp/(t.foe.hp+t.foe.mp))
+ if(enemySpell)t.foe.mp-=10
+ const result=strike(t.foe,t.hero,enemySpell,draw)
  t.log.push({side:'player',...result})
  if(result.hit)hit('player',t.hero,result.damage)
  if(!t.status){
@@ -138,6 +141,17 @@ function guardianTrial(v,gear,magic,power){
   foe:{hp:780,skill:120,attack:120,defence:80,magic:0,ward:65,resolve:999,escape:100,critical:10}}
 }
 module.exports.guardianTrial=guardianTrial
+function dragonTrial(v,gear,magic,power){
+ const t=guardianTrial(v,gear,magic,power)
+ return {...t,guardian:false,dragon:true,hero:{...t.hero,ward:gear.pMDef},
+  foe:{hp:245,mp:69,skill:64,attack:68,defence:45,magic:38,power:27,ward:45,resolve:200,escape:0,critical:5}}
+}
+function dragonReward(status,butler,bags,gold,draw){
+ if(status!==1)return {gold,item:0,butler:status===2?Math.min(100,butler+2):butler}
+ const obtained=draw(100)<=100
+ return {gold:creditWallet(gold,200),item:obtained&&bags<50?16:0,butler}
+}
+Object.assign(module.exports,{dragonTrial,dragonReward})
 function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
 Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound,prepareTrial})
 

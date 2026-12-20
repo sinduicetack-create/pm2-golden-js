@@ -39,7 +39,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
-<dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight" disabled>向龍挑戰（尚未開放）</button></dialog>
+<dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
 </section>
@@ -793,7 +793,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
-const {expeditionVitals,guardianTrial,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
+const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -970,6 +970,19 @@ function startGuardian(s,day){
  s.phase='expedition-combat'
  return s
 }
+function startDragon(s,day){
+ const e=s.expedition
+ check(s.lab&&e.region==='west'&&!s.westDragonCleared&&!e.insideRuins&&s.gold>=200&&
+  day>=s.date.day&&day<=e.period.hi)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ check(v.hp>0,'沒有足夠生命參戰。')
+ e.vitals=v
+ e.battle=dragonTrial(v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+ s.ruinsVisits=(s.ruinsVisits??0)+1
+ s.phase='expedition-combat'
+ return s
+}
 function guardianOutcome(s,t,draw){
  const status=t.status
  if(status===1||status===4)s.guardianCleared=true
@@ -984,7 +997,13 @@ function guardianOutcome(s,t,draw){
 function concludeForestRound(s,draw){
  const e=s.expedition,t=e.battle
  if(t.status){
-  const r=t.guardian?guardianOutcome(s,t,draw):aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  const r=t.guardian?guardianOutcome(s,t,draw):
+   t.dragon?dragonReward(t.status,s.butler,s.bag?.length??0,s.gold,draw):
+   aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  if(t.dragon&&(t.status===1||t.status===4)){
+   e.insideRuins=true
+   s.westDragonCleared=true
+  }
   const delta=r.gold-s.gold
   if(delta)e.loot=(e.loot??0)+delta
   s.gold=r.gold;s.butler=r.butler
@@ -1047,7 +1066,7 @@ function act(old,a,presentation){
  }
  case 'expedition-combat':{
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill'}
-  check(Object.hasOwn(action,a)&&!(s.expedition.battle.guardian&&a==='forest-pill'))
+  check(Object.hasOwn(action,a)&&!((s.expedition.battle.guardian||s.expedition.battle.dragon)&&a==='forest-pill'))
   const draw=forestDraw(s)
   if(a==='forest-pill'){
    const i=s.bag?.indexOf(16)??-1
@@ -1116,6 +1135,8 @@ function act(old,a,presentation){
    }
    return s
   }
+  const dragon=/^west-fight:([1-9][0-9]?)$/.exec(a)
+  if(dragon)return startDragon(s,Number(dragon[1]))
   if(a==='west-pay'||a==='west-leave'||a==='west-out'){
    check(s.lab&&s.expedition.region==='west')
    const inside=!!s.expedition.insideRuins
@@ -1134,7 +1155,7 @@ function act(old,a,presentation){
    return s
   }
   if(a==='west-item:1'){
-   check(s.expedition.insideRuins)
+   check(s.expedition.insideRuins||s.westDragonCleared)
    check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(1))
    check((s.bag?.length??0)<50,'行囊已滿')
    s.westChests=[...(s.westChests??[]),1]
@@ -2925,9 +2946,12 @@ function runTrialRound(state,action,draw){
   if(result.hit){t.lastDamage=result.damage;hit('opponent',t.foe,result.damage)}
  }
  if(t.status)return t
- // All nine ordinary East Forest encounters begin with zero opponent MP.
- draw(100)
- const result=strike(t.foe,t.hero,false,draw)
+ const choice=draw(100)
+ // Unlike ordinary forest encounters and the guardian, the ruins dragon
+ // starts with MP and chooses magic from its current MP/(HP+MP) ratio.
+ const enemySpell=!!t.dragon&&t.foe.mp>=10&&choice<=Math.trunc(100*t.foe.mp/(t.foe.hp+t.foe.mp))
+ if(enemySpell)t.foe.mp-=10
+ const result=strike(t.foe,t.hero,enemySpell,draw)
  t.log.push({side:'player',...result})
  if(result.hit)hit('player',t.hero,result.damage)
  if(!t.status){
@@ -2944,6 +2968,17 @@ function guardianTrial(v,gear,magic,power){
   foe:{hp:780,skill:120,attack:120,defence:80,magic:0,ward:65,resolve:999,escape:100,critical:10}}
 }
 module.exports.guardianTrial=guardianTrial
+function dragonTrial(v,gear,magic,power){
+ const t=guardianTrial(v,gear,magic,power)
+ return {...t,guardian:false,dragon:true,hero:{...t.hero,ward:gear.pMDef},
+  foe:{hp:245,mp:69,skill:64,attack:68,defence:45,magic:38,power:27,ward:45,resolve:200,escape:0,critical:5}}
+}
+function dragonReward(status,butler,bags,gold,draw){
+ if(status!==1)return {gold,item:0,butler:status===2?Math.min(100,butler+2):butler}
+ const obtained=draw(100)<=100
+ return {gold:creditWallet(gold,200),item:obtained&&bags<50?16:0,butler}
+}
+Object.assign(module.exports,{dragonTrial,dragonReward})
 function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
 Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound,prepareTrial})
 
@@ -3519,7 +3554,7 @@ function paintForestCombat(s){
  $('forestHit').hidden=$('forestSpell').hidden=!battle
  $('forestSpell').disabled=hero.mp<10
  const pills=s.departure.bag?.filter(id=>id===16).length??0
- $('forestPill').hidden=!battle||battle.guardian||pills===0
+ $('forestPill').hidden=!battle||battle.guardian||battle.dragon||pills===0
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
@@ -3548,6 +3583,11 @@ function forestCombatAction(action){
   s.departure=next
   if(action==='forest-battle-continue'){
    if(next.phase==='expedition'){
+    if(s.encounter.dragon){
+     const at=s.encounter.at,pass=last.status===1||last.status===4
+     s.walker={...at,column:(pass?93:97)-at.cameraX,facing:pass?2:3}
+     void paintAdventureLab(s,pass?'已通過遺跡入口。':'退出遺跡。')
+    }
     if(s.encounter.guardian&&next.guardianCleared){
      const at=s.encounter.at
      s.walker={...at,cameraY:at.cameraY-10,row:at.row+11}
@@ -3714,6 +3754,19 @@ function finishRuins(action){
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,(passed?'已付 200G，進入遺跡。':'已離開遺跡。')+'持有 '+s.departure.gold+'G')
 }
+$('ruinsFight').onclick=()=>{
+ const s=adventureLab
+ if(!s?.encounter?.ruins||s.busy||!$('ruins').open)return
+ try{
+  s.departure=Journey.act(s.departure,'west-fight:'+s.day)
+  s.encounter={dragon:true,at:s.encounter.at}
+  $('ruins').close()
+  $('forestPerson').textContent='年輕的龍'
+  $('forestIntro').textContent='西部遺跡守門戰'
+  $('forestDialog').showModal()
+  paintForestCombat(s)
+ }catch(e){$('ruinsPrompt').textContent=e.message}
+}
 $('ruinsPay').onclick=()=>finishRuins('west-pay')
 $('ruinsLeave').onclick=()=>finishRuins('west-leave')
 $('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
@@ -3797,15 +3850,20 @@ async function walkAdventure(direction){
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7&&session.west){
    if(Expedition.ruinsGate(x,y)){
+     if(session.departure.westDragonCleared){
+      session.walker=w
+      return paintAdventureLab(session)
+     }
      session.encounter={ruins:true,at:w}
      if(session.departure.expedition.insideRuins)return finishRuins('west-out')
      const gold=session.departure.gold
      $('ruinsPrompt').textContent='持有 '+gold+'G。'+(gold<200?'不足 200G，必須離開。':'付 200G 可通過這次入口。')
      $('ruinsPay').hidden=$('ruinsFight').hidden=gold<200
+     $('ruinsFight').disabled=!Journey.forestGearAllowed(session.departure)
      $('ruins').showModal()
      return
    }
-   if(x===95&&y>=35&&y<=38&&session.departure.expedition.insideRuins){
+   if(x===95&&y>=35&&y<=38&&(session.departure.expedition.insideRuins||session.departure.westDragonCleared)){
     session.walker=w
     return paintAdventureLab(session,'前方是遺跡出口。')
    }

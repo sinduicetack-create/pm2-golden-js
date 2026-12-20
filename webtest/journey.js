@@ -528,7 +528,7 @@ function paintForestCombat(s){
  $('forestHit').hidden=$('forestSpell').hidden=!battle
  $('forestSpell').disabled=hero.mp<10
  const pills=s.departure.bag?.filter(id=>id===16).length??0
- $('forestPill').hidden=!battle||battle.guardian||pills===0
+ $('forestPill').hidden=!battle||battle.guardian||battle.dragon||pills===0
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
@@ -557,6 +557,11 @@ function forestCombatAction(action){
   s.departure=next
   if(action==='forest-battle-continue'){
    if(next.phase==='expedition'){
+    if(s.encounter.dragon){
+     const at=s.encounter.at,pass=last.status===1||last.status===4
+     s.walker={...at,column:(pass?93:97)-at.cameraX,facing:pass?2:3}
+     void paintAdventureLab(s,pass?'已通過遺跡入口。':'退出遺跡。')
+    }
     if(s.encounter.guardian&&next.guardianCleared){
      const at=s.encounter.at
      s.walker={...at,cameraY:at.cameraY-10,row:at.row+11}
@@ -723,6 +728,19 @@ function finishRuins(action){
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,(passed?'已付 200G，進入遺跡。':'已離開遺跡。')+'持有 '+s.departure.gold+'G')
 }
+$('ruinsFight').onclick=()=>{
+ const s=adventureLab
+ if(!s?.encounter?.ruins||s.busy||!$('ruins').open)return
+ try{
+  s.departure=Journey.act(s.departure,'west-fight:'+s.day)
+  s.encounter={dragon:true,at:s.encounter.at}
+  $('ruins').close()
+  $('forestPerson').textContent='年輕的龍'
+  $('forestIntro').textContent='西部遺跡守門戰'
+  $('forestDialog').showModal()
+  paintForestCombat(s)
+ }catch(e){$('ruinsPrompt').textContent=e.message}
+}
 $('ruinsPay').onclick=()=>finishRuins('west-pay')
 $('ruinsLeave').onclick=()=>finishRuins('west-leave')
 $('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
@@ -806,15 +824,20 @@ async function walkAdventure(direction){
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7&&session.west){
    if(Expedition.ruinsGate(x,y)){
+     if(session.departure.westDragonCleared){
+      session.walker=w
+      return paintAdventureLab(session)
+     }
      session.encounter={ruins:true,at:w}
      if(session.departure.expedition.insideRuins)return finishRuins('west-out')
      const gold=session.departure.gold
      $('ruinsPrompt').textContent='持有 '+gold+'G。'+(gold<200?'不足 200G，必須離開。':'付 200G 可通過這次入口。')
      $('ruinsPay').hidden=$('ruinsFight').hidden=gold<200
+     $('ruinsFight').disabled=!Journey.forestGearAllowed(session.departure)
      $('ruins').showModal()
      return
    }
-   if(x===95&&y>=35&&y<=38&&session.departure.expedition.insideRuins){
+   if(x===95&&y>=35&&y<=38&&(session.departure.expedition.insideRuins||session.departure.westDragonCleared)){
     session.walker=w
     return paintAdventureLab(session,'前方是遺跡出口。')
    }

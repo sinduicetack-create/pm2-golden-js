@@ -23,7 +23,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
-const {expeditionVitals,guardianTrial,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
+const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -200,6 +200,19 @@ function startGuardian(s,day){
  s.phase='expedition-combat'
  return s
 }
+function startDragon(s,day){
+ const e=s.expedition
+ check(s.lab&&e.region==='west'&&!s.westDragonCleared&&!e.insideRuins&&s.gold>=200&&
+  day>=s.date.day&&day<=e.period.hi)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ check(v.hp>0,'沒有足夠生命參戰。')
+ e.vitals=v
+ e.battle=dragonTrial(v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+ s.ruinsVisits=(s.ruinsVisits??0)+1
+ s.phase='expedition-combat'
+ return s
+}
 function guardianOutcome(s,t,draw){
  const status=t.status
  if(status===1||status===4)s.guardianCleared=true
@@ -214,7 +227,13 @@ function guardianOutcome(s,t,draw){
 function concludeForestRound(s,draw){
  const e=s.expedition,t=e.battle
  if(t.status){
-  const r=t.guardian?guardianOutcome(s,t,draw):aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  const r=t.guardian?guardianOutcome(s,t,draw):
+   t.dragon?dragonReward(t.status,s.butler,s.bag?.length??0,s.gold,draw):
+   aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  if(t.dragon&&(t.status===1||t.status===4)){
+   e.insideRuins=true
+   s.westDragonCleared=true
+  }
   const delta=r.gold-s.gold
   if(delta)e.loot=(e.loot??0)+delta
   s.gold=r.gold;s.butler=r.butler
@@ -277,7 +296,7 @@ function act(old,a,presentation){
  }
  case 'expedition-combat':{
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill'}
-  check(Object.hasOwn(action,a)&&!(s.expedition.battle.guardian&&a==='forest-pill'))
+  check(Object.hasOwn(action,a)&&!((s.expedition.battle.guardian||s.expedition.battle.dragon)&&a==='forest-pill'))
   const draw=forestDraw(s)
   if(a==='forest-pill'){
    const i=s.bag?.indexOf(16)??-1
@@ -346,6 +365,8 @@ function act(old,a,presentation){
    }
    return s
   }
+  const dragon=/^west-fight:([1-9][0-9]?)$/.exec(a)
+  if(dragon)return startDragon(s,Number(dragon[1]))
   if(a==='west-pay'||a==='west-leave'||a==='west-out'){
    check(s.lab&&s.expedition.region==='west')
    const inside=!!s.expedition.insideRuins
@@ -364,7 +385,7 @@ function act(old,a,presentation){
    return s
   }
   if(a==='west-item:1'){
-   check(s.expedition.insideRuins)
+   check(s.expedition.insideRuins||s.westDragonCleared)
    check(s.lab&&s.expedition.region==='west'&&!s.westChests?.includes(1))
    check((s.bag?.length??0)<50,'行囊已滿')
    s.westChests=[...(s.westChests??[]),1]
