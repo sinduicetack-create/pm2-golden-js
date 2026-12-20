@@ -1184,7 +1184,6 @@ function answerRegionalSpecial(choice){
 $('forestHide').onclick=()=>answerRegionalSpecial(3)
 function observeSouthRegular(s,code){
  if(!s.probe||s.encounter)return
- if(code===4&&s.departure){awardExpeditionFind(s,'south',Expedition.southPickup(s.probe.draw));return}
  if(!s.readEncounter)return
  const {cameraX,cameraY,column,row}=s.walker
  const x=cameraX+column,y=cameraY+row+2,w=s.map.width
@@ -1219,10 +1218,16 @@ function runAdventureLight(session){
    }else if(signal==='encounter-timer'){
     const code=session.southRoll(1080)
     session.clock.encounter=Expedition.expeditionEncounterTicks(code)
-    if(tryRegionalDragon(session,session.walker,code,()=>observeSouthRegular(session,code))){
-     session.timer=setTimeout(()=>runAdventureLight(session),32);return
+    // 48:0376 tests pickup before the fixed-event prepass. When the
+    // dragon chain owns the timer, this pickup still applies with the
+    // optional encounter observer turned off.
+    if(code===4&&session.departure)awardExpeditionFind(session,'south',Expedition.southPickup(session.southRoll))
+    else{
+     if(tryRegionalDragon(session,session.walker,code,()=>observeSouthRegular(session,code))){
+      session.timer=setTimeout(()=>runAdventureLight(session),32);return
+     }
+     observeSouthRegular(session,code)
     }
-    observeSouthRegular(session,code)
    }else if(!signal)observeRegionalPickup(session,'south')
   }
   if((session.west||session.walker.area>=4)&&session.probe&&signal==='encounter-timer'){
