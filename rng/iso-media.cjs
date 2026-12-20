@@ -189,6 +189,7 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
    11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
    85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],

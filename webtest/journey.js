@@ -354,6 +354,7 @@ function render(s){
   panel.prepend(box)
  }
  if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>id===28?'龍之牙':id===32?'幸福的麵包粉':id===104?'古代的牛奶':items[id]??outfits[id]).join('、')
+ renderSurveillanceRecap(s)
  const last=s.log.at(-1)
  const periodDetails=(entry,index)=>{
   const tier=Journey.course(entry.job,s.log.slice(0,index))
@@ -361,9 +362,31 @@ function render(s){
   return '　課程 Lv '+tier.level+'，每堂 '+tier.fee+'G，成功 '+entry.wins+'/'+entry.work+' 堂。'
  }
  refreshSceneAudio()
- $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
+ $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
+}
+// 118:13A2. This is a read-only replay of the settled story, not another encounter.
+const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]
+function renderSurveillanceRecap(s){
+ const box=$('surveillanceRecap')
+ box.hidden=s?.phase!=='plan'||!s.log.slice(-3).some(entry=>entry.surveillance?.encountered)
+ if(box.hidden)box.open=false
+}
+$('surveillanceRecap').ontoggle=async()=>{
+ const box=$('surveillanceRecap'),lines=$('surveillanceLines'),status=$('surveillanceMessage'),disc=outfitDisc
+ if(!box.open)return
+ lines.replaceChildren()
+ status.textContent=disc?.fatherTalkLine?'讀取自備 ISO 中的原版對話…':'載入自備的黃金合輯 ISO 後可查看原版對話。'
+ if(!disc?.fatherTalkLine)return
+ try{
+  const words=await Promise.all(surveillanceCues.map(text=>disc.fatherTalkLine({segment:118,text})))
+  if(disc!==outfitDisc||!box.open||box.hidden)return
+  lines.replaceChildren(...words.map(text=>{const li=document.createElement('li');li.textContent=text;return li}))
+  status.textContent=''
+ }catch{
+  if(disc===outfitDisc&&box.open&&!box.hidden)status.textContent='此映像未能讀取監視活動原版對話。'
+ }
 }
 // Use the already settled record. Rendering and reloading never roll again.
 function renderContestBoard(s){
@@ -1929,6 +1952,7 @@ async function loadGolden(open){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
  stopActivityAnimation()
+ $('surveillanceRecap').open=false;$('surveillanceLines').replaceChildren();
  outfitDisc=null;refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
  $('animationGallery').hidden=true
  scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()

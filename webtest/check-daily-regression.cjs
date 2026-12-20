@@ -11,7 +11,7 @@ if(!iso||!existsSync(iso)||args.some(arg=>arg.startsWith('--')&&!['--visible','-
 const full=path.resolve(iso),mode=args.includes('--visible')?'--visible':args.includes('--mobile')?'--mobile':null
 const suites=[
  ['daily-campaign',true],['health-campaign',true],['care-campaign',false],
- ['work-conditions',false],['course-campaign',true],['surveillance',false],
+ ['work-conditions',false],['course-campaign',true],['surveillance',true],
  ['vacation-campaign',false],['home-items',false],['coastal-charm-campaign',false],['month-priority-campaign',false]
 ]
 let passed=0

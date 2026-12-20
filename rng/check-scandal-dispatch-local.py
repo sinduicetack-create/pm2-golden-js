@@ -12,6 +12,8 @@ from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_IP, UC_X86_REG_SP
 
 v = c.Oracle(15)
+wallet = c.Oracle(119)
+wallet_checks = []
 draws, upstream = [], []
 rolls = iter(())
 
@@ -27,6 +29,15 @@ def hook(u, addr, size, _):
         draws.append((ip, cap, roll))
         v.set(0x7c93, roll)
         u.reg_write(UC_X86_REG_IP, ip + 5)
+    elif ip == 0x643:
+        amount = unpack('<H', u.mem_read(c.STACK + u.reg_read(UC_X86_REG_SP), 2))[0]
+        assert amount == 200
+        for word in (0x7d59,0x7d5b):
+            wallet.set(word,v.get(word))
+        wallet.call(0x1040,amount)
+        v.set(0x7861,wallet.get(0x7861))
+        wallet_checks.append(amount)
+        u.reg_write(UC_X86_REG_IP,ip+5)
     elif ip == 0x65c:
         u.reg_write(UC_X86_REG_AX, 0)
         u.reg_write(UC_X86_REG_IP, 0x82d)
@@ -36,7 +47,8 @@ defaults = {
     0x7c8f: 2, 0x8a91: 0, 0x7d91: 15, 0x8ab7: 15, 0x7d93: 35, 0x8aaf: 35,
     0x8a65: 60, 0x7c6d: 3, 0x7c6f: 2, 0x7c77: 52, 0x9969: 0xffff, 0x996b: 0xffff,
     0x7dd5: 0, 0x7d37: 0, 0x7d39: 0, 0x7d3b: 0, 0x7d3d: 0,
-    0x8a6d: 0, 0x8a97: 0, 0x7dd9: 0, 0x8ad9: 0,
+    0x8a6d: 0, 0x8a97: 0, 0x7dd9: 0, 0x8ad9: 0, 0x8aa5: 0,
+    0x7dbd: 0, 0x7d59: 0, 0x7d5b: 0,
 }
 def run(patch, values, event, expected_calls, loaded=True):
     global rolls
@@ -46,6 +58,7 @@ def run(patch, values, event, expected_calls, loaded=True):
         v.set(addr, value)
     draws.clear()
     upstream.clear()
+    wallet_checks.clear()
     rolls = iter(values)
     assert v.call(0x450) == event, (patch, values, event, draws)
     assert upstream == [0x457, 0x45c]
@@ -89,3 +102,18 @@ for score in [149,150]:
         [(0x619,10)] if score == 149 else [])
     n += 1
 print(f'{n} native dispatch cases: skip latch, current slot, age changes and events 21, 24, 20 before 23.')
+
+# 15:062C is not the surveillance-only random branch: it runs after
+# higher-priority events, consumes only the allowance flag, and never rolls.
+m=0
+for flag,illness,gold,scandal in product([0,1,2],[0,89,90],[199,200,201,99999],[1,2]):
+    higher=scandal==1
+    event=bool(not higher and flag==1 and illness<90 and gold>=200)
+    run({0x8ad9:flag,0x7dbd:illness,0x7d59:gold&0xffff,0x7d5b:gold>>16},
+        [scandal], 0x17 if higher else 0x34 if event else 0,[(0x619,10)])
+    assert v.get(0x8ad9)==(flag if higher or flag!=1 else 0)
+    assert v.get(0x8aa5)==int(event)
+    assert (v.get(0x7d5b)<<16)+v.get(0x7d59)==gold
+    assert wallet_checks==([200] if not higher and flag==1 and illness<90 else [])
+    m+=1
+print(f'{m} original post-period allowance routes: event 23 takes priority, exact 200G, no extra draw.')

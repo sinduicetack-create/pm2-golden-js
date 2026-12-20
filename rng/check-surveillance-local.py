@@ -35,3 +35,28 @@ a.deepEqual([Number(!!s.parentalAllowanceRebel),s.gold,s.butler,calls],expected,
 """
 subprocess.run(['node','-e',js],cwd=root,input=json.dumps([daily,close]),text=True,check=True)
 print(f'{len(daily)} surveillance rest blocks and {len(close)} original period-close branches matched.')
+
+# Exercise the actual encounter routine separately: UI calls are captured by
+# pointer/window, but the original relationship assignment and clamp run.
+from struct import unpack
+from unicorn.x86_const import UC_X86_REG_IP, UC_X86_REG_SP
+vm=c.Oracle(118)
+far={i-1:(m,n) for i,t,f,m,n in c.reloc(118) if t==3}
+dialogue=[]
+def dialogue_hook(u,address,size,_):
+    ip=address-c.CODE
+    if ip not in far:return
+    target=far[ip]
+    sp=c.STACK+u.reg_read(UC_X86_REG_SP)
+    args=unpack('<4H',u.mem_read(sp,8))
+    if target==(10,0x2604):dialogue.append((args[0],args[1]))
+    u.reg_write(UC_X86_REG_IP,ip+5)
+vm.u.hook_add(UC_HOOK_CODE,dialogue_hook)
+for relation,titleMode in itertools.product([0,94,95,98,100],[0,1]):
+    vm.set(0x8a67,relation);vm.set(0x8b99,titleMode)
+    dialogue.clear()
+    vm.call(0x13a2)
+    assert dialogue==[(3,0x1275),(2,0x129e),(3,0x12c9),(2,0x12e6),
+        (3,0x131d),(2,0x133a),(3,0x1375)],dialogue
+    assert vm.get(0x8a67)==min(100,relation+5)
+print('10 original encounter paths: seven dialogue requests in order, relation cap and title modes.')
