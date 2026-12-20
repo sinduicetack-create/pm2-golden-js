@@ -39,7 +39,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
-<dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine"></p><button id="sacredTreeBack">繼續探索</button></dialog>
+<dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
@@ -788,6 +788,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
+const {forestTreeVisit}=require('./forest-story-study.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
@@ -940,6 +941,13 @@ function finishExpedition(s,day){
 }
 // Battle meters live only in the current journey. Old saves with no attack
 // do not gain any fields, and presentation seeds never replace the career seed.
+function treeVisit(s,accept=false){
+ const e=s.expedition
+ check(s.lab&&s.phase==='expedition'&&e.region==='east'&&!e.treeEncounter&&!e.lastBattle)
+ return forestTreeVisit({sensitivity:s.sense,weapon:s.weapon??0,armour:s.armor??0,
+  visits:s.eastTreeVisits??0,technique:gear(s).pSkill,magicSkill:s.magicHidden,
+  magicAttack:s.magicPowerHidden,magicDefence:gear(s).pMDef},accept)
+}
 function forestDraw(s){
  const seed=s.expedition.battleSeed??s.seed
  const draw=clock(seed)
@@ -1086,6 +1094,25 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  const tree=/^east-tree:(no|yes):([1-9][0-9]?)$/.exec(a)
+  if(tree){
+   const day=Number(tree[2]),accept=tree[1]==='yes'
+   check(day>=s.date.day&&day<=s.expedition.period.hi)
+   const result=treeVisit(s,accept)
+   check(result.lock&&(!accept||result.offers))
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   s.expedition.treeEncounter=true
+   s.eastTreeVisits=result.visits
+   if(accept){
+    // Keep learned values separate from equipment bonuses. The change
+    // to effective magic defence likewise applies to its underlying word.
+    s.fightHidden=add16(s.fightHidden,-5)
+    s.magicHidden=result.magicSkill
+    s.magicPowerHidden=result.magicAttack
+    s.magicDefenseHidden=add16(s.magicDefenseHidden,5)
+   }
+   return s
+  }
   if(/^south-chest:[123]$/.test(a)){
    const id=Number(a.at(-1)),reward=southAwards[id]
    check(s.lab&&s.expedition.region==='south'&&!s.southChests?.includes(id))
@@ -1365,7 +1392,7 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -2432,12 +2459,15 @@ async function sacredTreeReader(exe){
  const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
  if(actual!=='97609b5ecd3738a58832516abe1797a7612bd12fb9e546f28520b49bd531d8cb')throw Error('Unsupported sacred tree segment')
  const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
- const lines=[0xc40,0xc6d].map(at=>{
+ const offsets=new Set([0xc40,0xc6d,0xc88,0xcd1,0xcee,0xd0f,0xd2e,0xd7f,0xd9a,0xdcd,
+  0xde2,0xe1f,0xe38,0xe4b,0xeac,0xee9,0xefb,0xf10,0xf21,0xf44,0xf72,0xf85,0xfb0,0xfc5,0xfe8,
+  0x1016,0x1029,0x103c,0x104d,0x106e,0x1099,0x10d6,0x1105])
+ return (name,lines=[0xc40,0xc6d])=>lines.map(at=>{
+  if(!offsets.has(at))throw Error('Unknown sacred tree line')
   const end=bytes.indexOf(0,at)
-  if(end<=at||end-at>126)throw Error('Invalid sacred tree line')
-  return decoder.decode(bytes.subarray(at,end))
+  if(end<=at||end-at>256)throw Error('Invalid sacred tree line')
+  return decoder.decode(bytes.subarray(at,end)).replace(/%s/g,()=>name)
  })
- return name=>lines.map(line=>line.replace(/%s/g,()=>name))
 }
 module.exports.sacredTreeReader=sacredTreeReader
 
@@ -3815,11 +3845,32 @@ async function openAdventureLab(planned,area='east'){
 function dismissSacredTree(){
  const s=adventureLab
  if(!s?.encounter?.sacredTree)return
+ if(s.encounter.choosing)return settleSacredTree(false)
  s.encounter=null
  if($('sacredTree').open)$('sacredTree').close()
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,'離開精靈神木，繼續探索。')
 }
+function paintSacredTreeText(s,lines,choosing){
+ const [scene,...rest]=lines
+ $('sacredTreeScene').textContent=scene??''
+ $('sacredTreeLine').textContent=rest.join('\n')
+ $('sacredTreeChoices').hidden=!choosing
+ $('sacredTreeBack').hidden=choosing
+ s.encounter={sacredTree:true,choosing}
+}
+function settleSacredTree(accept){
+ const s=adventureLab
+ if(!s?.encounter?.choosing)return
+ const r=Journey.treeVisit(s.departure,accept)
+ const start=r.lines.indexOf(0xeac)+1
+ const lines=s.readTree(s.departure.daughter,r.lines.slice(start))
+ s.departure=Journey.act(s.departure,'east-tree:'+(accept?'yes':'no')+':'+s.day)
+ paintSacredTreeText(s,lines,false)
+ $('sacredTreeBack').focus()
+}
+$('sacredTreeYes').onclick=()=>settleSacredTree(true)
+$('sacredTreeNo').onclick=()=>settleSacredTree(false)
 $('sacredTreeBack').onclick=dismissSacredTree
 $('sacredTree').oncancel=e=>{e.preventDefault();dismissSacredTree()}
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
@@ -4071,17 +4122,22 @@ async function walkAdventure(direction){
     const handler=Expedition.forestTerrain(x,y)
     session.walker={...w,...dest}
     const trip=session.departure
-    if(handler==='134B'&&trip&&Expedition.forestStoryTrigger(x,y,{treeEncounter:0})===31&&
-      Expedition.forestTreeBranch(trip.sense,0,0)==='tree-only'){
-     // The low-sensitivity route sets no persistent story flag.
+    if(handler==='134B'&&trip){
+     if(!Expedition.forestStoryTrigger(x,y,{treeEncounter:Number(!!trip.expedition.treeEncounter)}))
+      return paintAdventureLab(session,'已通過神木。')
      session.busy=true
      try{
       session.readTree??=await session.disc.treeReader()
       if(adventureLab!==session)return
-      const [scene,line]=session.readTree(trip.daughter)
-      $('sacredTreeScene').textContent=scene
-      $('sacredTreeLine').textContent=line
-      session.encounter={sacredTree:true}
+      const r=Journey.treeVisit(trip)
+      const end=r.offers?r.lines.indexOf(0xeac)+1:r.lines.length
+      const lines=session.readTree(trip.daughter,r.lines.slice(0,end))
+      // Preflight both choices from the same local segment before presenting them.
+      if(r.offers){
+       session.readTree(trip.daughter,r.lines.slice(end))
+       session.readTree(trip.daughter,Journey.treeVisit(trip,true).lines.slice(end))
+      }else if(r.lock)session.departure=Journey.act(trip,'east-tree:no:'+session.day)
+      paintSacredTreeText(session,lines,r.offers)
       $('sacredTree').showModal()
       return paintAdventureLab(session,'抵達精靈神木。')
      }catch{

@@ -715,11 +715,32 @@ async function openAdventureLab(planned,area='east'){
 function dismissSacredTree(){
  const s=adventureLab
  if(!s?.encounter?.sacredTree)return
+ if(s.encounter.choosing)return settleSacredTree(false)
  s.encounter=null
  if($('sacredTree').open)$('sacredTree').close()
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,'離開精靈神木，繼續探索。')
 }
+function paintSacredTreeText(s,lines,choosing){
+ const [scene,...rest]=lines
+ $('sacredTreeScene').textContent=scene??''
+ $('sacredTreeLine').textContent=rest.join('\n')
+ $('sacredTreeChoices').hidden=!choosing
+ $('sacredTreeBack').hidden=choosing
+ s.encounter={sacredTree:true,choosing}
+}
+function settleSacredTree(accept){
+ const s=adventureLab
+ if(!s?.encounter?.choosing)return
+ const r=Journey.treeVisit(s.departure,accept)
+ const start=r.lines.indexOf(0xeac)+1
+ const lines=s.readTree(s.departure.daughter,r.lines.slice(start))
+ s.departure=Journey.act(s.departure,'east-tree:'+(accept?'yes':'no')+':'+s.day)
+ paintSacredTreeText(s,lines,false)
+ $('sacredTreeBack').focus()
+}
+$('sacredTreeYes').onclick=()=>settleSacredTree(true)
+$('sacredTreeNo').onclick=()=>settleSacredTree(false)
 $('sacredTreeBack').onclick=dismissSacredTree
 $('sacredTree').oncancel=e=>{e.preventDefault();dismissSacredTree()}
 $('adventureOpen').onclick=()=>void openAdventureLab(false)
@@ -971,17 +992,22 @@ async function walkAdventure(direction){
     const handler=Expedition.forestTerrain(x,y)
     session.walker={...w,...dest}
     const trip=session.departure
-    if(handler==='134B'&&trip&&Expedition.forestStoryTrigger(x,y,{treeEncounter:0})===31&&
-      Expedition.forestTreeBranch(trip.sense,0,0)==='tree-only'){
-     // The low-sensitivity route sets no persistent story flag.
+    if(handler==='134B'&&trip){
+     if(!Expedition.forestStoryTrigger(x,y,{treeEncounter:Number(!!trip.expedition.treeEncounter)}))
+      return paintAdventureLab(session,'已通過神木。')
      session.busy=true
      try{
       session.readTree??=await session.disc.treeReader()
       if(adventureLab!==session)return
-      const [scene,line]=session.readTree(trip.daughter)
-      $('sacredTreeScene').textContent=scene
-      $('sacredTreeLine').textContent=line
-      session.encounter={sacredTree:true}
+      const r=Journey.treeVisit(trip)
+      const end=r.offers?r.lines.indexOf(0xeac)+1:r.lines.length
+      const lines=session.readTree(trip.daughter,r.lines.slice(0,end))
+      // Preflight both choices from the same local segment before presenting them.
+      if(r.offers){
+       session.readTree(trip.daughter,r.lines.slice(end))
+       session.readTree(trip.daughter,Journey.treeVisit(trip,true).lines.slice(end))
+      }else if(r.lock)session.departure=Journey.act(trip,'east-tree:no:'+session.day)
+      paintSacredTreeText(session,lines,r.offers)
       $('sacredTree').showModal()
       return paintAdventureLab(session,'抵達精靈神木。')
      }catch{

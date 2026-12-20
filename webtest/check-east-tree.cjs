@@ -14,13 +14,22 @@ if(!process.argv[2])throw Error('Pass the Golden ISO');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
   await p.clock.install();
+  const trained=process.argv.includes('--exchange');
+  const J=require('../rng/journey.cjs');
+  const start=trained?require('../rng/tree-trained-route.cjs')():null;
+  if(start)await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(start))});
+  if(start)await p.waitForFunction(v=>current?.sense===v,start.sense);
   const before=await p.evaluate(()=>Journey.save(current));
   const target='#adventureCanvas';
-  await p.tap('#adventurePlan');
-  await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
-  a.equal(await p.getAttribute(target,'data-position'),'4,60');
-  a.ok(await p.evaluate(()=>adventureLab.departure.sense<200));
+  async function go(){
+   await p.tap('#adventurePlan');
+   await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
+   a.equal(await p.getAttribute(target,'data-position'),'4,60');
+  }
+  await go();
+  a.equal(await p.evaluate(()=>adventureLab.departure.sense>=200),trained);
   await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
+  async function reach(){
   const dirs=['north','south','west','east'];
   const route=await p.evaluate(dirs=>{
    const {walker,map}=adventureLab,seen=new Set(),q=[[walker,'']];
@@ -48,8 +57,53 @@ if(!process.argv[2])throw Error('Pass the Golden ISO');
    await p.keyboard.press(keys[Number(char)]);
    await p.waitForFunction(()=>!adventureLab?.busy);
   }
+   return route.length;
+  }
+  const steps=await reach();
   a.ok(await p.isVisible('#sacredTree'));
   a.equal(await p.getAttribute(target,'data-position'),'103,54');
+  if(trained){
+   const read=()=>p.evaluate(()=>[current.fightHidden,current.magicHidden,current.magicPowerHidden,current.magicDefenseHidden,current.eastTreeVisits??0]);
+   const before=await read();
+   a.ok(await p.isVisible('#sacredTreeChoices'));
+   await p.tap('#sacredTreeYes');
+   a.ok(await p.isVisible('#sacredTreeBack'));
+   a.deepEqual(await read(),before);  // Nothing is saved before returning home.
+   a.deepEqual(await p.evaluate(()=>[adventureLab.departure.expedition.treeEncounter,adventureLab.departure.eastTreeVisits]),[true,1]);
+   await p.tap('#sacredTreeBack');
+   await p.waitForFunction(()=>!adventureLab?.busy);
+   await reach();
+   a.ok(await p.isHidden('#sacredTree'));
+   await p.tap('#adventureClose');
+   const accepted=[before[0]-5,before[1]+5,before[2]+5,before[3]+5,1];
+   a.deepEqual(await read(),accepted);
+   await p.tap('#resume');
+   a.deepEqual(await read(),accepted);
+   await go();
+   await reach();
+   a.ok(await p.isVisible('#sacredTreeChoices'));
+   await p.tap('#sacredTreeNo');await p.tap('#sacredTreeBack');
+   await p.waitForFunction(()=>!adventureLab?.busy);
+   await p.tap('#adventureClose');
+   a.deepEqual(await read(),[...accepted.slice(0,4),2]);
+   a.ok(await p.evaluate(()=>Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))));
+   for(const id of ['town','arms','buy3','back','back','gear3'])await p.tap('#'+id);
+   a.equal(await p.evaluate(()=>current.weapon),3);
+   await go();
+   await reach();
+   a.ok(await p.isVisible('#sacredTree'));
+   a.ok(await p.isHidden('#sacredTreeChoices'));
+   a.ok(await p.evaluate(()=>document.querySelector('#sacredTree').scrollWidth<=document.querySelector('#sacredTree').clientWidth));
+   a.equal(await p.evaluate(()=>adventureLab.departure.eastTreeVisits),3);
+   await p.tap('#sacredTreeBack');
+   await p.waitForFunction(()=>!adventureLab?.busy);
+   await p.tap('#adventureClose');
+   a.deepEqual(await read(),[...accepted.slice(0,4),3]);
+   a.ok(await p.evaluate(()=>Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))));
+   a.deepEqual(errors,[]);
+   console.log('Trained lab career: '+steps+' directions to first visit; exchange effects, same-trip lock, return, reload, next-trip decline, and iron-equipped rejection passed.');
+   return;
+  }
   const lines=await p.evaluate(()=>[
    ...adventureLab.readTree(adventureLab.departure.daughter),
    document.querySelector('#sacredTreeScene').textContent,
@@ -73,6 +127,6 @@ if(!process.argv[2])throw Error('Pass the Golden ISO');
    Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))
   ]),['east',0,[],true]);
   a.deepEqual(errors,[]);
-  console.log('Sacred tree: '+route.length+' real directions, authentic local dialogue, no state reward, correct landing, return and reload.');
+  console.log('Sacred tree: '+steps+' real directions, authentic local dialogue, no state reward, correct landing, return and reload.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -101,12 +101,15 @@ async function sacredTreeReader(exe){
  const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
  if(actual!=='97609b5ecd3738a58832516abe1797a7612bd12fb9e546f28520b49bd531d8cb')throw Error('Unsupported sacred tree segment')
  const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
- const lines=[0xc40,0xc6d].map(at=>{
+ const offsets=new Set([0xc40,0xc6d,0xc88,0xcd1,0xcee,0xd0f,0xd2e,0xd7f,0xd9a,0xdcd,
+  0xde2,0xe1f,0xe38,0xe4b,0xeac,0xee9,0xefb,0xf10,0xf21,0xf44,0xf72,0xf85,0xfb0,0xfc5,0xfe8,
+  0x1016,0x1029,0x103c,0x104d,0x106e,0x1099,0x10d6,0x1105])
+ return (name,lines=[0xc40,0xc6d])=>lines.map(at=>{
+  if(!offsets.has(at))throw Error('Unknown sacred tree line')
   const end=bytes.indexOf(0,at)
-  if(end<=at||end-at>126)throw Error('Invalid sacred tree line')
-  return decoder.decode(bytes.subarray(at,end))
+  if(end<=at||end-at>256)throw Error('Invalid sacred tree line')
+  return decoder.decode(bytes.subarray(at,end)).replace(/%s/g,()=>name)
  })
- return name=>lines.map(line=>line.replace(/%s/g,()=>name))
 }
 module.exports.sacredTreeReader=sacredTreeReader
 

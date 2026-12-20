@@ -35,3 +35,21 @@ a.equal(v({...high,sensitivity:199},true).lock,false);
 a.equal(v(high,false).technique,5);
 a.deepEqual(z(14,105,100),{effective:14,current:100,previous:100});
 a.deepEqual(z(14,100,94),{effective:20,current:100,previous:100});
+
+const J=require('./journey.cjs'),trained=require('./tree-trained-route.cjs')();
+let d=J.act(trained,'expedition-east');
+const action=choice=>'east-tree:'+choice+':'+d.date.day;
+const before=d;
+a.throws(()=>J.act(trained,'east-tree:yes:1'));
+d=J.act(d,action('yes'));
+a.deepEqual([d.fightHidden,d.magicHidden,d.magicPowerHidden,d.magicDefenseHidden,d.eastTreeVisits],
+ [before.fightHidden-5,before.magicHidden+5,before.magicPowerHidden+5,before.magicDefenseHidden+5,1]);
+a.equal(d.gold,before.gold);
+a.deepEqual(d.bag,before.bag);
+a.throws(()=>J.act(d,action('yes')));
+d=J.load(J.save(J.act(d,'expedition-return:'+d.date.day)));
+d=J.act(d,'expedition-east');
+a.equal(d.expedition.treeEncounter,undefined);
+d=J.act(d,action('no'));
+a.equal(d.eastTreeVisits,2);
+a.equal(d.fightHidden,before.fightHidden-5);

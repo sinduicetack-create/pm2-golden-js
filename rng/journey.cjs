@@ -17,6 +17,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
+const {forestTreeVisit}=require('./forest-story-study.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
@@ -169,6 +170,13 @@ function finishExpedition(s,day){
 }
 // Battle meters live only in the current journey. Old saves with no attack
 // do not gain any fields, and presentation seeds never replace the career seed.
+function treeVisit(s,accept=false){
+ const e=s.expedition
+ check(s.lab&&s.phase==='expedition'&&e.region==='east'&&!e.treeEncounter&&!e.lastBattle)
+ return forestTreeVisit({sensitivity:s.sense,weapon:s.weapon??0,armour:s.armor??0,
+  visits:s.eastTreeVisits??0,technique:gear(s).pSkill,magicSkill:s.magicHidden,
+  magicAttack:s.magicPowerHidden,magicDefence:gear(s).pMDef},accept)
+}
 function forestDraw(s){
  const seed=s.expedition.battleSeed??s.seed
  const draw=clock(seed)
@@ -315,6 +323,25 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  const tree=/^east-tree:(no|yes):([1-9][0-9]?)$/.exec(a)
+  if(tree){
+   const day=Number(tree[2]),accept=tree[1]==='yes'
+   check(day>=s.date.day&&day<=s.expedition.period.hi)
+   const result=treeVisit(s,accept)
+   check(result.lock&&(!accept||result.offers))
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   s.expedition.treeEncounter=true
+   s.eastTreeVisits=result.visits
+   if(accept){
+    // Keep learned values separate from equipment bonuses. The change
+    // to effective magic defence likewise applies to its underlying word.
+    s.fightHidden=add16(s.fightHidden,-5)
+    s.magicHidden=result.magicSkill
+    s.magicPowerHidden=result.magicAttack
+    s.magicDefenseHidden=add16(s.magicDefenseHidden,5)
+   }
+   return s
+  }
   if(/^south-chest:[123]$/.test(a)){
    const id=Number(a.at(-1)),reward=southAwards[id]
    check(s.lab&&s.expedition.region==='south'&&!s.southChests?.includes(id))
@@ -594,4 +621,4 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit}
