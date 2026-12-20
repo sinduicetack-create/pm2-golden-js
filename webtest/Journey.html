@@ -68,7 +68,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
 <details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
 <p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>
-<input id="discFile" type="file" aria-describedby="discStatus">
+<input id="discFile" type="file" aria-describedby="discStatus"> <button type="button" id="discReload" hidden>重新讀取所選 ISO</button>
 <p id="discStatus" role="status"></p><div id="animationGallery" hidden><label for="activityPick">原版活動動畫預覽</label><select id="activityPick"></select><button type="button" id="previewActivity">播放預覽</button><p>未開放的工種只能在這裡試播，不會列入行程。</p></div>
 <label>選擇 A 音色的 G07.m4a <input id="sceneA" type="file" accept=".m4a,audio/mp4"></label>
 <p id="sceneAStatus" role="status"></p>
@@ -2978,11 +2978,11 @@ async function openGoldenISO(file){
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
  async function openingFace(id=198){
-  if(![85,86,198].includes(id))return null
+  if(![85,86,193,198].includes(id))return null
   const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
-  return pic.width===96&&pic.height===104?pic:null
+  return pic.width===96&&pic.height===(id===193?140:104)?pic:null
  }
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
@@ -5610,11 +5610,21 @@ async function prepareScroll(disc){
     openingScene.story={image:new ImageData(art.rgba,640,400),narrator:narrator.replace(/%s/g,'家長'),handOff}
    }
   }catch{/* The star scene still works without this later section. */}
+  if(openingScene?.story)try{
+   const [art,face,...lines]=await Promise.all([disc.openingArt(6),disc.openingFace(193),
+    ...[0xfc0,0xfe3,0x1316,0x1339,0x1376,0x1399,0x13b0,0x1593].map(text=>disc.fatherTalkLine({segment:11,text}))])
+   if(disc!==outfitDisc||current)return
+   if(art?.width===640&&art.height===400&&face&&(lines[0].match(/%s/g)||[]).length===3){
+    const names=['家長','女兒','土星神撒坦']
+    lines[0]=lines[0].replace(/%s/g,()=>names.shift())
+    openingScene.guardian={image:new ImageData(art.rgba,640,400),face:new ImageData(face.rgba,96,140),lines}
+   }
+  }catch{/* The O005 sequence remains playable if these local assets are missing. */}
   $('openingScroll').textContent=openingLabel()
   $('openingScroll').hidden=false
  }catch{/* Manual still selection reports unreadable assets. */}
 }
-const openingLabel=()=>openingScene?.story?'播放開場至 O005（G02 → G03）':openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
+const openingLabel=()=>openingScene?.guardian?'播放開場至 O006（G02 → G03）':openingScene?.story?'播放開場至 O005（G02 → G03）':openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
 // 11:038A and 1AB7. Default speed word 2. The next cue replaces the
 // previous caption only after the 30-tick wait on the backing surface.
 const royalCues=[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440]
@@ -5696,7 +5706,35 @@ function paintStoryOpening(run,ticks){
  }
  $('openingCaption').textContent=line||(index>=3?'原版開場第六段 · O005':'原版開場 · 敘事轉場')
 }
+// Default January 2 preview, guardian style 1. Native 11:1168 and 11:15BF.
+const guardianCues=[0,30,270,300,600,690,930,960,1200,1230,1470,1500,1800,1920,1980]
+function paintGuardianOpening(run,ticks){
+ const index=guardianCues.filter(t=>t<=ticks).length-1
+ if(run.page===43+index)return
+ if(run.silent||music.src!==scenePCM.G03){
+  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ }
+ run.page=43+index
+ const {image,face,lines}=openingScene.guardian,ctx=$('openingCanvas').getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ if(index>=5&&index<=12)ctx.putImageData(image,0,40)
+ const line=index===12?lines.slice(5,7).join(' '):(lines[({2:0,4:1,6:2,8:3,10:4,14:7})[index]]??'')
+ ctx.font='bold 16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+ ctx.textBaseline='top'
+ if(index>=1&&index<=12){
+  ctx.fillStyle='#151121';ctx.fillRect(36,304,568,148)
+  ctx.putImageData(face,40,308)
+  ctx.fillStyle='white';ctx.textAlign='left'
+  const chars=Array.from(line)
+  for(let i=0;i<chars.length;i+=25)ctx.fillText(chars.slice(i,i+25).join(''),150,318+i/25*22,440)
+ }else if(line){
+  ctx.fillStyle='white';ctx.textAlign='center'
+  ctx.fillText(line,320,353,624)
+ }
+ $('openingCaption').textContent=line||(index>=5&&index<=12?'原版開場 · O006':'原版開場 · 守護星')
+}
 function paintOpeningScene(run,ticks){
+ if(ticks>=6400){paintGuardianOpening(run,ticks-6400);return}
  if(ticks>=5730){paintStoryOpening(run,ticks-5730);return}
  if(ticks>=4530){paintStarOpening(run,ticks-4530);return}
  if(ticks>=4410){paintOpeningDate(run);return}
@@ -5753,7 +5791,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?8620:openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
@@ -6785,11 +6823,15 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();if(!adventureLab.departure)endAdventureLab();return}
  if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}
 })
-$('discFile').onchange=e=>{
- const file=e.target.files[0]
- e.target.value=''
+// Keep the selected File alive: clearing the picker immediately can revoke
+// WebKit's file-backed slices, including later on-demand voice and art reads.
+function loadSelectedDisc(){
+ const file=$('discFile').files[0]
+ $('discReload').hidden=!file
  if(file)void loadGolden(()=>DiscMedia.openGoldenISO(file))
 }
+$('discFile').onchange=loadSelectedDisc
+$('discReload').onclick=loadSelectedDisc
 async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad

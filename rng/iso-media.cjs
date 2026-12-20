@@ -180,11 +180,11 @@ async function openGoldenISO(file){
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
  async function openingFace(id=198){
-  if(![85,86,198].includes(id))return null
+  if(![85,86,193,198].includes(id))return null
   const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
-  return pic.width===96&&pic.height===104?pic:null
+  return pic.width===96&&pic.height===(id===193?140:104)?pic:null
  }
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){

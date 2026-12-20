@@ -21,6 +21,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    }
    return {width:c.width,height:c.height,colors:colors.size,hash}
   })
+  await p.waitForFunction(()=>!!openingScene?.guardian)
   const title=await image()
   assert.deepEqual([title.width,title.height],[640,480]);assert(title.colors>1)
   await hit('openingMusic')
@@ -48,19 +49,19 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
     if(scrollRun.page===pages.length){
      const ctx=document.querySelector('#openingCanvas').getContext('2d')
      // Dialogue box covers y=304..415. Compare the unobscured rows and the face separately.
-     const page=scrollRun.page,royal=page>=16&&page<29,star=page>=30,story=page>=38
-     const dialogue=royal?page>=17&&page<=25:page>=8&&page<=12
+     const page=scrollRun.page,royal=page>=16&&page<29,star=page>=30,story=page>=38,guardian=page>=43
+     const dialogue=guardian?page>=44&&page<=55:royal?page>=17&&page<=25:page>=8&&page<=12
      const data=ctx.getImageData(0,40,640,dialogue?264:300).data
-     const asset=story?openingScene.story:star?openingScene.star:royal?openingScene.royal:page>=4?openingScene.next:openingScene
+     const asset=guardian?openingScene.guardian:story?openingScene.story:star?openingScene.star:royal?openingScene.royal:page>=4?openingScene.next:openingScene
      const face=royal?(page===22||page===23?asset.minister:asset.king):asset.face
      const digits=openingScene.date.image.data
      const digit=(x,n)=>ctx.getImageData(x,210,64,50).data.every((v,i)=>v===digits[((50+Math.floor(i/256))*640+n*64)*4+(i%256)])
      const ok=page===29?digit(368,1)&&digit(476,2):
-       (page===27||page===28||page>=38&&page<=40?data.every((v,i)=>v===(i%4===3?255:0)):data.every((v,i)=>v===asset.image.data[i]))&&
-       (!dialogue||ctx.getImageData(40,308,96,104).data.every((v,i)=>v===face.data[i]))
+       (page===27||page===28||page>=38&&page<=40||guardian&&(page<48||page>55)?data.every((v,i)=>v===(i%4===3?255:0)):data.every((v,i)=>v===asset.image.data[i]))&&
+       (!dialogue||ctx.getImageData(40,308,96,face.height).data.every((v,i)=>v===face.data[i]))
      const cap=document.querySelector('#openingCaption').textContent
      pages.push([scrollRun.page,Math.floor((scrollRun.elapsed-45024)/16),ok,
-      page===29?music.paused:star?music.src===scenePCM.G03&&(page===30||!music.paused):music.src===scenePCM.G02&&!music.paused,cap.length,cap.includes('�')||cap.includes('%s')])
+      page===29?music.paused:star?music.src===scenePCM.G03&&(page===30||!music.paused):music.src===scenePCM.G02&&!music.paused,cap.length,cap.includes('�')||cap.includes('%s'),music.currentTime])
     }
     const y=scrollRun.y
     if(y>=(seen.length===0?0:seen.length===1?468:936)&&seen.length<3){
@@ -79,11 +80,12 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    assert.equal(y%2,0);assert.deepEqual(actual,[true,640,480,true])
   }
   assert.equal(samples[0][2][0],936)
-  assert(samples[1]>=147424&&samples[1]<159000)
-  assert.equal(samples[2].length,43)
-  for(const [page,tick,ok,sound,len,broken] of samples[2]){
-   assert(ok&&sound&&len>5&&!broken)
-   assert(Math.abs(tick-[0,60,270,540,780,840,1110,1350,1380,1560,1590,1770,1800,2040,2100,2370,...[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440].map(x=>2670+x),4410,...[0,60,300,360,600,660,900,960].map(x=>4530+x),...[0,10,250,310,430].map(x=>5730+x)][page])<10)
+  assert(samples[1]>=182944&&samples[1]<196000)
+  assert.equal(samples[2].length,58)
+  for(const [page,tick,ok,sound,len,broken,time] of samples[2]){
+   assert(ok&&sound&&len>5&&!broken,JSON.stringify([page,tick,ok,sound,len,broken]))
+   if(page>=43)assert(time>10&&time>=samples[2][page-1][6])
+   assert(Math.abs(tick-[0,60,270,540,780,840,1110,1350,1380,1560,1590,1770,1800,2040,2100,2370,...[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440].map(x=>2670+x),4410,...[0,60,300,360,600,660,900,960].map(x=>4530+x),...[0,10,250,310,430].map(x=>5730+x),...[0,30,270,300,600,690,930,960,1200,1230,1470,1500,1800,1920,1980].map(x=>6400+x)][page])<10)
   }
   await p.waitForFunction(()=>openingIndex===0&&music.paused&&!document.querySelector('#openingNext').disabled)
   assert.equal((await image()).hash,title.hash)
@@ -107,8 +109,11 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   await p.waitForFunction(()=>!scrollRun?.needsGesture&&!music.paused&&music.src===scenePCM.G03&&music.currentTime>0.05)
   await hit('openingScroll')
   await p.waitForFunction(()=>!scrollRun&&music.paused)
-  await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
-  await p.waitForFunction(()=>!!openingScene?.story&&!document.querySelector('#openingScroll').hidden)
+  const originalStory=await p.evaluateHandle(()=>openingScene)
+  if(await p.locator('#discTools').getAttribute('open')===null)await p.locator('#discTools summary')[visible?'click':'tap']()
+  await hit('discReload')
+  await p.waitForFunction(old=>openingScene!==old&&!!openingScene?.guardian&&!document.querySelector('#openingScroll').hidden,originalStory)
+  await originalStory.dispose()
   await hit('openingScroll')
   await hit('new');assert(await p.evaluate(()=>music.paused&&current.phase==='plan'))
   await hit('sceneAudio')

@@ -1,12 +1,14 @@
 'use strict'
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('node:path')
+const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/strict'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
 if(!process.argv[2])throw Error('Pass Golden ISO')
 ;(async()=>{
- const b=await chromium.launch({channel:'msedge',headless:!process.argv.includes('--visible'),args:['--autoplay-policy=user-gesture-required']})
+ const useWebKit=process.argv.includes('--webkit'), visible=process.argv.includes('--visible')
+ const b=useWebKit?await webkit.launch({headless:!visible}):await chromium.launch({channel:'msedge',headless:!visible,args:['--autoplay-policy=user-gesture-required']})
  try{
-  const p=await b.newPage({offline:true,viewport:{width:390,height:850},hasTouch:true})
+  const p=await b.newPage({offline:!useWebKit,viewport:{width:390,height:850},hasTouch:true})
   p.setDefaultTimeout(8000)
+  if(useWebKit)await p.route(/^https?:/,route=>route.abort())
   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
   await p.addInitScript(()=>{
    window.voiceGestureCalls=[]
@@ -26,7 +28,10 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   await iso.setInputFiles({name:'not-a-disc.bin',mimeType:'application/octet-stream',buffer:Buffer.alloc(2048)})
   await p.waitForFunction(()=>discStatus.textContent.includes('ISO 9660'))
   await iso.setInputFiles(path.resolve(process.argv[2]))
-  await p.waitForFunction(()=>document.querySelector('#tracks').options.length===31)
+  await p.waitForFunction(()=>document.querySelector('#tracks').options.length===31).catch(async err=>{
+   const diagnostic=await p.evaluate(()=>({disc:document.querySelector('#discStatus').textContent,media:document.querySelector('#assetStatus').textContent,tracks:document.querySelector('#tracks').options.length,ready:music.readyState,error:music.error?.code}));
+   throw Error(JSON.stringify({diagnostic,pageErrors:bad}),{cause:err});
+  })
   await p.tap('#sceneAudio')
   await p.waitForFunction(()=>!music.paused&&music.currentTime>0.1)
   await p.tap('#father-talk');await p.tap('#father-recent')
@@ -36,10 +41,12 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   assert.equal(await p.evaluate(()=>music.paused),true)
   await p.tap('#back');await p.tap('#back')
   await p.waitForFunction(()=>voice.paused&&!voice.getAttribute('src')&&!music.paused)
-  await iso.setInputFiles(path.resolve(process.argv[2]))
-  await p.waitForFunction(()=>document.querySelector('#tracks').options.length===31)
+  const previous=await p.evaluate(()=>scenePCM.G07)
+  if(await p.locator('#discTools').getAttribute('open')===null)await p.locator('#discTools summary')['click']()
+  await p.tap('#discReload')
+  await p.waitForFunction(old=>scenePCM.G07&&scenePCM.G07!==old&&document.querySelector('#tracks').options.length===31,previous)
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   assert.deepEqual(bad,[])
-  console.log('Edge touch: invalid image -> ISO -> same-stack voice -> back/home music -> same-file reselection; offline')
+  console.log((useWebKit?'Playwright WebKit':'Edge')+' touch: invalid image -> ISO -> same-stack voice -> back/home music -> same-file reload; no network')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

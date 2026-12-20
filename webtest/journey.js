@@ -695,11 +695,21 @@ async function prepareScroll(disc){
     openingScene.story={image:new ImageData(art.rgba,640,400),narrator:narrator.replace(/%s/g,'家長'),handOff}
    }
   }catch{/* The star scene still works without this later section. */}
+  if(openingScene?.story)try{
+   const [art,face,...lines]=await Promise.all([disc.openingArt(6),disc.openingFace(193),
+    ...[0xfc0,0xfe3,0x1316,0x1339,0x1376,0x1399,0x13b0,0x1593].map(text=>disc.fatherTalkLine({segment:11,text}))])
+   if(disc!==outfitDisc||current)return
+   if(art?.width===640&&art.height===400&&face&&(lines[0].match(/%s/g)||[]).length===3){
+    const names=['家長','女兒','土星神撒坦']
+    lines[0]=lines[0].replace(/%s/g,()=>names.shift())
+    openingScene.guardian={image:new ImageData(art.rgba,640,400),face:new ImageData(face.rgba,96,140),lines}
+   }
+  }catch{/* The O005 sequence remains playable if these local assets are missing. */}
   $('openingScroll').textContent=openingLabel()
   $('openingScroll').hidden=false
  }catch{/* Manual still selection reports unreadable assets. */}
 }
-const openingLabel=()=>openingScene?.story?'播放開場至 O005（G02 → G03）':openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
+const openingLabel=()=>openingScene?.guardian?'播放開場至 O006（G02 → G03）':openingScene?.story?'播放開場至 O005（G02 → G03）':openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
 // 11:038A and 1AB7. Default speed word 2. The next cue replaces the
 // previous caption only after the 30-tick wait on the backing surface.
 const royalCues=[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440]
@@ -781,7 +791,35 @@ function paintStoryOpening(run,ticks){
  }
  $('openingCaption').textContent=line||(index>=3?'原版開場第六段 · O005':'原版開場 · 敘事轉場')
 }
+// Default January 2 preview, guardian style 1. Native 11:1168 and 11:15BF.
+const guardianCues=[0,30,270,300,600,690,930,960,1200,1230,1470,1500,1800,1920,1980]
+function paintGuardianOpening(run,ticks){
+ const index=guardianCues.filter(t=>t<=ticks).length-1
+ if(run.page===43+index)return
+ if(run.silent||music.src!==scenePCM.G03){
+  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ }
+ run.page=43+index
+ const {image,face,lines}=openingScene.guardian,ctx=$('openingCanvas').getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ if(index>=5&&index<=12)ctx.putImageData(image,0,40)
+ const line=index===12?lines.slice(5,7).join(' '):(lines[({2:0,4:1,6:2,8:3,10:4,14:7})[index]]??'')
+ ctx.font='bold 16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+ ctx.textBaseline='top'
+ if(index>=1&&index<=12){
+  ctx.fillStyle='#151121';ctx.fillRect(36,304,568,148)
+  ctx.putImageData(face,40,308)
+  ctx.fillStyle='white';ctx.textAlign='left'
+  const chars=Array.from(line)
+  for(let i=0;i<chars.length;i+=25)ctx.fillText(chars.slice(i,i+25).join(''),150,318+i/25*22,440)
+ }else if(line){
+  ctx.fillStyle='white';ctx.textAlign='center'
+  ctx.fillText(line,320,353,624)
+ }
+ $('openingCaption').textContent=line||(index>=5&&index<=12?'原版開場 · O006':'原版開場 · 守護星')
+}
 function paintOpeningScene(run,ticks){
+ if(ticks>=6400){paintGuardianOpening(run,ticks-6400);return}
  if(ticks>=5730){paintStoryOpening(run,ticks-5730);return}
  if(ticks>=4530){paintStarOpening(run,ticks-4530);return}
  if(ticks>=4410){paintOpeningDate(run);return}
@@ -838,7 +876,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?8620:openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
@@ -1870,11 +1908,15 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();if(!adventureLab.departure)endAdventureLab();return}
  if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}
 })
-$('discFile').onchange=e=>{
- const file=e.target.files[0]
- e.target.value=''
+// Keep the selected File alive: clearing the picker immediately can revoke
+// WebKit's file-backed slices, including later on-demand voice and art reads.
+function loadSelectedDisc(){
+ const file=$('discFile').files[0]
+ $('discReload').hidden=!file
  if(file)void loadGolden(()=>DiscMedia.openGoldenISO(file))
 }
+$('discFile').onchange=loadSelectedDisc
+$('discReload').onclick=loadSelectedDisc
 async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
