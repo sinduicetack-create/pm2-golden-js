@@ -20,3 +20,17 @@ for(const [kind,id,paid,gold,stress,bag] of [['clothes',44,70,540,231,[44]],['me
  a.equal(post.allowanceOutings,1);a.deepEqual(J.load(J.save(post)),post)
  for(const k of ['town','restaurant','back','back'])s=J.act(s,k)
 }
+
+const {restAllowanceGate}=require('./allowance-outing.cjs')
+for(const [profile,gold,pending,roll,result,calls] of [
+ [{illness:90,trouble:100},200,true,1,false,0],
+ [{illness:89,trouble:100},199,true,1,false,0],
+ [{illness:89,trouble:0},200,true,99,true,0],
+ [{illness:0,trouble:0},200,false,1,false,0],
+ [{illness:0,trouble:15},200,false,15,true,1],
+ [{illness:0,trouble:15},200,false,16,false,1]
+]){
+ const s={gold,parentalAllowanceRebel:pending};let used=0
+ a.equal(restAllowanceGate(s,profile,(lo,hi)=>{used++;a.deepEqual([lo,hi],[1,100]);return roll}),result)
+ a.deepEqual(s,{gold});a.equal(used,calls)
+}

@@ -33,7 +33,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
-const {finishAllowanceOuting}=require('./allowance-outing.cjs')
+const {finishAllowanceOuting,restAllowanceGate}=require('./allowance-outing.cjs')
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
@@ -191,6 +191,7 @@ function schedule(s,job,presentation,paidTrip=null){
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  delete s.lastSeason
  const surveillanceStatus=job==='surveillance'?healthStatus(s):null
+ const restStatus=job==='free'&&s.restOutingRules?healthStatus(s):null
  const sceneHealth=s.healthRules?healthStatus(s):null
  const presentationDays=presentation?.allDays===true
  let jobTimers=[0,0,0,0],representativeShown=false
@@ -269,7 +270,8 @@ function schedule(s,job,presentation,paidTrip=null){
  if(vacation)vacationClose(s,vacation)
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
  if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
- s.log.push({...p,job,delta:s.gold-opening,...(debtWork?{restaurantRepayment:true}:{}),wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
+ const restOuting=restStatus&&restAllowanceGate(s,restStatus,draw)?finishAllowanceOuting(s,draw):null
+ s.log.push({...p,job,delta:s.gold-opening,...(restOuting?{restOuting}:{}),...(debtWork?{restaurantRepayment:true}:{}),wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
@@ -523,6 +525,7 @@ function act(old,a,presentation){
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
+  if(a==='rest-outing-enable'){check(s.allowanceOutingRules&&!s.restOutingRules);s.restOutingRules=true;return s}
   if(a==='allowance-outing-enable'){check(s.healthRules&&!s.allowanceOutingRules);s.allowanceOutingRules=true;return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}

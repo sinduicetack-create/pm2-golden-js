@@ -36,4 +36,11 @@ function finishAllowanceOuting(s,draw){
  s.lastAllowanceOuting=receipt
  return receipt
 }
-module.exports={finishAllowanceOuting}
+// The ordinary rest completion (118:00E0 -> event 52) reads
+// cached health, then checks the actual wallet. A pending allowance bypasses the die.
+function restAllowanceGate(s,{illness,trouble},draw){
+ const pending=!!s.parentalAllowanceRebel
+ delete s.parentalAllowanceRebel
+ return illness<90&&s.gold>=200&&(pending||(trouble>=1&&draw(1,100)<=trouble))
+}
+module.exports={finishAllowanceOuting,restAllowanceGate}
