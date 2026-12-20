@@ -2,6 +2,7 @@
 // 83:1B07 + 74*i. Only numeric shop IDs and base prices retained.
 const stock=[[1,15],[2,40],[3,130],[4,250],[5,500],[6,1200],[7,2000],[11,98],[12,498],[13,980],[14,2980],[15,4480]]
 const {debitWalletFloor}=require('./wallet.cjs')
+const {add16,sub16}=require('./win16-width.cjs')
 const marketStock=Object.freeze([
  [18,120,'洋娃娃'],[19,500,'茶杯'],[20,120,'書'],[21,400,'詩集'],[16,30,'快癒丸'],[17,100,'雷火彈']
 ].map(Object.freeze))
@@ -16,6 +17,17 @@ function purchase(s,id,shelf=stock){
  if(s.gold<cost)throw Error('持有金額不足')
  if((s.bag?.length??0)>=50)throw Error('行囊已滿')
  return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
+}
+// Normal general store uses the native 12:0D20 on-carry effects.
+function purchaseMarket(s,id){
+ const next=purchase(s,id,marketStock)
+ switch(id){
+ case 18:next.sense=Math.max(0,add16(s.sense,5));next.stress=Math.max(0,sub16(s.stress,40));break
+ case 19:next.temperament=Math.max(0,add16(s.temperament,10));break
+ case 20:next.intelligence=Math.max(0,add16(s.intelligence,8));break
+ case 21:next.sense=Math.max(0,add16(s.sense,12));break
+ }
+ return next
 }
 // Seasonal clothes use their own slot. Price is the original shelf base price.
 const wardrobeCatalog=require('./wardrobe-catalog.json')
@@ -37,7 +49,7 @@ function wearClothing(s,id){
   throw Error('背包沒有這件服裝')
  return {...s,outfit:id}
 }
-module.exports={stock,marketStock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
+module.exports={purchaseMarket,stock,marketStock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
 
 // Numeric modifiers from the two equipment tables in guest segment 13.
 // Recompute from base values to avoid mutating learned stats on load.

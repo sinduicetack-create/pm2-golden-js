@@ -306,7 +306,7 @@ function render(s){
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
  b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
-  takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a);return b}))
+  takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){

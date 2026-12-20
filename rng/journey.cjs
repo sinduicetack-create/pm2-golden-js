@@ -1,6 +1,6 @@
 'use strict'
 const martialNames=require('./martial-names.json')
-const {stock,marketStock,price,purchase,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -979,7 +979,9 @@ function act(old,a,presentation){
   s.marketOffer=Number(item[1]);s.phase='market-offer';return s
  }
  case 'market-offer':
-  check(a==='market-confirm'||a==='back')
+  check(a==='market-confirm'||a==='market-confirm-original'||a==='back')
+  if(a==='market-confirm-original')s=purchaseMarket(s,s.marketOffer)
+  // Existing saves use the legacy receipt without carry effects.
   if(a==='market-confirm')s=purchase(s,s.marketOffer,marketStock)
   delete s.marketOffer;s.phase='market';return s
  case 'arms':

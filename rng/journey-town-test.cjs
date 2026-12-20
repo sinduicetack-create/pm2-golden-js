@@ -98,3 +98,10 @@ assert.equal(repaid.gold,40)
 assert.equal(repaid.wage,0)
 assert.equal(repaid.log.at(-1).restaurantRepayment,true)
 assert.deepEqual(load(save(repaid)),repaid)
+
+const ordinaryOffer=['town','market','market-offer:18'].reduce(act,create('QA'))
+const originalMarket=act(ordinaryOffer,'market-confirm-original')
+assert.deepEqual([originalMarket.gold,originalMarket.bag,originalMarket.sense,originalMarket.stress],
+ [380,[18],ordinaryOffer.sense+5,0])
+assert.deepEqual(load(save(originalMarket)),originalMarket)
+assert.equal(act(ordinaryOffer,'market-confirm').sense,ordinaryOffer.sense,'legacy action still replays old saves')
