@@ -221,13 +221,14 @@ async function openGoldenISO(file){
    70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
    73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
    124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
+   ...require('./city-service-scenes.cjs').segmentSources,
    118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
    11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
    85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]??northWaterArt.northernSceneText[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
+  }[segment]??northWaterArt.northernSceneText[segment]??require('./castle-fidelity.cjs').castleOriginalSegments[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
    if(!adventure)await adventureMap('RPGE')
@@ -446,7 +447,26 @@ async function openGoldenISO(file){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ async function cityServiceArt(s){
+  const {cityServicePresentation,fillCityCue}=require('./city-service-scenes.cjs')
+  const scene=cityServicePresentation(s)
+  if(!scene)return null
+  const readArt=async(path,width,height)=>{
+   const blob=await asset(path,'application/octet-stream',131072)
+   if(!blob)throw Error('Missing original service art')
+   const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+   if(pic.width!==width||pic.height!==height)throw Error('Unexpected original service image dimensions')
+   return pic
+  }
+  const faceId='F'+String(scene.face).padStart(3,'0')
+  const [face,frame,plate,...lines]=await Promise.all([
+   readArt('DATA/FACE/'+faceId+'.DAT',96,104),readArt('MDATA/ROOM/FRM01.DAT',112,120),
+   scene.plate?readArt('MDATA/EVENT/'+scene.plate+'.DAT',200,128):null,
+   ...scene.cues.map(async cue=>fillCityCue(await fatherTalkLine(cue),cue.args))
+  ])
+  return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
+ }
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -615,6 +635,44 @@ function goldenMedia(asset,openingBrushes){
    if(await waveOK(blob))tracks.push({id,blob})
   }
   return tracks
+ }
+ const martialAtlasCache=new Map()
+ async function martialArt(opponent,equippedId,age){
+  const {martialAtlases}=require('./martial-presentation.cjs'),stems=martialAtlases(opponent,equippedId)
+  const read=async stem=>{
+   if(!martialAtlasCache.has(stem)){
+    const layer=id=>asset('DATA/BATTLE/'+id+'.DAT','application/octet-stream',131072)
+    martialAtlasCache.set(stem,Promise.all([layer(stem),layer(stem+'M')]).then(async ([img,mask])=>{
+     if(!img||!mask)throw Error('Missing local martial atlas')
+     return maskedLayer(await img.arrayBuffer(),await mask.arrayBuffer())
+    }).catch(e=>{martialAtlasCache.delete(stem);throw e}))
+   }
+   return martialAtlasCache.get(stem)
+  }
+  const [scene,player,enemy]=await Promise.all([festivalArt('battle',opponent,age,equippedId),read(stems[1]),read(stems[2])])
+  return {scene,atlases:{1:player,2:enemy}}
+ }
+ async function martialAwardArt(){
+  const read=async name=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
+  const raw=await read('U002')
+  if(!raw)return null
+  const scene=indexedBMP(unpackDat(raw)),source=require('./martial-presentation.cjs').martialAwardPresentation(null)
+  const layers=await Promise.all(source.board.map(async ({art,mask,x,y})=>{
+   const [image,cut]=await Promise.all([read(art),read(mask)])
+   return {layer:image&&cut?maskedLayer(image,cut):null,x,y}
+  }))
+  if(layers.some(l=>!l.layer))return null
+  const frames=[scene.rgba.slice()]
+  for(let cut=0;cut<2;cut++){
+   for(const {layer,x,y} of layers.slice(cut*2,cut*2+2)){
+    for(let row=0;row<layer.height;row++)for(let col=0;col<layer.width;col++){
+     const a=(row*layer.width+col)*4
+     if(layer.rgba[a+3])scene.rgba.set(layer.rgba.subarray(a,a+4),((y+row)*scene.width+x+col)*4)
+    }
+   }
+   frames.push(scene.rgba.slice())
+  }
+  return {...scene,frames}
  }
  async function festivalArt(phase,opponent,age,weapon=null){
   const awardKind=phase.endsWith('-awards')?phase.split('-')[0]:null
@@ -816,7 +874,7 @@ function goldenMedia(asset,openingBrushes){
   }
   return scene
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,dancePerformance,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }

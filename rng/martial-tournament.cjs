@@ -5,7 +5,7 @@ const {simulateMartialBattle}=require('./martial-battle.cjs');
 const {next}=require('./core.cjs');
 const {i16}=require('./win16-width.cjs');
 
-function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,priorNpcCritScratch=0}){
+function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,observe,priorNpcCritScratch=0}){
  if(typeof choose!=='function')throw new TypeError('player strategy/choices required');
  if(!Number.isInteger(priorNpcCritScratch))throw new TypeError('invalid persisted NPC critical scratch');
  const open=openBracket(seed,selector);
@@ -29,7 +29,7 @@ function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,pri
     repeat=turn===lastTurn?repeat+1:0;lastTurn=turn;
     if(repeat>32)throw new Error('player strategy repeated an unavailable move');
     return choose({stage,pairNumber,opponent:id,turn,...roundState});
-   },raw);
+   },raw,observe?frame=>observe({stage,pairNumber,opponent:id,frame}):undefined);
    const q=duel.output;
    scratch=q.playerCritRate;
    physicalTotal=q.physicalTotal;magicTotal=q.magicTotal;

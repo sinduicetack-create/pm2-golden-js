@@ -5,6 +5,8 @@ const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵�
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
+ 'shop-sell':'賣二手貨','shop-sale-confirm':'確認出售',
+ 'castle-fidelity-enable':'啟用原版王城拜訪（試作）',
  'regional-expedition-enable':'啟用四區遠征進階規則（試作）',
  'daily-events-enable':'啟用期末事件與決鬥',
  'daily-priority-enable':'啟用月底強制事件（含失蹤與評價降低）','daily-wait':'等候一個月',
@@ -43,7 +45,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.regionalExpeditionRules?['regional-expedition-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(!s.castleFidelity?['castle-fidelity-enable']:[]),...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.regionalExpeditionRules?['regional-expedition-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
@@ -125,7 +127,14 @@ function render(s){
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
   if(roster.officer)text+='\n今天可遇見青年武官。'
-  if(!Journey.guardAllowed(s))text+='\n此路線尚未校對裝備加成，請先換回平常衣服並卸下裝備。'
+  if(!s.castleFidelity&&!Journey.guardAllowed(s))text+='\n此路線尚未校對裝備加成，請先換回平常衣服並卸下裝備。'
+  if(s.castleFidelity){
+   for(const [key,char] of Object.entries(Journey.castleOriginalVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
+   labels['castle-jester']='小丑（談話 40）'
+   const original=Journey.castleOriginalMenu(s.date,s.jesterHomeVisits)
+   options=original.map(k=>'castle-'+k).concat('back')
+   break
+  }
   for(const [key,char] of Object.entries(Journey.castleVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
   labels['castle-knight']='近衛騎士（談話 40）'
   options=Journey.guardAllowed(s)?['castle-guard','castle-knight',...Object.keys(Journey.castleVisitors).filter(key=>key!=='jester'||roster.jester).map(key=>'castle-'+key),...(roster.officer?['castle-officer']:[]),'back']:[...(roster.officer?['castle-officer']:[]),'back'];break
@@ -197,10 +206,12 @@ function render(s){
   options=['back'];break
  case 'castle-guard':{
   const v=s.castleVisit
-  const name=v.person==='knight'?'近衛騎士':Journey.castleVisitors[v.person]?.name??'守衛'
-  const total=v.person?(s.castleRelations?.[v.person]??0):s.guardRelationship
-  text=v.result==='refused'?name+'覺得禮儀不足，拒絕交談。':v.result==='full'?name+'已沒有更多人際關係可提升。':'與'+name+'交談。人際關係 '+(v.gain>=0?'+':'')+v.gain+'（累計 '+total+'）'
-  if(v.person==='knight')text=v.result==='refused'?'談話能力不足，近衛騎士拒絕交談。':'近衛騎士的會面：感受 +'+v.sense+'，社交評價 −'+v.socialCost+'。'
+  const original=s.castleFidelity
+  const names=original?Journey.castleOriginalVisitors:Journey.castleVisitors
+  const name=original&&v.person==='jester'?'小丑':!original&&v.person==='knight'?'近衛騎士':names[v.person]?.name??'守衛'
+  const total=v.person?((original?s.castleOriginalRelations:s.castleRelations)?.[v.person]??0):s.guardRelationship
+  text=v.result==='refused'?name+'拒絕交談。':v.result==='full'?name+'已沒有更多人際關係可提升。':'與'+name+'交談。人際關係 '+(v.gain>=0?'+':'')+v.gain+'（累計 '+total+'）'
+  if(v.person===(original?'jester':'knight'))text=v.result==='refused'?'談話能力不足，'+name+'拒絕交談。':name+'的會面：感受 +'+v.sense+'，社交評價 −'+v.socialCost+'。'
   options=['back'];break
  }
  case 'church-visit':text='教堂 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['donate','back'];break
@@ -237,7 +248,27 @@ function render(s){
    const a='market-offer:'+id
    labels[a]=name+' '+Journey.price(id,s.discountWord??0,Journey.marketStock)+'G'
    return a
-  }).concat('back');break
+  }).concat('shop-sell','back');break
+ case 'shop-sell':{
+  text='雜貨店 · 賣二手貨'
+  options=Journey.saleCatalog(s).map(row=>{
+   const key='shop-sale:'+row.index,name=row.name??items[row.id]??('道具 #'+row.id)
+   labels[key]=name+(row.field?'（遠征防具欄）':'')+(row.status==='ready'?' · '+row.value+'G':' · 不出售')
+   return key
+  }).concat('back')
+  if(options.length===1)text+='：沒有東西可以賣。'
+  break
+ }
+ case 'shop-sale-offer':{
+  const row=Journey.saleCatalog(s)[s.saleIndex],name=row.name??items[row.id]??('道具 #'+row.id)
+  text=row.status==='ready'?name+'可賣 '+row.value+'G，要出售嗎？':row.status==='equipped'?'不能出售穿在身上或使用中的裝備。':row.status==='ordinary'?'不收普通衣服。':'這件物品的原版賣價仍待確認。'
+  options=row.status==='ready'?['shop-sale-confirm','back']:['back'];break
+ }
+ case 'shop-sale-result':{
+  const r=s.lastSale
+  text='已出售一件物品，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。'
+  options=['back'];break
+ }
  case 'market-offer':{
   const row=Journey.marketStock.find(([id])=>id===s.marketOffer)
   text=row[2]+' '+Journey.price(row[0],s.discountWord??0,Journey.marketStock)+'G。要購買嗎？'
@@ -323,6 +354,7 @@ function render(s){
  }
  case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===25?'成年結局 · 經營旅館的（職業代碼 25）　職業分 '+s.ending.occupationScore:s.ending.code===28?'成年結局 · 餐廳的店員（職業代碼 28）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===30?'成年結算 · 美髮師（職業代碼 30）　職業分 '+s.ending.occupationScore:s.ending.code===31?'成年結算 · 水泥匠（職業代碼 31）　職業分 '+s.ending.occupationScore:s.ending.code===32?'成年結算 · 獵人（職業代碼 32）　職業分 '+s.ending.occupationScore:s.ending.code===33?'成年結算 · 守墓者（職業代碼 33）　職業分 '+s.ending.occupationScore:s.ending.code===34?'成年結算 · 家庭教師（職業代碼 34）　職業分 '+s.ending.occupationScore:s.ending.code===35?'成年結算 · 酒家的店員（職業代碼 35）　職業分 '+s.ending.occupationScore:s.ending.code===36?'成年結算 · 不正當場所的女主人（職業代碼 36）　職業分 '+s.ending.occupationScore:s.ending.code===37?'成年結算 · 舞蹈師（職業代碼 37）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':Number.isInteger(s.ending.code)?'成年結算 · 職業代碼 '+s.ending.code+'　職業分 '+s.ending.occupationScore:'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
+ if(s.phase==='plan'&&s.castleFidelity&&s.castleDateVisited===Journey.dayKey(s))options=options.filter(a=>a!=='castle')
  if(s.phase==='plan'&&s.restaurantDebt&&options.includes('town')){
   options=['job37',...options.filter(a=>!['nursery','farm','science','free'].includes(a))]
   text+='\n餐費尚未付清：第一期先在餐廳無薪打工，後續仍可安排休養或其他行程。'
@@ -344,6 +376,16 @@ function render(s){
  $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
+ if(s.castleFidelity&&outfitDisc?.fatherTalkLine){
+  const disc=outfitDisc,cues=Journey.castleOriginalCues(s)
+  if(cues.length)void Promise.all(cues.map(async cue=>{
+   const args=[...cue.args]
+   return (await disc.fatherTalkLine(cue)).replace(/%[sdu]/g,()=>args.shift()??'')
+  })).then(lines=>{
+   if(current===s&&outfitDisc===disc)$('event').textContent=lines.join('\n')+'\n'+text
+  }).catch(()=>{})
+ }
+ void renderCityService(s)
  $('duelFace')?.remove()
  if(['daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention'].includes(s.phase))void renderDailyLines(s,text)
  delete $('event').dataset.occupation
@@ -652,12 +694,48 @@ function stopActivityAnimation(){
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
+let martialEpoch=0,martialTimer=null
+function stopMartialPresentation(){
+ martialEpoch++;clearTimeout(martialTimer)
+ $('martialMotion').hidden=true
+ $('martialSkip').hidden=true
+}
+$('martialSkip').onclick=stopMartialPresentation
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMartialPresentation()})
+async function playMartialMotion(state,entry){
+ const disc=outfitDisc,epoch=++martialEpoch
+ if(!disc?.martialArt||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const canvas=$('martialCanvas'),context=canvas.getContext('2d'),wrapper=$('martialMotion')
+ try{
+  const clips=MartialPresentation.martialRoundPresentation(entry.frames,entry.opponent)
+  if(!clips.length)return
+  const {scene,atlases}=await disc.martialArt(entry.opponent,state.weapon??null,state.age)
+  if(!scene||epoch!==martialEpoch||current!==state||disc!==outfitDisc)return
+  let clip=0,frame=0
+  wrapper.hidden=false;$('martialSkip').hidden=false
+  function step(){
+   if(epoch!==martialEpoch||current!==state||disc!==outfitDisc||document.hidden)return
+   const timing=clips[clip],tick=timing.frames[frame]
+   if(!tick){stopMartialPresentation();return}
+   if(frame===0)canvas.dataset.cue=timing.key
+   canvas.dataset.frame=String(frame)
+   canvas.dataset.opponent=String(entry.opponent)
+   context.putImageData(new ImageData(MartialPresentation.compositeMartialTick(scene,atlases,tick.draws),640,480),0,0)
+   $('martialCue').textContent=({ready:'準備',playerPhysical:'我方物理攻擊',playerMagic:'我方施法',enemyPhysical:'對手物理攻擊',enemyMagic:'對手施法',playerWin:'我方獲勝',enemyWin:'對手獲勝'})[timing.key]
+   if(++frame===timing.frames.length){clip++;frame=0}
+   martialTimer=setTimeout(()=>clip<clips.length?step():stopMartialPresentation(),16)
+  }
+  step()
+ }catch{if(epoch===martialEpoch)stopMartialPresentation()}
+}
 function takeAction(state,action){
  const scene=[]
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(show&&$('activityDaily').checked)scene.allDays=true
  const result=run(()=>Journey.act(state,action,show?scene:undefined),action)
  if(!result||!scene.length)return
+ const martial=scene.find(entry=>entry.kind==='martial')
+ if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
  if(!scene.allDays){if(plan.length)void playActivity(plan[0]);return}
  const epoch=animationEpoch
@@ -696,7 +774,7 @@ async function playActivity(scene,complete,index){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
 function run(fn,action){
- stopActivityAnimation()
+ stopActivityAnimation();stopMartialPresentation()
  $('error').textContent=''
  try{const s=fn();if(['festival-art-original','festival-dance-original','festival-cook-original'].includes(action))festivalArmed=s.festivalResult
  render(s)
@@ -1342,14 +1420,14 @@ function hideFestivalResult(hide){
 }
 async function refreshFestivalArt(){
  const state=current,liveResult=state?.phase==='festival-contest-result'?state.festivalResult:null
- const phase=liveResult?.kind??{choice:'lobby','festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
+ const phase=liveResult?.kind??{choice:'lobby','festival-lobby':'lobby','festival-arena':'arena','battle':'battle',post:'martial-awards','festival-cooking':'cooking',
    'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[state?.phase]
  const canvas=$('festivalArt'),caption=$('festivalCue'),reveal=$('cookingReveal'),disc=outfitDisc
  const opponent=phase==='battle'?state?.prompt?.opponent:null
  const age=state?.age,weapon=state?.weapon??null
  const original=!!(liveResult?.servingOrder||liveResult?.presentation)
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
- const key=assetKey&&liveResult?assetKey+':'+(original?'full':'judging')+':'+liveResult.year:assetKey
+ const key=assetKey&&liveResult?assetKey+':'+(original?'full':'judging')+':'+liveResult.year:phase==='martial-awards'&&assetKey?assetKey+':'+state.date.year:assetKey
  if(key===festivalCurrent){
   if(festivalLive?.result===liveResult&&festivalLive)hideFestivalResult(true)
   return
@@ -1371,6 +1449,24 @@ async function refreshFestivalArt(){
   if(canvas.height!==pic.height)canvas.height=pic.height
   ctx.putImageData(new ImageData(data,pic.width,pic.height),0,0)
   canvas.dataset.scene=scene;canvas.dataset.opponent=opponent??'';canvas.hidden=false
+ }
+ if(phase==='martial-awards'){
+  try{
+   const award=state.awards.at(-1),pic=await disc.martialAwardArt()
+   if(!valid()||!award||!pic)return
+   const display=(count)=>{
+    if(!valid())return
+    put(pic,'martial-awards',pic.frames[count])
+    canvas.dataset.awardStep=String(count)
+    ctx.font='bold 16px "Microsoft JhengHei", sans-serif';ctx.fillStyle='#241c1a';ctx.textAlign='center'
+    const name=id=>id===1?state.daughter:Journey.martialNames[id]??String(id??'')
+    if(count>=1)ctx.fillText(name(award.champion),216,234,166)
+    if(count>=2)ctx.fillText(name(award.runnerUp),424,234,166)
+   }
+   if(reduced.matches)display(2)
+   else{display(1);festivalMotion=setTimeout(()=>display(2),640)}
+  }catch{}
+  return
  }
  const cue=value=>{caption.textContent=value||'';caption.hidden=!value}
  const art=(name,cacheKey=name,...args)=>{
@@ -2791,7 +2887,7 @@ async function loadGolden(open){
   }
   stopActivityAnimation()
   $('surveillanceRecap').open=false;clearSurveillanceScene();
-  outfitDisc=null;refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
+  outfitDisc=null;if(current)void renderCityService(current);refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
   $('animationGallery').hidden=true
   scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
   $('discPortrait').hidden=true
@@ -2800,7 +2896,8 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
-  if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result'].includes(current?.phase))render(current)
+  if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
+ else if(current)void renderCityService(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
@@ -2894,4 +2991,44 @@ async function renderDailyLines(s,summary){
   }))
   if(current===s&&disc===outfitDisc)box.textContent=[summary,...lines].join('\n')
  }catch{if(current===s&&disc===outfitDisc)box.textContent=summary+' 原版對白讀取失敗。'}
+}
+
+
+// Original window-2 portrait and local dialogue. Keep the existing receipt
+// separate so reading a disc can never spend money, heal, or advance time.
+async function renderCityService(s){
+ const scene=$('cityServiceScene'),portrait=$('cityServiceFace'),plate=$('cityServicePlate'),lines=$('cityServiceLines'),disc=outfitDisc
+ scene.hidden=portrait.hidden=plate.hidden=true
+ lines.textContent=''
+ delete scene.dataset.kind
+ delete portrait.dataset.asset
+ delete plate.dataset.asset
+ if(!disc?.cityServiceArt||!['restaurant','restaurant-offer','restaurant-result','hospital','hospital-result'].includes(s.phase))return
+ try{
+  const art=await disc.cityServiceArt(s)
+  if(!art||current!==s||outfitDisc!==disc)return
+  portrait.width=112;portrait.height=120
+  const ctx=portrait.getContext('2d')
+  ctx.putImageData(new ImageData(art.frame.rgba,112,120),0,0)
+  ctx.putImageData(new ImageData(art.face.rgba,96,104),8,8)
+  portrait.dataset.asset=art.faceId
+  portrait.hidden=false
+  if(art.plate){
+   plate.width=200;plate.height=128
+   plate.getContext('2d').putImageData(new ImageData(art.plate.rgba,200,128),0,0)
+   plate.dataset.asset=art.plateId
+   plate.hidden=false
+  }
+  lines.textContent=art.lines.join('\n')
+  lines.hidden=!art.lines.length
+  scene.dataset.kind=art.kind
+  scene.hidden=false
+ }catch(e){
+  if(current===s&&outfitDisc===disc){
+   lines.textContent='無法從目前的光碟讀取原版服務演出。'
+   lines.hidden=false
+   portrait.hidden=true
+   scene.hidden=false
+  }
+ }
 }

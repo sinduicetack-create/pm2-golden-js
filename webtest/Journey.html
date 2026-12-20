@@ -32,7 +32,12 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p id="openingBirthday">女兒生日（也是 1210 年出發日）：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
 <p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details><details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><figure id="cityServiceScene" hidden style="margin:0.8rem 0">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<canvas id="cityServiceFace" aria-label="原版店員或醫師" style="width:min(112px,100%);height:auto;image-rendering:pixelated"></canvas>
+<canvas id="cityServicePlate" aria-label="原版餐點插畫" style="width:min(200px,100%);height:auto;image-rendering:pixelated" hidden></canvas>
+</div><figcaption id="cityServiceLines" style="white-space:pre-wrap"></figcaption></figure><details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details><details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details><figure id="martialMotion" hidden><canvas id="martialCanvas" width="640" height="480" style="width:100%;height:auto;image-rendering:pixelated"></canvas><figcaption id="martialCue"></figcaption><button id="martialSkip" type="button">略過本回合演出</button></figure>
+<canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・移動驗證</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
@@ -665,10 +670,10 @@ module.exports={fighterForNpc,simulateNpcBout}
 // Martial tournament only. Scope: ordinary nonnegative in-game stats; not other battle engines.
 const {i16,u16,percentLow16}=require('./win16-width.cjs');
 const div = (x, y) => Math.trunc(x / y);
-function simulateMartialBattle(input, choose, nextRaw) {
+function simulateMartialBattle(input, choose, nextRaw, observe) {
   const q = {...input, result: 0, winner: 0, turnIndex: 0};
   const stages = [], draws = [], answers = [];
-  const snap = type => stages.push({type, ...q});
+  const snap = type => {const frame={type,...q};stages.push(frame);observe?.(frame);};
   const range = (lo, hi) => {
     const raw = nextRaw();
     if (!Number.isInteger(raw) || raw < 0 || raw > 32767) throw new RangeError('invalid game draw');
@@ -755,7 +760,7 @@ const {simulateMartialBattle}=require('./martial-battle.cjs');
 const {next}=require('./core.cjs');
 const {i16}=require('./win16-width.cjs');
 
-function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,priorNpcCritScratch=0}){
+function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,observe,priorNpcCritScratch=0}){
  if(typeof choose!=='function')throw new TypeError('player strategy/choices required');
  if(!Number.isInteger(priorNpcCritScratch))throw new TypeError('invalid persisted NPC critical scratch');
  const open=openBracket(seed,selector);
@@ -779,7 +784,7 @@ function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,pri
     repeat=turn===lastTurn?repeat+1:0;lastTurn=turn;
     if(repeat>32)throw new Error('player strategy repeated an unavailable move');
     return choose({stage,pairNumber,opponent:id,turn,...roundState});
-   },raw);
+   },raw,observe?frame=>observe({stage,pairNumber,opponent:id,frame}):undefined);
    const q=duel.output;
    scratch=q.playerCritRate;
    physicalTotal=q.physicalTotal;magicTotal=q.magicTotal;
@@ -860,6 +865,7 @@ const {dragonBountyGate,dragonBounty}=require('./dragon-bounty.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
+const {castleOriginalVisitors,castleOriginalMenu,castleOriginalAudience,castleOriginalCues}=require('./castle-fidelity.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
@@ -872,6 +878,7 @@ const {danceCostume,danceVisualDress,danceOutfits,canDance,danceContest,settleDa
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
 const {priorEggGate,consumeEgg,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
+const {saleCatalog,sellItem}=require('./shop-sale.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,expeditionMedicine,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
@@ -1393,13 +1400,18 @@ function player(s){
  return {...stats,...(s.lab?{}:gear(s)),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
-function battle(s){
+function battle(s,presentation){
  let i=0
+ const motion=presentation?{opponent:null,frames:[]}:null
  try{
   const r=simulateMartialTournament({player:player(s),seed:s.seed,rivalWords:s.rivals,selector:0,choose:ctx=>{
    if(i===s.moves.length)throw Object.assign(new Pause(),{ctx})
-   return s.moves[i++]
-  }})
+   const move=s.moves[i++]
+   if(motion&&i===s.moves.length)motion.opponent=ctx.opponent
+   return move
+  },observe:motion?({opponent,frame})=>{
+   if(opponent===motion.opponent&&['pChoice','eChoice','drawPanel','winner'].includes(frame.type))motion.frames.push(frame)
+  }:undefined})
   const a=r.award
   const bouts=r.stages.flatMap(({stage,games})=>games.filter(g=>g.kind==='player').map(g=>({
    stage,opponent:g.opponent,won:g.winner===1,bonus:g.bonus
@@ -1408,6 +1420,7 @@ function battle(s){
    champion:r.placement.champion,runnerUp:r.placement.runnerUp,bouts,stages:r.stages.map(x=>x.games.map(g=>g.winner))})
   Object.assign(s,{phase:'post',gold:a.gold,warrior:a.warrior,magic:a.magic,butler:a.noWinsField,seed:r.seed,prompt:null})
  }catch(e){if(!(e instanceof Pause))throw e;s.prompt=e.ctx}
+ if(motion?.frames.length)presentation.push({kind:'martial',opponent:motion.opponent,frames:motion.frames})
  return s
 }
 function act(old,a,presentation){
@@ -1457,10 +1470,14 @@ function act(old,a,presentation){
   }
   if(a==='gear-region-accessory4')return equipRegionalAccessory(s,4)
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
+  if(a==='castle-fidelity-enable'){check(!s.castleFidelity);s.castleFidelity=true;return s}
   if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='home-items'){s.phase='home-items';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
-  if(a==='castle'){s.phase='castle';return s}
+  if(a==='castle'){
+   if(s.castleFidelity){check(s.castleDateVisited!==dayKey(s),'今天已經拜訪過王城。');s.castleDateVisited=dayKey(s);s.castleCount=add16(s.castleCount??0,1)}
+   s.phase='castle';return s
+  }
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
@@ -1924,7 +1941,28 @@ function act(old,a,presentation){
    s.phase='castle-officer';return s
   }
   const person=a.slice('castle-'.length)
-  check(a.startsWith('castle-')&&(['guard','knight'].includes(person)||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'先換回平常衣服並卸下裝備')
+  if(s.castleFidelity){
+   check(a.startsWith('castle-')&&castleOriginalMenu(s.date,s.jesterHomeVisits).includes(person),'今日本人未在王城')
+   const cap=x=>Math.max(0,Math.min(100,x??0))
+   if(person==='guard'){
+    s.castleVisit=castleOriginalAudience('guard',cap(s.mannerHidden),s.temperament,s.guardRelationship??0)
+    s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
+   }else if(person==='jester'){
+    const detail=castleOriginalAudience(person,cap(s.mannerHidden),cap(s.conversationHidden),careerInput(s).ratings[2])
+    s.sense=add16(s.sense,detail.sense)
+    if(detail.result==='talked')s.knightAudiences=add16(s.knightAudiences??0,1)
+    if(detail.socialCost)s.socialRatingPenalty=(s.socialRatingPenalty??0)+detail.socialCost
+    s.castleVisit={...detail,person}
+   }else{
+    const stats=castleOriginalVisitors[person],total=s.castleOriginalRelations?.[person]??0
+    const value=stats.field.endsWith('Hidden')?cap(s[stats.field]):s[stats.field]
+    const detail=castleOriginalAudience(person,cap(s.mannerHidden),value,total)
+    s.castleOriginalRelations={...s.castleOriginalRelations,[person]:total+detail.gain}
+    s.castleVisit={...detail,person}
+   }
+   s.phase='castle-guard';return s
+  }
+  check(a.startsWith('castle-')&&(['guard','knight'].includes(person)||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'請先換回平常衣服並卸下裝備')
   if(person==='knight'){
    const social=careerInput(s).ratings[2]
    const detail=knightAudience(Math.max(0,Math.min(100,s.conversationHidden)),social)
@@ -2033,11 +2071,26 @@ function act(old,a,presentation){
  case 'restaurant-result':
   check(a==='back');delete s.mealReceipt;s.phase='town';return s
  case 'market':{
+  if(a==='shop-sell'){s.phase='shop-sell';return s}
   if(a==='back'){s.phase='town';return s}
   const item=/^market-offer:(1[6-9]|2[01])$/.exec(a)
   check(item&&marketStock.some(([id])=>id===Number(item[1])))
   s.marketOffer=Number(item[1]);s.phase='market-offer';return s
  }
+ case 'shop-sell':{
+  if(a==='back'){s.phase='market';return s}
+  const row=/^shop-sale:([0-9]|[1-4][0-9])$/.exec(a)
+  check(row,'請選擇背包中的物品')
+  s.saleIndex=Number(row[1]);check(saleCatalog(s)[s.saleIndex])
+  s.phase='shop-sale-offer';return s
+ }
+ case 'shop-sale-offer':
+  if(a==='shop-sale-confirm'){
+   s=sellItem(s,s.saleIndex);s.phase='shop-sale-result'
+  }else{check(a==='back');s.phase='shop-sell'}
+  delete s.saleIndex;return s
+ case 'shop-sale-result':
+  check(a==='back');s.phase='shop-sell';return s
  case 'market-offer':
   check(a==='market-confirm'||a==='market-confirm-original'||a==='back')
   if(a==='market-confirm-original')s=purchaseMarket(s,s.marketOffer)
@@ -2167,7 +2220,7 @@ function act(old,a,presentation){
   check(a==='festival-fight');s.phase='battle';s.moves=[];return battle(s)
  case 'battle':
   check(a==='hit'||(a==='spell'&&s.prompt.mp>=10))
-  s.moves.push(Number(a==='spell'));return battle(s)
+  s.moves.push(Number(a==='spell'));return battle(s,presentation)
  case 'post':
   check(a==='return')
   s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))
@@ -2236,7 +2289,7 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
 
 },
 "./opening-profile.cjs":function(module,exports,require){
@@ -2387,6 +2440,136 @@ function equipRegionalAccessory(s,id=4){
 Object.assign(module.exports,{forestGearAllowed,forestGear,equipRegionalAccessory})
 
 },
+"./shop-sale.cjs":function(module,exports,require){
+'use strict'
+const {stock,marketStock,outfitNames}=require('./town.cjs')
+const {merchantStock}=require('./visiting-merchant.cjs')
+const {homeItems,useHomeItem}=require('./home-items.cjs')
+const {i16,add16}=require('./win16-width.cjs')
+const {creditWallet}=require('./wallet.cjs')
+const outfits=require('./wardrobe-catalog.json')
+// Sell price uses each stored base value, not the most recent shop discount
+// (83:0977 / 119:0F06). Unknown or ambiguous old records remain read-only.
+const prices=new Map([...stock,...marketStock,...merchantStock,
+ ...outfits.filter(x=>x.id!==53&&x.id!==43).map(x=>[x.id,x.price]),
+ [26,500],[27,600],[29,950],[30,800],[36,600],[42,200]])
+const removable=Object.freeze({
+ 18:[['sense',-5],['stress',40]],19:[['temperament',-10]],20:[['intelligence',-8]],21:[['sense',-12]],
+ 25:[['charm',-20],['temperament',-20]],26:[['defenseHidden',-3]],27:[['forestCrystalCount',-1]],29:[['coastalCharmCount',-1]],
+ 30:[['magicDefenseHidden',-5]],36:[['stamina',-10],['stress',10]],42:[['charm',-10]]
+})
+const names=Object.freeze({26:'漆黑的鱗片',42:'妖精之蜜'})
+const basePrice=(id)=>prices.get(id)
+const saleValue=base=>i16(Math.trunc(i16(base)*50/100))
+function saleCatalog(s){
+ const ids=s.bag??[],typed=Math.min(ids.filter(x=>x===4).length,s.regionalAccessory4Count??0)
+ const ordinary4=ids.filter(x=>x===4).length-typed
+ const kinds={weapon:stock.filter(([id])=>id<10).map(([id])=>id),armor:stock.filter(([id])=>id>=10).map(([id])=>id)}
+ const seen=new Set()
+ let own4=0
+ return ids.map((id,index)=>{
+  const field=id===4&&own4++>=ordinary4
+  let slot=field?'armor':kinds.weapon.includes(id)?'weapon':kinds.armor.includes(id)?'armor':Object.hasOwn(outfitNames,id)?'outfit':null
+  const active=slot!==null&&s[slot]===id&&!seen.has(slot)&&(!field||s.regionalAccessory4Equipped)
+  if(active)seen.add(slot)
+  const price=basePrice(id)
+  const status=id===43?'ordinary':active?'equipped':price===undefined?'unverified':'ready'
+  const name=marketStock.find(x=>x[0]===id)?.[2]??merchantStock.find(x=>x[0]===id)?.[2]??outfitNames[id]??names[id]??homeItems[id]?.name
+  return {index,id,field,status,value:price===undefined?null:saleValue(price),name}
+ })
+}
+function sellItem(s,index){
+ const offer=saleCatalog(s)[index]
+ if(!offer||offer.status!=='ready')throw Error('這件物品目前不能出售。')
+ const {id,field,value}=offer
+ const out={...s,gold:creditWallet(s.gold,value)}
+ if(Object.hasOwn(homeItems,id)){
+  const used=useHomeItem(out,index)
+  const {homeItemReceipt,...rest}=used
+  return {...rest,lastSale:{id,field,value,received:out.gold-s.gold}}
+ }
+ out.bag=s.bag.filter((_,i)=>i!==index)
+ if(field)out.regionalAccessory4Count--
+ for(const [key,delta] of removable[id]??[]){
+  const raw=add16(out[key]??0,delta)
+  out[key]=key==='stamina'?raw:Math.max(0,raw)
+ }
+ out.lastSale={id,field,value,received:out.gold-s.gold}
+ return out
+}
+module.exports={saleCatalog,saleValue,sellItem}
+
+},
+"./martial-presentation.cjs":function(module,exports,require){
+'use strict'
+const oracle=require('./martial-presentation-golden.json')
+const entries=Object.freeze({ready:0x10a0,enemyPhysical:0x10bc,enemyMagic:0x10d8,
+ playerPhysical:0x10f9,playerMagic:0x1115,playerWin:0x1136,enemyWin:0x1152})
+const outcomes=Object.freeze({miss:0,hit:1,critical:2,blocked:3})
+const base=Object.freeze({x:104,y:94,columns:8,tile:80})
+function martialAtlases(opponent,equippedId=null){
+ if(!Number.isInteger(opponent)||opponent<2||opponent>18)throw RangeError('Original martial opponent required')
+ // Native selector uses item IDs in 0x7E1D; only IDs 11–15 choose B001B–F.
+ const variant=Number.isInteger(equippedId)&&equippedId>=11&&equippedId<=15?equippedId-10:0
+ return {1:'B001'+String.fromCharCode(65+variant),2:'B'+String(opponent).padStart(3,'0')}
+}
+function martialMotionFrames(key,opponent,outcome='miss'){
+ if(!Object.hasOwn(entries,key)||!Object.hasOwn(outcomes,outcome))throw RangeError('Unknown martial cue')
+ martialAtlases(opponent)
+ const [index,sounds]=oracle.clips[entries[key].toString(16)+'/'+opponent+'/'+outcomes[outcome]]
+ return oracle.frames[index].map((draws,tick)=>({
+  // 30:14D4 skips negative indices; preserve the admitted draw order.
+  draws:draws.filter(([, , ,frame])=>frame<32768).map(([atlas,octets,y,frame])=>[
+   atlas,base.x+octets*8,base.y+y,frame
+  ]),
+  sounds:sounds.filter(([i])=>i===tick).map(([,id])=>id)
+ }))
+}
+function martialRoundPresentation(stages,opponent){
+ let side=null
+ const result=[]
+ for(const step of stages){
+  if(step.type==='pChoice'||step.type==='eChoice'){
+   side=step.type==='pChoice'?'player':'enemy'
+   const key=side+(step[side==='player'?'pAction':'eAction']===2?'Magic':'Physical')
+   side={actor:side,key}
+  }else if(step.type==='drawPanel'&&side){
+   const critical=step[side.actor==='player'?'criticalP':'criticalE']
+   const outcome=step.hitFlag!==1?'miss':step.blocked?'blocked':critical?'critical':'hit'
+   result.push({key:'ready',frames:martialMotionFrames('ready',opponent)})
+   result.push({...side,outcome,frames:martialMotionFrames(side.key,opponent,outcome)})
+   side=null
+  }else if(step.type==='winner'&&step.winner){
+   const key=step.winner===1?'playerWin':'enemyWin'
+   result.push({key,frames:martialMotionFrames(key,opponent)})
+  }
+ }
+ return result
+}
+const names={0x184:'SSSHOU',0x185:'SSSHOUM',0x16a:'SMOJI01',0x16b:'SMOJI01M',0x16c:'SMOJI02',0x16d:'SMOJI02M'}
+function martialAwardPresentation(rank){
+ if(rank!==null&&rank!==1&&rank!==2)throw RangeError('Unknown martial award')
+ return {music:'G26',board:oracle.awardCards.map(([art,mask,x,y])=>({art:names[art],mask:names[mask],x,y})),
+  player:rank===1?{bonus:3000,possiblePrizeSword:true}:rank===2?{bonus:1000,possiblePrizeSword:false}:null}
+}
+function compositeMartialTick(scene,atlases,draws){
+ if(scene.width!==640||scene.height!==480||scene.rgba.length!==640*480*4)throw RangeError('Native martial scene must be 640x480')
+ const out=scene.rgba.slice(),size=base.tile;
+ for(const [which,left,top,frame] of draws){
+  const src=atlases[which]
+  if(!src||src.width!==size*base.columns||src.height%size||frame>=base.columns*(src.height/size))throw RangeError('Unknown original martial tile')
+  const sx=(frame%base.columns)*size,sy=Math.trunc(frame/base.columns)*size
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   if(left+x<0||left+x>=scene.width||top+y<0||top+y>=scene.height)continue
+   const i=((sy+y)*src.width+sx+x)*4
+   if(src.rgba[i+3])out.set(src.rgba.subarray(i,i+4),((top+y)*scene.width+left+x)*4)
+  }
+ }
+ return out
+}
+module.exports={martialAtlases,martialMotionFrames,martialRoundPresentation,martialAwardPresentation,compositeMartialTick}
+
+},
 "./restaurant.cjs":function(module,exports,require){
 'use strict'
 const {add16,sub16,u16}=require('./win16-width.cjs')
@@ -2414,6 +2597,73 @@ function mealPurchase(s,id){
   receipt:{id,cost,...(unpaid?{unpaid:true}:{}),relief:s.stress-stress,weight:row[4],stamina:row[5]}}
 }
 module.exports={meals,mealCost,mealDate,mealPurchase}
+
+},
+"./city-service-scenes.cjs":function(module,exports,require){
+'use strict'
+const {meals,mealDate}=require('./restaurant.cjs')
+const {hospitalQuote}=require('./care.cjs')
+const segmentSources=Object.freeze({
+ 83:[766976,16560,'3221f29392474859e16893263e825371331e4f9b30da1a2bdd4e12ba1a04362f'],
+ 84:[786944,2470,'925d59fca759f989c2a5448b4ecfe9952d43d1d2ab4fa7e2ab479d5de3c398d4']
+})
+const cue=(segment,text,...args)=>({segment,text,args})
+const restaurant=(cues,{face=64,plate=null}={})=>({kind:'restaurant',face,plate,cues})
+const hospital=cues=>({kind:'hospital',face:77,plate:null,cues})
+function cityServicePresentation(s){
+ switch(s.phase){
+  case 'restaurant':
+   // Common 98F1=1 actor; the alternate visitor identity at 83:06F2
+   // does not have an engine state in this browser campaign.
+   return restaurant(s.restaurantDebt?[cue(83,0x55),cue(83,0x62)]:
+    s.lastMeal===mealDate(s)?[cue(83,0x77),cue(83,0x84)]:
+    [cue(83,0x99),cue(83,0xa6),cue(83,0x12d)])
+  case 'restaurant-offer':{
+   const row=meals.find(x=>x[0]===s.mealOffer)
+   // 83:07BA formats the ordinary list price. The existing confirmation
+   // control separately displays the actual payable (possibly discounted) amount.
+   return row?restaurant([cue(83,0x15d,row[2],row[1])]):null
+  }
+  case 'restaurant-result':{
+   const r=s.mealReceipt,row=meals.find(x=>x[0]===r?.id)
+   if(!row)return null
+   // 84:03A6/03C1/03DC for the three dish illustrations. 84:0413
+   // and 84:0902 select the restaurant proprietor on the outcome path.
+   const plate=['E011C','E011B','E011A'][r.id-39]
+   if(r.unpaid)return restaurant([cue(84,0x7f5)],{face:64,plate})
+   const cues=[cue(84,0x1e7),cue(84,0x24f)]
+   if(r.relief>0)cues.push(cue(84,0x266,r.relief))
+   if(r.stamina>0)cues.push(cue(84,0x279,r.stamina))
+   cues.push(cue(84,0x28c,Math.trunc(r.weight/100),Math.trunc(r.weight/10)%10))
+   cues.push(r.cost===row[1]?cue(84,0x2dc,r.cost):cue(84,0x30b,row[1],r.cost))
+   return restaurant(cues,{face:64,plate})
+  }
+  case 'hospital':{
+   const q=hospitalQuote(s)
+   return hospital(q.sick?[cue(83,0x36ba),cue(83,0x36c9),cue(83,0x36e6,q.listPrice)]:
+    [cue(83,0x3686),cue(83,0x3695)])
+  }
+  case 'hospital-result':{
+   const r=s.hospitalReceipt
+   if(!r)return null
+   if(r.kind==='insufficient')return hospital([cue(83,0x3758)])
+   if(r.kind==='treated'){
+    const cues=[cue(83,0x377d,r.relief),cue(83,0x3790)]
+    if(r.discount>0)cues.push(cue(83,0x37c9,r.listPrice,r.cost))
+    return hospital(cues)
+   }
+   return hospital([cue(83,0x3686),cue(83,0x3695)])
+  }
+  default:return null
+ }
+}
+function fillCityCue(template,args){
+ let i=0
+ const line=template.replace(/%s/g,()=>String(args[i++]))
+ if(i!==args.length||!line||line.includes('\uFFFD'))throw Error('Service dialogue template does not match original arity')
+ return line
+}
+module.exports={segmentSources,cityServicePresentation,fillCityCue}
 
 },
 "./allowance-outing.cjs":function(module,exports,require){
@@ -3866,13 +4116,14 @@ async function openGoldenISO(file){
    70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
    73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
    124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
+   ...require('./city-service-scenes.cjs').segmentSources,
    118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
    11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
    85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]??northWaterArt.northernSceneText[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
+  }[segment]??northWaterArt.northernSceneText[segment]??require('./castle-fidelity.cjs').castleOriginalSegments[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
    if(!adventure)await adventureMap('RPGE')
@@ -4091,7 +4342,26 @@ async function openGoldenISO(file){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ async function cityServiceArt(s){
+  const {cityServicePresentation,fillCityCue}=require('./city-service-scenes.cjs')
+  const scene=cityServicePresentation(s)
+  if(!scene)return null
+  const readArt=async(path,width,height)=>{
+   const blob=await asset(path,'application/octet-stream',131072)
+   if(!blob)throw Error('Missing original service art')
+   const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+   if(pic.width!==width||pic.height!==height)throw Error('Unexpected original service image dimensions')
+   return pic
+  }
+  const faceId='F'+String(scene.face).padStart(3,'0')
+  const [face,frame,plate,...lines]=await Promise.all([
+   readArt('DATA/FACE/'+faceId+'.DAT',96,104),readArt('MDATA/ROOM/FRM01.DAT',112,120),
+   scene.plate?readArt('MDATA/EVENT/'+scene.plate+'.DAT',200,128):null,
+   ...scene.cues.map(async cue=>fillCityCue(await fatherTalkLine(cue),cue.args))
+  ])
+  return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
+ }
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -4260,6 +4530,44 @@ function goldenMedia(asset,openingBrushes){
    if(await waveOK(blob))tracks.push({id,blob})
   }
   return tracks
+ }
+ const martialAtlasCache=new Map()
+ async function martialArt(opponent,equippedId,age){
+  const {martialAtlases}=require('./martial-presentation.cjs'),stems=martialAtlases(opponent,equippedId)
+  const read=async stem=>{
+   if(!martialAtlasCache.has(stem)){
+    const layer=id=>asset('DATA/BATTLE/'+id+'.DAT','application/octet-stream',131072)
+    martialAtlasCache.set(stem,Promise.all([layer(stem),layer(stem+'M')]).then(async ([img,mask])=>{
+     if(!img||!mask)throw Error('Missing local martial atlas')
+     return maskedLayer(await img.arrayBuffer(),await mask.arrayBuffer())
+    }).catch(e=>{martialAtlasCache.delete(stem);throw e}))
+   }
+   return martialAtlasCache.get(stem)
+  }
+  const [scene,player,enemy]=await Promise.all([festivalArt('battle',opponent,age,equippedId),read(stems[1]),read(stems[2])])
+  return {scene,atlases:{1:player,2:enemy}}
+ }
+ async function martialAwardArt(){
+  const read=async name=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
+  const raw=await read('U002')
+  if(!raw)return null
+  const scene=indexedBMP(unpackDat(raw)),source=require('./martial-presentation.cjs').martialAwardPresentation(null)
+  const layers=await Promise.all(source.board.map(async ({art,mask,x,y})=>{
+   const [image,cut]=await Promise.all([read(art),read(mask)])
+   return {layer:image&&cut?maskedLayer(image,cut):null,x,y}
+  }))
+  if(layers.some(l=>!l.layer))return null
+  const frames=[scene.rgba.slice()]
+  for(let cut=0;cut<2;cut++){
+   for(const {layer,x,y} of layers.slice(cut*2,cut*2+2)){
+    for(let row=0;row<layer.height;row++)for(let col=0;col<layer.width;col++){
+     const a=(row*layer.width+col)*4
+     if(layer.rgba[a+3])scene.rgba.set(layer.rgba.subarray(a,a+4),((y+row)*scene.width+x+col)*4)
+    }
+   }
+   frames.push(scene.rgba.slice())
+  }
+  return {...scene,frames}
  }
  async function festivalArt(phase,opponent,age,weapon=null){
   const awardKind=phase.endsWith('-awards')?phase.split('-')[0]:null
@@ -4461,7 +4769,7 @@ function goldenMedia(asset,openingBrushes){
   }
   return scene
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,dancePerformance,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -4766,7 +5074,7 @@ const {healthStatus}=require('./health.cjs')
 const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
 const festivalStageTrack=Object.freeze({art:'G21',dance:'G24',cooking:'G25'})
-const townPhases=new Set(['town','hospital','hospital-result','arms','clothes','market','market-offer','restaurant','restaurant-offer','restaurant-result','mystery','mystery-upper','mystery-lower'])
+const townPhases=new Set(['town','hospital','hospital-result','arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
  if(state?.phase==='daily-event'&&state.log.at(-1)?.dailyEvent?.id===21)return 'G29'
  if(state?.phase==='daily-duel')return 'G23'
@@ -4778,6 +5086,7 @@ function sceneTrack(state){
  if(state?.phase?.startsWith('festival-')&&Object.hasOwn(festivalStageTrack,stage))return festivalStageTrack[stage]
  if(state?.phase==='festival-arena')return 'G22'
  if(state?.phase==='battle')return 'G23'
+ if(state?.phase==='post')return 'G26'
  if(state?.phase==='church-visit')return 'G11'
  if(state?.phase==='castle'||['castle-guard','castle-officer','castle-officer-result'].includes(state?.phase))return 'G09'
  if(townPhases.has(state?.phase))return 'G10'
@@ -4860,6 +5169,56 @@ function jesterHomeGate(knightAudiences,visits){
  return Number.isInteger(visits)&&visits>=0&&visits<3&&i16(knightAudiences)>=7*(visits+1)
 }
 module.exports={castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}
+
+},
+"./castle-fidelity.cjs":function(module,exports,require){
+'use strict'
+const {i16}=require('./win16-width.cjs')
+const {castleGuard,castleVisitors,knightAudience,castleDateRoster}=require('./castle.cjs')
+const data=require('./castle-dialogue-cues.json')
+const shift=Object.freeze({knight:['general','近衛騎士'],general:['minister','將軍'],minister:['bishop','大臣'],bishop:['favorite','主教'],favorite:['queen','寵妃'],queen:['king','王妃'],king:['jester','國王']})
+const castleOriginalVisitors=Object.freeze(Object.fromEntries(Object.entries(shift).map(([key,[old,name]])=>[key,Object.freeze({...castleVisitors[old],name})])))
+const castleOriginalRoster=Object.freeze(['guard',...Object.keys(castleOriginalVisitors),'jester','officer'])
+function castleOriginalAudience(person,manners,stat,relation){
+ if(person==='guard')return castleGuard(manners,stat,relation)
+ if(person==='jester')return {...knightAudience(stat,relation),socialBefore:i16(relation)}
+ if(!Object.hasOwn(castleOriginalVisitors,person))throw Error('unsupported original castle audience')
+ const ref=castleOriginalVisitors[person]
+ if(i16(manners)<ref.manners)return {result:'refused',gain:0}
+ const room=i16(ref.cap-i16(relation))
+ if(room<=0)return {result:'full',gain:0}
+ return {result:'talked',gain:Math.min(room,ref.perVisit,Math.trunc(i16(stat)/ref.divisor))}
+}
+function castleOriginalMenu(date,visits=0){
+ const roster=castleDateRoster(date,visits)
+ return castleOriginalRoster.filter(person=>person!=='jester'&&person!=='officer'||roster[person])
+}
+function castleOriginalCues(s){
+ let segment,rows,number
+ if(s.phase==='castle'){
+  segment=16; rows=data.entrance[(s.castleCount??1)===1?'first':'repeat']
+ }else if(s.phase==='castle-guard'&&s.castleVisit){
+  const v=s.castleVisit,person=v.person??'guard'
+  segment=16
+  if(person==='jester'){
+   const branch=v.result==='refused'?'refused':v.socialCost<=0?'zero':v.socialBefore>15?'socialHigh':'socialLow'
+   rows=data.audience.jester[branch]
+   number=v.socialCost
+  }else{
+   const branch=v.result!=='talked'?v.result:v.gain>0?'gain':'zero'
+   rows=data.audience[person]?.[branch]
+   number=v.gain
+  }
+ }else if(s.phase==='castle-officer'||s.phase==='castle-officer-result'){
+  segment=77
+  const scene=data.officer[s.officerVisits===1?'first':'repeat']
+  rows=scene[s.phase==='castle-officer'?'ask':s.officerReply?'yes':'no']
+ }else if(s.phase==='jester-home'){
+  segment=63; rows=data.jesterHome[s.jesterHomeVisits-1]
+ }
+ return (rows??[]).map(([text,arg])=>({segment,text,args:arg?[arg==='number'?String(number):s[arg]]:[]}))
+}
+module.exports={castleOriginalVisitors,castleOriginalRoster,castleOriginalAudience,castleOriginalMenu,castleOriginalCues,castleOriginalSegments:data.segments}
 
 },
 "./tavern-day.cjs":function(module,exports,require){
@@ -6373,7 +6732,9 @@ module.exports={northernSceneText,northBridgeScene,northStairsScene,northPaintRo
 "./dominant-career-scenes.json":function(module){module.exports={"39":[92,1975,[[21,[[118,0],[147,0],[232,0],[329,0],[416,0],[471,0],[562,0],[629,0]]],[20,[[676,0],[705,0],[738,0],[787,0],[858,0],[955,0],[1010,0],[1093,0],[1154,0]]],[33,[[1199,0],[1226,0],[1287,0],[1396,0],[1511,0],[1608,0]]]]],"40":[92,1986,[[199,[[1643,0],[1666,0],[1773,0],[1836,0],[1983,0],[2058,0]]],[20,[[2137,0],[2160,0],[2269,0],[2336,0],[2465,0]]],[23,[[2496,0],[2519,0],[2628,0],[2723,0],[2808,0],[2927,0],[2960,0]]]]],"41":[92,1997,[[21,[[3021,0],[3060,0],[3111,0],[3154,0],[3227,0],[3296,0]]],[20,[[3341,0],[3380,0],[3431,0],[3482,0],[3651,0],[3798,0]]],[33,[[3879,0],[3918,0],[3969,0],[4020,0],[4065,0],[4180,0],[4323,0]]]]],"42":[92,2002,[[21,[[4386,0],[4403,0],[4470,0],[4531,0],[4568,0],[4677,0],[4768,0],[4821,0]]],[20,[[4902,0],[4919,0],[4986,0],[5047,0],[5098,0],[5157,0],[5198,0]]],[23,[[5235,0],[5252,0],[5319,0],[5380,0],[5435,0],[5516,0],[5629,0]]]]],"43":[92,1997,[[21,[[5696,0],[5715,0],[5784,0],[5837,0],[5910,0],[5977,0]]],[20,[[6048,0],[6067,0],[6136,0],[6203,0],[6284,0],[6361,0]]],[31,[[6434,0],[6453,0],[6522,0],[6567,0],[6688,0],[6837,0]]]]],"44":[92,2013,[[21,[[6874,0],[6899,0],[6986,0],[7039,0],[7238,0],[7321,0]]],[20,[[7370,0],[7395,0],[7502,0],[7599,0],[7636,0],[7707,0]]],[31,[[7750,0],[7775,0],[7860,0],[7913,0],[8022,0],[8067,0]]]]],"45":[92,2018,[[29,[[8104,0],[8129,0],[8198,0],[8287,0],[8422,0],[8477,0]]],[29,[[8522,0],[8547,0],[8616,0],[8747,0],[8802,0]]],[31,[[8843,0],[8868,0],[8937,0],[8974,0],[9069,0],[9172,0]]]]],"46":[92,2013,[[20,[[9225,0],[9246,0],[9353,0],[9406,0],[9501,0],[9568,0]]],[31,[[9615,0],[9636,0],[9743,0],[9796,0],[9849,0],[9914,0],[10009,0]]],[31,[[10106,0],[10127,0],[10234,0],[10287,0],[10408,0],[10537,0]]]]],"47":[93,2025,[[21,[[118,0],[157,0],[372,0],[451,0],[586,0],[667,0]]],[21,[[720,0],[759,0],[936,0],[991,0],[1060,0],[1155,0]]],[20,[[1214,0],[1253,0],[1302,0],[1405,0],[1500,0],[1585,0]]]]],"48":[93,2038,[[21,[[1648,0],[1667,0],[1724,0],[1795,0],[1982,0],[2141,0],[2228,0]]],[20,[[2275,0],[2296,0],[2353,0],[2426,0],[2611,0],[2804,0],[2861,0]]],[31,[[2900,0],[2921,0],[2980,0],[3053,0],[3240,0],[3389,0],[3546,0]]]]],"49":[93,2051,[[21,[[3581,0],[3600,0],[3693,0],[3862,0],[3985,0]]],[29,[[4040,0],[4059,0],[4142,0],[4311,0],[4430,0]]],[31,[[4455,0],[4474,0],[4557,0],[4726,0],[4853,0]]]]],"50":[93,2062,[[21,[[4910,0],[4937,0],[5022,0],[5071,0],[5212,0],[5297,1],[5378,0]]],[20,[[5423,0],[5450,0],[5535,0],[5584,0],[5725,0],[5866,0],[5913,0]]],[31,[[5976,0],[6003,0],[6090,0],[6139,0],[6280,0],[6395,0],[6448,0]]]]],"51":[93,2062,[[21,[[6481,0],[6508,0],[6679,0],[6726,0],[6803,0]]],[20,[[6850,0],[6877,0],[7048,0],[7119,0],[7252,0]]],[31,[[7311,0],[7338,0],[7509,0],[7608,0],[7755,0]]]]],"52":[93,2069,[[30,[[7794,0],[7817,0],[7960,0],[8025,0],[8176,0]]],[38,[[8235,0],[8258,0],[8401,0],[8494,0],[8559,0],[8686,0]]],[31,[[8741,0],[8764,0],[8907,0],[8946,0],[9055,0]]]]],"53":[93,2078,[[30,[[9086,0],[9109,0],[9222,0],[9397,0]]],[38,[[9424,0],[9447,0],[9560,0],[9663,0],[9704,0],[9771,0]]],[31,[[9824,0],[9847,0],[9960,0],[10057,0],[10150,0]]]]],"54":[93,2078,[[21,[[10195,0],[10226,0],[10321,0],[10434,0],[10527,0],[10636,0]]],[31,[[10687,0],[10718,0],[10813,0],[10894,0],[10981,0],[11048,0]]],[28,[[11091,0],[11122,0],[11217,0],[11352,0],[11445,0],[11572,0]]]]],"55":[94,2093,[[20,[[118,0],[153,0],[242,0],[377,0],[428,0],[487,0],[540,0]]],[29,[[577,0],[612,0],[699,0],[836,0],[911,0],[1064,0]]],[31,[[1129,0],[1164,0],[1251,0],[1390,0],[1511,0],[1612,0]]]]],"56":[94,2114,[[21,[[1661,0],[1680,0],[1709,0],[1788,0],[1849,0],[1938,0],[1971,0]]],[20,[[2010,0],[2029,0],[2058,0],[2137,0],[2220,0],[2279,0],[2376,0]]],[31,[[2429,0],[2448,0],[2477,0],[2556,0],[2601,0],[2658,0],[2731,0]]]]],"57":[94,2127,[[21,[[2762,0],[2779,0],[2860,0],[2959,0],[3048,0]]],[20,[[3079,0],[3096,0],[3177,0],[3294,0],[3327,0]]],[20,[[3366,0],[3383,0],[3464,0],[3533,0],[3600,0],[3645,0]]]]],"58":[94,2127,[[199,[[3676,0],[3695,0],[3796,0],[3865,0],[3918,0]]],[20,[[3973,0],[3992,0],[4093,0],[4234,0]]],[22,[[4273,0],[4292,0],[4393,0],[4538,0],[4591,0]]]]],"59":[94,2148,[[21,[[4670,0],[4689,0],[4752,0],[4859,0],[4938,0]]],[20,[[4975,0],[4994,0],[5057,0],[5122,0],[5207,0]]],[31,[[5246,0],[5265,0],[5328,0],[5393,0],[5478,0]]]]],"60":[94,2148,[[21,[[5539,0],[5558,0],[5601,0],[5658,0],[5747,0],[5788,0]]],[20,[[5835,0],[5854,0],[5897,0],[5938,0],[6027,0],[6074,0]]],[31,[[6109,0],[6128,0],[6171,0],[6264,0],[6287,0],[6362,0]]]]],"61":[94,2159,[[33,[[6405,0],[6452,0],[6507,0],[6614,0],[6703,0],[6760,0],[6801,0]]],[202,[[6844,0],[6891,0],[6946,0],[7053,0],[7128,0],[7183,0]]],[31,[[7250,0],[7297,0],[7352,0],[7459,0],[7560,0],[7613,0],[7654,0]]]]],"62":[94,2148,[[31,[[7711,0],[7748,0],[7799,0],[7862,0],[7905,0],[7956,0]]],[31,[[8015,0],[8052,0],[8103,0],[8166,0],[8205,0],[8256,0]]],[31,[[8293,0],[8330,0],[8381,0],[8444,0],[8485,0],[8536,0]]]]],"63":[95,2148,[[20,[[118,0],[189,0],[258,0],[327,0],[366,0]]],[38,[[417,0],[492,0],[561,0],[630,0],[669,0],[708,0]]],[20,[[759,0],[834,0],[903,1],[1030,0],[1067,0]]]]]}},
 "./extended-career-scenes.json":function(module){module.exports={"segments":{"89":[830976,15703,"0b3a641e467da739feaa0a9b546e893556144354ef6bf0e1cb5b96a5d3287c4a"],"90":[850432,21940,"01c1bf2252665da105ca19b29144c208ffaeb0f0b9779bd237bf505f2c9a7192"],"96":[976384,9719,"ea428b0c53070eca7fc83ad0fa346ebe6f2beb281ff648631944ac1e860da2db"],"97":[988672,14932,"878dac5dccc8c97e1d8855ef02bae7b843fbcba893b6da24356fdddeabd8fd24"],"99":[1017856,6937,"db1f259adb99823a98dd6393391bc08bdcb00d7e8880d8e6f39918ee7f6b811c"]},"specialCareerTitle":2225,"dragonMarriage":[99,[30,[[0,[0]],[35,[]],[60,[]],[93,[]],[130,[]],[195,[]],[230,[]],[305,[]],[350,[]],[375,[]],[408,[]],[443,[]],[472,[]],[505,[]],[584,[0]]],[[0,144],[1,38],[2,146],[3,31],[5,32],[6,147],[7,22],[8,146],[11,28],[13,30]]]],"scenes":{"1":[89,1615,[[21,[[135,[]],[180,[0]],[215,[0]],[290,[0]],[355,[]]]],[20,[[462,[]],[513,[0]],[548,[0]],[637,[0]],[694,[]]]],[23,[[783,[]],[842,[0]],[879,[0]],[1056,[0]],[1123,[]],[1197,[]]]]]],"2":[89,1628,[[21,[[1266,[]],[1319,[0]],[1354,[0]],[1431,[0]],[1500,[]]]],[20,[[1567,[]],[1620,[0]],[1659,[0]],[1742,[0]],[1801,[]]]],[23,[[1906,[]],[1959,[0]],[1994,[0]],[2089,[0,0]],[2168,[]],[2223,[]]]]]],"3":[89,1641,[[21,[[2342,[]],[2395,[0]],[2454,[0]],[2505,[0]],[2578,[0]],[2643,[]]]],[20,[[2714,[]],[2767,[0]],[2824,[0]],[2901,[]],[2986,[0]],[3055,[]]]],[23,[[3168,[]],[3225,[0]],[3282,[0]],[3409,[0,0]],[3560,[]],[3613,[]]]]]],"4":[89,1648,[[21,[[3726,[]],[3793,[0]],[3830,[0]],[3909,[0]],[3968,[]]]],[20,[[4009,[]],[4076,[0]],[4129,[0,0]],[4244,[0]],[4315,[]]]],[23,[[4358,[]],[4425,[0]],[4470,[0,0]],[4557,[0]],[4628,[]],[4679,[]]]]]],"5":[89,1655,[[21,[[4742,[]],[4865,[0]],[4906,[]],[5019,[0]],[5080,[]]]],[20,[[5137,[]],[5258,[0]],[5289,[]],[5398,[0]],[5473,[]]]],[32,[[5544,[]],[5659,[0]],[5696,[]],[5805,[]]]]]],"6":[89,1666,[[21,[[5866,[]],[5919,[0]],[5970,[0]],[6053,[0]],[6098,[0]],[6155,[]]]],[20,[[6214,[]],[6265,[0]],[6304,[0]],[6385,[1]],[6436,[]]]],[32,[[6485,[]],[6538,[0]],[6587,[1,0]],[6674,[]],[6717,[]]]]]],"7":[89,1677,[[37,[[6788,[]],[6889,[0]],[6926,[0,0]],[7073,[0]],[7132,[0]],[7197,[]]]],[20,[[7292,[]],[7391,[0]],[7434,[0]],[7485,[0]],[7532,[0]],[7599,[]]]],[32,[[7670,[]],[7771,[0]],[7826,[0]],[7913,[0]],[7952,[]]]]]],"8":[89,1682,[[21,[[7985,[]],[8106,[0]],[8141,[0,0]],[8310,[0]],[8359,[]]]],[20,[[8414,[]],[8535,[0]],[8582,[0]],[8663,[0]],[8706,[]]]],[20,[[8743,[]],[8864,[0]],[8897,[]],[8980,[0]],[9043,[]]]]]],"9":[90,1687,[[21,[[118,[0]],[151,[0,0,0]],[288,[0]],[325,[]]]],[20,[[362,[0]],[401,[0,0]],[476,[0]],[509,[]]]],[31,[[548,[0]],[595,[]],[658,[0]],[721,[]],[764,[]]]]]],"10":[90,1692,[[21,[[823,[0]],[868,[0,0,0]],[993,[0]],[1050,[0]],[1087,[]]]],[20,[[1154,[0]],[1191,[0]],[1268,[0]],[1299,[]]]],[20,[[1334,[0]],[1377,[]],[1446,[0]],[1515,[]],[1554,[]]]]]],"11":[90,1703,[[21,[[1579,[0]],[1620,[0,0]],[1715,[0]],[1752,[]]]],[20,[[1805,[0]],[1836,[0,0]],[1923,[0]],[1954,[]]]],[31,[[1977,[0]],[2016,[]],[2095,[0]],[2150,[]],[2177,[]]]]]],"12":[90,1714,[[21,[[2220,[0]],[2261,[0,0,0,0]],[2382,[0]],[2435,[]]]],[20,[[2472,[0]],[2507,[]],[2590,[0]],[2621,[]]]],[31,[[2660,[0]],[2699,[]],[2776,[0]],[2841,[]],[2882,[]]]]]],"13":[90,1727,[[21,[[2951,[0]],[2986,[0,0]],[3057,[0]],[3096,[]]]],[20,[[3151,[0]],[3184,[0]],[3263,[0]],[3300,[]]]],[31,[[3353,[0]],[3394,[]],[3465,[0]],[3540,[]],[3581,[]]]]]],"14":[90,1738,[[21,[[3624,[0]],[3661,[0,0]],[3744,[0]],[3781,[]]]],[20,[[3828,[0]],[3863,[0,0]],[3934,[0]],[3971,[]]]],[31,[[4024,[0]],[4067,[]],[4144,[0]],[4211,[]],[4258,[]]]]]],"15":[90,1751,[[21,[[4301,[0]],[4340,[0]],[4467,[0]],[4516,[]]]],[20,[[4541,[0]],[4590,[0]],[4737,[0]],[4766,[]]]],[31,[[4805,[0]],[4858,[]],[4961,[0]],[5016,[]],[5055,[]]]]]],"16":[90,1758,[[21,[[5110,[0]],[5169,[0,0]],[5320,[0]],[5373,[]]]],[20,[[5448,[0]],[5503,[0,0]],[5678,[0]],[5719,[]]]],[31,[[5766,[0]],[5821,[0]],[5926,[0]],[5993,[]]]]]],"17":[90,1765,[[21,[[6042,[0]],[6093,[0,0,0]],[6234,[0]],[6273,[]]]],[20,[[6328,[0]],[6371,[0]],[6478,[0]],[6515,[]]]],[31,[[6592,[0]],[6633,[]],[6714,[0]],[6773,[]],[6812,[]]]]]],"18":[90,1770,[[21,[[6879,[0]],[6910,[0,0]],[7033,[0]],[7084,[]]]],[20,[[7123,[0]],[7170,[0]],[7249,[0]],[7290,[]]]],[31,[[7317,[0]],[7366,[]],[7437,[0]],[7516,[]]]]]],"19":[90,1777,[[21,[[7563,[0]],[7600,[0,0,0]],[7735,[]],[7780,[]]]],[20,[[7833,[0]],[7870,[0]],[7941,[0]],[7974,[]]]],[31,[[7999,[0]],[8058,[]],[8151,[0]],[8216,[]],[8249,[]]]]]],"20":[90,1786,[[33,[[8312,[0]],[8349,[0,0,0]],[8470,[0]],[8509,[]]]],[20,[[8550,[0]],[8591,[0]],[8664,[0]],[8705,[]]]],[31,[[8738,[0]],[8777,[]],[8908,[]],[8949,[]]]]]],"21":[90,1797,[[33,[[8982,[0]],[9015,[0,0]],[9120,[0]],[9169,[]]]],[29,[[9212,[0]],[9249,[]],[9370,[]]]],[31,[[9411,[0]],[9450,[0]],[9547,[0]],[9618,[]]]]]],"22":[90,1816,[[21,[[9657,[0]],[9702,[0]],[9761,[0]],[9846,[]]]],[20,[[9891,[0]],[9934,[]],[9993,[]],[10100,[]]]],[31,[[10139,[0]],[10184,[]],[10249,[]],[10332,[]]]]]],"23":[90,1821,[[20,[[10387,[0]],[10428,[]],[10483,[0]],[10540,[]],[10581,[1]],[10628,[0]],[10689,[]]]],[20,[[10716,[0]],[10757,[]],[10812,[0]],[10877,[1]],[10966,[0]],[11039,[]]]],[28,[[11088,[0]],[11129,[]],[11182,[0]],[11225,[0]],[11322,[]],[11357,[]]]]]],"64":[96,2164,[[21,[[118,[0]],[143,[0]],[188,[]],[259,[0,0]],[394,[0,0]],[491,[]]]],[20,[[558,[0]],[583,[0]],[628,[]],[699,[0,0]],[834,[0,0]],[931,[]]]],[31,[[990,[0]],[1015,[0]],[1060,[]],[1131,[0]],[1240,[0]],[1277,[]]]]]],"65":[96,2169,[[21,[[1324,[0]],[1353,[]],[1448,[0,0]],[1563,[0,0]],[1700,[]]]],[20,[[1725,[0]],[1754,[]],[1849,[0,0]],[1964,[0]],[2039,[0]],[2080,[]]]],[31,[[2133,[0]],[2162,[]],[2257,[0,0]],[2372,[0,0]],[2519,[0]],[2566,[]]]]]],"66":[96,2174,[[21,[[2619,[0,0]],[2760,[0,0]],[2857,[0,0]],[2994,[0]],[3065,[]]]],[20,[[3126,[0]],[3199,[0]],[3254,[0]],[3301,[]],[3348,[]]]],[31,[[3395,[]],[3452,[0]],[3521,[]],[3570,[0]],[3651,[]]]]]],"67":[96,2179,[[21,[[3704,[0]],[3757,[]],[3828,[0]],[3923,[0]],[3966,[0]],[4055,[0]],[4098,[0]],[4181,[]]]],[20,[[4230,[0]],[4283,[]],[4354,[0]],[4447,[0]],[4492,[0]],[4637,[0]],[4690,[]],[4777,[0]],[4834,[]]]],[20,[[4885,[0]],[4938,[]],[5009,[]],[5052,[0]],[5137,[0]],[5182,[0]],[5255,[]],[5372,[0]],[5409,[0]],[5512,[]]]]]],"68":[97,2186,[[202,[[118,[0]],[159,[0]],[290,[0]],[457,[0]],[540,[]]]],[33,[[621,[0]],[662,[0]],[793,[0]],[966,[0,0]],[1083,[]]]],[29,[[1134,[0]],[1175,[0]],[1306,[0]],[1463,[]],[1514,[0]],[1569,[0]],[1616,[]]]]]],"69":[97,2205,[[28,[[1653,[0]],[1676,[]],[1717,[0,0]],[1794,[0]],[1881,[0,0,0]],[1992,[0]],[2021,[]]]],[33,[[2098,[0]],[2121,[]],[2162,[0,0]],[2291,[0,0,0]],[2380,[0]],[2431,[]]]],[33,[[2478,[0]],[2501,[]],[2542,[0,0,0,0]],[2653,[0]],[2714,[0]],[2757,[]]]]]],"70":[97,2205,[[32,[[2828,[0]],[2853,[]],[2952,[0,0]],[3045,[0,0]],[3134,[0,0]],[3301,[]]]],[32,[[3370,[0]],[3395,[0]],[3472,[]],[3539,[]],[3648,[]],[3705,[]]]],[32,[[3806,[0]],[3831,[0]],[3908,[0]],[4007,[0]],[4100,[]],[4143,[]]]]]],"71":[97,2186,[[20,[[4236,[0,0]],[4339,[0]],[4422,[0,0]],[4523,[0]],[4606,[0]],[4707,[]]]],[20,[[4796,[0,0]],[4899,[]],[4982,[0,0]],[5083,[0]],[5137,[0]],[5232,[]]]],[20,[[5355,[0,0]],[5458,[]],[5541,[0,0]],[5642,[0]],[5687,[0]],[5752,[]]]]]],"72":[97,2220,[[20,[[5811,[0]],[5852,[]],[5915,[]],[6012,[0]],[6105,[]],[6242,[]]]],[31,[[6333,[0]],[6374,[]],[6471,[0]],[6622,[]],[6749,[0]],[6822,[]]]],[31,[[6887,[0]],[6928,[]],[6991,[0]],[7074,[]],[7159,[]],[7242,[0]],[7347,[]]]]]],"73":[97,2186,[[31,[[7412,[0,0]],[7515,[]],[7598,[0]],[7649,[0,0,1]],[7766,[0,0]],[7905,[]]]],[31,[[7962,[0,0]],[8065,[0]],[8148,[0]],[8199,[0]],[8348,[0]],[8411,[]]]],[23,[[8468,[0]],[8571,[]],[8654,[0]],[8723,[0,0]],[8856,[0,0]],[8947,[]]]]]]}}},
 "./western-fixed-scenes.json":function(module){module.exports={"hut":{"segment":[709632,7927,"b8b68d687a952d23e0ab2eac345a3100a12c20700f24c943af399754ce49264d"],"scenes":{"first":{"intro":[316,339,358,395,424,529,580,655,682,858],"result":{"0":[981,1041,1064],"1":[1103,1165,1188],"2":[1221,1275,1296],"3":[1315,1394,1455,1486,1519,1550,1593,1608,1629,1656,1669,1680,1697,1728,1763,1786,1811]}},"later":{"intro":[753,776,831,858],"result":{"0":[981,1041,1064],"1":[1103,1165,1188],"2":[1221,1275,1296],"3":[1315,1394,1455,1486,1519,1550,1593,1608,1629,1656,1669,1680,1697,1728,1763,1786,1811]}}}},"annual":{"segment":[582144,7736,"9662209547a323f97ca14974b29fc485bb006e98b4156f2d1224aa2ec8521d33"],"lines":[5579,5608,5649,5710,5733,5768,5801,5870,5923,6034,6051,6090,6141,6190,6247,6294,6321,6368,6405]},"elder":{"intro":[756,848,2375,2444,2483,2500],"decline":[3996,4013],"accept":[[2561,2606,2643,2660,2723,3619,3656,3727,3744,3771,3800,3831,3936,3971],[2561,2606,2643,2660,2723,2740,2865,2888,3619,3656,3727,3744,3771,3800,3831,3936,3971],[2561,2606,2643,2660,2723,2971,3072,3093,3619,3656,3727,3744,3771,3800,3831,3936,3971],[2561,2606,2643,2660,2723,3172,3245,3276,3365,3386,3439,3460,3523,3544,3619,3656,3727,3744,3771,3800,3831,3936,3971]],"later":[[756,848],[756,848,6025,6074,6095,6138],[756,848,6167,6214,6231],[756,848,6260,6301,6312,6363,6376,6429,6442]]},"proposal":{"intro":[124,157,178,237,260,311,348,447,486,543,568,611,632,699,720,745,788,849,898,931,976,993,1028,1105,1152,1239,1258,1291,1344,1413,1470],"accept":[1589,1604,1647,1694,1749,1784],"decline":[1807,1828,1895,1924,1949,2006,2025,2064,2083,2094,2150,2189]}}},
-"./f7-career-scenes.json":function(module){module.exports={"source":[113,1160192,7874,"6b925f455bd53a4d1c789ecdd08b2b7eac14b3c1641614d0da756def6fa4a3d7"],"entry":2822,"dispatch":247,"returnEvent":265,"careerCard":{"rect":[160,40,480,440],"transition":1,"holdTicks":120},"guardianAssets":[["FACE/F187.DAT",488,168],["FACE/F188.DAT",488,168],["FACE/F189.DAT",488,168],["FACE/F190.DAT",488,168],["FACE/F191.DAT",488,168],["FACE/F192.DAT",488,168],["FACE/F193.DAT",488,168],["FACE/F194.DAT",488,168],["FACE/F195.DAT",488,168],["FACE/F196.DAT",488,168]],"routes":[0,1,2,1,2,1,0,1,0,0],"cues":[[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5439,113,2108,19,2],["caption",5496,113,2241,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5553,113,2350,19,2],["caption",5610,113,2477,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5667,113,2584,19,2],["caption",5724,113,2711,19,1]]]}}},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),regionalDragonOpportunity:req("./east-dragons-study.cjs").regionalDragonOpportunity,...req("./south-encounters.cjs"),...req("./north-encounters.cjs"),...req("./west-encounters.cjs"),...req("./south-secondary.cjs"),...req("./regional-secondary-pools.cjs"),supportsSecondary:req("./secondary-registry.cjs").supportsSecondary,northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();
+"./f7-career-scenes.json":function(module){module.exports={"source":[113,1160192,7874,"6b925f455bd53a4d1c789ecdd08b2b7eac14b3c1641614d0da756def6fa4a3d7"],"entry":2822,"dispatch":247,"returnEvent":265,"careerCard":{"rect":[160,40,480,440],"transition":1,"holdTicks":120},"guardianAssets":[["FACE/F187.DAT",488,168],["FACE/F188.DAT",488,168],["FACE/F189.DAT",488,168],["FACE/F190.DAT",488,168],["FACE/F191.DAT",488,168],["FACE/F192.DAT",488,168],["FACE/F193.DAT",488,168],["FACE/F194.DAT",488,168],["FACE/F195.DAT",488,168],["FACE/F196.DAT",488,168]],"routes":[0,1,2,1,2,1,0,1,0,0],"cues":[[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5439,113,2108,19,2],["caption",5496,113,2241,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5553,113,2350,19,2],["caption",5610,113,2477,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5667,113,2584,19,2],["caption",5724,113,2711,19,1]]]}},
+"./castle-dialogue-cues.json":function(module){module.exports={"segments":{"16":[158208,9738,"b7bdb657dd048901ac8a2d7449be7a4add8b979942fc7f159cc4b0d6932539e1"],"63":[582144,7736,"9662209547a323f97ca14974b29fc485bb006e98b4156f2d1224aa2ec8521d33"],"77":[720896,7435,"33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d"]},"audience":{"guard":{"refused":[[1479],[1508],[1561]],"full":[[1479],[1594]],"zero":[[1479],[1629,"daughter"],[1662]],"gain":[[1479],[1629,"daughter"],[1662],[2092,"number"]]},"knight":{"refused":[[2298],[2323],[2360],[2425,"daughter"]],"full":[[2298],[2452]],"zero":[[2298],[2495],[2550,"daughter"],[2589]],"gain":[[2298],[2495],[2550,"daughter"],[2589],[2092,"number"]]},"general":{"refused":[[3182],[3205],[3226]],"full":[[3182],[3267]],"zero":[[3182],[3312],[3387,"daughter"],[3420]],"gain":[[3182],[3312],[3387,"daughter"],[3420],[2092,"number"]]},"minister":{"refused":[[3932],[3961],[3994]],"full":[[3932],[4035]],"zero":[[3932],[4110],[4143],[4200,"daughter"],[4237]],"gain":[[3932],[4110],[4143],[4200,"daughter"],[4237],[2092,"number"]]},"bishop":{"refused":[[4860],[4897],[4934,"daughter"]],"full":[[4965]],"zero":[[5008],[5037],[5082,"daughter"],[5121]],"gain":[[5008],[5037],[5082,"daughter"],[5121],[2092,"number"]]},"favorite":{"refused":[[5757],[5776],[5815]],"full":[[5757],[5866,"daughter"]],"zero":[[5757],[5947],[5994],[6041,"daughter"],[6080]],"gain":[[5757],[5947],[5994],[6041,"daughter"],[6080],[2092,"number"]]},"queen":{"refused":[[6717],[6732],[6763]],"full":[[6717],[6832]],"zero":[[6717],[6899],[6948],[6999,"daughter"],[7036,"daughter"]],"gain":[[6717],[6899],[6948],[6999,"daughter"],[7036,"daughter"],[2092,"number"]]},"king":{"refused":[[7711],[7728],[7759],[7832]],"full":[[7711],[7851,"daughter"]],"zero":[[7711],[7890],[7933,"parent"],[7974,"daughter"],[8005]],"gain":[[7711],[7890],[7933,"parent"],[7974,"daughter"],[8005],[2092,"number"]]},"jester":{"refused":[[8691],[8752]],"zero":[[8691],[8791],[8812],[8863,"daughter"],[8894],[9034]],"socialLow":[[8691],[8791],[8812],[8863,"daughter"],[8894],[8977],[9015,"number"]],"socialHigh":[[8691],[8791],[8812],[8863,"daughter"],[8894],[8977],[8994]]}},"officer":{"first":{"ask":[[134],[159],[204],[275],[294],[339],[418],[457],[518],[539,"daughter"],[576],[605],[648,"daughter"]],"yes":[[747]],"no":[[784],[815]]},"repeat":{"ask":[[1936],[1961],[1994,"daughter"],[2031]],"yes":[[2092]],"no":[[2131],[2164]]}},"jesterHome":[[[93,"parent"],[251],[290],[337],[354],[379],[416],[447],[468],[551],[568],[661],[680],[715]],[[93,"parent"],[1424],[1457],[1476],[1493],[1592],[1603],[1630],[1703],[1720],[1797],[1814]],[[93,"parent"],[2453],[2472],[2505],[2602],[2621],[2650],[2777]]],"entrance":{"first":[[0],[21],[54],[81],[155],[230],[273],[296]],"repeat":[[0],[367]]}}},
+"./martial-presentation-golden.json":function(module){module.exports={"clips":{"10a0/2/0":[0,[]],"10a0/2/1":[0,[]],"10a0/2/2":[0,[]],"10a0/2/3":[0,[]],"10a0/3/0":[1,[]],"10a0/3/1":[1,[]],"10a0/3/2":[1,[]],"10a0/3/3":[1,[]],"10a0/4/0":[2,[]],"10a0/4/1":[2,[]],"10a0/4/2":[2,[]],"10a0/4/3":[2,[]],"10a0/5/0":[3,[]],"10a0/5/1":[3,[]],"10a0/5/2":[3,[]],"10a0/5/3":[3,[]],"10a0/6/0":[0,[]],"10a0/6/1":[0,[]],"10a0/6/2":[0,[]],"10a0/6/3":[0,[]],"10a0/7/0":[4,[]],"10a0/7/1":[4,[]],"10a0/7/2":[4,[]],"10a0/7/3":[4,[]],"10a0/8/0":[0,[]],"10a0/8/1":[0,[]],"10a0/8/2":[0,[]],"10a0/8/3":[0,[]],"10a0/9/0":[4,[]],"10a0/9/1":[4,[]],"10a0/9/2":[4,[]],"10a0/9/3":[4,[]],"10a0/10/0":[5,[]],"10a0/10/1":[5,[]],"10a0/10/2":[5,[]],"10a0/10/3":[5,[]],"10a0/11/0":[5,[]],"10a0/11/1":[5,[]],"10a0/11/2":[5,[]],"10a0/11/3":[5,[]],"10a0/12/0":[0,[]],"10a0/12/1":[0,[]],"10a0/12/2":[0,[]],"10a0/12/3":[0,[]],"10a0/13/0":[0,[]],"10a0/13/1":[0,[]],"10a0/13/2":[0,[]],"10a0/13/3":[0,[]],"10a0/14/0":[3,[]],"10a0/14/1":[3,[]],"10a0/14/2":[3,[]],"10a0/14/3":[3,[]],"10a0/15/0":[3,[]],"10a0/15/1":[3,[]],"10a0/15/2":[3,[]],"10a0/15/3":[3,[]],"10a0/16/0":[1,[]],"10a0/16/1":[1,[]],"10a0/16/2":[1,[]],"10a0/16/3":[1,[]],"10a0/17/0":[0,[]],"10a0/17/1":[0,[]],"10a0/17/2":[0,[]],"10a0/17/3":[0,[]],"10a0/18/0":[0,[]],"10a0/18/1":[0,[]],"10a0/18/2":[0,[]],"10a0/18/3":[0,[]],"10bc/2/0":[6,[]],"10bc/2/1":[6,[[23,1]]],"10bc/2/2":[6,[[23,3]]],"10bc/2/3":[6,[]],"10bc/3/0":[7,[]],"10bc/3/1":[7,[[19,1]]],"10bc/3/2":[7,[[19,3]]],"10bc/3/3":[7,[]],"10bc/4/0":[8,[]],"10bc/4/1":[8,[]],"10bc/4/2":[8,[]],"10bc/4/3":[8,[]],"10bc/5/0":[9,[]],"10bc/5/1":[9,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10bc/5/2":[9,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10bc/5/3":[9,[]],"10bc/6/0":[10,[]],"10bc/6/1":[10,[[18,1]]],"10bc/6/2":[10,[[18,3]]],"10bc/6/3":[10,[]],"10bc/7/0":[11,[]],"10bc/7/1":[11,[[19,1]]],"10bc/7/2":[11,[[19,3]]],"10bc/7/3":[11,[]],"10bc/8/0":[12,[]],"10bc/8/1":[12,[[19,1]]],"10bc/8/2":[12,[[19,3]]],"10bc/8/3":[12,[]],"10bc/9/0":[13,[]],"10bc/9/1":[13,[[7,1],[8,1]]],"10bc/9/2":[13,[[7,3],[8,3]]],"10bc/9/3":[13,[]],"10bc/10/0":[14,[]],"10bc/10/1":[14,[[12,1]]],"10bc/10/2":[14,[[12,3]]],"10bc/10/3":[14,[]],"10bc/11/0":[15,[]],"10bc/11/1":[15,[[15,1]]],"10bc/11/2":[15,[[15,3]]],"10bc/11/3":[15,[]],"10bc/12/0":[10,[]],"10bc/12/1":[10,[[18,1]]],"10bc/12/2":[10,[[18,3]]],"10bc/12/3":[10,[]],"10bc/13/0":[16,[]],"10bc/13/1":[16,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10bc/13/2":[16,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10bc/13/3":[16,[]],"10bc/14/0":[17,[]],"10bc/14/1":[17,[[18,1]]],"10bc/14/2":[17,[[18,3]]],"10bc/14/3":[17,[]],"10bc/15/0":[10,[]],"10bc/15/1":[10,[[18,1]]],"10bc/15/2":[10,[[18,3]]],"10bc/15/3":[10,[]],"10bc/16/0":[18,[]],"10bc/16/1":[18,[[14,1]]],"10bc/16/2":[18,[[14,3]]],"10bc/16/3":[18,[]],"10bc/17/0":[10,[]],"10bc/17/1":[10,[[18,1]]],"10bc/17/2":[10,[[18,3]]],"10bc/17/3":[10,[]],"10bc/18/0":[6,[]],"10bc/18/1":[6,[[23,1]]],"10bc/18/2":[6,[[23,3]]],"10bc/18/3":[6,[]],"10d8/2/0":[6,[]],"10d8/2/1":[6,[[23,1]]],"10d8/2/2":[6,[[23,3]]],"10d8/2/3":[6,[]],"10d8/3/0":[7,[]],"10d8/3/1":[7,[[19,1]]],"10d8/3/2":[7,[[19,3]]],"10d8/3/3":[7,[]],"10d8/4/0":[8,[]],"10d8/4/1":[8,[]],"10d8/4/2":[8,[]],"10d8/4/3":[8,[]],"10d8/5/0":[9,[]],"10d8/5/1":[9,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10d8/5/2":[9,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10d8/5/3":[9,[]],"10d8/6/0":[19,[]],"10d8/6/1":[19,[[9,1],[10,1],[11,1]]],"10d8/6/2":[19,[[9,3],[10,3],[11,3]]],"10d8/6/3":[19,[]],"10d8/7/0":[11,[]],"10d8/7/1":[11,[[19,1]]],"10d8/7/2":[11,[[19,3]]],"10d8/7/3":[11,[]],"10d8/8/0":[12,[]],"10d8/8/1":[12,[[19,1]]],"10d8/8/2":[12,[[19,3]]],"10d8/8/3":[12,[]],"10d8/9/0":[20,[]],"10d8/9/1":[20,[[8,1],[9,1],[10,1]]],"10d8/9/2":[20,[[8,3],[9,3],[10,3]]],"10d8/9/3":[20,[]],"10d8/10/0":[14,[]],"10d8/10/1":[14,[[12,1]]],"10d8/10/2":[14,[[12,3]]],"10d8/10/3":[14,[]],"10d8/11/0":[15,[]],"10d8/11/1":[15,[[15,1]]],"10d8/11/2":[15,[[15,3]]],"10d8/11/3":[15,[]],"10d8/12/0":[21,[]],"10d8/12/1":[21,[[9,1],[10,1],[11,1]]],"10d8/12/2":[21,[[9,3],[10,3],[11,3]]],"10d8/12/3":[21,[]],"10d8/13/0":[16,[]],"10d8/13/1":[16,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10d8/13/2":[16,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10d8/13/3":[16,[]],"10d8/14/0":[17,[]],"10d8/14/1":[17,[[18,1]]],"10d8/14/2":[17,[[18,3]]],"10d8/14/3":[17,[]],"10d8/15/0":[10,[]],"10d8/15/1":[10,[[18,1]]],"10d8/15/2":[10,[[18,3]]],"10d8/15/3":[10,[]],"10d8/16/0":[18,[]],"10d8/16/1":[18,[[14,1]]],"10d8/16/2":[18,[[14,3]]],"10d8/16/3":[18,[]],"10d8/17/0":[10,[]],"10d8/17/1":[10,[[18,1]]],"10d8/17/2":[10,[[18,3]]],"10d8/17/3":[10,[]],"10d8/18/0":[22,[]],"10d8/18/1":[22,[[9,1],[10,1],[11,1]]],"10d8/18/2":[22,[[9,3],[10,3],[11,3]]],"10d8/18/3":[22,[]],"10f9/2/0":[23,[]],"10f9/2/1":[23,[[21,1]]],"10f9/2/2":[23,[[21,3]]],"10f9/2/3":[23,[]],"10f9/3/0":[24,[]],"10f9/3/1":[24,[[15,1]]],"10f9/3/2":[24,[[15,3]]],"10f9/3/3":[24,[]],"10f9/4/0":[25,[]],"10f9/4/1":[25,[[21,1]]],"10f9/4/2":[25,[[21,3]]],"10f9/4/3":[25,[]],"10f9/5/0":[26,[]],"10f9/5/1":[26,[[21,1]]],"10f9/5/2":[26,[[21,3]]],"10f9/5/3":[26,[]],"10f9/6/0":[27,[]],"10f9/6/1":[27,[[9,1]]],"10f9/6/2":[27,[[9,3]]],"10f9/6/3":[27,[]],"10f9/7/0":[28,[]],"10f9/7/1":[28,[[19,1]]],"10f9/7/2":[28,[[19,3]]],"10f9/7/3":[28,[]],"10f9/8/0":[29,[]],"10f9/8/1":[29,[[18,1]]],"10f9/8/2":[29,[[18,3]]],"10f9/8/3":[29,[]],"10f9/9/0":[30,[]],"10f9/9/1":[30,[[19,1]]],"10f9/9/2":[30,[[19,3]]],"10f9/9/3":[30,[]],"10f9/10/0":[31,[]],"10f9/10/1":[31,[[10,1]]],"10f9/10/2":[31,[[10,3]]],"10f9/10/3":[31,[]],"10f9/11/0":[32,[]],"10f9/11/1":[32,[[11,1]]],"10f9/11/2":[32,[[11,3]]],"10f9/11/3":[32,[]],"10f9/12/0":[33,[]],"10f9/12/1":[33,[[9,1]]],"10f9/12/2":[33,[[9,3]]],"10f9/12/3":[33,[]],"10f9/13/0":[27,[]],"10f9/13/1":[27,[[9,1]]],"10f9/13/2":[27,[[9,3]]],"10f9/13/3":[27,[]],"10f9/14/0":[34,[]],"10f9/14/1":[34,[[21,1]]],"10f9/14/2":[34,[[21,3]]],"10f9/14/3":[34,[]],"10f9/15/0":[35,[]],"10f9/15/1":[35,[[9,1]]],"10f9/15/2":[35,[[9,3]]],"10f9/15/3":[35,[]],"10f9/16/0":[36,[]],"10f9/16/1":[36,[[13,1]]],"10f9/16/2":[36,[[13,3]]],"10f9/16/3":[36,[]],"10f9/17/0":[27,[]],"10f9/17/1":[27,[[9,1]]],"10f9/17/2":[27,[[9,3]]],"10f9/17/3":[27,[]],"10f9/18/0":[23,[]],"10f9/18/1":[23,[[21,1]]],"10f9/18/2":[23,[[21,3]]],"10f9/18/3":[23,[]],"1115/2/0":[37,[]],"1115/2/1":[37,[[7,1],[8,1],[9,1]]],"1115/2/2":[37,[[7,3],[8,3],[9,3]]],"1115/2/3":[37,[]],"1115/3/0":[38,[]],"1115/3/1":[38,[[7,1],[8,1],[9,1]]],"1115/3/2":[38,[[7,3],[8,3],[9,3]]],"1115/3/3":[38,[]],"1115/4/0":[39,[]],"1115/4/1":[39,[[7,1],[8,1],[9,1]]],"1115/4/2":[39,[[7,3],[8,3],[9,3]]],"1115/4/3":[39,[]],"1115/5/0":[37,[]],"1115/5/1":[37,[[7,1],[8,1],[9,1]]],"1115/5/2":[37,[[7,3],[8,3],[9,3]]],"1115/5/3":[37,[]],"1115/6/0":[37,[]],"1115/6/1":[37,[[7,1],[8,1],[9,1]]],"1115/6/2":[37,[[7,3],[8,3],[9,3]]],"1115/6/3":[37,[]],"1115/7/0":[40,[]],"1115/7/1":[40,[[7,1],[8,1],[9,1]]],"1115/7/2":[40,[[7,3],[8,3],[9,3]]],"1115/7/3":[40,[]],"1115/8/0":[37,[]],"1115/8/1":[37,[[7,1],[8,1],[9,1]]],"1115/8/2":[37,[[7,3],[8,3],[9,3]]],"1115/8/3":[37,[]],"1115/9/0":[41,[]],"1115/9/1":[41,[[7,1],[8,1],[9,1]]],"1115/9/2":[41,[[7,3],[8,3],[9,3]]],"1115/9/3":[41,[]],"1115/10/0":[42,[]],"1115/10/1":[42,[[10,1],[11,1],[12,1]]],"1115/10/2":[42,[[10,3],[11,3],[12,3]]],"1115/10/3":[42,[]],"1115/11/0":[43,[]],"1115/11/1":[43,[[10,1],[11,1],[12,1]]],"1115/11/2":[43,[[10,3],[11,3],[12,3]]],"1115/11/3":[43,[]],"1115/12/0":[44,[]],"1115/12/1":[44,[[4,1],[5,1],[6,1]]],"1115/12/2":[44,[[4,3],[5,3],[6,3]]],"1115/12/3":[44,[]],"1115/13/0":[45,[]],"1115/13/1":[45,[[5,1],[6,1],[7,1]]],"1115/13/2":[45,[[5,3],[6,3],[7,3]]],"1115/13/3":[45,[]],"1115/14/0":[46,[]],"1115/14/1":[46,[[7,1],[8,1],[9,1]]],"1115/14/2":[46,[[7,3],[8,3],[9,3]]],"1115/14/3":[46,[]],"1115/15/0":[47,[]],"1115/15/1":[47,[[7,1],[8,1],[9,1]]],"1115/15/2":[47,[[7,3],[8,3],[9,3]]],"1115/15/3":[47,[]],"1115/16/0":[48,[]],"1115/16/1":[48,[[5,1],[6,1],[7,1]]],"1115/16/2":[48,[[5,3],[6,3],[7,3]]],"1115/16/3":[48,[]],"1115/17/0":[49,[]],"1115/17/1":[49,[[6,1],[7,1],[8,1]]],"1115/17/2":[49,[[6,3],[7,3],[8,3]]],"1115/17/3":[49,[]],"1115/18/0":[50,[]],"1115/18/1":[50,[[7,1],[8,1],[9,1]]],"1115/18/2":[50,[[7,3],[8,3],[9,3]]],"1115/18/3":[50,[]],"1136/2/0":[51,[]],"1136/2/1":[51,[]],"1136/2/2":[51,[]],"1136/2/3":[51,[]],"1136/3/0":[52,[]],"1136/3/1":[52,[]],"1136/3/2":[52,[]],"1136/3/3":[52,[]],"1136/4/0":[51,[]],"1136/4/1":[51,[]],"1136/4/2":[51,[]],"1136/4/3":[51,[]],"1136/5/0":[51,[]],"1136/5/1":[51,[]],"1136/5/2":[51,[]],"1136/5/3":[51,[]],"1136/6/0":[51,[]],"1136/6/1":[51,[]],"1136/6/2":[51,[]],"1136/6/3":[51,[]],"1136/7/0":[53,[]],"1136/7/1":[53,[]],"1136/7/2":[53,[]],"1136/7/3":[53,[]],"1136/8/0":[51,[]],"1136/8/1":[51,[]],"1136/8/2":[51,[]],"1136/8/3":[51,[]],"1136/9/0":[54,[]],"1136/9/1":[54,[]],"1136/9/2":[54,[]],"1136/9/3":[54,[]],"1136/10/0":[55,[]],"1136/10/1":[55,[]],"1136/10/2":[55,[]],"1136/10/3":[55,[]],"1136/11/0":[54,[]],"1136/11/1":[54,[]],"1136/11/2":[54,[]],"1136/11/3":[54,[]],"1136/12/0":[56,[]],"1136/12/1":[56,[]],"1136/12/2":[56,[]],"1136/12/3":[56,[]],"1136/13/0":[57,[]],"1136/13/1":[57,[]],"1136/13/2":[57,[]],"1136/13/3":[57,[]],"1136/14/0":[55,[]],"1136/14/1":[55,[]],"1136/14/2":[55,[]],"1136/14/3":[55,[]],"1136/15/0":[58,[]],"1136/15/1":[58,[]],"1136/15/2":[58,[]],"1136/15/3":[58,[]],"1136/16/0":[51,[]],"1136/16/1":[51,[]],"1136/16/2":[51,[]],"1136/16/3":[51,[]],"1136/17/0":[51,[]],"1136/17/1":[51,[]],"1136/17/2":[51,[]],"1136/17/3":[51,[]],"1136/18/0":[59,[]],"1136/18/1":[59,[]],"1136/18/2":[59,[]],"1136/18/3":[59,[]],"1152/2/0":[60,[]],"1152/2/1":[60,[]],"1152/2/2":[60,[]],"1152/2/3":[60,[]],"1152/3/0":[61,[]],"1152/3/1":[61,[]],"1152/3/2":[61,[]],"1152/3/3":[61,[]],"1152/4/0":[62,[]],"1152/4/1":[62,[]],"1152/4/2":[62,[]],"1152/4/3":[62,[]],"1152/5/0":[60,[]],"1152/5/1":[60,[]],"1152/5/2":[60,[]],"1152/5/3":[60,[]],"1152/6/0":[63,[]],"1152/6/1":[63,[]],"1152/6/2":[63,[]],"1152/6/3":[63,[]],"1152/7/0":[64,[]],"1152/7/1":[64,[]],"1152/7/2":[64,[]],"1152/7/3":[64,[]],"1152/8/0":[65,[]],"1152/8/1":[65,[]],"1152/8/2":[65,[]],"1152/8/3":[65,[]],"1152/9/0":[66,[]],"1152/9/1":[66,[]],"1152/9/2":[66,[]],"1152/9/3":[66,[]],"1152/10/0":[67,[]],"1152/10/1":[67,[]],"1152/10/2":[67,[]],"1152/10/3":[67,[]],"1152/11/0":[68,[]],"1152/11/1":[68,[]],"1152/11/2":[68,[]],"1152/11/3":[68,[]],"1152/12/0":[69,[]],"1152/12/1":[69,[]],"1152/12/2":[69,[]],"1152/12/3":[69,[]],"1152/13/0":[70,[]],"1152/13/1":[70,[]],"1152/13/2":[70,[]],"1152/13/3":[70,[]],"1152/14/0":[67,[]],"1152/14/1":[67,[]],"1152/14/2":[67,[]],"1152/14/3":[67,[]],"1152/15/0":[71,[]],"1152/15/1":[71,[]],"1152/15/2":[71,[]],"1152/15/3":[71,[]],"1152/16/0":[72,[]],"1152/16/1":[72,[]],"1152/16/2":[72,[]],"1152/16/3":[72,[]],"1152/17/0":[72,[]],"1152/17/1":[72,[]],"1152/17/2":[72,[]],"1152/17/3":[72,[]],"1152/18/0":[73,[]],"1152/18/1":[73,[]],"1152/18/2":[73,[]],"1152/18/3":[73,[]]},"frames":[[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,17,97,1]]],[[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]]],[[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,12,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,16,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,18,97,1]]],[[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,9,97,1]],[[1,32,97,1],[2,10,97,0]],[[1,32,97,1],[2,11,97,1]],[[1,32,97,0],[2,12,97,0]],[[1,32,97,0],[2,13,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,15,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,17,97,1]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,3]]],[[[1,32,97,0],[2,14,97,2]],[[1,32,97,0],[2,15,97,3]],[[1,32,97,1],[2,16,97,2]],[[1,32,97,1],[2,17,97,3]],[[1,32,97,0],[2,18,97,2]],[[1,32,97,0],[2,19,97,3]],[[1,32,97,1],[2,20,97,2]],[[1,32,97,1],[2,21,97,3]],[[1,32,97,0],[2,22,97,2]],[[1,32,97,0],[2,23,97,3]],[[1,32,97,1],[2,24,97,2]],[[1,32,97,1],[2,25,97,3]],[[1,32,97,0],[2,26,97,2]],[[1,32,97,0],[2,27,97,3]],[[1,32,97,1],[2,28,97,2]],[[1,32,97,1],[2,29,97,3]],[[1,32,97,0],[2,30,97,2]],[[1,32,97,0],[2,31,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]]],[[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]]],[[[1,32,97,0],[2,14,97,2]],[[1,32,97,0],[2,15,97,3]],[[1,32,97,1],[2,16,97,2]],[[1,32,97,1],[2,17,97,3]],[[1,32,97,0],[2,18,97,2]],[[1,32,97,0],[2,19,97,3]],[[1,32,97,1],[2,20,97,2]],[[1,32,97,1],[2,21,97,3]],[[1,32,97,0],[2,22,97,2]],[[1,32,97,0],[2,23,97,3]],[[1,32,97,1],[2,24,97,2]],[[1,32,97,1],[2,25,97,3]],[[1,32,97,0],[2,26,97,2]],[[1,32,97,0],[2,27,97,3]],[[1,32,97,1],[2,28,97,2]],[[1,32,97,1],[2,29,97,3]],[[1,32,97,0],[2,30,97,2]],[[1,32,97,0],[2,31,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,31,97,6]],[[1,32,97,4],[2,30,97,7]],[[1,32,97,4],[2,29,97,6]],[[1,32,97,4],[2,28,97,7]],[[1,32,97,4],[2,27,97,6]],[[1,32,97,4],[2,26,97,7]],[[1,32,97,4],[2,25,97,6]],[[1,32,97,4],[2,24,97,7]],[[1,32,97,4],[2,23,97,6]],[[1,32,97,4],[2,22,97,7]],[[1,32,97,4],[2,21,97,6]],[[1,32,97,4],[2,20,97,7]],[[1,32,97,4],[2,19,97,6]],[[1,32,97,4],[2,18,97,7]],[[1,32,97,4],[2,17,97,6]],[[1,32,97,4],[2,16,97,7]],[[1,32,97,4],[2,15,97,6]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,4],[2,28,97,2]],[[1,32,97,4],[2,28,97,3]],[[1,32,97,4],[2,28,97,3]],[[1,32,97,4],[2,28,97,3]]],[[[1,32,97,0],[2,14,97,2],[2,18,73,65535]],[[1,32,97,0],[2,14,97,3],[2,20,73,65535]],[[1,32,97,1],[2,14,97,3],[2,22,73,4]],[[1,32,97,1],[2,14,97,3],[2,24,73,5]],[[1,32,97,0],[2,14,97,3],[2,26,73,4]],[[1,32,97,0],[2,14,97,3],[2,28,73,5]],[[1,32,97,1],[2,14,97,3],[2,30,73,4]],[[1,32,97,4],[2,14,97,3],[2,32,73,5]],[[1,32,97,4],[2,14,97,3],[2,32,73,65535]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,18,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,22,97,1]],[[1,32,97,0],[2,24,97,0]],[[1,32,97,0],[2,26,97,1]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,4]],[[1,32,97,4],[2,27,97,4]],[[1,32,97,4],[2,27,97,4]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,18,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,22,97,1]],[[1,32,97,0],[2,24,97,0]],[[1,32,97,0],[2,26,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,30,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,4],[2,26,97,2]],[[1,32,97,4],[2,26,97,3]],[[1,32,97,4],[2,26,97,4]],[[1,32,97,4],[2,26,97,4]]],[[[1,32,97,0],[2,14,97,8]],[[1,32,97,0],[2,15,97,9]],[[1,32,97,1],[2,16,97,8]],[[1,32,97,1],[2,17,97,9]],[[1,32,97,0],[2,18,97,8]],[[1,32,97,0],[2,19,97,9]],[[1,32,97,1],[2,20,97,8]],[[1,32,97,1],[2,21,97,9]],[[1,32,97,0],[2,22,97,8]],[[1,32,97,0],[2,23,97,9]],[[1,32,97,1],[2,24,97,8]],[[1,32,97,1],[2,25,97,9]],[[1,32,97,0],[2,26,97,8]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,2]],[[1,32,97,0],[2,17,97,65535],[2,10,97,3]],[[1,32,97,1],[2,19,97,8],[2,10,97,3]],[[1,32,97,1],[2,21,97,9],[2,10,97,3]],[[1,32,97,0],[2,23,97,8],[2,10,97,3]],[[1,32,97,0],[2,25,97,9],[2,10,97,3]],[[1,32,97,1],[2,27,97,8],[2,10,97,3]],[[1,32,97,1],[2,29,97,9],[2,10,97,3]],[[1,32,97,0],[2,31,97,8],[2,10,97,3]],[[1,32,97,4],[2,33,97,9],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]]],[[[1,32,97,0],[2,16,97,65535],[2,14,97,7]],[[1,32,97,0],[2,18,97,8],[2,14,97,7]],[[1,32,97,1],[2,20,97,9],[2,14,97,7]],[[1,32,97,1],[2,22,97,8],[2,14,97,7]],[[1,32,97,0],[2,24,97,9],[2,14,97,7]],[[1,32,97,0],[2,26,97,8],[2,14,97,7]],[[1,32,97,1],[2,28,97,9],[2,14,97,7]],[[1,32,97,1],[2,30,97,8],[2,14,97,7]],[[1,32,97,4],[2,32,97,9],[2,14,97,7]],[[1,32,97,4],[2,14,97,7]],[[1,32,97,4],[2,14,97,7]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,4]],[[1,32,97,0],[2,17,97,65535],[2,10,97,4]],[[1,32,97,1],[2,19,97,8],[2,10,97,4]],[[1,32,97,1],[2,21,97,9],[2,10,97,4]],[[1,32,97,0],[2,23,97,8],[2,10,97,4]],[[1,32,97,0],[2,25,97,9],[2,10,97,4]],[[1,32,97,1],[2,27,97,8],[2,10,97,4]],[[1,32,97,1],[2,29,97,9],[2,10,97,4]],[[1,32,97,0],[2,31,97,8],[2,10,97,4]],[[1,32,97,4],[2,33,97,9],[2,10,97,4]],[[1,32,97,4],[2,10,97,4]],[[1,32,97,4],[2,10,97,4]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,2]],[[1,32,97,0],[2,17,97,65535],[2,10,97,3]],[[1,32,97,1],[2,19,97,9],[2,10,97,3]],[[1,32,97,1],[2,21,97,10],[2,10,97,3]],[[1,32,97,0],[2,23,97,9],[2,10,97,3]],[[1,32,97,0],[2,25,97,10],[2,10,97,3]],[[1,32,97,1],[2,27,97,9],[2,10,97,3]],[[1,32,97,1],[2,29,97,10],[2,10,97,3]],[[1,32,97,0],[2,31,97,9],[2,10,97,3]],[[1,32,97,4],[2,33,97,10],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,15,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,13,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,11,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,11,97,0],[1,14,97,0]],[[2,12,97,1],[1,13,97,1]],[[2,12,97,4],[1,12,97,2]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,0],[1,31,97,1]],[[2,14,97,1],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,0],[1,27,97,1]],[[2,14,97,1],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,0],[1,23,97,1]],[[2,14,97,1],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,0],[1,19,97,1]],[[2,14,97,6],[1,18,97,2]],[[2,14,97,6],[1,18,97,3]],[[2,14,97,6],[1,18,97,3]],[[2,14,97,6],[1,18,97,3]]],[[[2,12,97,2],[1,32,97,0]],[[2,12,97,3],[1,31,97,1]],[[2,12,97,2],[1,30,97,0]],[[2,12,97,3],[1,29,97,1]],[[2,12,97,2],[1,28,97,0]],[[2,12,97,3],[1,27,97,1]],[[2,12,97,2],[1,26,97,0]],[[2,12,97,3],[1,25,97,1]],[[2,12,97,2],[1,24,97,0]],[[2,12,97,3],[1,23,97,1]],[[2,12,97,2],[1,22,97,0]],[[2,12,97,3],[1,21,97,1]],[[2,12,97,2],[1,20,97,0]],[[2,12,97,3],[1,19,97,1]],[[2,12,97,2],[1,18,97,0]],[[2,12,97,3],[1,17,97,1]],[[2,12,97,2],[1,16,97,0]],[[2,12,97,3],[1,15,97,1]],[[2,12,97,2],[1,14,97,0]],[[2,12,97,3],[1,13,97,1]],[[2,12,97,6],[1,12,97,2]],[[2,12,97,6],[1,12,97,3]],[[2,12,97,6],[1,12,97,3]],[[2,12,97,6],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,18,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,16,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,12,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,10,97,0],[1,14,97,0]],[[2,10,97,1],[1,13,97,1]],[[2,12,97,4],[1,12,97,2]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,4],[1,24,97,2]],[[2,18,97,4],[1,24,97,3]],[[2,18,97,4],[1,24,97,3]],[[2,18,97,4],[1,24,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,1],[1,31,97,1]],[[2,14,97,0],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,1],[1,23,97,1]],[[2,14,97,0],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,14,97,0],[1,18,97,0]],[[2,14,97,1],[1,17,97,1]],[[2,14,97,0],[1,16,97,0]],[[2,14,97,1],[1,15,97,1]],[[2,14,97,8],[1,14,97,2]],[[2,14,97,8],[1,14,97,3]],[[2,14,97,8],[1,14,97,3]],[[2,14,97,8],[1,14,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,15,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,13,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,11,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,4],[1,15,97,2]],[[2,10,97,4],[1,15,97,3]],[[2,10,97,4],[1,15,97,3]],[[2,10,97,4],[1,15,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,1],[1,31,97,1]],[[2,14,97,0],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,1],[1,23,97,1]],[[2,14,97,0],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,14,97,0],[1,18,97,0]],[[2,14,97,1],[1,17,97,1]],[[2,14,97,0],[1,16,97,0]],[[2,14,97,1],[1,15,97,1]],[[2,14,97,6],[1,14,97,2]],[[2,14,97,6],[1,14,97,3]],[[2,14,97,6],[1,14,97,3]],[[2,14,97,6],[1,14,97,3]]],[[[2,8,97,0],[1,32,97,0]],[[2,9,97,1],[1,31,97,1]],[[2,10,97,0],[1,30,97,0]],[[2,11,97,1],[1,29,97,1]],[[2,12,97,0],[1,28,97,0]],[[2,13,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,15,97,1],[1,25,97,1]],[[2,16,97,0],[1,24,97,0]],[[2,17,97,5],[1,23,97,2]],[[2,17,97,5],[1,23,97,3]],[[2,17,97,5],[1,23,97,3]],[[2,17,97,5],[1,23,97,3]]],[[[2,8,97,0],[1,32,97,0]],[[2,9,97,1],[1,31,97,1]],[[2,10,97,0],[1,30,97,0]],[[2,11,97,1],[1,29,97,1]],[[2,12,97,0],[1,28,97,0]],[[2,13,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,15,97,1],[1,25,97,1]],[[2,16,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,18,97,6],[1,22,97,2]],[[2,18,97,6],[1,22,97,3]],[[2,18,97,6],[1,22,97,3]],[[2,18,97,6],[1,22,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,2]],[[2,18,97,0],[1,24,97,3]],[[2,18,97,0],[1,24,97,3]],[[2,18,97,0],[1,24,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,18,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,16,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,12,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,10,97,0],[1,14,97,0]],[[2,10,97,1],[1,13,97,1]],[[2,12,97,5],[1,12,97,2]],[[2,12,97,5],[1,12,97,3]],[[2,12,97,5],[1,12,97,3]],[[2,12,97,5],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,2],[1,24,97,2]],[[2,18,97,2],[1,24,97,3]],[[2,18,97,2],[1,24,97,3]],[[2,18,97,2],[1,24,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,0],[1,31,97,1]],[[2,14,97,1],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,0],[1,27,97,1]],[[2,14,97,1],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,0],[1,23,97,1]],[[2,14,97,1],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,4],[1,20,97,2]],[[2,14,97,4],[1,20,97,3]],[[2,14,97,4],[1,20,97,3]],[[2,14,97,4],[1,20,97,3]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,13,97,12],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,14,97,2],[1,27,97,65535],[1,32,97,9]],[[2,14,97,3],[1,25,97,65535],[1,32,97,10]],[[2,14,97,2],[1,23,97,11],[1,32,97,10]],[[2,14,97,3],[1,21,97,12],[1,32,97,10]],[[2,14,97,2],[1,19,97,11],[1,32,97,10]],[[2,14,97,3],[1,17,97,12],[1,32,97,10]],[[2,14,97,2],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,8],[1,13,97,12],[1,32,97,10]],[[2,13,97,8],[1,32,97,10]],[[2,13,97,8],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,8,97,0],[1,27,97,65535],[1,32,97,9]],[[2,8,97,0],[1,25,97,65535],[1,32,97,10]],[[2,8,97,0],[1,23,97,11],[1,32,97,10]],[[2,8,97,0],[1,21,97,12],[1,32,97,10]],[[2,8,97,0],[1,19,97,11],[1,32,97,10]],[[2,8,97,0],[1,17,97,12],[1,32,97,10]],[[2,8,97,0],[1,15,97,11],[1,32,97,10]],[[2,8,97,0],[1,13,97,12],[1,32,97,10]],[[2,8,97,0],[1,11,97,11],[1,32,97,10]],[[2,8,97,0],[1,9,97,12],[1,32,97,10]],[[2,7,97,5],[1,7,97,11],[1,32,97,10]],[[2,7,97,5],[1,32,97,10]],[[2,7,97,5],[1,32,97,10]]],[[[2,8,97,0],[1,27,97,65535],[1,32,97,9]],[[2,8,97,0],[1,25,97,65535],[1,32,97,10]],[[2,8,97,0],[1,23,97,11],[1,32,97,10]],[[2,8,97,0],[1,21,97,12],[1,32,97,10]],[[2,8,97,0],[1,19,97,11],[1,32,97,10]],[[2,8,97,0],[1,17,97,12],[1,32,97,10]],[[2,8,97,0],[1,15,97,11],[1,32,97,10]],[[2,8,97,0],[1,13,97,12],[1,32,97,10]],[[2,8,97,0],[1,11,97,11],[1,32,97,10]],[[2,8,97,0],[1,9,97,12],[1,32,97,10]],[[2,7,97,6],[1,7,97,11],[1,32,97,10]],[[2,7,97,6],[1,32,97,10]],[[2,7,97,6],[1,32,97,10]]],[[[2,14,97,2],[1,27,97,65535],[1,32,97,9]],[[2,14,97,2],[1,25,97,65535],[1,32,97,10]],[[2,14,97,2],[1,23,97,11],[1,32,97,10]],[[2,14,97,2],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,32,97,10]],[[2,14,97,0],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,4],[1,17,97,12],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]]],[[[2,14,97,1],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,1],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,5],[1,13,97,12],[1,32,97,10]],[[2,13,97,5],[1,32,97,10]],[[2,13,97,5],[1,32,97,10]]],[[[2,14,97,1],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,1],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,2],[1,13,97,12],[1,32,97,10]],[[2,13,97,2],[1,32,97,10]],[[2,13,97,2],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,4],[1,17,97,12],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,13,97,4],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,13,97,12],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]]],[[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]]],[[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]]],[[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]]],[[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]]],[[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]]],[[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]]],[[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]]],[[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]]],[[[1,32,97,7],[2,14,97,0]],[[1,32,97,7],[2,14,97,0]],[[1,32,97,8],[2,14,97,0]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]]],[[[1,32,97,7],[2,12,97,0]],[[1,32,97,7],[2,13,97,1]],[[1,32,97,8],[2,14,97,0]],[[1,32,97,8],[2,15,97,1]],[[1,32,97,7],[2,16,97,0]],[[1,32,97,7],[2,15,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,13,97,6]],[[1,32,97,7],[2,12,97,5]],[[1,32,97,7],[2,12,97,1]],[[1,32,97,8],[2,13,97,0]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,15,97,0]],[[1,32,97,7],[2,16,97,1]],[[1,32,97,8],[2,15,97,5]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]]],[[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]]],[[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]]],[[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]]],[[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,4]],[[1,32,97,7],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]]]],"awardCards":[[388,389,120,162],[362,363,148,182],[388,389,328,162],[364,365,356,182]]}}},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.MartialPresentation=req("./martial-presentation.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),regionalDragonOpportunity:req("./east-dragons-study.cjs").regionalDragonOpportunity,...req("./south-encounters.cjs"),...req("./north-encounters.cjs"),...req("./west-encounters.cjs"),...req("./south-secondary.cjs"),...req("./regional-secondary-pools.cjs"),supportsSecondary:req("./secondary-registry.cjs").supportsSecondary,northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
@@ -6381,6 +6742,8 @@ const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵�
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
+ 'shop-sell':'賣二手貨','shop-sale-confirm':'確認出售',
+ 'castle-fidelity-enable':'啟用原版王城拜訪（試作）',
  'regional-expedition-enable':'啟用四區遠征進階規則（試作）',
  'daily-events-enable':'啟用期末事件與決鬥',
  'daily-priority-enable':'啟用月底強制事件（含失蹤與評價降低）','daily-wait':'等候一個月',
@@ -6419,7 +6782,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.regionalExpeditionRules?['regional-expedition-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(!s.castleFidelity?['castle-fidelity-enable']:[]),...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.regionalExpeditionRules?['regional-expedition-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
@@ -6501,7 +6864,14 @@ function render(s){
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
   if(roster.officer)text+='\n今天可遇見青年武官。'
-  if(!Journey.guardAllowed(s))text+='\n此路線尚未校對裝備加成，請先換回平常衣服並卸下裝備。'
+  if(!s.castleFidelity&&!Journey.guardAllowed(s))text+='\n此路線尚未校對裝備加成，請先換回平常衣服並卸下裝備。'
+  if(s.castleFidelity){
+   for(const [key,char] of Object.entries(Journey.castleOriginalVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
+   labels['castle-jester']='小丑（談話 40）'
+   const original=Journey.castleOriginalMenu(s.date,s.jesterHomeVisits)
+   options=original.map(k=>'castle-'+k).concat('back')
+   break
+  }
   for(const [key,char] of Object.entries(Journey.castleVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
   labels['castle-knight']='近衛騎士（談話 40）'
   options=Journey.guardAllowed(s)?['castle-guard','castle-knight',...Object.keys(Journey.castleVisitors).filter(key=>key!=='jester'||roster.jester).map(key=>'castle-'+key),...(roster.officer?['castle-officer']:[]),'back']:[...(roster.officer?['castle-officer']:[]),'back'];break
@@ -6573,10 +6943,12 @@ function render(s){
   options=['back'];break
  case 'castle-guard':{
   const v=s.castleVisit
-  const name=v.person==='knight'?'近衛騎士':Journey.castleVisitors[v.person]?.name??'守衛'
-  const total=v.person?(s.castleRelations?.[v.person]??0):s.guardRelationship
-  text=v.result==='refused'?name+'覺得禮儀不足，拒絕交談。':v.result==='full'?name+'已沒有更多人際關係可提升。':'與'+name+'交談。人際關係 '+(v.gain>=0?'+':'')+v.gain+'（累計 '+total+'）'
-  if(v.person==='knight')text=v.result==='refused'?'談話能力不足，近衛騎士拒絕交談。':'近衛騎士的會面：感受 +'+v.sense+'，社交評價 −'+v.socialCost+'。'
+  const original=s.castleFidelity
+  const names=original?Journey.castleOriginalVisitors:Journey.castleVisitors
+  const name=original&&v.person==='jester'?'小丑':!original&&v.person==='knight'?'近衛騎士':names[v.person]?.name??'守衛'
+  const total=v.person?((original?s.castleOriginalRelations:s.castleRelations)?.[v.person]??0):s.guardRelationship
+  text=v.result==='refused'?name+'拒絕交談。':v.result==='full'?name+'已沒有更多人際關係可提升。':'與'+name+'交談。人際關係 '+(v.gain>=0?'+':'')+v.gain+'（累計 '+total+'）'
+  if(v.person===(original?'jester':'knight'))text=v.result==='refused'?'談話能力不足，'+name+'拒絕交談。':name+'的會面：感受 +'+v.sense+'，社交評價 −'+v.socialCost+'。'
   options=['back'];break
  }
  case 'church-visit':text='教堂 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['donate','back'];break
@@ -6613,7 +6985,27 @@ function render(s){
    const a='market-offer:'+id
    labels[a]=name+' '+Journey.price(id,s.discountWord??0,Journey.marketStock)+'G'
    return a
-  }).concat('back');break
+  }).concat('shop-sell','back');break
+ case 'shop-sell':{
+  text='雜貨店 · 賣二手貨'
+  options=Journey.saleCatalog(s).map(row=>{
+   const key='shop-sale:'+row.index,name=row.name??items[row.id]??('道具 #'+row.id)
+   labels[key]=name+(row.field?'（遠征防具欄）':'')+(row.status==='ready'?' · '+row.value+'G':' · 不出售')
+   return key
+  }).concat('back')
+  if(options.length===1)text+='：沒有東西可以賣。'
+  break
+ }
+ case 'shop-sale-offer':{
+  const row=Journey.saleCatalog(s)[s.saleIndex],name=row.name??items[row.id]??('道具 #'+row.id)
+  text=row.status==='ready'?name+'可賣 '+row.value+'G，要出售嗎？':row.status==='equipped'?'不能出售穿在身上或使用中的裝備。':row.status==='ordinary'?'不收普通衣服。':'這件物品的原版賣價仍待確認。'
+  options=row.status==='ready'?['shop-sale-confirm','back']:['back'];break
+ }
+ case 'shop-sale-result':{
+  const r=s.lastSale
+  text='已出售一件物品，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。'
+  options=['back'];break
+ }
  case 'market-offer':{
   const row=Journey.marketStock.find(([id])=>id===s.marketOffer)
   text=row[2]+' '+Journey.price(row[0],s.discountWord??0,Journey.marketStock)+'G。要購買嗎？'
@@ -6699,6 +7091,7 @@ function render(s){
  }
  case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===25?'成年結局 · 經營旅館的（職業代碼 25）　職業分 '+s.ending.occupationScore:s.ending.code===28?'成年結局 · 餐廳的店員（職業代碼 28）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===30?'成年結算 · 美髮師（職業代碼 30）　職業分 '+s.ending.occupationScore:s.ending.code===31?'成年結算 · 水泥匠（職業代碼 31）　職業分 '+s.ending.occupationScore:s.ending.code===32?'成年結算 · 獵人（職業代碼 32）　職業分 '+s.ending.occupationScore:s.ending.code===33?'成年結算 · 守墓者（職業代碼 33）　職業分 '+s.ending.occupationScore:s.ending.code===34?'成年結算 · 家庭教師（職業代碼 34）　職業分 '+s.ending.occupationScore:s.ending.code===35?'成年結算 · 酒家的店員（職業代碼 35）　職業分 '+s.ending.occupationScore:s.ending.code===36?'成年結算 · 不正當場所的女主人（職業代碼 36）　職業分 '+s.ending.occupationScore:s.ending.code===37?'成年結算 · 舞蹈師（職業代碼 37）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':Number.isInteger(s.ending.code)?'成年結算 · 職業代碼 '+s.ending.code+'　職業分 '+s.ending.occupationScore:'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
+ if(s.phase==='plan'&&s.castleFidelity&&s.castleDateVisited===Journey.dayKey(s))options=options.filter(a=>a!=='castle')
  if(s.phase==='plan'&&s.restaurantDebt&&options.includes('town')){
   options=['job37',...options.filter(a=>!['nursery','farm','science','free'].includes(a))]
   text+='\n餐費尚未付清：第一期先在餐廳無薪打工，後續仍可安排休養或其他行程。'
@@ -6720,6 +7113,16 @@ function render(s){
  $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
+ if(s.castleFidelity&&outfitDisc?.fatherTalkLine){
+  const disc=outfitDisc,cues=Journey.castleOriginalCues(s)
+  if(cues.length)void Promise.all(cues.map(async cue=>{
+   const args=[...cue.args]
+   return (await disc.fatherTalkLine(cue)).replace(/%[sdu]/g,()=>args.shift()??'')
+  })).then(lines=>{
+   if(current===s&&outfitDisc===disc)$('event').textContent=lines.join('\n')+'\n'+text
+  }).catch(()=>{})
+ }
+ void renderCityService(s)
  $('duelFace')?.remove()
  if(['daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention'].includes(s.phase))void renderDailyLines(s,text)
  delete $('event').dataset.occupation
@@ -7028,12 +7431,48 @@ function stopActivityAnimation(){
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
+let martialEpoch=0,martialTimer=null
+function stopMartialPresentation(){
+ martialEpoch++;clearTimeout(martialTimer)
+ $('martialMotion').hidden=true
+ $('martialSkip').hidden=true
+}
+$('martialSkip').onclick=stopMartialPresentation
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMartialPresentation()})
+async function playMartialMotion(state,entry){
+ const disc=outfitDisc,epoch=++martialEpoch
+ if(!disc?.martialArt||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const canvas=$('martialCanvas'),context=canvas.getContext('2d'),wrapper=$('martialMotion')
+ try{
+  const clips=MartialPresentation.martialRoundPresentation(entry.frames,entry.opponent)
+  if(!clips.length)return
+  const {scene,atlases}=await disc.martialArt(entry.opponent,state.weapon??null,state.age)
+  if(!scene||epoch!==martialEpoch||current!==state||disc!==outfitDisc)return
+  let clip=0,frame=0
+  wrapper.hidden=false;$('martialSkip').hidden=false
+  function step(){
+   if(epoch!==martialEpoch||current!==state||disc!==outfitDisc||document.hidden)return
+   const timing=clips[clip],tick=timing.frames[frame]
+   if(!tick){stopMartialPresentation();return}
+   if(frame===0)canvas.dataset.cue=timing.key
+   canvas.dataset.frame=String(frame)
+   canvas.dataset.opponent=String(entry.opponent)
+   context.putImageData(new ImageData(MartialPresentation.compositeMartialTick(scene,atlases,tick.draws),640,480),0,0)
+   $('martialCue').textContent=({ready:'準備',playerPhysical:'我方物理攻擊',playerMagic:'我方施法',enemyPhysical:'對手物理攻擊',enemyMagic:'對手施法',playerWin:'我方獲勝',enemyWin:'對手獲勝'})[timing.key]
+   if(++frame===timing.frames.length){clip++;frame=0}
+   martialTimer=setTimeout(()=>clip<clips.length?step():stopMartialPresentation(),16)
+  }
+  step()
+ }catch{if(epoch===martialEpoch)stopMartialPresentation()}
+}
 function takeAction(state,action){
  const scene=[]
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(show&&$('activityDaily').checked)scene.allDays=true
  const result=run(()=>Journey.act(state,action,show?scene:undefined),action)
  if(!result||!scene.length)return
+ const martial=scene.find(entry=>entry.kind==='martial')
+ if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
  if(!scene.allDays){if(plan.length)void playActivity(plan[0]);return}
  const epoch=animationEpoch
@@ -7072,7 +7511,7 @@ async function playActivity(scene,complete,index){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
 function run(fn,action){
- stopActivityAnimation()
+ stopActivityAnimation();stopMartialPresentation()
  $('error').textContent=''
  try{const s=fn();if(['festival-art-original','festival-dance-original','festival-cook-original'].includes(action))festivalArmed=s.festivalResult
  render(s)
@@ -7718,14 +8157,14 @@ function hideFestivalResult(hide){
 }
 async function refreshFestivalArt(){
  const state=current,liveResult=state?.phase==='festival-contest-result'?state.festivalResult:null
- const phase=liveResult?.kind??{choice:'lobby','festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
+ const phase=liveResult?.kind??{choice:'lobby','festival-lobby':'lobby','festival-arena':'arena','battle':'battle',post:'martial-awards','festival-cooking':'cooking',
    'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[state?.phase]
  const canvas=$('festivalArt'),caption=$('festivalCue'),reveal=$('cookingReveal'),disc=outfitDisc
  const opponent=phase==='battle'?state?.prompt?.opponent:null
  const age=state?.age,weapon=state?.weapon??null
  const original=!!(liveResult?.servingOrder||liveResult?.presentation)
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
- const key=assetKey&&liveResult?assetKey+':'+(original?'full':'judging')+':'+liveResult.year:assetKey
+ const key=assetKey&&liveResult?assetKey+':'+(original?'full':'judging')+':'+liveResult.year:phase==='martial-awards'&&assetKey?assetKey+':'+state.date.year:assetKey
  if(key===festivalCurrent){
   if(festivalLive?.result===liveResult&&festivalLive)hideFestivalResult(true)
   return
@@ -7747,6 +8186,24 @@ async function refreshFestivalArt(){
   if(canvas.height!==pic.height)canvas.height=pic.height
   ctx.putImageData(new ImageData(data,pic.width,pic.height),0,0)
   canvas.dataset.scene=scene;canvas.dataset.opponent=opponent??'';canvas.hidden=false
+ }
+ if(phase==='martial-awards'){
+  try{
+   const award=state.awards.at(-1),pic=await disc.martialAwardArt()
+   if(!valid()||!award||!pic)return
+   const display=(count)=>{
+    if(!valid())return
+    put(pic,'martial-awards',pic.frames[count])
+    canvas.dataset.awardStep=String(count)
+    ctx.font='bold 16px "Microsoft JhengHei", sans-serif';ctx.fillStyle='#241c1a';ctx.textAlign='center'
+    const name=id=>id===1?state.daughter:Journey.martialNames[id]??String(id??'')
+    if(count>=1)ctx.fillText(name(award.champion),216,234,166)
+    if(count>=2)ctx.fillText(name(award.runnerUp),424,234,166)
+   }
+   if(reduced.matches)display(2)
+   else{display(1);festivalMotion=setTimeout(()=>display(2),640)}
+  }catch{}
+  return
  }
  const cue=value=>{caption.textContent=value||'';caption.hidden=!value}
  const art=(name,cacheKey=name,...args)=>{
@@ -9167,7 +9624,7 @@ async function loadGolden(open){
   }
   stopActivityAnimation()
   $('surveillanceRecap').open=false;clearSurveillanceScene();
-  outfitDisc=null;refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
+  outfitDisc=null;if(current)void renderCityService(current);refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
   $('animationGallery').hidden=true
   scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
   $('discPortrait').hidden=true
@@ -9176,7 +9633,8 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
-  if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result'].includes(current?.phase))render(current)
+  if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
+ else if(current)void renderCityService(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
@@ -9270,5 +9728,45 @@ async function renderDailyLines(s,summary){
   }))
   if(current===s&&disc===outfitDisc)box.textContent=[summary,...lines].join('\n')
  }catch{if(current===s&&disc===outfitDisc)box.textContent=summary+' 原版對白讀取失敗。'}
+}
+
+
+// Original window-2 portrait and local dialogue. Keep the existing receipt
+// separate so reading a disc can never spend money, heal, or advance time.
+async function renderCityService(s){
+ const scene=$('cityServiceScene'),portrait=$('cityServiceFace'),plate=$('cityServicePlate'),lines=$('cityServiceLines'),disc=outfitDisc
+ scene.hidden=portrait.hidden=plate.hidden=true
+ lines.textContent=''
+ delete scene.dataset.kind
+ delete portrait.dataset.asset
+ delete plate.dataset.asset
+ if(!disc?.cityServiceArt||!['restaurant','restaurant-offer','restaurant-result','hospital','hospital-result'].includes(s.phase))return
+ try{
+  const art=await disc.cityServiceArt(s)
+  if(!art||current!==s||outfitDisc!==disc)return
+  portrait.width=112;portrait.height=120
+  const ctx=portrait.getContext('2d')
+  ctx.putImageData(new ImageData(art.frame.rgba,112,120),0,0)
+  ctx.putImageData(new ImageData(art.face.rgba,96,104),8,8)
+  portrait.dataset.asset=art.faceId
+  portrait.hidden=false
+  if(art.plate){
+   plate.width=200;plate.height=128
+   plate.getContext('2d').putImageData(new ImageData(art.plate.rgba,200,128),0,0)
+   plate.dataset.asset=art.plateId
+   plate.hidden=false
+  }
+  lines.textContent=art.lines.join('\n')
+  lines.hidden=!art.lines.length
+  scene.dataset.kind=art.kind
+  scene.hidden=false
+ }catch(e){
+  if(current===s&&outfitDisc===disc){
+   lines.textContent='無法從目前的光碟讀取原版服務演出。'
+   lines.hidden=false
+   portrait.hidden=true
+   scene.hidden=false
+  }
+ }
 }
 </script></html>

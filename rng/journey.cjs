@@ -31,6 +31,7 @@ const {dragonBountyGate,dragonBounty}=require('./dragon-bounty.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
+const {castleOriginalVisitors,castleOriginalMenu,castleOriginalAudience,castleOriginalCues}=require('./castle-fidelity.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
@@ -43,6 +44,7 @@ const {danceCostume,danceVisualDress,danceOutfits,canDance,danceContest,settleDa
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
 const {priorEggGate,consumeEgg,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
+const {saleCatalog,sellItem}=require('./shop-sale.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,expeditionMedicine,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
@@ -564,13 +566,18 @@ function player(s){
  return {...stats,...(s.lab?{}:gear(s)),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
-function battle(s){
+function battle(s,presentation){
  let i=0
+ const motion=presentation?{opponent:null,frames:[]}:null
  try{
   const r=simulateMartialTournament({player:player(s),seed:s.seed,rivalWords:s.rivals,selector:0,choose:ctx=>{
    if(i===s.moves.length)throw Object.assign(new Pause(),{ctx})
-   return s.moves[i++]
-  }})
+   const move=s.moves[i++]
+   if(motion&&i===s.moves.length)motion.opponent=ctx.opponent
+   return move
+  },observe:motion?({opponent,frame})=>{
+   if(opponent===motion.opponent&&['pChoice','eChoice','drawPanel','winner'].includes(frame.type))motion.frames.push(frame)
+  }:undefined})
   const a=r.award
   const bouts=r.stages.flatMap(({stage,games})=>games.filter(g=>g.kind==='player').map(g=>({
    stage,opponent:g.opponent,won:g.winner===1,bonus:g.bonus
@@ -579,6 +586,7 @@ function battle(s){
    champion:r.placement.champion,runnerUp:r.placement.runnerUp,bouts,stages:r.stages.map(x=>x.games.map(g=>g.winner))})
   Object.assign(s,{phase:'post',gold:a.gold,warrior:a.warrior,magic:a.magic,butler:a.noWinsField,seed:r.seed,prompt:null})
  }catch(e){if(!(e instanceof Pause))throw e;s.prompt=e.ctx}
+ if(motion?.frames.length)presentation.push({kind:'martial',opponent:motion.opponent,frames:motion.frames})
  return s
 }
 function act(old,a,presentation){
@@ -628,10 +636,14 @@ function act(old,a,presentation){
   }
   if(a==='gear-region-accessory4')return equipRegionalAccessory(s,4)
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
+  if(a==='castle-fidelity-enable'){check(!s.castleFidelity);s.castleFidelity=true;return s}
   if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='home-items'){s.phase='home-items';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
-  if(a==='castle'){s.phase='castle';return s}
+  if(a==='castle'){
+   if(s.castleFidelity){check(s.castleDateVisited!==dayKey(s),'今天已經拜訪過王城。');s.castleDateVisited=dayKey(s);s.castleCount=add16(s.castleCount??0,1)}
+   s.phase='castle';return s
+  }
   if(a==='town'||a==='town-z'){
    s.phase='town';s.special=a==='town-z';return s
   }
@@ -1095,7 +1107,28 @@ function act(old,a,presentation){
    s.phase='castle-officer';return s
   }
   const person=a.slice('castle-'.length)
-  check(a.startsWith('castle-')&&(['guard','knight'].includes(person)||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'先換回平常衣服並卸下裝備')
+  if(s.castleFidelity){
+   check(a.startsWith('castle-')&&castleOriginalMenu(s.date,s.jesterHomeVisits).includes(person),'今日本人未在王城')
+   const cap=x=>Math.max(0,Math.min(100,x??0))
+   if(person==='guard'){
+    s.castleVisit=castleOriginalAudience('guard',cap(s.mannerHidden),s.temperament,s.guardRelationship??0)
+    s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
+   }else if(person==='jester'){
+    const detail=castleOriginalAudience(person,cap(s.mannerHidden),cap(s.conversationHidden),careerInput(s).ratings[2])
+    s.sense=add16(s.sense,detail.sense)
+    if(detail.result==='talked')s.knightAudiences=add16(s.knightAudiences??0,1)
+    if(detail.socialCost)s.socialRatingPenalty=(s.socialRatingPenalty??0)+detail.socialCost
+    s.castleVisit={...detail,person}
+   }else{
+    const stats=castleOriginalVisitors[person],total=s.castleOriginalRelations?.[person]??0
+    const value=stats.field.endsWith('Hidden')?cap(s[stats.field]):s[stats.field]
+    const detail=castleOriginalAudience(person,cap(s.mannerHidden),value,total)
+    s.castleOriginalRelations={...s.castleOriginalRelations,[person]:total+detail.gain}
+    s.castleVisit={...detail,person}
+   }
+   s.phase='castle-guard';return s
+  }
+  check(a.startsWith('castle-')&&(['guard','knight'].includes(person)||Object.hasOwn(castleVisitors,person))&&guardAllowed(s),'請先換回平常衣服並卸下裝備')
   if(person==='knight'){
    const social=careerInput(s).ratings[2]
    const detail=knightAudience(Math.max(0,Math.min(100,s.conversationHidden)),social)
@@ -1204,11 +1237,26 @@ function act(old,a,presentation){
  case 'restaurant-result':
   check(a==='back');delete s.mealReceipt;s.phase='town';return s
  case 'market':{
+  if(a==='shop-sell'){s.phase='shop-sell';return s}
   if(a==='back'){s.phase='town';return s}
   const item=/^market-offer:(1[6-9]|2[01])$/.exec(a)
   check(item&&marketStock.some(([id])=>id===Number(item[1])))
   s.marketOffer=Number(item[1]);s.phase='market-offer';return s
  }
+ case 'shop-sell':{
+  if(a==='back'){s.phase='market';return s}
+  const row=/^shop-sale:([0-9]|[1-4][0-9])$/.exec(a)
+  check(row,'請選擇背包中的物品')
+  s.saleIndex=Number(row[1]);check(saleCatalog(s)[s.saleIndex])
+  s.phase='shop-sale-offer';return s
+ }
+ case 'shop-sale-offer':
+  if(a==='shop-sale-confirm'){
+   s=sellItem(s,s.saleIndex);s.phase='shop-sale-result'
+  }else{check(a==='back');s.phase='shop-sell'}
+  delete s.saleIndex;return s
+ case 'shop-sale-result':
+  check(a==='back');s.phase='shop-sell';return s
  case 'market-offer':
   check(a==='market-confirm'||a==='market-confirm-original'||a==='back')
   if(a==='market-confirm-original')s=purchaseMarket(s,s.marketOffer)
@@ -1338,7 +1386,7 @@ function act(old,a,presentation){
   check(a==='festival-fight');s.phase='battle';s.moves=[];return battle(s)
  case 'battle':
   check(a==='hit'||(a==='spell'&&s.prompt.mp>=10))
-  s.moves.push(Number(a==='spell'));return battle(s)
+  s.moves.push(Number(a==='spell'));return battle(s,presentation)
  case 'post':
   check(a==='return')
   s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))
@@ -1407,4 +1455,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

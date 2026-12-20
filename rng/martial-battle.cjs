@@ -2,10 +2,10 @@
 // Martial tournament only. Scope: ordinary nonnegative in-game stats; not other battle engines.
 const {i16,u16,percentLow16}=require('./win16-width.cjs');
 const div = (x, y) => Math.trunc(x / y);
-function simulateMartialBattle(input, choose, nextRaw) {
+function simulateMartialBattle(input, choose, nextRaw, observe) {
   const q = {...input, result: 0, winner: 0, turnIndex: 0};
   const stages = [], draws = [], answers = [];
-  const snap = type => stages.push({type, ...q});
+  const snap = type => {const frame={type,...q};stages.push(frame);observe?.(frame);};
   const range = (lo, hi) => {
     const raw = nextRaw();
     if (!Number.isInteger(raw) || raw < 0 || raw > 32767) throw new RangeError('invalid game draw');

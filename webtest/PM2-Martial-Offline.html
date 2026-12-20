@@ -589,10 +589,10 @@ module.exports={fighterForNpc,simulateNpcBout}
 // Martial tournament only. Scope: ordinary nonnegative in-game stats; not other battle engines.
 const {i16,u16,percentLow16}=require('./win16-width.cjs');
 const div = (x, y) => Math.trunc(x / y);
-function simulateMartialBattle(input, choose, nextRaw) {
+function simulateMartialBattle(input, choose, nextRaw, observe) {
   const q = {...input, result: 0, winner: 0, turnIndex: 0};
   const stages = [], draws = [], answers = [];
-  const snap = type => stages.push({type, ...q});
+  const snap = type => {const frame={type,...q};stages.push(frame);observe?.(frame);};
   const range = (lo, hi) => {
     const raw = nextRaw();
     if (!Number.isInteger(raw) || raw < 0 || raw > 32767) throw new RangeError('invalid game draw');
@@ -679,7 +679,7 @@ const {simulateMartialBattle}=require('./martial-battle.cjs');
 const {next}=require('./core.cjs');
 const {i16}=require('./win16-width.cjs');
 
-function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,priorNpcCritScratch=0}){
+function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,observe,priorNpcCritScratch=0}){
  if(typeof choose!=='function')throw new TypeError('player strategy/choices required');
  if(!Number.isInteger(priorNpcCritScratch))throw new TypeError('invalid persisted NPC critical scratch');
  const open=openBracket(seed,selector);
@@ -703,7 +703,7 @@ function simulateMartialTournament({seed,selector=0,rivalWords,player,choose,pri
     repeat=turn===lastTurn?repeat+1:0;lastTurn=turn;
     if(repeat>32)throw new Error('player strategy repeated an unavailable move');
     return choose({stage,pairNumber,opponent:id,turn,...roundState});
-   },raw);
+   },raw,observe?frame=>observe({stage,pairNumber,opponent:id,frame}):undefined);
    const q=duel.output;
    scratch=q.playerCritRate;
    physicalTotal=q.physicalTotal;magicTotal=q.magicTotal;
