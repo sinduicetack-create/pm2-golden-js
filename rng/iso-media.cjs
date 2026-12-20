@@ -180,16 +180,17 @@ async function openGoldenISO(file){
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
  async function openingFace(id=198){
-  if(![85,86,193,198].includes(id))return null
+  if(!Number.isInteger(id)||![85,86,198].includes(id)&&!(id>=187&&id<=196))return null
   const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
-  return pic.width===96&&pic.height===(id===193?140:104)?pic:null
+  return pic.width===96&&pic.height===(id>=187&&id<=196?140:104)?pic:null
  }
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
    73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
+   124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
    118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
    11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
    85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],

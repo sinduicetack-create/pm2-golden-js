@@ -141,3 +141,40 @@ assert events==[('wait',60),('art',0x391),('draw',0,40),('wait',120),
     ('rect',218,448,0,0),('art',0x393),('art',0x392),('mask-draw',0,0),('effect',1),
     ('wait',60),('cursor',64,300),('credit',0x1912,24),('rect',320,320,280,60),('wait',180)],events
 print('Original O007/O008/M title, mask viewport, copyright and uninterrupted G03 verified.')
+
+
+# The ten date mappings share three native dialogue scripts. Validate the
+# actual style selector separately, since the rendering hook stubs it.
+v=c.Oracle(11)
+style_calls={
+ 1:[0xfc0,0xfe3,0x1316,0x1339,0x1376,0x1399,0x13b0],
+ 2:[0x104c,0x1073,0x13df,0x1402,0x1449,0x1478,0x148f],
+ 3:[0x10de,0x1101,0x14be,0x14e1,0x1528,0x1557,0x156e],
+}
+profiles=[]
+birthdays=[(7,23),(6,22),(3,21),(5,21),(11,23),(4,20),(1,2),(1,20),(2,19),(10,24)]
+for planet,(month,day) in enumerate(birthdays):
+    v.set(0x7da5,planet)
+    v.call(0x1a78)
+    style=v.get(0x785f)
+    name=0x25a2+24*planet
+    assert v.u.mem_read(c.DATA+name,24).split(b'\0',1)[0].decode('cp950')
+    assert v.get(0x288+2*planet)==0x379+planet
+    profiles.append(dict(month=month,day=day,planet=planet,style=style,face=187+planet,name=name,lines=style_calls[style]+[0x1593]))
+v.u.hook_add(UC_HOOK_CODE,guardian_hook)
+for profile in profiles:
+    v.set(0x7da5,profile['planet']);v.set(0x785f,profile['style'])
+    events.clear()
+    v.call(0x1168);v.call(0x15bf)
+    actual=[e[1] for e in events if e[0]=='format']+[e[2] for e in events if e[0]=='dialogue' and e[2]!=0x95bb]
+    assert actual==profile['lines'][:-1],(profile,actual)
+    assert [e[1] for e in events if e[0]=='wait']==[30,240,30,300,30,60,240,30,240,30,240,30,300,120,60,240]
+    assert [e[1] for e in events if e[0]=='load']==[0x379+profile['planet'],0x390,0x379+profile['planet']]
+import json,subprocess
+root=Path(__file__).resolve().parents[1]
+js="""
+const a=require('node:assert/strict'),{openingProfile:p}=require('./rng/opening-profile.cjs')
+for(const f of JSON.parse(require('node:fs').readFileSync(0,'utf8')))a.deepEqual(p(f.month,f.day),f)
+"""
+subprocess.run(['node','-e',js],input=json.dumps(profiles),text=True,cwd=root,check=True)
+print('Ten original guardian portraits, name slots, three dialogue styles and common cue timings.')

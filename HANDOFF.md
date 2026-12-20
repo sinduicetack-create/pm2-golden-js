@@ -179,3 +179,7 @@ O003 後先等 60 tick，O010 以原盤數字圖繪 1 月 2 日（本網頁固�
 - 目前 Windows Edge 4K、390px 觸控回歸（含人工發出的 visibilitychange／pagehide／pageshow 與拒絕播放）已通過。頁面離開暫停音訊和開場時鐘；回來先恢復原正在播的語音，若瀏覽器拒絕，保留語音按鈕，照當前場景決定是否恢復配樂。不要把模擬事件當成實際鎖定或切 App 的 iPad 記錄。
 - 真機：記錄 iPad 型號、iPadOS 版本和檔案來源。由可信 HTTPS 頁開啟，使用檔案 App 本機自備 ISO；確認同檔重讀、手動 G01、點按原版開場、日期卡靜音、G03 若阻擋可重新點按、略過回標題、開新局啟用 G07。播父女語音中切 App 回來，再鎖定／解鎖重試；分別確認語音可續播或可重點、退出對話時場景音樂正常。最後匯出 JSON、重新開頁匯入並重選 ISO。不要使用「檔案」快速預覽當成 Safari。
 - 監測項目用 `node webtest/check-media-gesture.cjs <合輯 ISO> --visible` 及 `node webtest/check-opening-media.cjs <合輯 ISO> --quick --visible`；不加 --visible 是 390px Edge。拿掉 --quick 則跑完整自然時序和 62 個畫面檢查。Windows Playwright WebKit 選檔切片 NotFoundError 仍不是 iPad 結論，勿假報已修。
+
+### 開場預覽的原版生日分支
+開場預覽選月／日後，沿原 1200 年出生民曆（可選 2/29）與開局星座分界，決定十位守護星之一。O010 的單／雙位原字形、F187–F196 與 11:1168、15BF 三腳本共用原時序；稱呼從已校驗的原始資料段讀取。生日只作用於開場預覽，正式新局與舊存檔未變。
+`node webtest/check-opening-zodiac.cjs <合輯 ISO> --visible` 是 4K Edge，不加旗標是 390px 觸控 Edge。11 個生日覆蓋 10 神像，測日期畫面、切 G03、同 ISO 重讀和預覽後新局 G07。iPad Safari 的選檔及手勢仍按前列真機清單驗收。

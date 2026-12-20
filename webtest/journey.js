@@ -708,6 +708,14 @@ $('say').onclick=()=>{
 }
 
 let scrollPicture=null,openingScene=null,scrollRun=null
+const birthOptions=(node,count,selected)=>node.replaceChildren(...Array.from({length:count},(_,i)=>new Option(i+1,i+1,false,selected===i+1)))
+birthOptions($('openingMonth'),12,1)
+birthOptions($('openingDay'),31,2)
+$('openingMonth').onchange=()=>{
+ const month=Number($('openingMonth').value),n=Journey.openingMonthLength(month)
+ birthOptions($('openingDay'),n,Math.min(Number($('openingDay').value),n))
+}
+const selectedOpeningBirth=()=>Journey.openingProfile(Number($('openingMonth').value),Number($('openingDay').value))
 async function prepareScroll(disc){
  if(!scenePCM.G02)return
  try{
@@ -747,8 +755,7 @@ async function prepareScroll(disc){
     ...[0xcbf,0xd05,0xd1b,0xd41].map(text=>disc.fatherTalkLine({segment:11,text}))])
    if(disc!==outfitDisc||current)return
    if(digits?.width===640&&digits.height>=150&&art?.width===640&&art.height===400){
-    const birth=Journey.create('開場預覽').birth
-    openingScene.date={image:new ImageData(digits.rgba,digits.width,digits.height),month:birth.month,day:birth.day}
+    openingScene.date={image:new ImageData(digits.rgba,digits.width,digits.height)}
     openingScene.star={image:new ImageData(art.rgba,640,400),
      pages:[[],...lines.slice(0,3).flatMap(line=>[[line.replace(/%s/g,'家長')],[]]),lines.slice(3)]}
    }
@@ -763,13 +770,22 @@ async function prepareScroll(disc){
    }
   }catch{/* The star scene still works without this later section. */}
   if(openingScene?.story)try{
-   const [art,face,...lines]=await Promise.all([disc.openingArt(6),disc.openingFace(193),
-    ...[0xfc0,0xfe3,0x1316,0x1339,0x1376,0x1399,0x13b0,0x1593].map(text=>disc.fatherTalkLine({segment:11,text}))])
-   if(disc!==outfitDisc||current)return
-   if(art?.width===640&&art.height===400&&face&&(lines[0].match(/%s/g)||[]).length===3){
-    const names=['家長','女兒','土星神撒坦']
+   const birthdays=[[7,23],[6,22],[3,21],[5,21],[11,23],[4,20],[1,2],[1,20],[2,19],[10,24]]
+   const [art,parts]=await Promise.all([disc.openingArt(6),Promise.allSettled(birthdays.map(async ([m,d])=>{
+    const profile=Journey.openingProfile(m,d)
+    const [face,guardian,...lines]=await Promise.all([disc.openingFace(profile.face),
+     disc.fatherTalkLine({segment:124,text:profile.name}),...profile.lines.map(text=>disc.fatherTalkLine({segment:11,text}))])
+    if(!face||(lines[0].match(/%s/g)||[]).length!==3)throw Error('Incomplete original guardian')
+    const names=['家長','女兒',guardian]
     lines[0]=lines[0].replace(/%s/g,()=>names.shift())
-    openingScene.guardian={image:new ImageData(art.rgba,640,400),face:new ImageData(face.rgba,96,140),lines}
+    return {face:new ImageData(face.rgba,96,140),lines,planet:profile.planet}
+   }))])
+   if(disc!==outfitDisc||current)return
+   if(art?.width===640&&art.height===400){
+    const image=new ImageData(art.rgba,640,400)
+    openingScene.guardians=new Map(parts.filter(x=>x.status==='fulfilled').map(({value})=>[value.planet,{image,...value}]))
+    openingScene.guardian=openingScene.guardians.get(6)
+    $('openingBirthday').hidden=openingScene.guardians.size!==10
    }
   }catch{/* The O005 sequence remains playable if these local assets are missing. */}
   if(openingScene?.guardian)try{
@@ -812,7 +828,7 @@ function paintRoyalOpening(run,ticks){
 function paintOpeningDate(run){
  if(run.page===29)return
  run.page=29;run.silent=true;music.pause()
- const {image,month,day}=openingScene.date,ctx=$('openingCanvas').getContext('2d')
+ const {image}=openingScene.date,{month,day}=run.birth,ctx=$('openingCanvas').getContext('2d')
  ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
  const strip=(x,y,sx,sy,w)=>ctx.putImageData(image,x-sx,y-sy,sx,sy,w,50)
  strip(0,210,0,0,640)
@@ -963,6 +979,7 @@ function finishScroll(title){
  music.loop=true
  $('openingScroll').textContent=openingLabel()
  $('openingMusic').disabled=false
+ $('openingMonth').disabled=$('openingDay').disabled=false
  $('openingSkipBlocked').hidden=true
  if(title)void showOpeningArt(0)
 }
@@ -996,7 +1013,10 @@ $('openingScroll').onclick=()=>{
  if(!scrollPicture||current||!scenePCM.G02)return
  ++openingSerial
  stop()
- const run=scrollRun={elapsed:0,last:null,y:0}
+ const birth=$('openingBirthday').hidden?Journey.openingProfile(1,2):selectedOpeningBirth()
+ if(openingScene?.guardians?.has(birth.planet))openingScene.guardian=openingScene.guardians.get(birth.planet)
+ $('openingMonth').disabled=$('openingDay').disabled=true
+ const run=scrollRun={elapsed:0,last:null,y:0,birth}
  const c=$('openingCanvas')
  c.width=640;c.height=480
  const ctx=c.getContext('2d')
@@ -2061,7 +2081,7 @@ async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
  stop();clearFatherVoice()
- finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true
+ finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true;$('openingBirthday').hidden=true
  ++openingSerial;$('openingArt').hidden=true
  const button=$('father-voice')
  if(button){button.disabled=true;button.textContent='讀取原版語音…'}
