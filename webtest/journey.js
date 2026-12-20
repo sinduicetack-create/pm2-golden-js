@@ -408,26 +408,71 @@ function render(s){
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
 }
-// 118:13A2. This is a read-only replay of the settled story, not another encounter.
+// 118:13A2. Replaying this settled scene never runs the event again.
 const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]
+const surveillanceSpeaker=index=>index%2?'管家':'女兒'
+let surveillanceWords=[],surveillanceIndex=0,surveillanceRead=0
+function stopSurveillanceScene(){
+ $('surveillanceScene').hidden=true
+ $('surveillancePlay').hidden=!surveillanceWords.length
+ $('surveillanceLines').hidden=false
+}
+function clearSurveillanceScene(){
+ surveillanceRead++
+ surveillanceWords=[]
+ $('surveillanceLines').replaceChildren()
+ stopSurveillanceScene()
+}
+function paintSurveillanceLine(){
+ $('surveillanceSpeaker').textContent=surveillanceSpeaker(surveillanceIndex)+'　'+(surveillanceIndex+1)+'／'+surveillanceWords.length
+ $('surveillanceSpeech').textContent=surveillanceWords[surveillanceIndex]
+ $('surveillanceNext').textContent=surveillanceIndex===surveillanceWords.length-1?'看完':'下一句'
+}
+$('surveillancePlay').onclick=()=>{
+ if(!surveillanceWords.length)return
+ surveillanceIndex=0
+ $('surveillancePlay').hidden=true
+ $('surveillanceLines').hidden=true
+ $('surveillanceScene').hidden=false
+ paintSurveillanceLine()
+ $('surveillanceNext').focus()
+}
+function returnToSurveillanceList(){
+ stopSurveillanceScene()
+ $('surveillancePlay').focus()
+}
+$('surveillanceNext').onclick=()=>{
+ if(surveillanceIndex+1>=surveillanceWords.length)returnToSurveillanceList()
+ else {surveillanceIndex++;paintSurveillanceLine()}
+}
+$('surveillanceStop').onclick=returnToSurveillanceList
 function renderSurveillanceRecap(s){
  const box=$('surveillanceRecap')
  box.hidden=s?.phase!=='plan'||!s.log.slice(-3).some(entry=>entry.surveillance?.encountered)
- if(box.hidden)box.open=false
+ if(box.hidden){box.open=false;clearSurveillanceScene()}
 }
 $('surveillanceRecap').ontoggle=async()=>{
  const box=$('surveillanceRecap'),lines=$('surveillanceLines'),status=$('surveillanceMessage'),disc=outfitDisc
- if(!box.open)return
- lines.replaceChildren()
+ clearSurveillanceScene()
+ if(!box.open||box.hidden)return
+ const ticket=surveillanceRead
  status.textContent=disc?.fatherTalkLine?'讀取自備 ISO 中的原版對話…':'載入自備的黃金合輯 ISO 後可查看原版對話。'
  if(!disc?.fatherTalkLine)return
+ const stillOpen=()=>ticket===surveillanceRead&&disc===outfitDisc&&box.open&&!box.hidden
  try{
   const words=await Promise.all(surveillanceCues.map(text=>disc.fatherTalkLine({segment:118,text})))
-  if(disc!==outfitDisc||!box.open||box.hidden)return
-  lines.replaceChildren(...words.map(text=>{const li=document.createElement('li');li.textContent=text;return li}))
+  if(!stillOpen())return
+  if(words.some(text=>!text.trim()||text.includes('�')))throw Error('Incomplete dialogue')
+  surveillanceWords=words
+  lines.replaceChildren(...words.map((text,index)=>{
+   const li=document.createElement('li')
+   li.textContent=text;li.dataset.speaker=surveillanceSpeaker(index)
+   return li
+  }))
+  $('surveillancePlay').hidden=false
   status.textContent=''
  }catch{
-  if(disc===outfitDisc&&box.open&&!box.hidden)status.textContent='此映像未能讀取監視活動原版對話。'
+  if(stillOpen())status.textContent='此映像未能讀取監視活動原版對話。'
  }
 }
 // Use the already settled record. Rendering and reloading never roll again.
@@ -2290,7 +2335,7 @@ async function loadGolden(open){
    for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
   }
   stopActivityAnimation()
-  $('surveillanceRecap').open=false;$('surveillanceLines').replaceChildren();
+  $('surveillanceRecap').open=false;clearSurveillanceScene();
   outfitDisc=null;refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
   $('animationGallery').hidden=true
   scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()

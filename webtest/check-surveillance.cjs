@@ -55,14 +55,26 @@ const {pathToFileURL}=require('node:url')
    a.deepEqual(await snap(),s)
    return found
   }
-  if(iso)lines=await read()
+  const scene=async(words,interrupt=false)=>{
+   await hit('surveillancePlay')
+   for(const [i,line] of words.entries()){
+    a.equal(await p.locator('#surveillanceSpeech').textContent(),line)
+    a.equal(await p.locator('#surveillanceSpeaker').textContent(),(i%2?'管家':'女兒')+'　'+(i+1)+'／7')
+    a.deepEqual(await snap(),s)
+    if(interrupt&&i===1){await hit('surveillanceStop');break}
+    await hit('surveillanceNext')
+   }
+   a.ok(await p.locator('#surveillanceScene').isHidden())
+   a.deepEqual(await p.locator('#surveillanceLines li').allTextContents(),words)
+  }
+  if(iso){lines=await read();await scene(lines);await scene(lines,true)}
   await p.reload();await hit('resume')
   a.deepEqual(await snap(),s)
-  if(iso)a.deepEqual(await read(),lines)
+  if(iso){a.deepEqual(await read(),lines);await scene(lines)}
   s=await schedule('free')
   a.equal(s.date.month,4)
   a.equal(await p.locator('#surveillanceRecap').isVisible(),false)
   a.deepEqual(problems,[])
-  console.log('Edge: January ordinary farm, February status penalties, March surveillance encounter and April recovery; exact cross-month reload.')
+  console.log('Edge: January ordinary farm, February status penalties, March surveillance encounter with seven original cues, skip/replay, and April recovery; exact cross-month reload.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

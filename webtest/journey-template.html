@@ -67,7 +67,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 </section>
 <div id="error" role="alert"></div></main>
 <footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
-<details id="surveillanceRecap" hidden><summary>查看監視活動原版對話</summary><ol id="surveillanceLines"></ol><p id="surveillanceMessage" role="status"></p></details>
+<details id="surveillanceRecap" hidden><summary>查看監視活動原版對話</summary><p id="surveillanceMessage" role="status"></p><button type="button" id="surveillancePlay" hidden>逐句觀看</button><div id="surveillanceScene" hidden><p id="surveillanceSpeaker"></p><p id="surveillanceSpeech" aria-live="polite"></p><button type="button" id="surveillanceNext">下一句</button> <button type="button" id="surveillanceStop">回到完整對話</button></div><ol id="surveillanceLines"></ol></details>
 <p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
 <details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
 <p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>

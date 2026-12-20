@@ -60,3 +60,31 @@ for relation,titleMode in itertools.product([0,94,95,98,100],[0,1]):
         (3,0x131d),(2,0x133a),(3,0x1375)],dialogue
     assert vm.get(0x8a67)==min(100,relation+5)
 print('10 original encounter paths: seven dialogue requests in order, relation cap and title modes.')
+
+
+# The daily surveillance loop dispatches birthdays after deducting the day's
+# relationship and before the end-of-period encounter. Capture only the
+# selected scene and presentation boundaries; do not emulate the scene.
+birth_vm=c.Oracle(118)
+birth_trace=[]
+birth_calls={0x159e:('pause',4),0x15a2:('joint',5),0x15ae:('resume',4),
+             0x15c6:('pause',4),0x15ca:('daughter',5),0x15d6:('resume',4),
+             0x15fb:('pause',4),0x15ff:('parent',5),0x160b:('resume',4)}
+def birth_hook(u,address,size,_):
+    ip=address-c.CODE
+    if ip in birth_calls:
+        cue,width=birth_calls[ip]
+        birth_trace.append(cue)
+        u.reg_write(UC_X86_REG_IP,ip+width)
+birth_vm.u.hook_add(UC_HOOK_CODE,birth_hook)
+for daughter,parent,relation,remaining in itertools.product([False,True],[False,True],[59,60],[1,2]):
+    for field,value in {0x7ceb:3,0x7cef:10,0x7d99:3,0x7d95:10 if daughter else 9,
+                        0x7d9b:3,0x7d97:10 if parent else 9,0x8a65:relation,0x9acf:remaining}.items():
+        birth_vm.set(field,value)
+    birth_trace.clear()
+    birth_vm.call(0x1567)
+    scene=('joint' if daughter and parent and relation>=60 else 'daughter' if daughter
+           else 'parent' if parent and relation>=60 else None)
+    expected=['pause',scene]+(['resume'] if remaining>1 else []) if scene else []
+    assert birth_trace==expected,(daughter,parent,relation,remaining,birth_trace,expected)
+print('16 original surveillance birthday routes: joint/individual gates and last-day presentation return.')
