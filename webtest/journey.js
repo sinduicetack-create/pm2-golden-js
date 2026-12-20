@@ -2116,30 +2116,33 @@ function loadSelectedDisc(){
 $('discFile').onchange=loadSelectedDisc
 $('discReload').onclick=loadSelectedDisc
 async function loadGolden(open){
- if(adventureLab)endAdventureLab()
  const ticket=++discLoad
- stop();clearFatherVoice()
- finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true
- ++openingSerial;$('openingArt').hidden=true
- const button=$('father-voice')
- if(button){button.disabled=true;button.textContent='讀取原版語音…'}
- for(const id of ['tracks','voices']){
-  for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
- }
- stopActivityAnimation()
- $('surveillanceRecap').open=false;$('surveillanceLines').replaceChildren();
- outfitDisc=null;refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
- $('animationGallery').hidden=true
- scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
- $('discPortrait').hidden=true
  const status=$('discStatus')
  status.textContent='正在分段讀取…'
  try{
+  if(adventureLab?.departure)throw Error('請先結束本次武者修行再更換光碟。')
   const disc=await open()
   const [portrait,tracks,line]=await Promise.all([disc.portrait(),disc.musicArchive(),disc.voice()])
   const [pic,hasVoice]=await Promise.all([portrait.arrayBuffer().then(DiscMedia.indexedBMP),DiscMedia.waveOK(line)])
   const hasMusic=tracks.some(t=>t.id==='G07')
   if(ticket!==discLoad)return
+  // A rejected replacement must not stop the active disc or clear its controls.
+  if(adventureLab?.departure)throw Error('請先結束本次武者修行再更換光碟。')
+  if(adventureLab)endAdventureLab()
+  stop();clearFatherVoice()
+  finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true
+  ++openingSerial;$('openingArt').hidden=true
+  const button=$('father-voice')
+  if(button){button.disabled=true;button.textContent='讀取原版語音…'}
+  for(const id of ['tracks','voices']){
+   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
+  }
+  stopActivityAnimation()
+  $('surveillanceRecap').open=false;$('surveillanceLines').replaceChildren();
+  outfitDisc=null;refreshAdventureAvailability();wardrobePictures.clear();festivalCache.clear();refreshOutfitArt();void refreshFestivalArt()
+  $('animationGallery').hidden=true
+  scenePCM={};discURLs.forEach(u=>URL.revokeObjectURL(u));discURLs=[];refreshSceneAudio()
+  $('discPortrait').hidden=true
   const canvas=$('discPortrait')
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)

@@ -78,11 +78,26 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    await p.waitForFunction(t=>!music.paused&&music.src===scenePCM.G07&&music.currentTime>=t,before)
   }
   const previous=await p.evaluate(()=>scenePCM.G07)
+  const playingTime=await p.evaluate(()=>music.currentTime)
+  await iso.setInputFiles({name:'invalid-replacement.bin',mimeType:'application/octet-stream',buffer:Buffer.alloc(4096)})
+  await p.waitForFunction(()=>discStatus.textContent.includes('ISO 9660'))
+  assert.deepEqual(await p.evaluate(t=>[
+   !!outfitDisc, document.querySelector('#tracks').options.length, music.src===scenePCM.G07,
+   !music.paused&&music.currentTime>=t
+  ],playingTime),[true,31,true,true])
+  assert.equal(await p.evaluate(()=>scenePCM.G07),previous)
+  await p.tap('#father-talk');await p.tap('#father-recent');await p.tap('#father-voice')
+  await p.waitForFunction(()=>!voice.paused&&voice.currentTime>0.05)
+  await p.tap('#back');await p.tap('#back')
+  await p.waitForFunction(()=>!music.paused&&music.src===scenePCM.G07)
+  await iso.setInputFiles(path.resolve(process.argv[2]))
+  await p.waitForFunction(old=>scenePCM.G07&&scenePCM.G07!==old,previous)
+  const replacement=await p.evaluate(()=>scenePCM.G07)
   if(await p.locator('#discTools').getAttribute('open')===null)await p.locator('#discTools summary')['click']()
   await p.tap('#discReload')
-  await p.waitForFunction(old=>scenePCM.G07&&scenePCM.G07!==old&&document.querySelector('#tracks').options.length===31,previous)
+  await p.waitForFunction(old=>scenePCM.G07&&scenePCM.G07!==old&&document.querySelector('#tracks').options.length===31,replacement)
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   assert.deepEqual(bad,[])
-  console.log((useWebKit?'Playwright WebKit':'Edge')+' touch: invalid image -> ISO -> same-stack voice -> dual lifecycle and denied recovery -> back/home music -> same-file reload; no network')
+  console.log((useWebKit?'Playwright WebKit':'Edge')+' touch: invalid image -> ISO -> same-stack voice -> dual lifecycle and denied recovery -> back/home music -> failed replacement preserves playback -> same-file reload; no network')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
