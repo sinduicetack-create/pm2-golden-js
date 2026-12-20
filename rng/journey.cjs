@@ -18,7 +18,7 @@ const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
-const {eastDragonSettlement,eastDragonTrial}=require('./east-dragons-study.cjs')
+const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
@@ -235,13 +235,14 @@ function guardianOutcome(s,t,draw){
 }
 function concludeEastDragon(s,status,choice,draw){
  const e=s.expedition
- const r=eastDragonSettlement(1,{choice,status,region:0,gold:s.gold,bag:s.bag?.length??0,
-  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:1})
+ const stage=e.eastDragonPending===true?1:e.eastDragonPending
+ const r=eastDragonSettlement(stage,{choice,status,region:stage===1?0:stage===2?2:3,gold:s.gold,bag:s.bag?.length??0,
+  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:stage===3?4:stage===2?3:1})
  for(const n of r.draws)draw(n)
  s.eastDragonEncounters=r.encounters
  e.eastDragonSeen=r.tripLock
  delete e.eastDragonPending
- if(r.marked)s.eastDragonWon=true
+ if(r.marked)s[['eastDragonWon','southDragonWon','northDragonWon'][r.marked-1]]=true
  return r
 }
 function concludeForestRound(s,draw){
@@ -338,21 +339,23 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
-  const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)$/.exec(a)
+  const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){
-   const e=s.expedition,day=Number(east[2]),choice=east[1]
-   check(s.lab&&e.region==='east'&&day>=s.date.day&&day<=e.period.hi)
+   const e=s.expedition,day=Number(east[2]),choice=east[1],area={east:1,south:3,north:4}[e.region]
+   check(s.lab&&area&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    const draw=forestDraw(s)
    if(choice==='gate'){
     check(!e.eastDragonPending)
-    const event=forestStoryTrigger(53,49,{priorChain:Number(!!s.eastDragonWon),
-     dragonEncounter:Number(!!e.eastDragonSeen)},draw)
-    if(event)e.eastDragonPending=true
+    check((area===1)===(east[3]===undefined))
+    const first=Number(!!s.eastDragonWon),second=Number(!!s.southDragonWon),third=Number(!!s.northDragonWon),seen=Number(!!e.eastDragonSeen)
+    const event=area===1?forestStoryTrigger(53,49,{priorChain:first,dragonEncounter:seen},draw):
+     regionalDragonOpportunity({area,x:Number(east[3]),y:Number(east[4]),signal:Number(east[5]),first,second,third,seen},draw)
+    if(event)e.eastDragonPending=area===1?true:area===3?2:3
     e.battleSeed=draw.seed()
     return s
    }
-   check(e.eastDragonPending)
+   check(e.eastDragonPending&&east[3]===undefined)
    if(choice==='spare'){
     const r=concludeEastDragon(s,0,'spare',draw)
     e.loot=(e.loot??0)+r.gold-s.gold
@@ -363,7 +366,7 @@ function act(old,a,presentation){
    const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
    check(v.hp>0,'沒有足夠生命參戰。')
    e.vitals=v
-   e.battle=eastDragonTrial(1,v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+   e.battle=eastDragonTrial(e.eastDragonPending===true?1:e.eastDragonPending,v,forestGear(s),s.magicHidden,s.magicPowerHidden)
    s.phase='expedition-combat'
    return s
   }

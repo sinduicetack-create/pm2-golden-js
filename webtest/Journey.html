@@ -791,7 +791,7 @@ const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
-const {eastDragonSettlement,eastDragonTrial}=require('./east-dragons-study.cjs')
+const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
@@ -1008,13 +1008,14 @@ function guardianOutcome(s,t,draw){
 }
 function concludeEastDragon(s,status,choice,draw){
  const e=s.expedition
- const r=eastDragonSettlement(1,{choice,status,region:0,gold:s.gold,bag:s.bag?.length??0,
-  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:1})
+ const stage=e.eastDragonPending===true?1:e.eastDragonPending
+ const r=eastDragonSettlement(stage,{choice,status,region:stage===1?0:stage===2?2:3,gold:s.gold,bag:s.bag?.length??0,
+  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:stage===3?4:stage===2?3:1})
  for(const n of r.draws)draw(n)
  s.eastDragonEncounters=r.encounters
  e.eastDragonSeen=r.tripLock
  delete e.eastDragonPending
- if(r.marked)s.eastDragonWon=true
+ if(r.marked)s[['eastDragonWon','southDragonWon','northDragonWon'][r.marked-1]]=true
  return r
 }
 function concludeForestRound(s,draw){
@@ -1111,21 +1112,23 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
-  const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)$/.exec(a)
+  const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){
-   const e=s.expedition,day=Number(east[2]),choice=east[1]
-   check(s.lab&&e.region==='east'&&day>=s.date.day&&day<=e.period.hi)
+   const e=s.expedition,day=Number(east[2]),choice=east[1],area={east:1,south:3,north:4}[e.region]
+   check(s.lab&&area&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    const draw=forestDraw(s)
    if(choice==='gate'){
     check(!e.eastDragonPending)
-    const event=forestStoryTrigger(53,49,{priorChain:Number(!!s.eastDragonWon),
-     dragonEncounter:Number(!!e.eastDragonSeen)},draw)
-    if(event)e.eastDragonPending=true
+    check((area===1)===(east[3]===undefined))
+    const first=Number(!!s.eastDragonWon),second=Number(!!s.southDragonWon),third=Number(!!s.northDragonWon),seen=Number(!!e.eastDragonSeen)
+    const event=area===1?forestStoryTrigger(53,49,{priorChain:first,dragonEncounter:seen},draw):
+     regionalDragonOpportunity({area,x:Number(east[3]),y:Number(east[4]),signal:Number(east[5]),first,second,third,seen},draw)
+    if(event)e.eastDragonPending=area===1?true:area===3?2:3
     e.battleSeed=draw.seed()
     return s
    }
-   check(e.eastDragonPending)
+   check(e.eastDragonPending&&east[3]===undefined)
    if(choice==='spare'){
     const r=concludeEastDragon(s,0,'spare',draw)
     e.loot=(e.loot??0)+r.gold-s.gold
@@ -1136,7 +1139,7 @@ function act(old,a,presentation){
    const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
    check(v.hp>0,'沒有足夠生命參戰。')
    e.vitals=v
-   e.battle=eastDragonTrial(1,v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+   e.battle=eastDragonTrial(e.eastDragonPending===true?1:e.eastDragonPending,v,forestGear(s),s.magicHidden,s.magicPowerHidden)
    s.phase='expedition-combat'
    return s
   }
@@ -2534,10 +2537,15 @@ async function eastDragonReader(exe){
   if(end<=at||end-at>256)throw Error('Invalid East dragon line')
   return decoder.decode(bytes.subarray(at,end))
  }
- const name=line(0x1da4),intro=[2,0x1dbe,0x1d,0x1ded].map(line),choice=line(0x28).split(',')
- const spare=[0x3a,0x1e22].map(line)
- if(choice.length!==2)throw Error('Invalid East dragon menu')
- return {name,intro,choice,spare}
+ const choice=line(0x28).split(',')
+ if(choice.length!==2)throw Error('Invalid dragon menu')
+ const profile=require('./east-dragons-study.cjs').eastDragonProfile
+ return stage=>{
+  if(![1,2,3].includes(stage))throw Error('Unknown dragon scene')
+  const row=profile(stage>=2,stage>=3,false).words
+  const [name,opening,reply,spared]=row.slice(17)
+  return {name:line(name),intro:[2,opening,0x1d,reply].map(line),choice,spare:[0x3a,spared].map(line)}
+ }
 }
 module.exports.eastDragonReader=eastDragonReader
 
@@ -3203,8 +3211,7 @@ function eastDragonProfile(first,second,third){
  const stage=!first?1:!second?2:!third?3:0;
  return {stage,words:dragons[stage-1]??null};
 }
-// Stage 2/3 are reachable once their earlier fights are won, but the forest
-// entry additionally checks 8AB9. Do not infer attainable routes from these rows.
+// Shared scene selection. The three map-specific gates are separate.
 function eastDragonSettlement(stage,{choice,status,region,gold,bag,butler,encounters,direction}){
  const words=dragons[stage-1];
  if(!words||!['spare','fight'].includes(choice)||!Number.isInteger(region)||region<0||region>3||
@@ -3225,7 +3232,20 @@ function eastDragonTrial(stage,v,gear,magic,power){
    defence:gear.pDef,magic,power,ward:gear.pMDef,critical:gear.critical},
   foe:{hp,mp,skill,attack,defence,magic:spell,power:potency,ward,resolve,escape,critical}};
 }
-module.exports={eastDragonProfile,eastDragonSettlement,eastDragonTrial};
+
+// The coordinates refer to the collision feet, including the original +2.
+// Signal is the original movement/clock return code, not a terrain tile ID.
+function regionalDragonOpportunity({area,x,y,signal,areaFlag=0,first=0,second=0,third=0,seen=0},draw){
+ const eligible=area===3?signal!==1&&signal!==3&&signal!==4&&(areaFlag<<16>>16)>=0&&x>=123&&x<=140&&y>=129&&y<=139&&first!==0&&second===0:
+  area===4&&signal===1&&x>=64&&x<=66&&y===19&&second!==0&&third===0;
+ if(!eligible)return 0;
+ const roll=draw(3);
+ if(![1,2,3].includes(roll))throw RangeError('original dragon draw');
+ // Native consumes the draw before checking the current-travel lock.
+ if(roll!==2||seen!==0)return 0;
+ return 29;
+}
+module.exports={eastDragonProfile,eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity};
 
 },
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
@@ -3237,7 +3257,7 @@ module.exports={eastDragonProfile,eastDragonSettlement,eastDragonTrial};
 "./martial-names.json":function(module){module.exports={"2":"赫魯斯特‧海姆曼","3":"邦邦‧比澤羅","4":"卡爾‧霍克斯","5":"米亞","6":"達姆達姆","7":"法蘭蘇瓦‧摩雷","8":"唐＝雷歐‧強納生","9":"塔歐‧蘭方","10":"卡達納‧泰拉","11":"娜塔夏‧朵蘭普秀","12":"莎拉姆‧納席爾","13":"陳‧克隆","14":"珍妮佛‧女王","15":"巴斯魯‧哈魯巴魯","16":"劍士雷夫德魯","17":"安妮塔‧卡山多拉","18":"溫蒂‧拉克西斯"}},
 "./martial-portraits.json":function(module){module.exports={"2":"F102","3":"F103","4":"F056","5":"F104","6":"F105","7":"F106","8":"F107","9":"F108","10":"F109","11":"F110","12":"F111","13":"F112","14":"F113","15":"F114","16":"F055","17":"F098","18":"F099"}},
 "./activity-animation-oracle.json":function(module){module.exports={"housework":{"src":"32:1BB9","backdrop":"JOB\\J001BG.DAT","atlases":{"1":[0,"JOB\\J001.DAT","JOB\\J001M.DAT"]},"frames":[[[1,64,34,17],[1,32,34,0]],[[1,64,34,17],[1,40,34,1]],[[1,64,34,18],[1,48,34,0]],[[1,64,34,17],[1,56,34,1]],[[1,64,34,18],[1,64,34,0]]],"delays":[12,12,12,12,12]},"nursery":{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,48,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,56,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,64,35,0],[1,0,35,27]]],"delays":[12,12,12,12,12]},"job34":{"src":"34:0DDB","backdrop":"JOB\\J003BG.DAT","atlases":{"1":[0,"JOB\\J003.DAT","JOB\\J003M.DAT"]},"frames":[[[1,0,34,20],[1,200,34,13],[1,176,34,26]],[[1,0,34,21],[1,200,34,14],[1,168,34,27]],[[1,0,34,20],[1,200,34,13],[1,168,34,24]],[[1,0,34,21],[1,200,34,14],[1,176,34,25]],[[1,0,34,20],[1,200,34,13],[1,184,34,24]]],"delays":[12,12,12,12,12]},"farm":{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,1],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,0],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,1],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,2],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,80,35,3],[1,136,35,38]]],"delays":[12,12,12,12,12]},"church":{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,2]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,1]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,0]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,1]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,0]]],"delays":[12,12,12,12,12]},"job37":{"src":"37:0E63","backdrop":"JOB\\J006BG.DAT","atlases":{"1":[0,"JOB\\J006.DAT","JOB\\J006M.DAT"]},"frames":[[[1,48,35,48],[1,56,34,30],[1,160,35,38],[1,224,35,42],[1,264,35,44],[1,8,34,0]],[[1,48,35,49],[1,56,34,31],[1,160,35,39],[1,224,35,43],[1,264,35,45],[1,16,34,1]],[[1,48,35,48],[1,56,34,32],[1,160,35,38],[1,224,35,42],[1,264,35,44],[1,24,34,2]],[[1,48,35,49],[1,56,34,33],[1,160,35,39],[1,224,35,43],[1,264,35,45],[1,32,34,3]],[[1,48,35,48],[1,56,34,34],[1,160,35,38],[1,224,35,42],[1,264,35,46],[1,40,34,0]]],"delays":[12,12,12,12,12]},"job38":{"src":"38:0C31","backdrop":"JOB\\J007BG.DAT","atlases":{"1":[0,"JOB\\J007.DAT","JOB\\J007M.DAT"],"2":[2,"JOB\\J007BG2.DAT","JOB\\J007BG2M.DAT"]},"frames":[[[1,256,13,13],[1,152,35,17],[1,192,35,18],[1,232,35,19],[1,8,34,23],[1,64,34,0],[2,0,0,0]],[[1,256,13,13],[1,152,35,20],[1,192,35,21],[1,232,35,22],[1,8,34,23],[1,64,34,1],[2,0,0,0]],[[1,256,13,13],[1,152,35,17],[1,192,35,18],[1,232,35,19],[1,8,34,23],[1,64,34,0],[2,0,0,0]],[[1,256,13,16],[1,152,35,20],[1,192,35,21],[1,232,35,22],[1,8,34,23],[1,64,34,1],[2,0,0,0]],[[1,256,13,13],[1,152,35,17],[1,192,35,18],[1,232,35,19],[1,8,34,24],[1,64,34,0],[2,0,0,0]]],"delays":[12,12,12,12,12]},"hairdresser":{"src":"38:1BF4","backdrop":"JOB\\J008BG.DAT","atlases":{"1":[0,"JOB\\J008.DAT","JOB\\J008M.DAT"]},"frames":[[[1,128,35,22],[1,144,35,23],[1,216,35,17],[1,200,35,20],[1,64,35,0],[1,48,35,8]],[[1,128,35,22],[1,144,35,24],[1,216,35,18],[1,200,35,20],[1,64,35,1],[1,48,35,8]],[[1,128,35,22],[1,144,35,25],[1,216,35,17],[1,200,35,20],[1,64,35,2],[1,48,35,8]],[[1,128,35,22],[1,144,35,26],[1,216,35,18],[1,200,35,21],[1,64,35,3],[1,48,35,8]],[[1,128,35,22],[1,144,35,25],[1,216,35,19],[1,200,35,21],[1,64,35,0],[1,48,35,8]]],"delays":[12,12,12,12,12]},"job39":{"src":"39:0DC8","backdrop":"JOB\\J009BG.DAT","atlases":{"1":[0,"JOB\\J009.DAT","JOB\\J009M.DAT"]},"frames":[[[1,168,34,33],[1,216,34,31],[1,0,-24,24],[1,16,16,-1],[1,16,34,0]],[[1,168,34,34],[1,216,34,31],[1,0,-24,24],[1,16,16,2],[1,16,34,1]],[[1,168,34,33],[1,216,34,32],[1,0,-24,24],[1,16,16,3],[1,16,34,1]],[[1,168,34,34],[1,216,34,32],[1,0,-24,24],[1,16,16,4],[1,16,34,1]],[[1,168,34,33],[1,216,34,31],[1,0,-24,25],[1,16,16,5],[1,16,34,1]]],"delays":[12,12,12,12,12]},"job40":{"src":"40:0E18","backdrop":"JOB\\J010BG.DAT","atlases":{"1":[0,"JOB\\J010.DAT","JOB\\J010M.DAT"],"2":[2,"JOB\\J010BG2.DAT","JOB\\J010BG2M.DAT"]},"frames":[[[1,56,35,25],[1,8,35,0],[2,0,0,0]],[[1,72,35,26],[1,24,35,1],[2,0,0,0]],[[1,88,35,25],[1,40,35,0],[2,0,0,0]],[[1,104,35,26],[1,56,35,1],[2,0,0,0]],[[1,120,35,25],[1,72,35,0],[2,0,0,0]]],"delays":[12,12,12,12,12]},"job41":{"src":"41:104C","backdrop":"JOB\\J011BG.DAT","atlases":{"1":[0,"JOB\\J011.DAT","JOB\\J011M.DAT"]},"frames":[[[1,72,48,48],[1,104,34,20],[1,160,34,14]],[[1,72,48,49],[1,104,34,20],[1,160,34,13]],[[1,72,48,48],[1,104,34,21],[1,168,34,12]],[[1,72,48,49],[1,104,34,21],[1,176,34,13]],[[1,72,48,48],[1,104,34,20],[1,184,34,12]]],"delays":[12,12,12,12,12]},"job42":{"src":"42:0B40","backdrop":"JOB\\J012BG.DAT","atlases":{"1":[0,"JOB\\J012.DAT","JOB\\J012M.DAT"]},"frames":[[[1,112,34,0],[1,168,34,10],[1,16,34,19]],[[1,112,34,1],[1,168,34,10],[1,16,34,19]],[[1,112,34,0],[1,168,34,11],[1,16,34,19]],[[1,112,34,1],[1,168,34,10],[1,16,34,19]],[[1,112,34,2],[1,168,34,10],[1,16,34,19]]],"delays":[12,12,12,12,12]},"job43":{"src":"43:0E46","backdrop":"JOB\\J013BG.DAT","atlases":{"1":[0,"JOB\\J013.DAT","JOB\\J013M.DAT"]},"frames":[[[1,48,-7,43],[1,160,0,40],[1,64,-7,0],[1,168,34,47],[1,216,34,51]],[[1,48,-7,43],[1,160,0,41],[1,72,-7,1],[1,168,34,48],[1,216,34,51]],[[1,48,-7,44],[1,160,0,40],[1,80,-7,0],[1,168,34,49],[1,216,34,51]],[[1,48,-7,43],[1,160,0,41],[1,88,-7,1],[1,168,34,48],[1,216,34,52]],[[1,48,-7,43],[1,160,0,40],[1,96,-7,0],[1,168,34,49],[1,216,34,52]]],"delays":[12,12,12,12,12]},"job44":{"src":"44:0CD1","backdrop":"JOB\\J014BG.DAT","atlases":{"1":[0,"JOB\\J014.DAT","JOB\\J014M.DAT"]},"frames":[[[1,56,0,37],[1,240,34,12],[1,96,34,24],[1,208,34,16],[1,120,34,22],[1,64,34,26],[1,0,34,32],[1,168,0,34],[1,264,34,0]],[[1,56,0,38],[1,240,34,12],[1,96,34,24],[1,208,34,17],[1,120,34,22],[1,64,34,27],[1,0,34,32],[1,168,0,35],[1,264,34,0]],[[1,56,0,37],[1,240,34,12],[1,96,34,24],[1,208,34,16],[1,120,34,23],[1,64,34,26],[1,0,34,32],[1,168,0,34],[1,264,34,1]],[[1,56,0,38],[1,240,34,13],[1,96,34,24],[1,208,34,17],[1,120,34,22],[1,64,34,26],[1,0,34,32],[1,168,0,35],[1,264,34,1]],[[1,56,0,37],[1,240,34,13],[1,96,34,25],[1,208,34,16],[1,120,34,20],[1,64,34,28],[1,0,34,32],[1,168,0,34],[1,264,34,0]]],"delays":[12,12,12,12,12]},"nightclub":{"src":"45:0DE0","backdrop":"JOB\\J015BG.DAT","atlases":{"1":[0,"JOB\\J015.DAT","JOB\\J015M.DAT"]},"frames":[[[1,104,27,30],[1,160,27,34],[1,280,34,42],[1,0,34,44],[1,40,34,40],[1,280,34,0]],[[1,104,27,31],[1,160,27,35],[1,280,34,42],[1,0,34,44],[1,40,34,41],[1,280,34,4]],[[1,104,27,32],[1,160,27,36],[1,280,34,42],[1,0,34,44],[1,40,34,40],[1,280,34,5]],[[1,104,27,33],[1,160,27,37],[1,280,34,42],[1,0,34,44],[1,40,34,41],[1,280,34,6]],[[1,104,27,30],[1,160,27,34],[1,280,34,42],[1,0,34,44],[1,40,34,40],[1,280,34,7]]],"delays":[12,12,12,12,12]},"science":{"src":"52:1058","backdrop":"SCHOOL\\T001BG.DAT","atlases":{"1":[0,"SCHOOL\\T001.DAT","SCHOOL\\T001M.DAT"]},"frames":[[[1,112,34,7],[1,176,34,9],[1,8,34,11],[1,240,34,0]],[[1,112,34,8],[1,176,34,10],[1,8,34,11],[1,240,34,1]],[[1,112,34,7],[1,176,34,9],[1,8,34,11],[1,240,34,0]],[[1,112,34,8],[1,176,34,10],[1,8,34,11],[1,240,34,1]],[[1,112,34,7],[1,176,34,9],[1,8,34,11],[1,240,34,0]]],"delays":[12,12,12,12,12]},"poetry":{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,120,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,128,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,136,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,144,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,152,34,0]]],"delays":[12,12,12,12,12]},"theology":{"src":"54:0EDE","backdrop":"SCHOOL\\T003BG.DAT","atlases":{"1":[0,"SCHOOL\\T003.DAT","SCHOOL\\T003M.DAT"]},"frames":[[[1,280,34,6],[1,64,34,8],[1,0,34,10],[1,120,34,12],[1,208,34,0]],[[1,280,34,7],[1,64,34,9],[1,0,34,10],[1,120,34,13],[1,208,34,0]],[[1,280,34,6],[1,64,34,8],[1,0,34,11],[1,120,34,14],[1,208,34,0]],[[1,280,34,7],[1,64,34,9],[1,0,34,10],[1,120,34,15],[1,208,34,1]],[[1,280,34,6],[1,64,34,8],[1,0,34,11],[1,120,34,13],[1,208,34,0]]],"delays":[12,12,12,12,12]},"strategy":{"src":"55:0DF4","backdrop":"SCHOOL\\T004BG.DAT","atlases":{"1":[0,"SCHOOL\\T004.DAT","SCHOOL\\T004M.DAT"]},"frames":[[[1,112,34,7],[1,176,34,9],[1,40,16,12],[1,240,34,2]],[[1,112,34,8],[1,176,34,10],[1,40,16,13],[1,240,34,2]],[[1,112,34,7],[1,176,34,9],[1,40,16,12],[1,240,34,2]],[[1,112,34,8],[1,176,34,10],[1,40,16,13],[1,240,34,0]],[[1,112,34,7],[1,176,34,9],[1,40,16,12],[1,240,34,1]]],"delays":[12,12,12,12,12]},"sword":{"src":"56:0EDE","backdrop":"SCHOOL\\T005BG.DAT","atlases":{"1":[0,"SCHOOL\\T005.DAT","SCHOOL\\T005M.DAT"]},"frames":[[[1,224,34,8],[1,72,34,12],[1,16,34,16],[1,144,8,21],[1,272,34,0]],[[1,224,34,9],[1,72,34,13],[1,16,34,17],[1,144,8,22],[1,272,34,1]],[[1,224,34,10],[1,72,34,14],[1,16,34,18],[1,144,8,21],[1,272,34,2]],[[1,224,34,11],[1,72,34,15],[1,16,34,19],[1,144,8,22],[1,272,34,3]],[[1,224,34,8],[1,72,34,12],[1,16,34,20],[1,144,8,21],[1,272,34,0]]],"delays":[12,12,12,12,12]},"combat":{"src":"57:0E42","backdrop":"SCHOOL\\T006BG.DAT","atlases":{"1":[0,"SCHOOL\\T006.DAT","SCHOOL\\T006M.DAT"]},"frames":[[[1,136,35,7],[1,192,35,10],[1,32,35,13],[1,0,35,14],[1,248,35,0]],[[1,136,35,8],[1,192,35,11],[1,32,35,13],[1,0,35,15],[1,248,35,1]],[[1,136,35,9],[1,192,35,12],[1,32,35,13],[1,0,35,16],[1,248,35,2]],[[1,136,35,7],[1,192,35,10],[1,32,35,13],[1,0,35,17],[1,248,35,0]],[[1,136,35,7],[1,192,35,10],[1,32,35,13],[1,0,35,14],[1,248,35,0]]],"delays":[12,12,12,12,12]},"magic":{"src":"58:0D9E","backdrop":"SCHOOL\\T007BG.DAT","atlases":{"1":[0,"SCHOOL\\T007.DAT","SCHOOL\\T007M.DAT"]},"frames":[[[1,232,0,20],[1,72,0,22],[1,8,0,24],[1,120,35,18],[1,72,35,14],[1,232,34,8]],[[1,232,0,21],[1,72,0,23],[1,8,0,25],[1,120,35,19],[1,72,35,15],[1,232,34,9]],[[1,232,0,20],[1,72,0,22],[1,8,0,26],[1,120,35,18],[1,72,35,14],[1,232,34,10]],[[1,232,0,21],[1,72,0,23],[1,8,0,27],[1,120,35,19],[1,72,35,15],[1,232,34,11]],[[1,232,0,20],[1,72,0,22],[1,8,0,24],[1,120,35,18],[1,72,35,14],[1,232,34,10]]],"delays":[12,12,12,12,12]},"etiquette":{"src":"59:0E15","backdrop":"SCHOOL\\T008BG.DAT","atlases":{"1":[0,"SCHOOL\\T008.DAT","SCHOOL\\T008M.DAT"]},"frames":[[[1,216,34,7],[1,8,34,9],[1,72,34,11],[1,144,22,13],[1,272,34,2]],[[1,216,34,8],[1,8,34,10],[1,72,34,12],[1,144,22,14],[1,272,34,2]],[[1,216,34,7],[1,8,34,9],[1,72,34,11],[1,144,22,13],[1,272,34,0]],[[1,216,34,8],[1,8,34,10],[1,72,34,11],[1,144,22,14],[1,272,34,1]],[[1,216,34,7],[1,8,34,9],[1,72,34,11],[1,144,22,13],[1,272,34,0]]],"delays":[12,12,12,12,12]},"painting":{"src":"60:0D89","backdrop":"SCHOOL\\T009BG.DAT","atlases":{"1":[0,"SCHOOL\\T009.DAT","SCHOOL\\T009M.DAT"]},"frames":[[[1,72,34,7],[1,128,34,10],[1,184,34,14],[1,8,34,0]],[[1,72,34,8],[1,128,34,11],[1,192,34,15],[1,8,34,1]],[[1,72,34,7],[1,128,34,10],[1,200,34,14],[1,8,34,0]],[[1,72,34,8],[1,128,34,11],[1,208,34,15],[1,8,34,1]],[[1,72,34,7],[1,128,34,10],[1,216,34,14],[1,8,34,0]]],"delays":[12,12,12,12,12]},"dance":{"src":"61:0E13","backdrop":"SCHOOL\\T010BG.DAT","atlases":{"1":[0,"SCHOOL\\T010.DAT","SCHOOL\\T010M.DAT"]},"frames":[[[1,184,35,8],[1,96,35,12],[1,16,35,16],[1,280,35,0]],[[1,184,35,9],[1,96,35,13],[1,16,35,17],[1,280,35,1]],[[1,184,35,8],[1,96,35,12],[1,16,35,16],[1,280,35,0]],[[1,184,35,9],[1,96,35,13],[1,16,35,17],[1,280,35,1]],[[1,184,35,8],[1,96,35,12],[1,16,35,16],[1,280,35,0]]],"delays":[12,12,12,12,12]}}},
-"./activity-variants-oracle.json":function(module){module.exports={"nursery":[{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,48,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,56,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,64,35,0],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,16,35,13],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,40,35,8],[1,0,35,27]],[[1,16,35,13],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,9],[1,0,35,28]],[[1,16,35,14],[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,40,35,8],[1,0,35,27]],[[1,16,35,13],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,9],[1,0,35,28]],[[1,16,35,13],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,40,35,10],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,4],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,32,35,5],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,32,35,4],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,32,35,5],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,4],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,40,35,8],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,16,35,13],[1,0,35,27]],[[1,40,35,9],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,16,35,13],[1,0,35,28]],[[1,40,35,8],[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,16,35,14],[1,0,35,27]],[[1,40,35,9],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,16,35,13],[1,0,35,28]],[[1,40,35,10],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,16,35,13],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,72,35,18],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,72,35,19],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,72,35,18],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,72,35,19],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,72,35,18],[1,0,35,27]]],"delays":[12,12,12,12,12]}],"farm":[{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,1],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,0],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,1],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,2],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,80,35,3],[1,136,35,38]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,240,35,19],[1,280,35,26],[1,0,35,33],[1,200,35,10],[1,136,35,34]],[[1,64,34,43],[1,112,34,47],[1,240,35,20],[1,280,35,26],[1,0,35,33],[1,200,35,10],[1,136,35,35]],[[1,64,34,44],[1,112,34,48],[1,240,35,21],[1,280,35,26],[1,0,35,33],[1,200,35,11],[1,136,35,36]],[[1,64,34,45],[1,112,34,49],[1,240,35,22],[1,280,35,26],[1,0,35,32],[1,200,35,11],[1,136,35,37]],[[1,64,34,42],[1,112,34,46],[1,240,35,23],[1,280,35,27],[1,0,35,33],[1,200,35,12],[1,136,35,34]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,5],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,6],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,7],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,8],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,9],[1,136,35,38]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,240,35,21],[1,280,35,26],[1,0,35,33],[1,200,35,12],[1,136,35,34]],[[1,64,34,43],[1,112,34,47],[1,240,35,24],[1,280,35,26],[1,0,35,33],[1,200,35,13],[1,136,35,35]],[[1,64,34,44],[1,112,34,48],[1,240,35,25],[1,280,35,26],[1,0,35,33],[1,200,35,14],[1,136,35,36]],[[1,64,34,45],[1,112,34,49],[1,240,35,25],[1,280,35,26],[1,0,35,32],[1,200,35,15],[1,136,35,37]],[[1,64,34,42],[1,112,34,46],[1,240,35,25],[1,280,35,27],[1,0,35,33],[1,200,35,16],[1,136,35,34]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,280,35,30]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,280,35,31]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,280,35,30]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,280,35,31]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,280,35,30]]],"delays":[12,12,12,12,12]}],"church":[{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,2]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,1]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,0]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,1]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,0]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,6]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,9]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,8]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,9]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,8]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,5]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,5]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,10]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,11]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,12]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,13]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,14]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,25]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,25]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]]],"delays":[12,12,12,12,12]}],"poetry":[{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,120,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,128,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,136,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,144,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,152,34,0]]],"delays":[12,12,12,12,12]},{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,112,34,5]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,112,34,5]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]]],"delays":[12,12,12,12,12]},{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,272,34,9]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,272,34,9]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]]],"delays":[12,12,12,12,12]}]}}},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();
+"./activity-variants-oracle.json":function(module){module.exports={"nursery":[{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,48,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,56,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,64,35,0],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,16,35,13],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,40,35,8],[1,0,35,27]],[[1,16,35,13],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,9],[1,0,35,28]],[[1,16,35,14],[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,40,35,8],[1,0,35,27]],[[1,16,35,13],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,9],[1,0,35,28]],[[1,16,35,13],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,40,35,10],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,4],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,32,35,5],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,32,35,4],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,32,35,5],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,4],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,40,35,8],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,16,35,13],[1,0,35,27]],[[1,40,35,9],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,16,35,13],[1,0,35,28]],[[1,40,35,8],[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,16,35,14],[1,0,35,27]],[[1,40,35,9],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,16,35,13],[1,0,35,28]],[[1,40,35,10],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,16,35,13],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,72,35,18],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,72,35,19],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,72,35,18],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,72,35,19],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,72,35,18],[1,0,35,27]]],"delays":[12,12,12,12,12]}],"farm":[{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,1],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,0],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,1],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,2],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,80,35,3],[1,136,35,38]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,240,35,19],[1,280,35,26],[1,0,35,33],[1,200,35,10],[1,136,35,34]],[[1,64,34,43],[1,112,34,47],[1,240,35,20],[1,280,35,26],[1,0,35,33],[1,200,35,10],[1,136,35,35]],[[1,64,34,44],[1,112,34,48],[1,240,35,21],[1,280,35,26],[1,0,35,33],[1,200,35,11],[1,136,35,36]],[[1,64,34,45],[1,112,34,49],[1,240,35,22],[1,280,35,26],[1,0,35,32],[1,200,35,11],[1,136,35,37]],[[1,64,34,42],[1,112,34,46],[1,240,35,23],[1,280,35,27],[1,0,35,33],[1,200,35,12],[1,136,35,34]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,5],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,6],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,7],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,8],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,9],[1,136,35,38]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,240,35,21],[1,280,35,26],[1,0,35,33],[1,200,35,12],[1,136,35,34]],[[1,64,34,43],[1,112,34,47],[1,240,35,24],[1,280,35,26],[1,0,35,33],[1,200,35,13],[1,136,35,35]],[[1,64,34,44],[1,112,34,48],[1,240,35,25],[1,280,35,26],[1,0,35,33],[1,200,35,14],[1,136,35,36]],[[1,64,34,45],[1,112,34,49],[1,240,35,25],[1,280,35,26],[1,0,35,32],[1,200,35,15],[1,136,35,37]],[[1,64,34,42],[1,112,34,46],[1,240,35,25],[1,280,35,27],[1,0,35,33],[1,200,35,16],[1,136,35,34]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,280,35,30]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,280,35,31]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,280,35,30]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,280,35,31]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,280,35,30]]],"delays":[12,12,12,12,12]}],"church":[{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,2]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,1]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,0]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,1]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,0]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,6]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,9]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,8]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,9]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,8]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,5]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,5]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,10]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,11]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,12]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,13]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,14]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,25]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,25]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]]],"delays":[12,12,12,12,12]}],"poetry":[{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,120,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,128,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,136,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,144,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,152,34,0]]],"delays":[12,12,12,12,12]},{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,112,34,5]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,112,34,5]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]]],"delays":[12,12,12,12,12]},{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,272,34,9]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,272,34,9]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]]],"delays":[12,12,12,12,12]}]}}},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),regionalDragonOpportunity:req("./east-dragons-study.cjs").regionalDragonOpportunity,northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
@@ -3807,6 +3827,10 @@ function forestCombatAction(action){
      s.walker={...at,column:(pass?93:97)-at.cameraX,facing:pass?2:3}
      void paintAdventureLab(s,pass?'已通過遺跡入口。':'退出遺跡。')
     }
+    if(s.encounter.eastDragon&&s.encounter.stage===3){
+     s.walker={...s.walker,row:s.walker.row+2}
+     void paintAdventureLab(s,'繼續探索。')
+    }
     if(s.encounter.guardian&&next.guardianCleared){
      const at=s.encounter.at
      s.walker={...at,cameraY:at.cameraY-10,row:at.row+11}
@@ -3889,7 +3913,22 @@ function runAdventureLight(session){
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
   if(session.east)observeForest(session)
-  if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
+  const signal=Expedition.expeditionClockSignal(session.clock)
+  if(session.southRoll){
+   if(signal==='light-ended'&&!session.phaseDragonChecked){
+    session.phaseDragonChecked=true
+    if(tryRegionalDragon(session,session.walker,2)){
+     session.timer=setTimeout(()=>runAdventureLight(session),32);return
+    }
+   }else if(signal==='encounter-timer'){
+    const code=session.southRoll(1080)
+    session.clock.encounter=Expedition.expeditionEncounterTicks(code)
+    if(tryRegionalDragon(session,session.walker,code)){
+     session.timer=setTimeout(()=>runAdventureLight(session),32);return
+    }
+   }
+  }
+  if(signal==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
     const boundary=Expedition.expeditionForestPhase(session.day,date.hi,session.night?2:1,0)
@@ -3901,6 +3940,7 @@ function runAdventureLight(session){
     $('adventureDate').textContent=date.month+' 月 '+session.day+' 日'
    }
    session.night=!session.night
+   session.phaseDragonChecked=false
    session.clock.light=session.budget[session.night?'night':'day']
    void paintAdventureLab(session)
   }
@@ -3924,6 +3964,10 @@ async function openAdventureLab(planned,area='east'){
  const budget=Expedition.expeditionLightTicks((departure??current).date.month)
  const session={west,east,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
+ if(area==='south'&&departure?.eastDragonWon&&!departure.southDragonWon){
+  session.southRoll=Expedition.previewDraw(origin.seed)
+  session.clock.encounter=Expedition.expeditionEncounterTicks(session.southRoll(1080))
+ }
  adventureLab=session
  $('adventureTitle').textContent=title+'・移動驗證'
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
@@ -3943,7 +3987,7 @@ async function openAdventureLab(planned,area='east'){
   session.map=await disc.adventureMap(region)
   if(adventureLab===session){
    let warning=''
-   if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
+   if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
    else if(!east)warning='可探索及返家，部分區域事件未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
@@ -3955,6 +3999,40 @@ async function openAdventureLab(planned,area='east'){
   }
  }catch{
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
+ }
+}
+function tryRegionalDragon(s,w,signal){
+ const trip=s.departure
+ if(!trip)return false
+ const {area,cameraX,cameraY,column,row}=w,x=cameraX+column,y=cameraY+row+2
+ const gate={area,x,y,signal,first:Number(!!trip.eastDragonWon),second:Number(!!trip.southDragonWon),third:Number(!!trip.northDragonWon)}
+ if(!Expedition.regionalDragonOpportunity(gate,()=>2))return false
+ s.walker=w
+ void openDragonGate(s,':'+x+':'+y+':'+signal,area===3?2:3)
+ return true
+}
+async function openDragonGate(s,suffix,stage){
+ s.busy=true
+ try{
+  s.dragonReader??=await s.disc.eastDragonReader()
+  if(adventureLab!==s)return
+  const d=s.dragonReader(stage)
+  s.departure=Journey.act(s.departure,'east-dragon-gate:'+s.day+suffix)
+  if(!s.departure.expedition.eastDragonPending)return paintAdventureLab(s,'已通過。')
+  s.dragonText=d
+  $('eastDragonTitle').textContent=d.name
+  $('eastDragonLines').textContent=d.intro.join('\n')
+  $('eastDragonSpare').textContent=d.choice[0]
+  $('eastDragonFight').textContent=d.choice[1]
+  $('eastDragonFight').disabled=!Journey.forestGearAllowed(s.departure)
+  $('eastDragonSpare').hidden=$('eastDragonFight').hidden=false
+  $('eastDragonBack').hidden=true
+  $('eastDragonError').textContent=''
+  s.encounter={eastDragon:true,stage}
+  $('eastDragon').showModal()
+  return paintAdventureLab(s,'途中遭遇。')
+ }catch{
+  if(adventureLab===s)return paintAdventureLab(s,'途中遭遇未能載入，仍可繼續探索。')
  }
 }
 function chooseEastDragon(spare){
@@ -3971,7 +4049,7 @@ function chooseEastDragon(spare){
   }else{
    $('eastDragon').close()
    $('forestPerson').textContent=s.dragonText.name
-   $('forestIntro').textContent='東部森林・龍戰'
+   $('forestIntro').textContent=['','東部森林','南部水鄉','北部第一區'][s.encounter.stage]+'・龍戰'
    $('forestDialog').showModal()
    paintForestCombat(s)
    $('forestHit').focus()
@@ -3984,6 +4062,7 @@ $('eastDragonBack').onclick=()=>{
  const s=adventureLab
  if(!s?.encounter?.eastDragon||s.departure.expedition.eastDragonPending)return
  $('eastDragon').close()
+ if(s.encounter.stage===3)s.walker={...s.walker,row:s.walker.row+2}
  s.encounter=null
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,'繼續探索。')
@@ -4205,6 +4284,11 @@ async function walkAdventure(direction){
        '寶箱 · '+({26:'漆黑的鱗片',42:'妖精之蜜'}[detail.item])+'，返家後保存。')
      }
     }
+    if(w.area===4&&y===19&&x>=64&&x<=66){
+     if(tryRegionalDragon(session,w,1))return
+     session.walker=w
+     return paintAdventureLab(session,'繼續探索。')
+    }
     // 15:02DA latches the flag at departure, not during this visit.
     if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
      if(session.origin.northBlessing){
@@ -4292,30 +4376,7 @@ async function walkAdventure(direction){
       return
      }
     }
-    if(handler==='14F4'&&trip&&!trip.eastDragonWon){
-     session.busy=true
-     try{
-      session.dragonText??=await session.disc.eastDragonReader()
-      if(adventureLab!==session)return
-      session.departure=Journey.act(trip,'east-dragon-gate:'+session.day)
-      if(!session.departure.expedition.eastDragonPending)return paintAdventureLab(session,'已通過。')
-      const d=session.dragonText
-      $('eastDragonTitle').textContent=d.name
-      $('eastDragonLines').textContent=d.intro.join('\n')
-      $('eastDragonSpare').textContent=d.choice[0]
-      $('eastDragonFight').textContent=d.choice[1]
-      $('eastDragonFight').disabled=!Journey.forestGearAllowed(session.departure)
-      $('eastDragonSpare').hidden=$('eastDragonFight').hidden=false
-      $('eastDragonBack').hidden=true
-      $('eastDragonError').textContent=''
-      session.encounter={eastDragon:true}
-      $('eastDragon').showModal()
-      return paintAdventureLab(session,'東部森林遭遇。')
-     }catch{
-      if(adventureLab===session)return paintAdventureLab(session,'東部遭遇未能載入，仍可繼續探索。')
-      return
-     }
-    }
+    if(handler==='14F4'&&trip&&!trip.eastDragonWon)return openDragonGate(session,'',1)
     return paintAdventureLab(session,'已通過。')
    }
    if(session.departure){

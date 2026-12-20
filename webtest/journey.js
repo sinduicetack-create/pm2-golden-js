@@ -567,6 +567,10 @@ function forestCombatAction(action){
      s.walker={...at,column:(pass?93:97)-at.cameraX,facing:pass?2:3}
      void paintAdventureLab(s,pass?'已通過遺跡入口。':'退出遺跡。')
     }
+    if(s.encounter.eastDragon&&s.encounter.stage===3){
+     s.walker={...s.walker,row:s.walker.row+2}
+     void paintAdventureLab(s,'繼續探索。')
+    }
     if(s.encounter.guardian&&next.guardianCleared){
      const at=s.encounter.at
      s.walker={...at,cameraY:at.cameraY-10,row:at.row+11}
@@ -649,7 +653,22 @@ function runAdventureLight(session){
   // only once the character returns.
   session.clock=Expedition.debitExpeditionTicks(session.clock,elapsed)
   if(session.east)observeForest(session)
-  if(Expedition.expeditionClockSignal(session.clock)==='light-ended'){
+  const signal=Expedition.expeditionClockSignal(session.clock)
+  if(session.southRoll){
+   if(signal==='light-ended'&&!session.phaseDragonChecked){
+    session.phaseDragonChecked=true
+    if(tryRegionalDragon(session,session.walker,2)){
+     session.timer=setTimeout(()=>runAdventureLight(session),32);return
+    }
+   }else if(signal==='encounter-timer'){
+    const code=session.southRoll(1080)
+    session.clock.encounter=Expedition.expeditionEncounterTicks(code)
+    if(tryRegionalDragon(session,session.walker,code)){
+     session.timer=setTimeout(()=>runAdventureLight(session),32);return
+    }
+   }
+  }
+  if(signal==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
     const boundary=Expedition.expeditionForestPhase(session.day,date.hi,session.night?2:1,0)
@@ -661,6 +680,7 @@ function runAdventureLight(session){
     $('adventureDate').textContent=date.month+' 月 '+session.day+' 日'
    }
    session.night=!session.night
+   session.phaseDragonChecked=false
    session.clock.light=session.budget[session.night?'night':'day']
    void paintAdventureLab(session)
   }
@@ -684,6 +704,10 @@ async function openAdventureLab(planned,area='east'){
  const budget=Expedition.expeditionLightTicks((departure??current).date.month)
  const session={west,east,walker:Expedition.beginExpedition(region),disc,steps:0,busy:true,budget,night:false,origin,departure,day:departure?.date.day,
   clock:{light:budget.day,encounter:0x7fffffff}}
+ if(area==='south'&&departure?.eastDragonWon&&!departure.southDragonWon){
+  session.southRoll=Expedition.previewDraw(origin.seed)
+  session.clock.encounter=Expedition.expeditionEncounterTicks(session.southRoll(1080))
+ }
  adventureLab=session
  $('adventureTitle').textContent=title+'・移動驗證'
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
@@ -703,7 +727,7 @@ async function openAdventureLab(planned,area='east'){
   session.map=await disc.adventureMap(region)
   if(adventureLab===session){
    let warning=''
-   if(west)warning='可探索、開箱及付費進入遺跡。龍戰與一般遭遇尚未開放。'
+   if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
    else if(!east)warning='可探索及返家，部分區域事件未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
@@ -715,6 +739,40 @@ async function openAdventureLab(planned,area='east'){
   }
  }catch{
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
+ }
+}
+function tryRegionalDragon(s,w,signal){
+ const trip=s.departure
+ if(!trip)return false
+ const {area,cameraX,cameraY,column,row}=w,x=cameraX+column,y=cameraY+row+2
+ const gate={area,x,y,signal,first:Number(!!trip.eastDragonWon),second:Number(!!trip.southDragonWon),third:Number(!!trip.northDragonWon)}
+ if(!Expedition.regionalDragonOpportunity(gate,()=>2))return false
+ s.walker=w
+ void openDragonGate(s,':'+x+':'+y+':'+signal,area===3?2:3)
+ return true
+}
+async function openDragonGate(s,suffix,stage){
+ s.busy=true
+ try{
+  s.dragonReader??=await s.disc.eastDragonReader()
+  if(adventureLab!==s)return
+  const d=s.dragonReader(stage)
+  s.departure=Journey.act(s.departure,'east-dragon-gate:'+s.day+suffix)
+  if(!s.departure.expedition.eastDragonPending)return paintAdventureLab(s,'已通過。')
+  s.dragonText=d
+  $('eastDragonTitle').textContent=d.name
+  $('eastDragonLines').textContent=d.intro.join('\n')
+  $('eastDragonSpare').textContent=d.choice[0]
+  $('eastDragonFight').textContent=d.choice[1]
+  $('eastDragonFight').disabled=!Journey.forestGearAllowed(s.departure)
+  $('eastDragonSpare').hidden=$('eastDragonFight').hidden=false
+  $('eastDragonBack').hidden=true
+  $('eastDragonError').textContent=''
+  s.encounter={eastDragon:true,stage}
+  $('eastDragon').showModal()
+  return paintAdventureLab(s,'途中遭遇。')
+ }catch{
+  if(adventureLab===s)return paintAdventureLab(s,'途中遭遇未能載入，仍可繼續探索。')
  }
 }
 function chooseEastDragon(spare){
@@ -731,7 +789,7 @@ function chooseEastDragon(spare){
   }else{
    $('eastDragon').close()
    $('forestPerson').textContent=s.dragonText.name
-   $('forestIntro').textContent='東部森林・龍戰'
+   $('forestIntro').textContent=['','東部森林','南部水鄉','北部第一區'][s.encounter.stage]+'・龍戰'
    $('forestDialog').showModal()
    paintForestCombat(s)
    $('forestHit').focus()
@@ -744,6 +802,7 @@ $('eastDragonBack').onclick=()=>{
  const s=adventureLab
  if(!s?.encounter?.eastDragon||s.departure.expedition.eastDragonPending)return
  $('eastDragon').close()
+ if(s.encounter.stage===3)s.walker={...s.walker,row:s.walker.row+2}
  s.encounter=null
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,'繼續探索。')
@@ -965,6 +1024,11 @@ async function walkAdventure(direction){
        '寶箱 · '+({26:'漆黑的鱗片',42:'妖精之蜜'}[detail.item])+'，返家後保存。')
      }
     }
+    if(w.area===4&&y===19&&x>=64&&x<=66){
+     if(tryRegionalDragon(session,w,1))return
+     session.walker=w
+     return paintAdventureLab(session,'繼續探索。')
+    }
     // 15:02DA latches the flag at departure, not during this visit.
     if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
      if(session.origin.northBlessing){
@@ -1052,30 +1116,7 @@ async function walkAdventure(direction){
       return
      }
     }
-    if(handler==='14F4'&&trip&&!trip.eastDragonWon){
-     session.busy=true
-     try{
-      session.dragonText??=await session.disc.eastDragonReader()
-      if(adventureLab!==session)return
-      session.departure=Journey.act(trip,'east-dragon-gate:'+session.day)
-      if(!session.departure.expedition.eastDragonPending)return paintAdventureLab(session,'已通過。')
-      const d=session.dragonText
-      $('eastDragonTitle').textContent=d.name
-      $('eastDragonLines').textContent=d.intro.join('\n')
-      $('eastDragonSpare').textContent=d.choice[0]
-      $('eastDragonFight').textContent=d.choice[1]
-      $('eastDragonFight').disabled=!Journey.forestGearAllowed(session.departure)
-      $('eastDragonSpare').hidden=$('eastDragonFight').hidden=false
-      $('eastDragonBack').hidden=true
-      $('eastDragonError').textContent=''
-      session.encounter={eastDragon:true}
-      $('eastDragon').showModal()
-      return paintAdventureLab(session,'東部森林遭遇。')
-     }catch{
-      if(adventureLab===session)return paintAdventureLab(session,'東部遭遇未能載入，仍可繼續探索。')
-      return
-     }
-    }
+    if(handler==='14F4'&&trip&&!trip.eastDragonWon)return openDragonGate(session,'',1)
     return paintAdventureLab(session,'已通過。')
    }
    if(session.departure){

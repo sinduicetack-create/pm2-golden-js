@@ -124,10 +124,15 @@ async function eastDragonReader(exe){
   if(end<=at||end-at>256)throw Error('Invalid East dragon line')
   return decoder.decode(bytes.subarray(at,end))
  }
- const name=line(0x1da4),intro=[2,0x1dbe,0x1d,0x1ded].map(line),choice=line(0x28).split(',')
- const spare=[0x3a,0x1e22].map(line)
- if(choice.length!==2)throw Error('Invalid East dragon menu')
- return {name,intro,choice,spare}
+ const choice=line(0x28).split(',')
+ if(choice.length!==2)throw Error('Invalid dragon menu')
+ const profile=require('./east-dragons-study.cjs').eastDragonProfile
+ return stage=>{
+  if(![1,2,3].includes(stage))throw Error('Unknown dragon scene')
+  const row=profile(stage>=2,stage>=3,false).words
+  const [name,opening,reply,spared]=row.slice(17)
+  return {name:line(name),intro:[2,opening,0x1d,reply].map(line),choice,spare:[0x3a,spared].map(line)}
+ }
 }
 module.exports.eastDragonReader=eastDragonReader
 

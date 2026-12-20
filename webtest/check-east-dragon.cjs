@@ -12,7 +12,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   await p.tap('#lab');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
-  const win=process.argv.includes('--win'),lose=process.argv.includes('--lose');
+  const chain=process.argv.includes('--chain'),win=chain||process.argv.includes('--win'),lose=process.argv.includes('--lose');
   if(win){
    const {state}=require('../rng/guardian-trained-route.cjs')();
    await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
@@ -85,6 +85,84 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    return [replay.gold,replay.bag??[],!!replay.eastDragonWon,!!replay.westDragonCleared,replay.butler,replay.eastDragonEncounters,
     Journey.save(current)===Journey.save(replay)];
   }),[gold+(win?30:lose?0:80),win?[11]:[],win,false,lose?2:0,1,true]);
+  if(chain){
+   await p.tap('#resume');
+   async function regionalWalk(area){
+    const route=await p.evaluate(async area=>{
+     const {walker,map,disc,departure}=adventureLab,seen=new Set(),dirs=['north','south','west','east'];
+     const all={[map.region]:map};
+     if(area===4)for(const key of ['RPGN1','RPGN2'])all[key]??=await disc.adventureMap(key,departure);
+     const q=[[walker,'']];
+     for(let i=0;i<q.length;i++){
+      const [w,path]=q[i],key=[w.region,w.cameraX+w.column,w.cameraY+w.row,w.lastHorizontal,w.lastVertical].join();
+      if(seen.has(key))continue;
+      seen.add(key);
+      for(let d=0;d<4;d++){
+       let r=Expedition.expeditionTerrainStep(w,dirs[d],all[w.region].attributes);
+       for(let n=0;r.forcedDirection!==null&&n<256;n++)r=Expedition.expeditionTerrainStep(r.state,dirs[r.forcedDirection],all[w.region].attributes);
+       const v=r.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2;
+       if(area===3&&x>=123&&x<=140&&y>=129&&y<=139&&r.code===null)return path+d;
+       if(area===4&&v.area===4&&x>=64&&x<=66&&y===19&&r.code===7)return path+d;
+       const link=area===4&&r.code===7?Expedition.northLink(v.area,x,y):null;
+       if(link&&all[link.region]){q.push([{...v,...link},path+d]);continue;}
+       const current=area===3&&r.code===7?Expedition.southCurrent(v):null;
+       const sign=area===3&&r.code===7?Expedition.southSign(v):null;
+       if(current)q.push([current,path+d]);
+       else if(sign)q.push([sign.state,path+d]);
+       else if(r.code===null&&(r.dx||r.dy))q.push([v,path+d]);
+      }
+     }
+     throw Error('No natural regional route for '+area);
+    },area);
+    await p.locator('[data-walk=east]').focus();
+    for(const d of route){
+     await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][Number(d)]);
+     await p.waitForFunction(()=>!adventureLab?.busy);
+     if(await p.isVisible('#eastDragon'))break;
+    }
+    return route.length;
+   }
+   await p.tap('#adventureSouth');
+   await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
+   const south=await regionalWalk(3);
+   for(let i=0;i<450&&await p.isHidden('#eastDragon');i++)await p.clock.runFor(160);
+   a.ok(await p.isVisible('#eastDragon'),'No timed southern dragon');
+   a.equal(await p.evaluate(()=>adventureLab.departure.expedition.eastDragonPending),2);
+   const fight=async(hp,delta,item)=>{
+    await p.tap('#eastDragonFight');
+    const enemy=await p.evaluate(()=>adventureLab.departure.expedition.battle?.foe.hp);
+    a.equal(enemy,hp);
+    let rounds=0;
+    while(await p.isVisible('#forestHit')&&rounds<20){await p.tap('#forestHit');rounds++;}
+    const end=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle);
+    a.deepEqual([end.status,end.delta,end.item],[1,delta,item]);
+    await p.tap('#forestContinue');
+    await p.waitForFunction(()=>!adventureLab?.encounter&&!adventureLab?.busy);
+    return rounds;
+   };
+   const r2=await fight(380,286,12);
+   await p.tap('#adventureClose');await p.tap('#resume');
+   a.ok(await p.evaluate(()=>current.southDragonWon&&current.bag.includes(12)));
+   await p.tap('#adventureNorth');
+   await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
+   let north=await regionalWalk(4);
+   for(let i=0;i<12&&await p.isHidden('#eastDragon');i++){
+    await p.keyboard.press('ArrowDown');await p.waitForFunction(()=>!adventureLab?.busy);
+    north+=1+await regionalWalk(4);
+   }
+   a.ok(await p.isVisible('#eastDragon'),'No northern terrain dragon');
+   a.equal(await p.evaluate(()=>adventureLab.departure.expedition.eastDragonPending),3);
+   const y=Number((await p.getAttribute('#adventureCanvas','data-position')).split(',')[1]);
+   const r3=await fight(492,386,14);
+   a.equal(Number((await p.getAttribute('#adventureCanvas','data-position')).split(',')[1]),y+2);
+   await p.tap('#adventureClose');
+   a.deepEqual(await p.evaluate(()=>{
+    const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
+    return [s.eastDragonWon,s.southDragonWon,s.northDragonWon,s.eastDragonEncounters,s.bag,
+     s.log.slice(-3).map(x=>x.delta),Journey.save(current)===Journey.save(s)];
+   }),[true,true,true,3,[11,12,14],[30,286,386],true]);
+   console.log('Three-region chain: '+south+' South moves, '+north+' North moves, won in '+hits+'/'+r2+'/'+r3+' rounds, replayed all prizes.');
+  }
   a.deepEqual(errors,[]);
   console.log('East dragon: passages '+routes.join('/')+', '+(win?'victory':lose?'defeat':'sparing')+', '+hits+' hits, strict replay.');
  }finally{await b.close();}
