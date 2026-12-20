@@ -1,0 +1,15 @@
+'use strict';
+const a=require('node:assert/strict');
+const {eastDragonProfile:p,eastDragonSettlement:s}=require('./east-dragons-study.cjs');
+const input={choice:'spare',status:0,region:0,gold:400,bag:49,butler:0,encounters:1,direction:0};
+a.equal(p(0,0,0).stage,1);
+a.equal(p(1,0,0).stage,2);
+a.equal(p(1,1,0).stage,3);
+a.equal(p(1,1,1).stage,0);
+a.deepEqual(s(1,input),{gold:480,item:0,draws:[],butler:0,marked:0,encounters:2,tripLock:true,route:86,sidestep:0});
+a.equal(s(1,{...input,choice:'fight',status:1}).item,11);
+a.equal(s(1,{...input,choice:'fight',status:1,bag:50}).item,0);
+a.equal(s(1,{...input,choice:'fight',status:2,butler:99}).butler,100);
+a.equal(s(1,{...input,choice:'fight',status:2}).route,0xad);
+a.equal(s(1,{...input,choice:'fight',status:4}).marked,0);
+a.equal(s(3,{...input,gold:99998}).gold,99999);
