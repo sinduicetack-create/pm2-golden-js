@@ -209,7 +209,7 @@ async function openGoldenISO(file){
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]
+  }[segment]??require('./extended-career-scenes.json').segments[segment]
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
    if(!adventure)await adventureMap('RPGE')
@@ -232,9 +232,23 @@ async function openGoldenISO(file){
  }
  async function occupationArt(s){
   const {code,variant:v}=s.ending??{}
-  if(!Number.isInteger(code)||code<24||code>63||![1,2,3].includes(v))throw Error('Unknown occupation scene')
-  let lines,face,jobName
-  if(code>=39){
+  if(!Number.isInteger(code)||code<1||code>74||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  let lines,face,jobName,portraitCues
+  const extended=require('./extended-career-scenes.json').scenes[code]
+  if(extended){
+   const [segment,title,variations]=extended
+   const [id,cues,frames]=variations[code===74?0:v-1]
+   face='F'+String(id).padStart(3,'0')
+   portraitCues=frames
+   const words=await Promise.all([fatherTalkLine({segment:62,text:title}),...cues.map(async ([text,args])=>{
+    const value=await fatherTalkLine({segment,text})
+    let index=0
+    // Several original Big5 strings contain a daughter slot even when
+    // the original caller supplies none. Keep the slot usable in the browser.
+    return value.replace(/%s/g,()=>args[index++]?s.parent:s.daughter)
+   })])
+   ;[jobName,...lines]=words
+  }else if(code>=39){
    const [segment,title,variations]=require('./dominant-career-scenes.json')[code]
    const [id,cues]=variations[v-1]
    face='F'+String(id).padStart(3,'0')
@@ -279,8 +293,24 @@ async function openGoldenISO(file){
    s.ending.code===37?[null,'F030','F029','F031'][v]:s.ending.code===34?[null,'F021','F029','F023'][v]:s.ending.code===32?[null,'F030','F020','F028'][v]:
    s.ending.code===33?[null,'F020','F038','F028'][v]:[29,30].includes(s.ending.code)&&v===1?'F030':[null,'F021','F020','F031'][v]
   }
-  const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
-  const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
+  const faceCache=new Map()
+  function faceArt(stem){
+   if(!faceCache.has(stem))faceCache.set(stem,(async()=>{
+    const f=await asset('DATA/FACE/'+stem+'.DAT','application/octet-stream',131072)
+    return f?indexedBMP(unpackDat(await f.arrayBuffer())):null
+   })())
+   return faceCache.get(stem)
+  }
+  const pic=await faceArt(face)
+  if(code===74){
+   const portraits=await Promise.all(portraitCues.map(async ([beforeLine,id])=>{
+    const stem='F'+String(id).padStart(3,'0')
+    return {beforeLine,face:stem,pic:await faceArt(stem)}
+   }))
+   const f=await asset('MDATA/EVENT/Z071.DAT','application/octet-stream',192*1024)
+   const finalBackdrop=f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
+   return {pic,face,lines,jobName,title:null,backdrop:null,portraits,finalBackdrop,finalBackdropAsset:'Z071'}
+  }
   // 113:1782/1837 use the common occupation title and backdrop.
   async function scene(stem){
    const f=await asset('MDATA/ENDING/'+stem+'.DAT','application/octet-stream',192*1024)

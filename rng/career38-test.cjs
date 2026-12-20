@@ -17,7 +17,7 @@ for(const [field,xp] of [['experience',10],['graveyardExp',7],['tutorExp',5],['t
  a.equal(occupation({...s,[field]:xp}).code,field==='experience'?24:field==='graveyardExp'?33:field==='tutorExp'?34:field==='tavernExp'?35:field==='cabaretExp'?36:field==='nightclubExp'?37:null)
  a.equal(occupation({...s,[field]:xp-1}).code,38)
 }
-a.equal(occupation({...s,sin:250,moral:10}).code,null)
+a.equal(occupation({...s,sin:250,moral:10}).code,73)
 
 // These routes earn the two lumber variants through ordinary scheduling.
 for(const [target,experience,fitness,variant] of [[10,10,303,2],[17,18,441,1]]){
@@ -55,7 +55,7 @@ for(const salon of [true,false]){
 
 // Use only paid work, lessons and rest; do not preload the ending stats.
 for(const [job,farmGoal,base,code,variant,xp,stat] of [
- ['job34',10,95,25,2,74,129],['job34',32,105,25,1,52,316],['job37',16,105,28,3,69,22]
+ ['job34',10,95,25,2,74,129],['job34',32,105,25,1,52,316],['job37',16,105,28,1,69,22]
 ]){
  let x=j.act(j.create('QA'),'work-enable'),studying=false
  const xpKey=job==='job34'?'innExp':'restaurantExp', statKey=job==='job34'?'stamina':'cleaningHidden'
@@ -70,16 +70,18 @@ for(const [job,farmGoal,base,code,variant,xp,stat] of [
  a.deepEqual([x.farmExp,x[xpKey],x[statKey]],[farmGoal+1,xp,stat])
  const final=j.act(x,'adulthood')
  a.deepEqual(final.ending,{code,variant,occupationScore:50})
+ if(code===28)a.deepEqual(j.load(j.save({...final,ending:{...final.ending,variant:3}})),final)
  a.deepEqual(j.load(j.save(final)),final)
  a.deepEqual(j.load(j.save({...final,ending:{code:null}})),final)
 }
 for(const [key,code,stat,mid,high] of [
- ['innExp',25,'stamina',100,300],['restaurantExp',28,'cleaningHidden',50,80]
+ ['innExp',25,'stamina',100,300],['restaurantExp',28,'cookingHidden',50,80]
 ]){
  for(const x of [mid-1,mid,high-1,high]){
   const mature={...s,[key]:10}
   // Match the balanced original selector before changing the specific variant word.
   if(key==='restaurantExp')Object.assign(mature,{mannerHidden:36,magicHidden:49,fightHidden:48,cookingHidden:0,serviceHidden:0})
+  if(key==='restaurantExp')mature.cleaningHidden=80-x
   a.deepEqual(occupation({...mature,[stat]:x}),{code,variant:x>=high?1:x>=mid?2:3,occupationScore:50})
  }
 }

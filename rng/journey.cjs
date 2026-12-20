@@ -19,8 +19,8 @@ const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
-const {careerInput,occupation}=require('./career-ending.cjs')
-const {add16,sub16}=require('./win16-width.cjs')
+const {careerInput,occupation,careerPresentationCode}=require('./career-ending.cjs')
+const {i16,add16,sub16}=require('./win16-width.cjs')
 const {marriageCandidates,marriageScore,marriageStyle,marriageLines,spouses,dragonProposalGate,demonBanquetGate,demonBoonStats}=require('./butler-ending.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
 const {secondaryOpening,supportsSecondary,secondaryDropEffect}=require('./secondary-registry.cjs')
@@ -1189,7 +1189,12 @@ function load(raw){
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
  // A v1 replay made before these occupation routes were connected could only show an unresolved result.
- if(s.phase==='ending'&&s.ending.code>=24&&s.ending.code<=63&&doc.state.ending?.code===null)compatible.ending={code:null}
+ if(s.phase==='ending'&&s.ending.code>=1&&s.ending.code<=74&&doc.state.ending?.code===null)compatible.ending={code:null}
+ // Older restaurant endings read cleaning instead of the original cooking word.
+ if(s.phase==='ending'&&s.ending.code===28&&doc.state.ending?.code===28){
+  const legacy=i16(s.cleaningHidden)
+  if(doc.state.ending.variant===(legacy>=80?1:legacy>=50?2:3))compatible.ending.variant=doc.state.ending.variant
+ }
  if(s.phase==='ending'&&s.ending.code===63&&doc.state.ending?.code===63&&Object.keys(doc.state.ending).length===1)compatible.ending={code:63}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
@@ -1231,4 +1236,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

@@ -262,7 +262,7 @@ function render(s){
   if(r.item)lines.push('獲得 '+r.item.name)
   text=lines.join('\n');options=['return'];break
  }
- case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===25?'成年結局 · 經營旅館的（職業代碼 25）　職業分 '+s.ending.occupationScore:s.ending.code===28?'成年結局 · 餐廳的店員（職業代碼 28）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===30?'成年結算 · 美髮師（職業代碼 30）　職業分 '+s.ending.occupationScore:s.ending.code===31?'成年結算 · 水泥匠（職業代碼 31）　職業分 '+s.ending.occupationScore:s.ending.code===32?'成年結算 · 獵人（職業代碼 32）　職業分 '+s.ending.occupationScore:s.ending.code===33?'成年結算 · 守墓者（職業代碼 33）　職業分 '+s.ending.occupationScore:s.ending.code===34?'成年結算 · 家庭教師（職業代碼 34）　職業分 '+s.ending.occupationScore:s.ending.code===35?'成年結算 · 酒家的店員（職業代碼 35）　職業分 '+s.ending.occupationScore:s.ending.code===36?'成年結算 · 不正當場所的女主人（職業代碼 36）　職業分 '+s.ending.occupationScore:s.ending.code===37?'成年結算 · 舞蹈師（職業代碼 37）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code>=39&&s.ending.code<=63?'成年結算 · 職業代碼 '+s.ending.code+'　職業分 '+s.ending.occupationScore:'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
+ case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===25?'成年結局 · 經營旅館的（職業代碼 25）　職業分 '+s.ending.occupationScore:s.ending.code===28?'成年結局 · 餐廳的店員（職業代碼 28）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===30?'成年結算 · 美髮師（職業代碼 30）　職業分 '+s.ending.occupationScore:s.ending.code===31?'成年結算 · 水泥匠（職業代碼 31）　職業分 '+s.ending.occupationScore:s.ending.code===32?'成年結算 · 獵人（職業代碼 32）　職業分 '+s.ending.occupationScore:s.ending.code===33?'成年結算 · 守墓者（職業代碼 33）　職業分 '+s.ending.occupationScore:s.ending.code===34?'成年結算 · 家庭教師（職業代碼 34）　職業分 '+s.ending.occupationScore:s.ending.code===35?'成年結算 · 酒家的店員（職業代碼 35）　職業分 '+s.ending.occupationScore:s.ending.code===36?'成年結算 · 不正當場所的女主人（職業代碼 36）　職業分 '+s.ending.occupationScore:s.ending.code===37?'成年結算 · 舞蹈師（職業代碼 37）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':Number.isInteger(s.ending.code)?'成年結算 · 職業代碼 '+s.ending.code+'　職業分 '+s.ending.occupationScore:'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  if(s.phase==='plan'&&s.restaurantDebt&&options.includes('town')){
   options=['job37',...options.filter(a=>!['nursery','farm','science','free'].includes(a))]
@@ -287,29 +287,56 @@ function render(s){
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
  face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
- if(s.phase==='ending'&&s.ending.code>=24&&s.ending.code<=63){
+ $('careerCueControls')?.remove()
+ const presentationCode=s.phase==='ending'?Journey.careerPresentationCode(s):null
+ if(presentationCode){
   const disc=outfitDisc
-  $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
-  if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id,jobName,title:opening,backdrop:background})=>{
+  $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取職業結尾':'保留職業代碼與分數。載入合輯 ISO 可顯示原版敘事與表情。')
+  const view=presentationCode!==s.ending.code?{...s,ending:{...s.ending,code:presentationCode}}:s
+  const drawCareer=(canvas,image,asset)=>{
+   if(!image)return
+   canvas.width=image.width;canvas.height=image.height
+   canvas.getContext('2d').putImageData(new ImageData(image.rgba,image.width,image.height),0,0)
+   canvas.dataset.asset=asset;canvas.hidden=false
+  }
+  if(disc?.occupationArt)disc.occupationArt(view).then(art=>{
    if(current!==s||disc!==outfitDisc)return
-   $('event').textContent=(jobName?'成年結算 · '+jobName+'（職業代碼 '+s.ending.code+'）　職業分 '+s.ending.occupationScore:text)+'\n'+lines.join('\n')
+   const {lines,pic,face:id,jobName,title:opening,backdrop:background,portraits,finalBackdrop,finalBackdropAsset}=art
+   const special=presentationCode!==s.ending.code
+   const score=Number.isInteger(s.ending.occupationScore)?'　職業分 '+s.ending.occupationScore:''
+   const header=jobName?(special?'特殊結尾 · ':'成年結局 · ')+jobName+'（'+(special?'原':'')+'職業代碼 '+s.ending.code+'）'+score:text
+   $('event').textContent=header+'\n'+lines.join('\n')
    if(jobName)$('event').dataset.occupation=jobName
-   for(const [canvas,image,asset] of [[title,opening,'Z074'],[backdrop,background,'W017A']]){
-    if(!image)continue
-    canvas.width=image.width;canvas.height=image.height
-    canvas.getContext('2d').putImageData(new ImageData(image.rgba,image.width,image.height),0,0)
-    canvas.dataset.asset=asset;canvas.hidden=false;scenes.hidden=false
+   drawCareer(title,opening,'Z074')
+   drawCareer(backdrop,background,'W017A')
+   scenes.hidden=title.hidden&&backdrop.hidden
+   if(presentationCode!==74){drawCareer(face,pic,id);return}
+   // The original F7 scene displays different actors across its narration.
+   // Cursor controls don't alter the adulthood result or its save/replay tape.
+   const nav=document.createElement('nav'),back=document.createElement('button'),next=document.createElement('button')
+   nav.id='careerCueControls';back.type=next.type='button'
+   back.textContent='上一段';next.textContent='下一段'
+   nav.append(back,next);$('event').after(nav)
+   let cue=0
+   const show=()=>{
+    const last=cue===lines.length-1
+    const chosen=portraits.findLast(p=>p.beforeLine<=cue)
+    $('event').textContent=header+'\n'+(cue+1)+'／'+lines.length+'\n'+lines[cue]
+    back.disabled=cue===0;next.disabled=last
+    face.hidden=last||!chosen
+    backdrop.hidden=scenes.hidden=!last
+    if(!last&&chosen)drawCareer(face,chosen.pic,chosen.face)
+    if(last)drawCareer(backdrop,finalBackdrop,finalBackdropAsset)
    }
-   if(!pic)return
-   face.width=pic.width;face.height=pic.height
-   face.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
-   face.dataset.asset=id;face.hidden=false
-  }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這份映像的結局素材。'})
+   back.onclick=()=>{if(cue>0){cue--;show()}}
+   next.onclick=()=>{if(cue<lines.length-1){cue++;show()}}
+   show()
+  }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這條路線的職業結尾素材。'})
  }
  $('marriage')?.remove()
  $('marriageArt')?.remove()
  const marriage=Journey.marriageOutcome(s)
- if(marriage){
+ if(marriage&&presentationCode!==74){
   const line=document.createElement('p'),disc=outfitDisc
   const canvas=document.createElement('canvas')
   canvas.id='marriageArt';canvas.width=640;canvas.height=480;canvas.hidden=true
@@ -326,7 +353,7 @@ function render(s){
    line.textContent+='\n'+value.replace(/%s/g,()=>args.shift()??'')
   }).catch(()=>{if(current===s&&disc===outfitDisc)line.textContent+=' · 無法讀取原版婚姻敘事'})
   else line.textContent+=' · 載入合輯 ISO 可讀取婚姻敘事'
-  if(disc?.marriageArt&&s.ending.code!==6)void disc.marriageArt(s.planet).then(art=>{
+  if(disc?.marriageArt)void disc.marriageArt(s.planet).then(art=>{
    if(!art||current!==s||disc!==outfitDisc)return
    const ctx=canvas.getContext('2d')
    for(const [im,x,y] of [[art.background,0,0],[art.frame,480,160],[art.face,488,168]])

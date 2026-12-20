@@ -35,8 +35,7 @@ function careerGroup({ratings,skills,sin,moral,art,marriagePrimary}){
   spread<50?3:dominant===0?4:dominant===1?5:dominant===2&&!marriagePrimary?6:7
  return {group,tier,dominant,peak,spread}
 }
-// 86:4C5, 5BD, 664, 6F1. Only the single-evaluation groups are
-// translated here; the arts, villain and high balanced branches stay separate.
+// 86:4C5, 5BD, 664, 6F1. The single-evaluation groups.
 function dominantCareerCode({group,tier},state){
  const moral=i16(state.moral),temperament=i16(state.temperament),charm=i16(state.charm)
  const intellect=i16(state.intelligence),sense=i16(state.sense),faith=i16(state.faith)
@@ -106,68 +105,91 @@ function workScores(s){
 function workPeak(s){
  return Math.max(0,...workScores(s))
 }
-function occupation(s){
- const input=careerInput(s),{ratings,skills,sin,moral,art}=input
- const peak=Math.max(...ratings)
- if(sin<0||(moral===0&&sin>=100)||(moral<30&&sin>=250)||(firstMax(skills)===7&&art>=80))return {code:null}
- if(peak<211&&peak-Math.min(...ratings)<50){
-  const xp=workScores(s)
-  if(Math.max(0,...xp)>=10){
-   // 86:0B9D retains earlier jobs on ties. 86:0428 job 5 -> 27.
-   const job=firstMax(xp)
-   if(job===0){
-    const stamina=i16(s.stamina)
-    return {code:24,variant:stamina>=300?1:stamina>=100?2:3,occupationScore:50}
-   }
-   if(job===1){
-    const stamina=i16(s.stamina)
-    return {code:25,variant:stamina>=300?1:stamina>=100?2:3,occupationScore:50}
-   }
-   if(job===4){
-    const cleaning=i16(s.cleaningHidden)
-    return {code:28,variant:cleaning>=80?1:cleaning>=50?2:3,occupationScore:50}
-   }
-   if(job===3){
-    const devotion=i16(i16(s.moral)+i16(s.faith))
-    return {code:27,variant:devotion>=500?1:devotion>=150?2:3,occupationScore:50}
-   }
-   if(job===5){
-    const fitness=i16(i16(s.stamina)+i16(s.strength))
-    return {code:29,variant:fitness>=400?1:fitness>=150?2:3,occupationScore:50}
-   }
-   if(job===6)return {code:30,variant:art>=80?1:art>=50?2:3,occupationScore:50}
-   if(job===7){
-    const stamina=i16(s.stamina)
-    return {code:31,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
-   }
-   if(job===8){
-    const stamina=i16(s.stamina)
-    return {code:32,variant:stamina>=400?1:stamina>=200?2:3,occupationScore:50}
-   }
-   if(job===9){
-    const stamina=i16(s.stamina)
-    return {code:33,variant:stamina>=200?1:stamina>=80?2:3,occupationScore:50}
-   }
-   if(job===10){
-    const conversation=i16(s.conversationHidden)
-    return {code:34,variant:conversation>=80?1:conversation>=50?2:3,occupationScore:50}
-   }
-   if(job===11){
-    const charm=i16(s.charm)
-    return {code:35,variant:charm>=400?1:charm>=100?2:3,occupationScore:50}
-   }
-   if(job===12||job===13){
-    const charm=i16(s.charm)
-    return {code:job===12?36:37,variant:charm>=500?1:charm>=100?2:3,occupationScore:50}
-   }
-   if(job!==2)return {code:null}
-   const stamina=i16(s.stamina)
-   return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
-  }
-  const relation=i16(s.familyRelation??0)
-  return {code:38,variant:relation>=80?1:relation>=30?2:3}
- }
- const code=dominantCareerCode(careerGroup(input),s)
- return code===null?{code:null}:dominantCareerDetail(code,s)
+// 60:0794 / 61:094F increment once per completed painting/dance period.
+function artCoursePeriods(s,kind){
+ return i16((s.log??[]).filter(p=>p.job===kind).length)
 }
-Object.assign(module.exports,{occupation,workPeak})
+
+// 86:0279, 06FF, 0752. Use signed words, not display scores.
+function careerCode(result,s,input=careerInput(s)){
+ const {group,tier}=result
+ const [warrior,magic]=input.ratings.map(i16)
+ const temperament=i16(s.temperament),charm=i16(s.charm),intellect=i16(s.intelligence)
+ const conversation=i16(s.conversationHidden),service=i16(s.serviceHidden)
+ if(group===1){
+  if(conversation>=80&&s.bag?.includes(38))return 64
+  if(intellect>=300)return 65
+  return artCoursePeriods(s,'painting')>=artCoursePeriods(s,'dance')?66:67
+ }
+ if(group===2){
+  if(i16(input.sin)>=500&&warrior>=300&&magic>=200)return 74
+  if(warrior>=210)return temperament<200?70:charm>=200?68:69
+  if(temperament>=200&&conversation>=70&&charm>=200&&service>=70)return 71
+  return charm<200&&conversation>=70?72:73
+ }
+ if(group===3){
+  if(tier===1)return temperament>=800?1:2
+  if(tier===2||tier===3){
+   // 86:0A23 starts with intelligence itself (even if negative).
+   const dimensions=[intellect,i16(s.moral),i16(s.faith)]
+   const peak=dimensions.indexOf(Math.max(...dimensions))
+   return (tier===2?5:8)-peak
+  }
+  const work=workScores(s)
+  if(Math.max(...work)<10)return tier===4?23:38
+  return firstMax(work)+(tier===4?9:24)
+ }
+ return dominantCareerCode(result,s)
+}
+const balancedVariants=Object.freeze([
+ ['moral',500,100],['moral',500,200],['moral',500,100],
+ ['intelligence',500,100],['sense',500,100],['faith',400,100],
+ ['intelligence',400,100],['sense',300,100],['hidden',90,50],
+ ['cleaningHidden',80,50],['stamina',400,100],['devotion',600,150],
+ ['cookingHidden',80,50],['fitness',700,200],['artHidden',80,50],
+ ['artHidden',80,50],['fightHidden',80,50],['intelligence',400,100],
+ ['intelligence',400,100],['charm',400,100],['charm',500,100],
+ ['charm',500,100],['moral',400,100],['stamina',300,100],
+ ['stamina',300,100],['stamina',400,150],['devotion',500,150],
+ ['cookingHidden',80,50],['fitness',400,150],['artHidden',80,50],
+ ['stamina',400,150],['stamina',400,200],['stamina',200,80],
+ ['conversationHidden',80,50],['charm',400,100],['charm',500,100],
+ ['charm',500,100],['familyRelation',80,30]
+])
+const lateVariants=Object.freeze([
+ ['sense',250,100],['sense',300,150],['sense',400,200],null,null,
+ ['warriorRating',320,250],['intelligence',200,100],['bust',8500,8000],
+ ['intelligence',250,150],['charm',250,100],null
+])
+const balancedScores=Object.freeze([500,400,350,320,300,150,200,120])
+const lateScores=Object.freeze([100,100,100,100,-150,-500,-350,-350,-350,-350,-1000])
+function careerDetail(code,s,input=careerInput(s)){
+ if(!Number.isInteger(code)||code<1||code>74)throw RangeError('invalid occupation')
+ if(code>=39&&code<=63)return dominantCareerDetail(code,s)
+ let variant=3
+ if(code===67)variant=i16(s.stamina)<150?3:i16(s.sense)>=200?1:2
+ else if(code===68){
+  const conversation=i16(s.conversationHidden)>=80,art=i16(input.art)>=80
+  variant=conversation&&art?1:conversation||art?2:3
+ }else if(code!==74){
+  const [field,high,mid]=(code<39?balancedVariants[code-1]:lateVariants[code-64])
+  const value=i16(field==='devotion'?add16(s.moral,s.faith):
+   field==='fitness'?add16(s.stamina,s.strength):
+   field==='artHidden'?input.art:field==='hidden'?(s.familyWord8a69??s.hidden):
+   field==='warriorRating'?input.ratings[0]:field==='bust'?(s.careerBustWord??appearance(s).bust):s[field])
+  variant=value>=high?1:value>=mid?2:3
+ }
+ // v1 used the unscored public shape for code 38. Keep old action tapes byte-compatible.
+ if(code===38)return {code,variant}
+ return {code,variant,occupationScore:code<=8?balancedScores[code-1]:code<24?100:code<39?50:lateScores[code-64]}
+}
+function occupation(s){
+ const input=careerInput(s)
+ return careerDetail(careerCode(careerGroup(input),s,input),s,input)
+}
+// Original 86:00E9 can select F7 even when the selected career itself isn't 74.
+function careerPresentationCode(s){
+ const {ratings,sin}=careerInput(s)
+ return s.ending.code===74||(i16(sin)>=500&&ratings[0]>=300&&ratings[1]>=200)?74:s.ending.code
+}
+Object.assign(module.exports,{occupation,workPeak,careerCode,careerDetail,careerPresentationCode})

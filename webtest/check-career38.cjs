@@ -38,7 +38,7 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  const code=tavern?35:cabaret?36:club?37:tutor?34:hunter?32:grave?33:inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
  if(lumber||newWork||hospitality||fieldWork||tutor||evening)await p.click('#work-enable')
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=family?(family>=80?1:2):tavern?3:cabaret?2:club?1:tutor?3:hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
+ const variant=family?(family>=80?1:2):tavern?3:cabaret?2:club?1:tutor?3:hunter?1:grave?2:inn?(innHigh?1:2):restaurant?1:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
  const face=tavern?'F028':cabaret?'F038':club?'F030':tutor?'F023':hunter?'F030':grave?'F038':lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
