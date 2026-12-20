@@ -78,3 +78,32 @@ for seg,load,setup,draw,loads,blits in [
     v.call(draw)
     assert drawn==blits,drawn
 print('Original art roster (9 poses) and cooking roster (6 poses and foreground) matched, without animation timing.')
+
+# Verify art opening and judging: original first draw plus 20 advances.
+v=c.Oracle(23)
+native=[]
+def blit_art(u,addr,size,_):
+    if addr!=c.CODE+0x2271:return
+    native.append(list(unpack('<3H',u.mem_read(c.STACK+u.reg_read(UC_X86_REG_SP),6))))
+    u.reg_write(UC_X86_REG_IP,0x2276)
+v.u.hook_add(UC_HOOK_CODE,blit_art)
+v.call(0x20fc)
+v.call(0x21e2)
+assert v.get(0x9af9)==12
+for _ in range(21):
+    for role in range(9):
+        v.call(0x223f,role)
+a,_,_=c.seg[23]
+assert c.b[a+0x005a:a+0x0060]==bytes.fromhex('c70610470400')
+assert c.b[a+0x08d1:a+0x08d8]==bytes.fromhex('6a14900ee88f17')
+assert len(native)==189
+frames=[native[i:i+9] for i in range(0,len(native),9)]
+import json,subprocess
+root=Path(__file__).resolve().parents[1]
+js="""
+const assert=require('node:assert/strict'),{artContestFrame}=require('./rng/iso-media.cjs')
+const expected=JSON.parse(require('node:fs').readFileSync(0,'utf8'))
+for(const [tick,frame] of expected.entries())assert.deepEqual(artContestFrame(tick),frame)
+"""
+subprocess.run(['node','-e',js],input=json.dumps(frames),text=True,cwd=root,check=True)
+print('Native art entry and 20 judging passes: all 189 blits, 9 positions, source frame wrap and timer operands.')

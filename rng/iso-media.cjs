@@ -252,6 +252,14 @@ async function openGoldenISO(file){
  }
  return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
+// 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
+// entry (23:203A); 23:08D5 advances through another 20 frame passes.
+const artPoses=[[17,73],[5,77],[3,81],[28,79],[35,73],[49,82],[40,79],[9,89],[21,74]]
+const artFrames=['000000011111111','222223333322333333','4444555544455555','6666777766667777777',
+ '8888888889999',[10],[11],[12],[13]]
+function artContestFrame(tick){
+ return artPoses.map(([x,y],i)=>[x,y,Number(artFrames[i][tick%artFrames[i].length])])
+}
 function goldenMedia(asset){
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
@@ -369,14 +377,13 @@ function goldenMedia(asset){
   const floorName={battle:'G001B',cooking:'C001B1',art:'C003B',dance:'G004'}[phase]
   const floor=floorName?await readDat(floorName):null
   // Existing personal packs may predate the optional stage backgrounds.
-  if(floor){
-   const viewport=indexedBMP(unpackDat(floor))
+  const viewport=floor?indexedBMP(unpackDat(floor)):null
+  if(viewport){
    if(viewport.width!==432||viewport.height!==180)throw Error('Unexpected original festival viewport dimensions')
    overlayAt(viewport,104,94)
   }
   if(floor&&(phase==='art'||phase==='cooking')){
-   // 23:20FC / 21E2 / 203A and 25:1803 / 1D4D. These are the
-   // original entry poses, not a replacement animation or scoring step.
+   // 25:1803 / 1D4D and 23:203A, with the 23:2067 judging pass for art.
    const cooking=phase==='cooking'
    const name=cooking?'C001A1':'C003A'
    const [atlasData,atlasMask,foreground,foregroundMask]=await Promise.all(
@@ -385,17 +392,43 @@ function goldenMedia(asset){
     const atlas=maskedLayer(atlasData,atlasMask)
     const width=cooking?80:40,columns=cooking?8:13
     const sprites=cooking?[[29,89,5],[40,89,11],[23,89,24],[14,89,19],[44,89,29],[1,89,15]]:
-     [[17,73,0],[5,77,2],[3,81,4],[28,79,6],[35,73,8],[49,82,10],[40,79,11],[9,89,12],[21,74,13]]
+     artContestFrame(0)
     if(atlas.width!==width*columns||atlas.height!==(cooking?320:160))
      throw Error('Unexpected original festival contestant atlas dimensions')
-    for(const [x,y,frame] of sprites){
+    const tiles=new Map()
+    function tileFor(frame){
+     if(tiles.has(frame))return tiles.get(frame)
      const sx=frame%columns*width,sy=Math.floor(frame/columns)*80
-     const tile=new Uint8ClampedArray(width*80*4)
+     const rgba=new Uint8ClampedArray(width*80*4)
      for(let j=0;j<80;j++){
       const from=((sy+j)*atlas.width+sx)*4
-      tile.set(atlas.rgba.subarray(from,from+width*4),j*width*4)
+      rgba.set(atlas.rgba.subarray(from,from+width*4),j*width*4)
      }
-     overlayAt({width,height:80,rgba:tile},104+8*x,94+y)
+     const tile={width,height:80,rgba}
+     tiles.set(frame,tile)
+     return tile
+    }
+    for(const [x,y,frame] of sprites)overlayAt(tileFor(frame),104+8*x,94+y)
+    if(!cooking){
+     // Redraw the full native presentation rectangle on every pass,
+     // including the uncovered background pixels, without changing scores.
+     const reuse=new Map(),frames=[]
+     for(let i=1;i<=20;i++){
+      const poses=artContestFrame(i),key=poses.map(p=>p[2]).join(',')
+      if(!reuse.has(key)){
+       const rgba=viewport.rgba.slice()
+       for(const [x,y,frame] of poses){
+        const tile=tileFor(frame)
+        for(let j=0;j<80;j++)for(let k=0;k<width;k++){
+         const src=(j*width+k)*4
+         if(tile.rgba[src+3])rgba.set(tile.rgba.subarray(src,src+4),((y+j)*432+8*x+k)*4)
+        }
+       }
+       reuse.set(key,rgba)
+      }
+      frames.push(reuse.get(key))
+     }
+     scene.judging={frames,width:432,height:180,left:104,top:94}
     }
     if(cooking){
      const counter=maskedLayer(foreground,foregroundMask)
@@ -650,4 +683,4 @@ function openGoldenPack(pack){
   return new Blob([data],{type:mime})
  })
 }
-module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity}
+module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame}

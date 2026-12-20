@@ -68,8 +68,28 @@ const {pathToFileURL}=require('node:url')
    await venue(kind)
    if(kind==='dance'){await hit('festival-dress:46');await venue(kind)}
    const pre=await snap()
+   if(iso&&kind==='art')await p.evaluate(()=>{
+    const c=document.querySelector('#festivalArt')
+    window.judgingFrames=[]
+    new MutationObserver(()=>{
+     if(!c.dataset.judgingFrame)return
+     const ctx=c.getContext('2d'),pixels=ctx.getImageData(104,94,432,180).data
+     let hash=0
+     for(let i=0;i<pixels.length;i+=4)hash=(31*hash+pixels[i]+3*pixels[i+1]+5*pixels[i+2])|0
+     judgingFrames.push([Number(c.dataset.judgingFrame),hash])
+    }).observe(c,{attributeFilter:['data-judging-frame']})
+   })
    await hit({cooking:'festival-cook',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
-   await track('G26');await venue(kind)
+   await track('G26')
+   if(iso&&kind==='art'){
+    const settled=await snap()
+    await p.waitForFunction(()=>window.judgingFrames?.length===20)
+    const trace=await p.evaluate(()=>judgingFrames)
+    a.deepEqual(trace.map(t=>t[0]),Array.from({length:20},(_,i)=>i+1))
+    a.ok(new Set(trace.map(t=>t[1])).size>=6)
+    a.deepEqual(await snap(),settled)
+    await p.emulateMedia({reducedMotion:'reduce'})
+   }else await venue(kind)
    const beforeBoard=await board()
    const post=await reload(),r=post.festivalResult
    const name=entry=>entry===1?'女兒':'參賽者 '+entry
@@ -86,6 +106,11 @@ const {pathToFileURL}=require('node:url')
    a.equal(post[metric]??0,(pre[metric]??0)+r.evaluation)
    a.deepEqual(post.bag??[],[...(pre.bag??[]),...(r.item==null?[]:[r.item])])
    await enable();await track('G26');await venue(kind)
+   if(iso&&kind==='art'){
+    a.equal(await p.locator('#festivalArt').getAttribute('data-judging-frame'),null)
+    console.log('Original art judging: 20 masked passes, reduced-motion reload and unchanged settlement.')
+    await p.emulateMedia({reducedMotion:'no-preference'})
+   }
    await hit('festival-return-plan');await track('G06')
    a.ok(await p.locator('#contestBoard').isHidden())
    a.ok(await p.locator('#festivalArt').isHidden())

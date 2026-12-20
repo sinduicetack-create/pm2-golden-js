@@ -1111,7 +1111,9 @@ async function refreshFestivalArt(){
  const canvas=$('festivalArt'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
  const age=current?.age,weapon=current?.weapon??null
- const key=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
+ const judging=phase==='art'&&current.phase==='festival-contest-result'
+ const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
+ const key=assetKey&&judging?assetKey+':judging':assetKey
  if(key===festivalCurrent)return
  festivalCurrent=key
  clearTimeout(festivalMotion);festivalMotion=null
@@ -1119,14 +1121,32 @@ async function refreshFestivalArt(){
  canvas.hidden=true
  if(!key)return
  try{
-  if(!festivalCache.has(key))festivalCache.set(key,disc.festivalArt(phase,opponent,age,weapon))
-  const pic=await festivalCache.get(key)
+  if(!festivalCache.has(assetKey))festivalCache.set(assetKey,disc.festivalArt(phase,opponent,age,weapon))
+  const pic=await festivalCache.get(assetKey)
   if(epoch!==festivalEpoch||!pic)return
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.dataset.scene=phase;canvas.dataset.opponent=opponent??'';canvas.hidden=false
-  delete canvas.dataset.idleFrame
-  if(pic.idle){
+  delete canvas.dataset.idleFrame;delete canvas.dataset.judgingFrame
+  if(judging&&pic.judging){
+   const {frames,width,height,left,top}=pic.judging,ctx=canvas.getContext('2d')
+   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+   // Map the native 12 clock units per draw to normal browser speed.
+   let tick=0
+   function pass(){
+    if(epoch!==festivalEpoch)return
+    if(reduced.matches){
+     ctx.putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+     delete canvas.dataset.judgingFrame
+     return
+    }
+    if(document.hidden){festivalMotion=setTimeout(pass,192);return}
+    ctx.putImageData(new ImageData(frames[tick],width,height),left,top)
+    canvas.dataset.judgingFrame=String(++tick)
+    if(tick<frames.length)festivalMotion=setTimeout(pass,192)
+   }
+   if(!reduced.matches)festivalMotion=setTimeout(pass,192)
+  }else if(pic.idle){
    const {frames,left,top,size}=pic.idle,ctx=canvas.getContext('2d')
    const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
    const images=frames.map(rgba=>new ImageData(rgba,size,size))
@@ -1141,7 +1161,7 @@ async function refreshFestivalArt(){
    }
    playIdle()
   }
- }catch{if(epoch===festivalEpoch)festivalCache.delete(key)}
+ }catch{if(epoch===festivalEpoch){festivalCache.delete(assetKey);festivalCurrent=null}}
 }
 
 let adventureLab=null
