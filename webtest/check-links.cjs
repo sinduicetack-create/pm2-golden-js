@@ -39,11 +39,12 @@ const {pathToFileURL}=require('node:url')
       m=Expedition.expeditionTerrainStep(m.state,dirs[m.forcedDirection],map.attributes)
      const v=m.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2
      if(target==='blessing-gate'&&v.area===5&&x===16&&y===33&&m.code===7&&m.dy===-1)return path+d
+     if(target==='bridge'&&v.area===6&&y===94&&[16,17].includes(x)&&m.code===7)return path+d
      if(target==='stairs'&&v.area===6&&y===33&&[17,18].includes(x)&&m.code===7)return path+d
      if(target==='blessing'&&v.area===6&&x===17&&y===23&&m.code===7)return path+d
      if(target==='guardian'&&m.code===7&&v.area===6&&y===69&&[16,17].includes(x))return path+d
      if(!(v.area===5&&target===4&&x<128)&&m.code===7&&(m.dx||m.dy)&&(target!=='guardian'&&(typeof target==='number'?Expedition.northLink(v.area,x,y)?.area===target:Expedition.regionalExit(v.area,x,y))))return path+d
-     if(m.code===null||(target==='blessing'&&v.area===6&&[69,33].includes(y)&&m.code===7)||(m.code===7&&v.area===6&&y===94&&[16,17].includes(x))||(m.code===7&&v.area===5&&x===16&&y===33&&!m.dx&&m.dy))q.push([v,path+d])
+     if(m.code===null||((target==='blessing'||target==='bridge')&&v.area===6&&[69,33].includes(y)&&m.code===7)||(m.code===7&&v.area===6&&y===94&&[16,17].includes(x))||(m.code===7&&v.area===5&&x===16&&y===33&&!m.dx&&m.dy))q.push([v,path+d])
     }
    }
    throw Error('No route to '+target+' from '+map.region)
@@ -100,12 +101,21 @@ const {pathToFileURL}=require('node:url')
    await reach('stairs')
    assert.equal(await pos(),'16,66')
    assert.match(await p.textContent('#adventureStatus'),/階梯消失/)
+   assert.equal(await p.evaluate(()=>adventureLab.map.attributes[33*40+17]),0)
+   await reach('bridge')
+   assert.equal(await pos(),'16,93')
+   assert.match(await p.textContent('#adventureStatus'),/冰橋已消失/)
+   assert.deepEqual(await p.evaluate(()=>{
+    const m=adventureLab.map
+    return [m.tiles[69*40+16],m.tiles[75*40+17],m.tiles[76*40+16],m.attributes[76*40+16]]
+   }),[0x56,0xb7,1,0])
    assert.equal(await p.evaluate(()=>localStorage.getItem('pm2-journey-v1')),before.old)
-   await p.tap('#adventureClose');await p.tap('#resume')
+   await reach(5);await reach(4);await reach('exit');await p.tap('#westReturn')
+   await p.tap('#resume')
    assert.deepEqual(await p.evaluate(()=>{
     const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
-    return [s.temperament,(s.sin??0),s.guardianCleared,s.bag.filter(id=>id===9).length,s.northBlessing,s.northStairsSeen,Journey.save(s)===Journey.save(current)]
-   }),[before.stats+100,before.sin+3,true,1,'temperament',true,true])
+    return [s.temperament,(s.sin??0),s.guardianCleared,s.bag.filter(id=>id===9).length,s.northBlessing,s.northStairsSeen,s.northBridgeGone,Journey.save(s)===Journey.save(current)]
+   }),[before.stats+100,before.sin+3,true,1,'temperament',true,true,true])
    await p.tap('#adventureNorth');await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
    await reach(5)
    await reach('blessing-gate')

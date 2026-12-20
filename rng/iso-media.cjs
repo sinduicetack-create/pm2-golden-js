@@ -63,7 +63,7 @@ async function openGoldenISO(file){
  }
  // The executable is never run. For expeditions only, read bounded map resources by alias.
  let adventure,expeditionFile
- const adventureMap=async name=>{
+ const adventureMap=async(name,flags)=>{
   const maps=require('./adventure-map.cjs')
   if(!Object.hasOwn(maps.sizes,name))return null
   if(!adventure)adventure=(async()=>{
@@ -78,12 +78,12 @@ async function openGoldenISO(file){
     return maps.openExpeditionResources(expeditionFile)
    }
   })()
-  return (await adventure)(name)
+  return maps.northTerrain(await (await adventure)(name),flags)
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
- const adventureView=async(name,x,y,walker,night=false)=>{
-  const map=await adventureMap(name)
+ const adventureView=async(name,x,y,walker,night=false,viewMap)=>{
+  const map=viewMap?.region===name?viewMap:await adventureMap(name)
   if(!map)return null
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+28>map.width||y+24>map.height)
    throw Error('Expedition viewport leaves its map')

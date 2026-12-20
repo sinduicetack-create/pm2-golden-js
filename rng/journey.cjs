@@ -295,6 +295,11 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  if(a==='north-bridge-close'){
+   check(s.lab&&s.expedition.region==='north'&&s.northStairsSeen&&!s.northBridgeGone)
+   s.northBridgeGone=true
+   return s
+  }
   if(a==='north-stairs'){
    check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&s.northBlessing&&!s.northStairsSeen)
    s.northStairsSeen=true

@@ -476,7 +476,7 @@ async function paintAdventureLab(session,message=''){
  const canvas=$('adventureCanvas')
  session.busy=true
  try{
-  const pic=await disc.adventureView(walker.region,walker.cameraX,walker.cameraY,{...walker,stride:session.steps},session.night)
+  const pic=await disc.adventureView(walker.region,walker.cameraX,walker.cameraY,{...walker,stride:session.steps},session.night,session.map)
   if(adventureLab!==session)return
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
@@ -769,7 +769,7 @@ async function retreatNorth(next){
  s.busy=true
  const dest=Expedition.northRetreat()
  try{
-  const map=await s.disc.adventureMap(dest.region)
+  const map=await s.disc.adventureMap(dest.region,s.departure)
   if(adventureLab!==s)return
   s.map=map
   s.walker={...s.walker,...dest}
@@ -871,9 +871,16 @@ async function walkAdventure(direction){
      const landing=Expedition.northStairs(w.area,x,y,session.departure.northBlessing,session.departure.northStairsSeen)
      if(landing){
       session.departure=Journey.act(session.departure,'north-stairs')
+      session.map=Expedition.northTerrain(session.map,session.departure)
       session.walker={...w,...landing}
       return paintAdventureLab(session,'武神道別後，通往天界的階梯消失了。')
      }
+    }
+    if(w.area===6&&[16,17].includes(x)&&y===94&&session.departure.northStairsSeen&&!session.departure.northBridgeGone){
+     session.departure=Journey.act(session.departure,'north-bridge-close')
+     session.map=Expedition.northTerrain(session.map,session.departure)
+     session.walker={...w,cameraY:w.cameraY+1}
+     return paintAdventureLab(session,'回望來路，冰橋已消失，不能再往上走。')
     }
     const event=Expedition.northApproach(w.area,x,y)
     if(event==='path'||(event==='guardian'&&session.departure.guardianCleared)){
@@ -890,7 +897,7 @@ async function walkAdventure(direction){
     if(!link||!(move.dx||move.dy))return paintAdventureLab(session,'此區域事件尚未開放。')
     session.busy=true
     try{
-     const map=await session.disc.adventureMap(link.region)
+     const map=await session.disc.adventureMap(link.region,session.departure)
      if(adventureLab!==session)return
      session.map=map
      session.walker={...w,...link}

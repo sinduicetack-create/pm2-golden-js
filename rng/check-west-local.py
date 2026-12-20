@@ -401,3 +401,59 @@ assert scene.u.reg_read(UC_X86_REG_AX)==0x59
 assert scene.get(0x8a55)==1 and scene.get(0x7e85)==49
 assert [move.get(i) for i in (0x4b16,0x4b18,0x4b1a,0x4b1c,0x4b20)]==[3,54,13,12,0]
 print('Northern stair scene resumes at 16,66, increments the scene counter and returns 59')
+
+
+# Run original writes on two distinct sentinel layers for all flag pairs.
+from struct import pack
+patcher=native.Oracle(31)
+patcher.set(0x4b12,40)
+patcher.u.mem_write(native.DATA+0x4b30,pack('<HH',0,0x5000))
+patcher.u.mem_write(native.DATA+0x4b34,pack('<HH',0,0x6000))
+def patch_hook(vm,a,size,_):
+ vm.reg_write(UC_X86_REG_SP,vm.reg_read(UC_X86_REG_SP)+8)
+ vm.reg_write(UC_X86_REG_IP,0x2bc6)
+patcher.u.hook_add(UC_HOOK_CODE,patch_hook,begin=native.CODE+0x2bc1,end=native.CODE+0x2bc1)
+patches=[]
+for mask in (0,1,2,3):
+ for addr,v in [(0x50000,7),(0x60000,123)]:
+  patcher.u.mem_write(addr,pack('<H',v)*4160)
+ for bit,kind in [(1,3),(2,4)]:
+  if mask&bit:
+   try:patcher.call(0x2ba3,kind)
+   except AssertionError:patcher.u.emu_start(native.CODE+patcher.u.reg_read(UC_X86_REG_IP),native.CODE+native.RET+1,count=8000)
+   assert patcher.stopped
+ layers=[list(unpack('<4160H',patcher.u.mem_read(a,8320))) for a in (0x50000,0x60000)]
+ patches.append([mask,*layers])
+replay="""const a=require('node:assert/strict'),m=require('./rng/adventure-map.cjs')
+for(const [mask,attr,chip] of JSON.parse(require('fs').readFileSync(0,'utf8'))){
+ const map={region:'RPGN3',width:40,height:104,attributes:new Uint16Array(4160).fill(7),tiles:new Uint16Array(4160).fill(123),masks:new Uint16Array(4160).fill(12)}
+ const out=m.northTerrain(map,{northStairsSeen:mask&1,northBridgeGone:mask&2})
+ a.deepEqual([...out.attributes],attr)
+ a.deepEqual([...out.tiles],chip)
+ a.equal(out.masks,map.masks)
+ a.ok(map.tiles.every(x=>x===123)&&map.attributes.every(x=>x===7))
+}
+console.log('Original northern stair and bridge terrain: all 4160 cells in each layer matched')
+"""
+subprocess.run(['node','-e',replay],cwd=root,input=json.dumps(patches),text=True,check=True)
+
+bridge=native.Oracle(49)
+def bridge_hook(vm,a,size,_):
+ if size!=5 or vm.mem_read(a,1)[0]!=0x9a:return
+ ip=a-native.CODE
+ sp=vm.reg_read(UC_X86_REG_SP)
+ if ip==0x1993:
+  args=unpack('<5H',vm.mem_read(native.STACK+sp,10))
+  move.call(0x2a26,*args)
+ if ip==0x19fc:
+  assert unpack('<H',vm.mem_read(native.STACK+sp,2))[0]==4
+ vm.reg_write(UC_X86_REG_IP,ip+5)
+bridge.u.hook_add(UC_HOOK_CODE,bridge_hook)
+move.call(0x28a4,3,70,13,22,0)
+bridge.set(0x8ad3,0)
+try:bridge.call(0x1983)
+except AssertionError:bridge.u.emu_start(native.CODE+bridge.u.reg_read(UC_X86_REG_IP),native.CODE+native.RET+1,count=8000)
+assert bridge.stopped
+assert move.get(0x4b18)==71
+assert bridge.get(0x8ad3)==1 and bridge.get(0x9f33)==1
+print('Original bridge scene shifts the camera +1, closes the passage and sets 8AD3')

@@ -92,3 +92,24 @@ async function encounterReader(exe){
  }
 }
 module.exports.encounterReader=encounterReader
+
+
+// 31:2E46/2E92 mutate CHIP and ATTR of northern level three, not MASK.
+function northTerrain(map,flags={}){
+ if(map.region!=='RPGN3'||!(flags.northStairsSeen||flags.northBridgeGone))return map
+ const {width}=map,tiles=map.tiles.slice(),attributes=map.attributes.slice()
+ function range(x,y1,y2){
+  for(let y=y1;y<=y2;y++)for(let xx=x;xx<x+2;xx++){
+   const i=y*width+xx
+   tiles[i]=1
+   attributes[i]=0
+  }
+ }
+ if(flags.northStairsSeen)range(17,24,63)
+ if(flags.northBridgeGone){
+  for(let y=69;y<=75;y++)for(let x=16;x<=17;x++)tiles[y*width+x]=0x56+(y-69)*16+(x-16)
+  range(16,76,84)
+ }
+ return {...map,tiles,attributes}
+}
+module.exports.northTerrain=northTerrain

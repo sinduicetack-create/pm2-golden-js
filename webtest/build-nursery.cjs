@@ -16,6 +16,6 @@ for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-w
  const data=JSON.parse(readFileSync(path.join(__dirname,'../rng',n+'.json'),'utf8').replace(/^\uFEFF/,''))
  units.push(JSON.stringify('./'+n+'.json')+':function(module){module.exports='+JSON.stringify(data)+'}')
 }
-const js='(()=>{const mods={'+units.join(',\n')+'},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs")}})();'
+const js='(()=>{const mods={'+units.join(',\n')+'},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),northTerrain:req("./adventure-map.cjs").northTerrain}})();'
 const ui=readFileSync(path.join(__dirname,'journey.js'),'utf8')
 writeFileSync(path.join(__dirname,'Journey.html'),readFileSync(path.join(__dirname,'journey-template.html'),'utf8').replace('<!--bundle-->',()=>'<script>'+[js,ui].join('\n').replace(/<\/script/gi,'<\\/script')+'</script>'))
