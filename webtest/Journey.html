@@ -60,6 +60,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
 <dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
+<dialog id="westElder" aria-label="西部石室"><p id="westElderLine" role="status"></p><button id="westElderNext">繼續</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
 </section>
@@ -1434,6 +1435,18 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.eastDragonPending)
+  const elder=/^west-elder:([1-9][0-9]?)$/.exec(a)
+  if(elder){
+   const e=s.expedition,day=Number(elder[1])
+   check(e.region==='west'&&!e.elderSeen&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   const result=require('./adventure-motion.cjs').westElderVisit(s.westElderVisits,s.age)
+   check(result)
+   s.westElderVisits=add16(s.westElderVisits??0,1)
+   if(result.affinity)s.westElderAffinity=add16(s.westElderAffinity??0,1)
+   s.expedition.elderSeen=true
+   return s
+  }
   const tree=/^east-tree:(no|yes):([1-9][0-9]?)$/.exec(a)
   if(tree){
    const day=Number(tree[2]),accept=tree[1]==='yes'
@@ -2996,6 +3009,7 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
    118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
    11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
    85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
@@ -4013,6 +4027,16 @@ function westSign(w,dx,dy){
  return index<0?null:{sign:index+1,state:{...w,row:w.row+1,facing:0}}
 }
 module.exports.westSign=westSign
+
+// 47:11A6 and 134D: the chamber always claims this tile, once per outing.
+function westElderGate(x,y){return (x===97||x===98)&&y===28}
+function westElderVisit(visits,age){
+ const first=(visits??0)===0
+ if(!first&&age>=15)return null // later gift and dialogue variants remain separate
+ return {first,affinity:Number(first&&age>=15),texts:first?
+  [0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,...(age<15?[0x236]:[0x27b,0x2ac,0x2c9])]:[0x2f4,0x30b]}
+}
+Object.assign(module.exports,{westElderGate,westElderVisit})
 
 },
 "./adventure-clock.cjs":function(module,exports,require){
@@ -6000,6 +6024,7 @@ function endAdventureLab(reveal=true){
  if($('northGuardian').open)$('northGuardian').close()
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
+ if($('westElder').open)$('westElder').close()
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
@@ -6566,6 +6591,15 @@ $('ruinsFight').onclick=()=>{
 $('ruinsPay').onclick=()=>finishRuins('west-pay')
 $('ruinsLeave').onclick=()=>finishRuins('west-leave')
 $('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
+$('westElderNext').onclick=()=>{
+ const s=adventureLab,e=s?.encounter
+ if(!e?.elder)return
+ if(++e.index<e.lines.length){$('westElderLine').textContent=e.lines[e.index];return}
+ s.encounter=null;$('westElder').close()
+ s.lastTick=Math.floor(performance.now()/16)
+ void paintAdventureLab(s,'已離開老龍的石室。')
+}
+$('westElder').oncancel=e=>e.preventDefault()
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
@@ -6692,6 +6726,23 @@ async function walkAdventure(direction){
      if(adventureLab===session)return paintAdventureLab(session,'無法讀取這張原版告示。')
      return
     }
+   }
+   if(Expedition.westElderGate(x,y)){
+    const start=session.departure
+    if(start.expedition.elderSeen){session.walker=w;return paintAdventureLab(session)}
+    let earned
+    try{earned=Journey.act(start,'west-elder:'+session.day)}
+    catch{return paintAdventureLab(session,'此石室的後續事件尚未開放。')}
+    const visit=Expedition.westElderVisit(start.westElderVisits,earned.age)
+    session.busy=true
+    try{
+     const lines=await Promise.all(visit.texts.map(async text=>(await session.disc.fatherTalkLine({segment:73,text})).replace(/%s/g,()=>earned.daughter)))
+     if(adventureLab!==session)return
+     session.departure=earned;session.walker=w;session.encounter={elder:true,index:0,lines}
+     $('westElderLine').textContent=lines[0]
+     $('westElder').showModal();session.busy=false
+    }catch{if(adventureLab===session)void paintAdventureLab(session,'無法讀取原版石室對話。')}
+    return
    }
    if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
    session.encounter={exit:true,at:w}

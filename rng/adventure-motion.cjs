@@ -168,3 +168,13 @@ function westSign(w,dx,dy){
  return index<0?null:{sign:index+1,state:{...w,row:w.row+1,facing:0}}
 }
 module.exports.westSign=westSign
+
+// 47:11A6 and 134D: the chamber always claims this tile, once per outing.
+function westElderGate(x,y){return (x===97||x===98)&&y===28}
+function westElderVisit(visits,age){
+ const first=(visits??0)===0
+ if(!first&&age>=15)return null // later gift and dialogue variants remain separate
+ return {first,affinity:Number(first&&age>=15),texts:first?
+  [0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,...(age<15?[0x236]:[0x27b,0x2ac,0x2c9])]:[0x2f4,0x30b]}
+}
+Object.assign(module.exports,{westElderGate,westElderVisit})

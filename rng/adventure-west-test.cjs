@@ -94,3 +94,11 @@ for(const [index,x,y] of [[1,179,34],[2,136,20],[3,120,11],[4,27,48],[5,61,74],[
  assert.equal(westSign({...w,facing:2},-1,0),null)
  assert.equal(westSign({...w,column:3},0,-1),null)
 }
+
+const {westElderGate,westElderVisit}=require('./adventure-motion.cjs')
+for(const x of [96,97,98,99])for(const y of [27,28,29])
+ assert.equal(westElderGate(x,y),[97,98].includes(x)&&y===28)
+assert.deepEqual(westElderVisit(0,14),{first:true,affinity:0,texts:[0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,0x236]})
+assert.deepEqual(westElderVisit(0,15),{first:true,affinity:1,texts:[0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,0x27b,0x2ac,0x2c9]})
+assert.deepEqual(westElderVisit(1,14),{first:false,affinity:0,texts:[0x2f4,0x30b]})
+assert.equal(westElderVisit(1,15),null)

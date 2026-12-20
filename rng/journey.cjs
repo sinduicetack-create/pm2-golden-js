@@ -643,6 +643,18 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.eastDragonPending)
+  const elder=/^west-elder:([1-9][0-9]?)$/.exec(a)
+  if(elder){
+   const e=s.expedition,day=Number(elder[1])
+   check(e.region==='west'&&!e.elderSeen&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   const result=require('./adventure-motion.cjs').westElderVisit(s.westElderVisits,s.age)
+   check(result)
+   s.westElderVisits=add16(s.westElderVisits??0,1)
+   if(result.affinity)s.westElderAffinity=add16(s.westElderAffinity??0,1)
+   s.expedition.elderSeen=true
+   return s
+  }
   const tree=/^east-tree:(no|yes):([1-9][0-9]?)$/.exec(a)
   if(tree){
    const day=Number(tree[2]),accept=tree[1]==='yes'

@@ -1068,6 +1068,7 @@ function endAdventureLab(reveal=true){
  if($('northGuardian').open)$('northGuardian').close()
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
+ if($('westElder').open)$('westElder').close()
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
@@ -1634,6 +1635,15 @@ $('ruinsFight').onclick=()=>{
 $('ruinsPay').onclick=()=>finishRuins('west-pay')
 $('ruinsLeave').onclick=()=>finishRuins('west-leave')
 $('ruins').oncancel=e=>{e.preventDefault();finishRuins('west-leave')}
+$('westElderNext').onclick=()=>{
+ const s=adventureLab,e=s?.encounter
+ if(!e?.elder)return
+ if(++e.index<e.lines.length){$('westElderLine').textContent=e.lines[e.index];return}
+ s.encounter=null;$('westElder').close()
+ s.lastTick=Math.floor(performance.now()/16)
+ void paintAdventureLab(s,'已離開老龍的石室。')
+}
+$('westElder').oncancel=e=>e.preventDefault()
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
  const s=adventureLab
@@ -1760,6 +1770,23 @@ async function walkAdventure(direction){
      if(adventureLab===session)return paintAdventureLab(session,'無法讀取這張原版告示。')
      return
     }
+   }
+   if(Expedition.westElderGate(x,y)){
+    const start=session.departure
+    if(start.expedition.elderSeen){session.walker=w;return paintAdventureLab(session)}
+    let earned
+    try{earned=Journey.act(start,'west-elder:'+session.day)}
+    catch{return paintAdventureLab(session,'此石室的後續事件尚未開放。')}
+    const visit=Expedition.westElderVisit(start.westElderVisits,earned.age)
+    session.busy=true
+    try{
+     const lines=await Promise.all(visit.texts.map(async text=>(await session.disc.fatherTalkLine({segment:73,text})).replace(/%s/g,()=>earned.daughter)))
+     if(adventureLab!==session)return
+     session.departure=earned;session.walker=w;session.encounter={elder:true,index:0,lines}
+     $('westElderLine').textContent=lines[0]
+     $('westElder').showModal();session.busy=false
+    }catch{if(adventureLab===session)void paintAdventureLab(session,'無法讀取原版石室對話。')}
+    return
    }
    if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
    session.encounter={exit:true,at:w}
