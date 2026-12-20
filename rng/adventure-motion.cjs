@@ -171,9 +171,13 @@ module.exports.westSign=westSign
 
 // 47:11A6 and 134D: the chamber always claims this tile, once per outing.
 function westElderGate(x,y){return (x===97||x===98)&&y===28}
-function westElderVisit(visits,age){
+function westElderVisit(visits,age,charm){
  const first=(visits??0)===0
- if(!first&&age>=15)return null // later gift and dialogue variants remain separate
+ if(!first&&age>=15){
+  // 73:06BA -> 07F7. The high-charm scene is a separate original branch.
+  if(!Number.isInteger(charm)||charm>=100)return null
+  return {first:false,affinity:1,gold:Math.max(2,charm),texts:[0x2f4,0x350,0x718,0x749,0x774,0x785,0x7dc]}
+ }
  return {first,affinity:Number(first&&age>=15),texts:first?
   [0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,...(age<15?[0x236]:[0x27b,0x2ac,0x2c9])]:[0x2f4,0x30b]}
 }

@@ -3,6 +3,7 @@ const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path
 const {pathToFileURL}=require('node:url')
 ;(async()=>{
  const visible=process.argv.includes('--visible')
+ const older=process.argv.includes('--older')
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
  try{
  const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}})
@@ -11,6 +12,16 @@ const {pathToFileURL}=require('node:url')
  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
  if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
  await hit('#new')
+ if(older){
+  for(let month=0;month<61;month++){
+   if(await p.locator('#continue').count()){await hit('#continue');await hit('#skip')}
+   const fields=await p.locator('#planner select').all()
+   for(const [i,field] of fields.entries())await field.selectOption(i===0?'farm':'free')
+   await hit('#confirm')
+   a.equal(await p.locator('#error').textContent(),'')
+  }
+  a.equal(await p.evaluate(()=>current.age),15)
+ }
  await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
  await p.waitForFunction(()=>!!outfitDisc)
  await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+700)))
@@ -54,10 +65,15 @@ const {pathToFileURL}=require('node:url')
   await p.clock.runFor(2500)
   a.deepEqual(await p.evaluate(()=>adventureLab.clock),paused)
   const after=await p.evaluate(()=>adventureLab.departure)
-  a.deepEqual([after.westElderVisits,after.gold,after.seed,after.bag],[visit,before.gold-200*payments,before.seed,before.bag])
-  for(let i=0;i<(visit===1?8:2);i++){
+  const gift=older&&visit===2?Math.max(2,before.charm):0
+  a.deepEqual([after.westElderVisits,after.gold,after.seed,after.bag],
+    [visit,before.gold-200*payments+gift,before.seed,before.bag])
+  a.equal(after.westElderAffinity??0,older?visit:0)
+  const lines=older?(visit===1?10:7):(visit===1?8:2)
+  for(let i=0;i<lines;i++){
    const line=await p.locator('#westElderLine').textContent()
    a.ok(line.length>5&&!line.includes('%s'))
+   if(gift&&i===3)a.ok(line.includes(String(gift)),line)
    await hit('#westElderNext')
   }
   a.ok(await p.locator('#westElder').isHidden())
@@ -74,6 +90,6 @@ const {pathToFileURL}=require('node:url')
  const saved=await p.evaluate(()=>Journey.save(current))
  await p.reload();await hit('#resume');a.equal(await p.evaluate(()=>Journey.save(current)),saved)
  a.deepEqual(bad,[])
- console.log('Walked to the west elder chamber twice, read 8/2 lines, and matched timed return and reload.')
+ console.log('Walked to the west elder chamber twice: '+(older?'older 10/7 lines and exact gift':'younger 8/2 lines')+'; timed return and reload matched.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

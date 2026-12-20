@@ -1829,10 +1829,13 @@ async function walkAdventure(direction){
     let earned
     try{earned=Journey.act(start,'west-elder:'+session.day)}
     catch{return paintAdventureLab(session,'此石室的後續事件尚未開放。')}
-    const visit=Expedition.westElderVisit(start.westElderVisits,earned.age)
+    const visit=Expedition.westElderVisit(start.westElderVisits,earned.age,earned.charm)
     session.busy=true
     try{
-     const lines=await Promise.all(visit.texts.map(async text=>(await session.disc.fatherTalkLine({segment:73,text})).replace(/%s/g,()=>earned.daughter)))
+     const lines=await Promise.all(visit.texts.map(async text=>{
+      const args=text===0x749?[String(visit.gold),earned.daughter]:[earned.daughter]
+      return (await session.disc.fatherTalkLine({segment:73,text})).replace(/%s/g,()=>args.shift()??'')
+     }))
      if(adventureLab!==session)return
      session.departure=earned;session.walker=w;session.encounter={elder:true,index:0,lines}
      $('westElderLine').textContent=lines[0]

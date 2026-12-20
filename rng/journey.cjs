@@ -649,10 +649,11 @@ function act(old,a,presentation){
    const e=s.expedition,day=Number(elder[1])
    check(e.region==='west'&&!e.elderSeen&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
-   const result=require('./adventure-motion.cjs').westElderVisit(s.westElderVisits,s.age)
+   const result=require('./adventure-motion.cjs').westElderVisit(s.westElderVisits,s.age,s.charm)
    check(result)
    s.westElderVisits=add16(s.westElderVisits??0,1)
    if(result.affinity)s.westElderAffinity=add16(s.westElderAffinity??0,1)
+   if(result.gold)s.gold=creditWallet(s.gold,result.gold)
    s.expedition.elderSeen=true
    return s
   }

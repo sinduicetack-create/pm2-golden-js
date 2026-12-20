@@ -102,3 +102,7 @@ assert.deepEqual(westElderVisit(0,14),{first:true,affinity:0,texts:[0x125,0x158,
 assert.deepEqual(westElderVisit(0,15),{first:true,affinity:1,texts:[0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,0x27b,0x2ac,0x2c9]})
 assert.deepEqual(westElderVisit(1,14),{first:false,affinity:0,texts:[0x2f4,0x30b]})
 assert.equal(westElderVisit(1,15),null)
+
+for(const charm of [0,1,2,3,50,99])assert.deepEqual(westElderVisit(1,15,charm),
+ {first:false,affinity:1,gold:Math.max(2,charm),texts:[0x2f4,0x350,0x718,0x749,0x774,0x785,0x7dc]})
+assert.equal(westElderVisit(1,15,100),null)
