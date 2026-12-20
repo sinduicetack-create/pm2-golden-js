@@ -17,7 +17,7 @@ if(!iso)throw Error('Pass original Golden ISO');
    page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
    page.setDefaultTimeout(30000);
    try{
-    await page.goto(pathToFileURL(resolve(__dirname,'Journey.html')).href);
+    await page.goto(pathToFileURL(resolve(__dirname,'Journey-QA.html')).href);
     const [width,physical]=await page.evaluate(()=>[innerWidth,screen.width*devicePixelRatio]);
     if(visible)assert.ok(width>=1200&&physical>=3000);
     else assert.equal(width,390);

@@ -13,7 +13,7 @@ const {pathToFileURL}=require('node:url')
    for(const [i,id] of ['vacation-mountain','vacation-coast','free'].entries())await p.selectOption('#period'+i,id)
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new')
   for(const key of ['health-enable','care-enable','vacation-enable'])await hit(key)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))

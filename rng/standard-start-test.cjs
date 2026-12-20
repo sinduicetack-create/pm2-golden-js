@@ -15,8 +15,24 @@ const explicit=D.standardActions.reduce((s,key)=>J.act(s,key),start)
 a.deepEqual(standard,{...explicit,history:[D.standardMarker]})
 a.equal(standard.seed,start.seed);a.equal(standard.gold,start.gold)
 a.equal(standard.lab,false);a.deepEqual(standard.log,[])
-for(const key of ['workRules','healthRules','careRules','seasonalWardrobe','closureRules','dailyVisitors','westFixedRules','westSpringRules','westHouseRules','recipeRules','eggRules','vacationRules','restOutingRules','trailCarryRules','regionalExpeditionRules','castleFidelity']) a.equal(standard[key],true,key)
+// 27 former feature switches: 25 booleans and the two daily-rule stages.
+const flags=['workRules','healthRules','careRules','workConditionsRules','seasonalWardrobe','closureRules',
+ 'dailyVisitors','allowanceOutingRules','allowanceMarketRules','restOutingRules','artFestivalRules',
+ 'festivalPrizeRules','dancePrizeRules','recipeRules','eggRules','marriageRoutes','regionalExpeditionRules',
+ 'trailCarryRules','coastalCharmRules','westFixedRules','westSpringRules','westHouseRules','castleFidelity',
+ 'dragonBounties','vacationRules']
+a.equal(flags.length+2,27)
+for(const key of flags)a.equal(standard[key],true,key)
+a.equal(standard.daily.age,standard.age)
 a.equal(standard.daily.monthly,true)
+for(const [action,track] of [['free','G20'],['vacation-mountain','G19'],['vacation-coast','G18']]){
+ const clips=[];clips.sceneReceipts=true
+ const shown=J.act(standard,action,clips)
+ a.equal(J.save(shown),J.save(J.act(standard,action)))
+ a.equal(clips.length,1)
+ a.equal(clips[0].soundOnly,true)
+ a.equal(J.sceneTrack(shown,{activity:clips[0]}),track)
+}
 a.equal(J.load(J.save(standard)).history[0],D.standardMarker)
 a.throws(()=>J.act(standard,D.standardMarker))
 a.throws(()=>J.load(' '.repeat(D.maxSaveBytes+1)))

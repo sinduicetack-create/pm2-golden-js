@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url')
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
   p.setDefaultTimeout(6000)
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   await hit('new');await hit('wardrobe');await hit('season-enable');await hit('back')
   for(const row of ['farm,farm,farm','farm,free,farm','farm,free,free','farm,farm,free','farm,farm,farm']){

@@ -14,7 +14,7 @@ if(!process.argv[2])throw Error('Pass original Golden ISO')
    for(const [i,id] of jobs.entries())await p.selectOption('#period'+i,id)
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new');await hit('health-enable');await hit('work-enable')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.locator('#wardrobeArt').waitFor()

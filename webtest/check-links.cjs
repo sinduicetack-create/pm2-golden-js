@@ -8,7 +8,7 @@ const {pathToFileURL}=require('node:url')
   const bad=[]
   p.on('pageerror',e=>bad.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   const trained=process.argv.includes('--trained-win')
   if(trained){
    const build=require('../rng/guardian-trained-route.cjs'),Journey=require('../rng/journey.cjs')

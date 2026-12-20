@@ -32,7 +32,7 @@ const {pathToFileURL}=require('node:url')
    for(const [i,l] of (await p.locator('#planner select').all()).entries())await l.selectOption(activities[i]??'free')
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   await hit('new')
   for(const id of ['festival-art-enable','work-enable','dance-prize-enable','town','clothes','buy46','back','back'])await hit(id)

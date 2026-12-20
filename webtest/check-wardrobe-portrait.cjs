@@ -12,7 +12,7 @@ if(!process.argv[2])throw Error('Read-only original PM1+2 ISO path required')
   const errors=[]
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await page.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await page.evaluate(()=>{
    const i=document.createElement('input')
    i.id='matrix-input';i.type='file';document.body.append(i)
@@ -21,7 +21,7 @@ if(!process.argv[2])throw Error('Read-only original PM1+2 ISO path required')
   const perAge=await page.evaluate(async ({rows,gallery})=>{
    const disc=await DiscMedia.openGoldenISO(document.querySelector('#matrix-input').files[0])
    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
-   let renderCount=0,blankCount=0
+   let renderCount=0,noDressCount=0
    function hash(pic){
     canvas.width=pic.width;canvas.height=pic.height
     ctx.putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
@@ -47,7 +47,8 @@ if(!process.argv[2])throw Error('Read-only original PM1+2 ISO path required')
      const expected=row.forms[index===2?1:0].outfits
      for(const [id,stem] of Object.entries(expected)){
       const pic=await disc.portraitArt(+id,row.age,form)
-      if(!pic!==!stem)throw Error([row.age,form,id,stem].join(':'))
+      if(!pic)throw Error('Missing standing layers '+[row.age,form,id].join(':'))
+      if(!stem)noDressCount++
       if(pic){const value=hash(pic);if(id==='43'){
        ordinary.push(value)
        if(gallery){
@@ -58,16 +59,16 @@ if(!process.argv[2])throw Error('Read-only original PM1+2 ISO path required')
         tile.append(preview, row.age+' '+form);display.append(tile)
        }
       }renderCount++}
-      else blankCount++
      }
     }
     shapes.push(ordinary)
    }
-   return {shapes,renderCount,blankCount}
+   return {shapes,renderCount,noDressCount}
   },{rows,gallery:!!process.argv[3]})
   for(const [normal,slim,heavy] of perAge.shapes){assert.equal(normal,slim);assert.notEqual(normal,heavy)}
   assert.equal(new Set(perAge.shapes.map(x=>x[0])).size,8)
-  assert.equal(perAge.renderCount+perAge.blankCount,8*3*11)
+  assert.equal(perAge.renderCount,8*3*11)
+  assert.equal(perAge.noDressCount,96)
   assert.deepEqual(errors,[])
   if(process.argv[3])await page.locator('#portrait-matrix').screenshot({path:process.argv[3]})
   console.log(JSON.stringify(perAge))

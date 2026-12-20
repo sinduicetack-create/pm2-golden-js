@@ -8,7 +8,7 @@ if(!process.argv[2])throw Error('Pass original Golden PM1+2 ISO path')
   for(const reducedMotion of ['no-preference','reduce']){
    const p=await b.newPage({offline:true,reducedMotion,viewport:{width:390,height:900},hasTouch:true})
    const bad=[];p.on('pageerror',e=>bad.push(e.message))
-   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
    await p.tap('#new')
    await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
    await p.locator('#wardrobeArt').waitFor()

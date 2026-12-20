@@ -23,7 +23,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
     return play.call(this)
    }
   })
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   if(visible&&!useWebKit)assert(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   await p.tap('#new')
   const iso=p.locator('#discFile')

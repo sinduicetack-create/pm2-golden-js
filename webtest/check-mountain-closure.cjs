@@ -18,7 +18,7 @@ const {pathToFileURL}=require('node:url')
    for(const [i,id] of [first,'free','free'].entries())await p.selectOption('#period'+i,id)
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   for(const key of ['new','health-enable','care-enable','vacation-enable','wardrobe','season-enable','back','closure-enable'])await hit(key)
   for(let i=0;i<9;i++)await month()
   await hit('continue');await hit('skip');await month();await month()

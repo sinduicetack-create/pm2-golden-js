@@ -10,7 +10,7 @@ if(!iso)throw Error('Pass Golden ISO')
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
-  await p.goto(pathToFileURL(custom?path.resolve(custom.slice(7)):path.join(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(custom?path.resolve(custom.slice(7)):path.join(__dirname,'Journey-QA.html')).href)
   const hit=sel=>p.locator(sel)[visible?'click':'tap']()
   const dims=await p.evaluate(()=>[screen.width,devicePixelRatio,innerWidth])
   if(visible)assert.ok(dims[0]*dims[1]>=3000&&dims[2]>=1200)

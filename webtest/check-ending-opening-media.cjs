@@ -23,7 +23,7 @@ if(!iso)throw Error('Pass local Golden ISO')
   const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}}),errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
-  const url=pathToFileURL(html?path.resolve(html.slice(7)):path.resolve(__dirname,'Journey.html')).href
+  const url=pathToFileURL(html?path.resolve(html.slice(7)):path.resolve(__dirname,'Journey-QA.html')).href
   await p.goto(url)
   const dims=await p.evaluate(()=>[screen.width,devicePixelRatio,innerWidth])
   if(visible)a.ok(dims[0]*dims[1]>=3000&&dims[2]>=1200)

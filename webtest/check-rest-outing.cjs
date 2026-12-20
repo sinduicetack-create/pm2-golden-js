@@ -19,7 +19,7 @@ const {chromium}=require('playwright-core')
    const before=await snap()
    await p.reload();await hit('resume');a.deepEqual(await snap(),before)
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   for(const id of ['new','health-enable','allowance-outing-enable',...(rules?['rest-outing-enable']:[]),...(mode==='original'?['allowance-market-enable']:[])])await hit(id)
   await month('farm');await month('farm')

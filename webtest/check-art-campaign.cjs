@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url')
    for(const [i,id] of items.entries())await p.selectOption('#period'+i,id)
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new');await hit('festival-art-enable')
   await hit('festival-prizes-enable')
   for(let i=0;i<3;i++){

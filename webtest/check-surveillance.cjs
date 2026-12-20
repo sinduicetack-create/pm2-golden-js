@@ -18,7 +18,7 @@ const {pathToFileURL}=require('node:url')
    a.equal(await p.locator('#error').textContent(),'')
    return snap()
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new')
   a.equal(await p.locator('#surveillanceRecap').isVisible(),false)
   for(const id of ['health-enable','work-enable','care-enable','work-conditions-enable'])await hit(id)

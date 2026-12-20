@@ -10,7 +10,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   const hit=id=>p.locator('#'+id)[visible?'click':'tap']()
   p.setDefaultTimeout(8000)
   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.locator('#openingArt').waitFor()
   if(visible)assert(await p.evaluate(()=>screen.width*devicePixelRatio>=3000))
@@ -185,7 +185,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   await p.waitForFunction(()=>!music.paused&&music.currentTime>0.1&&music.src===scenePCM.G07)
   // Pretend an ISO slice containing a brush becomes unreadable. The same file
   // can still render O007, the unanimated O008, and the title card.
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await p.evaluate(()=>{
    const slice=Blob.prototype.slice
    Blob.prototype.slice=function(...args){
@@ -203,6 +203,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   assert.equal((await image()).hash,o008.hash)
   await p.evaluate(()=>{scrollRun.elapsed=45024+9050*16})
   await p.waitForFunction(()=>!scrollRun&&openingIndex===0&&music.paused)
+  for(let n=0;n<20&&(await image()).hash!==title.hash;n++)await p.waitForTimeout(40)
   assert.equal((await image()).hash,title.hash)
   assert.deepEqual(bad,[])
   console.log('Edge: original title, ten distinct stills, G01, blocked OP -> silent O007/O008 -> title, new game -> G07; offline')

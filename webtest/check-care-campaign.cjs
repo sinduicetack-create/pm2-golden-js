@@ -31,7 +31,7 @@ const J=require('../rng/journey.cjs')
    a.match(await p.locator('#event').textContent(),/久病結局/)
    await p.reload();await hit('resume');a.deepEqual(await snap(),end)
   }
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   if(mobile)a.ok(await p.evaluate(()=>innerWidth>=document.documentElement.scrollWidth))
   await hit('new');await hit('health-enable');await hit('care-enable')

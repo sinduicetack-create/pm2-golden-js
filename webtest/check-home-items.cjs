@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url')
   const hit=id=>p.locator('[id="'+id+'"]')[mobile?'tap':'click']()
   const snap=()=>p.evaluate(()=>current)
   const plan=async()=>{for(const l of await p.locator('#planner select').all())await l.selectOption('free');await hit('confirm')}
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new');await hit('daily-visitors-enable')
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   if(mobile){await p.locator('#planner summary').tap();await hit('touch-shortcut')}

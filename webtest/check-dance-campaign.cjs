@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url')
    for(const [i,id] of items.entries())await p.selectOption('#period'+i,id)
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new')
   if(mobile){await p.locator('#planner summary').tap();await hit('touch-shortcut')}else await p.keyboard.press('Control+z')
   for(const k of ['town','mystery','grant10','town','clothes','buy46','buy47','back','back'])await hit(k)

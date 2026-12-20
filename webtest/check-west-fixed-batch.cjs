@@ -2,7 +2,7 @@
 const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const J=require('../rng/journey.cjs'),R=require('../rng/west-fixed-route.cjs')
-const url=pathToFileURL(path.join(__dirname,'Journey.html')).href
+const url=pathToFileURL(path.join(__dirname,'Journey-QA.html')).href
 const iso=process.argv.slice(2).find(x=>!x.startsWith('--')),visible=process.argv.includes('--visible')
 const only=process.argv.find(x=>x.startsWith('--only='))?.slice(7)
 if(!iso)throw Error('Pass the original local Golden ISO')

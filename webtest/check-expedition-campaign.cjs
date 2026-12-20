@@ -11,7 +11,7 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   const bad=[];
   p.on('pageerror',e=>bad.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href);
   const carryTest=process.argv.includes('--carry');
   const clockReturn=process.argv.includes('--clock-return');
   const pickupItems=process.argv.includes('--pickup-items');

@@ -11,7 +11,7 @@ if(!iso)throw Error('Pass Golden ISO')
   p.on('pageerror',e=>errors.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   p.setDefaultTimeout(5500)
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   const click=id=>p.click('#'+id),state=()=>p.evaluate(()=>current)
   const reload=async()=>{

@@ -8,7 +8,7 @@ const {pathToFileURL}=require('node:url')
   const bad=[]
   p.on('pageerror',e=>bad.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   const ordinary=process.argv.includes('--ordinary-loss')
   await p.tap(ordinary?'#new':'#lab')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))

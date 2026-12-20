@@ -8,7 +8,7 @@ const personal=/\.html$/i.test(process.argv[2])
  try{
   const p=await b.newPage({offline:true,viewport:{width:390,height:850},hasTouch:true})
   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-  await p.goto(pathToFileURL((personal?path.resolve(process.argv[2]):path.resolve(__dirname,'Journey.html'))).href)
+  await p.goto(pathToFileURL((personal?path.resolve(process.argv[2]):path.resolve(__dirname,'Journey-QA.html'))).href)
   await p.tap('#new')
   if(!personal)await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.waitForFunction(isPersonal=>isPersonal?[4,6,7,8,10].includes(document.querySelector('#tracks').options.length):document.querySelector('#tracks').options.length===31,personal)

@@ -22,31 +22,31 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
  #wideMapToggle{display:inline-block}
 }
 </style>
-<header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
+<header><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
 <main><div id="setup"><figure id="openingArt" hidden style="margin:0 0 18px">
 <canvas id="openingCanvas" aria-label="黃金合輯原版標題與開場素材" style="display:block;max-width:100%;height:auto;max-height:60vh;object-fit:contain;image-rendering:pixelated"></canvas>
 <figcaption id="openingCaption" role="status"></figcaption>
 <button id="openingPrev" type="button">上一張</button> <button id="openingNext" type="button">下一張</button>
 <button id="openingScroll" type="button" hidden>播放開場第一段（G02）</button> <button type="button" id="openingSilent" hidden>繼續靜音播放</button> <button type="button" id="openingSkipBlocked" hidden>略過開場</button>
 <button id="openingMusic" type="button" hidden>試聽 G01</button></figure>
-<p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new-default" type="button">開始新遊戲</button> <button id="new" type="button">舊版預設（重播相容）</button> <button id="lab">測試局・高戰力</button>
-<p id="openingBirthday">女兒生日（也是 1210 年出發日）：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
-<p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><figure id="cityServiceScene" hidden style="margin:0.8rem 0">
+<p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new-default" type="button">開始新遊戲</button>
+<p id="openingBirthday">女兒生日：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
+<p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select></p></div>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview" hidden>體型預覽</label><select id="bodyPreview" hidden><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><figure id="cityServiceScene" hidden style="margin:0.8rem 0">
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
 <canvas id="cityServiceFace" aria-label="原版店員或醫師" style="width:min(112px,100%);height:auto;image-rendering:pixelated"></canvas>
 <canvas id="cityServicePlate" aria-label="原版餐點插畫" style="width:min(200px,100%);height:auto;image-rendering:pixelated" hidden></canvas>
 </div><figcaption id="cityServiceLines" style="white-space:pre-wrap"></figcaption></figure><details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details><details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details><figure id="martialMotion" hidden><canvas id="martialCanvas" width="640" height="480" style="width:100%;height:auto;image-rendering:pixelated"></canvas><figcaption id="martialCue"></figcaption><button id="martialSkip" type="button">略過本回合演出</button></figure>
-<canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
+<canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林</button><button id="adventurePlan" hidden>排入本期：東部森林</button><button id="adventureWest" hidden>排入本期：西部沙漠</button><button id="adventureSouth" hidden>排入本期：南部</button><button id="adventureNorth" hidden>排入本期：北部</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
-<h2 id="adventureTitle">東部森林・移動驗證</h2>
+<h2 id="adventureTitle">東部森林・武者修行</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
 <div id="adventureStage"><canvas id="adventureCanvas" width="448" height="384" aria-label="武者修行地圖"></canvas><aside aria-label="武者修行操作"><button id="wideMapToggle" type="button" aria-pressed="true">地圖：大畫面</button>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <button id="adventureBag" type="button" hidden>使用道具</button>
 <div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button> <button id="adventureCamp" hidden>在此紮營</button></div>
-<p><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物（試作）</label></p>
-<p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled><span id="southSpecialLabel">南部特殊遭遇（試作：七種）</span></label> <small>需同時啟用途中遭遇。</small></p></aside></div>
+<p hidden><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物</label></p>
+<p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled><span id="southSpecialLabel">特殊遭遇</span></label> <small>需同時啟用途中遭遇。</small></p></aside></div>
 <dialog id="trailItems" aria-labelledby="trailItemTitle"><h2 id="trailItemTitle">行囊道具</h2><p id="trailItemStatus" role="status"></p><div id="trailItemChoices"></div><button id="trailItemBack" type="button">返回探索</button></dialog>
 <dialog id="forestDialog" aria-labelledby="forestPerson">
 <h2 id="forestPerson"></h2><p id="forestIntro"></p>
@@ -60,7 +60,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 </div>
 <div id="forestAnswer" hidden><p id="forestReply"></p><button id="forestBack">繼續探索</button></div>
 </dialog>
-<label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
+<label hidden><input type="checkbox" id="forestObserve">事件觀察</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
  <dialog id="northScene" aria-labelledby="northSceneLine"><canvas id="northSceneFace" hidden aria-label="原版角色立繪"></canvas><p id="northSceneLine"></p><button id="northSceneNext" type="button">繼續</button></dialog>
@@ -70,12 +70,12 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <dialog id="demonBanquet" aria-label="西部夜間酒宴"><p id="demonMessage" role="status"></p><div id="demonActions"></div></dialog>
 <dialog id="westElder" aria-label="西部石室"><p id="westElderLine" role="status"></p><div id="westExtraChoices" hidden></div><button id="westElderNext">繼續</button><button id="westSpringReturn" hidden>歸還精靈戒指</button><button id="westSpringKeep" hidden>保留戒指</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
-<button id="adventureClose">回到驗證前的行程</button>
+<button id="adventureClose">返回育成</button>
 </section>
 <div id="error" role="alert"></div></main>
 <footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
 <details id="surveillanceRecap" hidden><summary>查看監視活動原版對話</summary><p id="surveillanceMessage" role="status"></p><button type="button" id="surveillancePlay" hidden>逐句觀看</button><div id="surveillanceScene" hidden><p id="surveillanceSpeaker"></p><p id="surveillanceSpeech" aria-live="polite"></p><button type="button" id="surveillanceNext">下一句</button> <button type="button" id="surveillanceStop">回到完整對話</button></div><ol id="surveillanceLines"></ol></details>
-<p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
+<p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。</small>
 <details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
 <p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>
 <input id="discFile" type="file" aria-describedby="discStatus"> <button type="button" id="discReload" hidden>重新讀取所選 ISO</button>
@@ -84,7 +84,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p id="sceneAStatus" role="status"></p>
 <p>自備 ISO 裡的原版 PCM 可由「本機素材檢查」手動試播。育成畫面會自動切換四季的原版配樂。冬季可選本機 A 音色的 G07，其他季節直接取原盤 PCM。</p>
 </details>
-<details id="mediaTools"><summary>本機素材檢查　·　不寫入存檔</summary>
+<details id="mediaTools" hidden><summary>本機素材檢查　·　不寫入存檔</summary>
 <p>可多選 F001.bmp、Big5 文字檔、M4A 配樂及 WAV 語音。僅供手動試播，重開頁面需重新選取。</p>
 <input id="files" type="file" multiple accept=".bmp,.txt,.m4a,.wav">
 <p id="assetStatus" role="status"></p>
@@ -102,7 +102,8 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
  <details id="campaignReviewNames" hidden><summary>製作名單文字</summary><ol id="campaignReviewCreditList"></ol></details>
  <div><button type="button" id="campaignReviewContinue">繼續至製作名單</button> <button type="button" id="campaignReviewClose">回結局</button></div>
 </dialog>
-<script>(()=>{const mods={"./calendar-periods.cjs":function(module,exports,require){
+<script>
+(()=>{const mods={"./calendar-periods.cjs":function(module,exports,require){
 'use strict'
 // Static Windows NE scheduler, segment 15:0B8D..0BFE.
 // Inputs are resolved first calendar day and actual last day of month.
@@ -1165,6 +1166,13 @@ function schedule(s,job,presentation,paidTrip=null){
   if(work)s.artwork=work
  }
  if(vacation)vacationClose(s,vacation)
+ // These receipt cues do not touch gameplay, replay, or the RNG.
+ if(presentation?.sceneReceipts){
+  if(vacation?.paid){
+   pushScene({kind:job,soundOnly:true,paid:true,days:vacation.days})
+   if(vacation.coastalCharm)pushScene({kind:job,soundOnly:true,paid:true,stage:'coastal-charm'})
+  }else if(!vacation&&(care||job==='free'||job==='surveillance'))pushScene({kind:job,soundOnly:true})
+ }
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
  if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
  const restOuting=restStatus&&restAllowanceGate(s,restStatus,draw)?finishAllowanceOuting(s,draw):null
@@ -4010,24 +4018,88 @@ async function openGoldenISO(file){
   }
   return file.slice(start,start+r.size,mime)
  }
- // The executable is never run. For expeditions only, read bounded map resources by alias.
- let adventure,expeditionFile
+ // Read only bounded original program ranges. Export those ranges, never the executable.
+ async function programSource(){
+  const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
+  try{await require('./adventure-map.cjs').openExpeditionResources(original);return original}
+  catch(error){
+   if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
+   const start=265995*SECTOR
+   return file.slice(start,start+exe.size)
+  }
+ }
+ async function personalMedia(out){
+  const programs=new Map(),source=await programSource()
+  const trace={size:source.size,slice(start,end){
+   const k='@NE/'+start+'-'+end,part=source.slice(start,end)
+   if(!personalSpec(k)||part.size!==end-start)throw Error('Unexpected personal resource range')
+   programs.set(k,part)
+   return part
+  }}
+  const decoder=completeGoldenMedia(asset,async()=>trace)
+  for(const name of Object.keys(require('./adventure-map.cjs').sizes))await decoder.adventureMap(name)
+  await decoder.openingFinale()
+  for(const name of ['forestReader','treeReader','eastDragonReader','dragonBountyReader','westSignsReader','southSignsReader','southSpecialReader'])await decoder[name]()
+  for(const [start,size] of Object.values(dialogueSegments()))trace.slice(start,start+size)
+  for(const [key,part] of programs)await out(key,part)
+  for(const dir of personalDirectories){
+   const parent=await find(dir)
+   if(!parent)continue
+   for(const name of (await entries(parent)).keys()){
+    const key=dir+'/'+name,spec=personalSpec(key)
+    if(spec){const f=await asset(key,...spec);if(f)await out(key,f)}
+   }
+  }
+ }
+ return {...completeGoldenMedia(asset,programSource),personalMedia}
+}
+function dialogueSegments(){
+ return {
+   6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
+   69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
+   77:[720896,7435,'33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d'],
+   120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
+   68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
+   113:require('./f7-career-scenes.json').source.slice(1),
+   88:(()=>{const {offset,length,sha256}=require('./final-review.cjs').source;return [offset,length,sha256]})(),
+   62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
+   92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
+   93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
+   94:[953856,15726,'395f1b6110a5d298c13b09cea3ec21bea89de2ce9decbfca83c8a5da4ea2134e'],
+   95:[973824,1898,'92b2882bc35839a276bcaecd8748319fc0d0c339a4cd411eca2cb015055d6d5d'],
+   23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
+   26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
+   25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
+   47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
+   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
+   78:[731136,4629,'4ab93d00cc7ac08a2216dc1311e3d2113487351c382051cafa1cfc2cd1155117'],
+   70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
+   73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
+   124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
+   ...require('./city-service-scenes.cjs').segmentSources,
+   118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
+   11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
+   85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
+   91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
+   18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
+   19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
+  ,
+  ...require('./north-swim-presentation.cjs').northernSceneText,
+  ...require('./castle-fidelity.cjs').castleOriginalSegments,
+  ...require('./extended-career-scenes.json').segments,
+  76:require('./western-fixed-scenes.json').hut.segment,
+  63:require('./western-fixed-scenes.json').annual.segment
+ }
+}
+function completeGoldenMedia(asset,programSource){
+ let pending
+ const program=()=>pending??=programSource()
+ const adventure=()=>mapReader??=program().then(require('./adventure-map.cjs').openExpeditionResources)
+ let mapReader
  const adventureMap=async(name,flags)=>{
   const maps=require('./adventure-map.cjs')
   if(!Object.hasOwn(maps.sizes,name))return null
-  if(!adventure)adventure=(async()=>{
-   const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
-   try{expeditionFile=original;return await maps.openExpeditionResources(original)}
-   catch(error){
-    // This specific Golden ISO has a stale program extent in both directory trees.
-    // Do not scan arbitrary images, accept raw executables, or execute either slice.
-    if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
-    const start=265995*SECTOR
-    expeditionFile=file.slice(start,start+exe.size)
-    return maps.openExpeditionResources(expeditionFile)
-   }
-  })()
-  return maps.southTerrain(maps.northTerrain(await (await adventure)(name),flags),flags)
+  return maps.southTerrain(maps.northTerrain(await (await adventure())(name),flags),flags)
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
@@ -4082,39 +4154,25 @@ async function openGoldenISO(file){
   return {width,height,rgba}
  }
  const forestReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').encounterReader(expeditionFile)
+  return require('./adventure-map.cjs').encounterReader(await program())
  }
  const treeReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').sacredTreeReader(expeditionFile)
+  return require('./adventure-map.cjs').sacredTreeReader(await program())
  }
  const eastDragonReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').eastDragonReader(expeditionFile)
+  return require('./adventure-map.cjs').eastDragonReader(await program())
  }
  const dragonBountyReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').dragonBountyReader(expeditionFile)
+  return require('./adventure-map.cjs').dragonBountyReader(await program())
  }
  const westSignsReader=async()=>{
-  if(!adventure)await adventureMap('RPGW')
-  await adventure
-  return require('./adventure-map.cjs').westSignsReader(expeditionFile)
+  return require('./adventure-map.cjs').westSignsReader(await program())
  }
  const southSignsReader=async()=>{
-  if(!adventure)await adventureMap('RPGS')
-  await adventure
-  return require('./adventure-map.cjs').southSignsReader(expeditionFile)
+  return require('./adventure-map.cjs').southSignsReader(await program())
  }
  const southSpecialReader=async()=>{
-  if(!adventure)await adventureMap('RPGS')
-  await adventure
-  return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
+  return require('./adventure-map.cjs').southSpecialReader(await program())
  }
  async function duelFace(opponent){
   const id=require('./martial-portraits.json')[opponent]
@@ -4133,42 +4191,10 @@ async function openGoldenISO(file){
  }
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
-  const f7=require('./f7-career-scenes.json')
-  const spec={
-   6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
-   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
-   69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
-   77:[720896,7435,'33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d'],
-   120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
-   68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
-   113:f7.source.slice(1),
-   88:(()=>{const {offset,length,sha256}=require('./final-review.cjs').source;return [offset,length,sha256]})(),
-   62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
-   92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
-   93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
-   94:[953856,15726,'395f1b6110a5d298c13b09cea3ec21bea89de2ce9decbfca83c8a5da4ea2134e'],
-   95:[973824,1898,'92b2882bc35839a276bcaecd8748319fc0d0c339a4cd411eca2cb015055d6d5d'],
-   23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
-   26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
-   25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
-   47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
-   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
-   78:[731136,4629,'4ab93d00cc7ac08a2216dc1311e3d2113487351c382051cafa1cfc2cd1155117'],
-   70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
-   73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
-   124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
-   ...require('./city-service-scenes.cjs').segmentSources,
-   118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
-   11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
-   85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
-   91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
-   18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
-   19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]??northWaterArt.northernSceneText[segment]??require('./castle-fidelity.cjs').castleOriginalSegments[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
+  const spec=dialogueSegments()[segment]
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
-   if(!adventure)await adventureMap('RPGE')
-   await adventure
+   const expeditionFile=await program()
    if(spec[0]+spec[1]>expeditionFile.size)throw Error('Truncated home dialogue segment')
    const buf=await expeditionFile.slice(spec[0],spec[0]+spec[1]).arrayBuffer()
    const bytes=new Uint8Array(buf)
@@ -4350,8 +4376,7 @@ async function openGoldenISO(file){
  // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
  // The validated Golden executable is read locally, never executed or bundled.
  async function openingBrushes(){
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
+  const expeditionFile=await program()
   const read=async(start,end)=>{
    if(start<0||end>expeditionFile.size||start>=end)throw Error('Truncated NE resource')
    return new DataView(await expeditionFile.slice(start,end).arrayBuffer())
@@ -4490,10 +4515,13 @@ function goldenMedia(asset,openingBrushes){
  }
  async function portraitArt(id,age=10,form='medium'){
   const row=standingPortrait(id,age,form)
-  if(!row?.dress)return null // Do not draw the body alone when no outfit layer exists.
+  if(!row)return null
+  // Original standing renderer still draws the two base layers when the
+  // native selector supplies no third (dress) layer. A missing file is different.
+  const stems=['GIRL/'+row.body,'GIRL/'+row.body+'B']
+  if(row.dress)stems.push('DRESS/'+row.dress)
   const ab=async (path)=>{const f=await asset('DATA/'+path+'.DAT','application/octet-stream',131072);return f?.arrayBuffer()}
-  const layers=await Promise.all(['GIRL/'+row.body,'GIRL/'+row.body+'B','DRESS/'+row.dress]
-   .map(stem=>Promise.all([ab(stem),ab(stem+'M')])))
+  const layers=await Promise.all(stems.map(stem=>Promise.all([ab(stem),ab(stem+'M')])))
   if(layers.some(p=>p.some(x=>!x)))return null
   return composeStanding(layers)
  }
@@ -4920,7 +4948,7 @@ function maskedLayer(image,mask){
  return pic
 }
 function composeStanding(layers){
- if(layers.length!==3)throw Error('立繪需要三層')
+ if(![2,3].includes(layers.length))throw Error('立繪需要原版的底圖與表情，服裝層依原版選擇')
  const decoded=layers.map(([image,mask])=>maskedLayer(image,mask))
  const {width,height}=decoded[0]
  const pic={width,height,rgba:new Uint8ClampedArray(width*height*4)}
@@ -5010,24 +5038,63 @@ function personalPaths(){
  }
  return map
 }
-function openGoldenPack(pack){
- if(pack?.format!=='pm2-personal-media-1'||!pack.files||typeof pack.files!=='object')throw Error('個人素材包格式不符')
- const allowed=personalPaths()
- for(const [path,data] of Object.entries(pack.files)){
-  const spec=allowed.get(path)
-  if(!spec||typeof data!=='string'||data.length>Math.ceil(spec[1]/3)*4)throw Error('個人素材包含不支援欄位')
+// All disc-backed browser routes share the same decoders and bounded files.
+const personalDirectories=Object.freeze(['BGM','VOICE','DATA/BATTLE','DATA/DRESS','DATA/ENDING','DATA/FACE',
+ 'DATA/FESTIVAL','DATA/GIRL','DATA/JOB','DATA/RPG','DATA/SCHOOL','MDATA/DANCE','MDATA/ENDING',
+ 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/RES','MDATA/ROOM'])
+const personalByteLimit=224*1024*1024
+const personalProgramSize=1978368
+function personalSpec(key){
+ const range=/^@NE\/(\d{1,7})-(\d{1,7})$/.exec(key)
+ if(range){
+  const start=Number(range[1]),end=Number(range[2])
+  if(start>=0&&end>start&&end<=personalProgramSize&&end-start<=65536)return ['application/octet-stream',end-start]
+  return null
  }
- if(!pack.files['MDATA/RES/F001.BMP'])throw Error('個人素材包缺少基本肖像')
- return goldenMedia(async(path,mime,cap)=>{
-  if(!allowed.has(path)||!Object.hasOwn(pack.files,path))return null
-  const bytes=atob(pack.files[path])
-  if(!bytes.length||bytes.length>cap)throw Error('個人素材包尺寸不符')
-  const data=new Uint8Array(bytes.length)
-  for(let i=0;i<bytes.length;i++)data[i]=bytes.charCodeAt(i)
-  return new Blob([data],{type:mime})
- })
+ const i=key.lastIndexOf('/'),dir=key.slice(0,i),name=key.slice(i+1)
+ if(!personalDirectories.includes(dir))return null
+ if(dir==='BGM')return /^G(?:0[1-9]|[12][0-9]|3[01])\.WAV$/.test(name)?['audio/wav',32*1024*1024]:null
+ if(dir==='VOICE')return /^T(?:00[1-9]|0[1-9]\d|[12]\d\d|3[0-4]\d)\.WAV$/.test(name)?['audio/wav',2097152]:null
+ if(dir==='MDATA/RES')return name==='F001.BMP'?['image/bmp',131072]:null
+ return /^[A-Z0-9_]{1,16}\.DAT$/.test(name)?['application/octet-stream',400000]:null
 }
-module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+function openGoldenPack(pack){
+ const legacy=pack?.format==='pm2-personal-media-1'
+ if((!legacy&&pack?.format!=='pm2-personal-media-2')||!pack.files||typeof pack.files!=='object'||Array.isArray(pack.files))
+  throw Error('個人素材包格式錯誤')
+ const allowed=legacy?personalPaths():null
+ let total=0
+ for(const key of Object.keys(pack.files)){
+  const data=pack.files[key]
+  const spec=legacy?allowed.get(key):personalSpec(key)
+  if(!spec||typeof data!=='string'||data.length>Math.ceil(spec[1]/3)*4||data.length%4)
+   throw Error('個人素材包含不支援的檔案')
+  total+=data.length
+  if(total>Math.ceil(personalByteLimit/3)*4+16384)throw Error('個人素材包過大')
+ }
+ if(!Object.hasOwn(pack.files,'MDATA/RES/F001.BMP'))throw Error('個人素材包缺少基本影像')
+ const decode=(key,cap)=>{
+  const raw=atob(pack.files[key])
+  if(!raw.length||raw.length>cap)throw Error('個人素材包大小錯誤')
+  const bytes=new Uint8Array(raw.length)
+  for(let n=0;n<raw.length;n++)bytes[n]=raw.charCodeAt(n)
+  return bytes
+ }
+ const asset=async(key,mime,cap)=>Object.hasOwn(pack.files,key)?new Blob([decode(key,cap)],{type:mime}):null
+ if(legacy)return goldenMedia(asset)
+ for(const key of ['@NE/0-64','MDATA/OPENING/O008.DAT','BGM/G31.WAV'])
+  if(!Object.hasOwn(pack.files,key))throw Error('個人素材包不完整：'+key)
+ const program={size:personalProgramSize,slice(start,end){
+  const key='@NE/'+start+'-'+end
+  if(!personalSpec(key)||!Object.hasOwn(pack.files,key))throw Error('個人素材包缺少原版資料區段')
+  const bytes=decode(key,end-start)
+  if(bytes.length!==end-start)throw Error('個人素材包資料區段大小錯誤')
+  return new Blob([bytes])
+ }}
+ return completeGoldenMedia(asset,async()=>program)
+}
+
+module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
 module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')
 
 },
@@ -6907,6 +6974,7 @@ module.exports={source,creditRows,creditPan,recapValues}
 "./f7-career-scenes.json":function(module){module.exports={"source":[113,1160192,7874,"6b925f455bd53a4d1c789ecdd08b2b7eac14b3c1641614d0da756def6fa4a3d7"],"entry":2822,"dispatch":247,"returnEvent":265,"careerCard":{"rect":[160,40,480,440],"transition":1,"holdTicks":120},"guardianAssets":[["FACE/F187.DAT",488,168],["FACE/F188.DAT",488,168],["FACE/F189.DAT",488,168],["FACE/F190.DAT",488,168],["FACE/F191.DAT",488,168],["FACE/F192.DAT",488,168],["FACE/F193.DAT",488,168],["FACE/F194.DAT",488,168],["FACE/F195.DAT",488,168],["FACE/F196.DAT",488,168]],"routes":[0,1,2,1,2,1,0,1,0,0],"cues":[[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5439,113,2108,19,2],["caption",5496,113,2241,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5553,113,2350,19,2],["caption",5610,113,2477,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5667,113,2584,19,2],["caption",5724,113,2711,19,1]]]}},
 "./castle-dialogue-cues.json":function(module){module.exports={"segments":{"16":[158208,9738,"b7bdb657dd048901ac8a2d7449be7a4add8b979942fc7f159cc4b0d6932539e1"],"63":[582144,7736,"9662209547a323f97ca14974b29fc485bb006e98b4156f2d1224aa2ec8521d33"],"77":[720896,7435,"33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d"]},"audience":{"guard":{"refused":[[1479],[1508],[1561]],"full":[[1479],[1594]],"zero":[[1479],[1629,"daughter"],[1662]],"gain":[[1479],[1629,"daughter"],[1662],[2092,"number"]]},"knight":{"refused":[[2298],[2323],[2360],[2425,"daughter"]],"full":[[2298],[2452]],"zero":[[2298],[2495],[2550,"daughter"],[2589]],"gain":[[2298],[2495],[2550,"daughter"],[2589],[2092,"number"]]},"general":{"refused":[[3182],[3205],[3226]],"full":[[3182],[3267]],"zero":[[3182],[3312],[3387,"daughter"],[3420]],"gain":[[3182],[3312],[3387,"daughter"],[3420],[2092,"number"]]},"minister":{"refused":[[3932],[3961],[3994]],"full":[[3932],[4035]],"zero":[[3932],[4110],[4143],[4200,"daughter"],[4237]],"gain":[[3932],[4110],[4143],[4200,"daughter"],[4237],[2092,"number"]]},"bishop":{"refused":[[4860],[4897],[4934,"daughter"]],"full":[[4965]],"zero":[[5008],[5037],[5082,"daughter"],[5121]],"gain":[[5008],[5037],[5082,"daughter"],[5121],[2092,"number"]]},"favorite":{"refused":[[5757],[5776],[5815]],"full":[[5757],[5866,"daughter"]],"zero":[[5757],[5947],[5994],[6041,"daughter"],[6080]],"gain":[[5757],[5947],[5994],[6041,"daughter"],[6080],[2092,"number"]]},"queen":{"refused":[[6717],[6732],[6763]],"full":[[6717],[6832]],"zero":[[6717],[6899],[6948],[6999,"daughter"],[7036,"daughter"]],"gain":[[6717],[6899],[6948],[6999,"daughter"],[7036,"daughter"],[2092,"number"]]},"king":{"refused":[[7711],[7728],[7759],[7832]],"full":[[7711],[7851,"daughter"]],"zero":[[7711],[7890],[7933,"parent"],[7974,"daughter"],[8005]],"gain":[[7711],[7890],[7933,"parent"],[7974,"daughter"],[8005],[2092,"number"]]},"jester":{"refused":[[8691],[8752]],"zero":[[8691],[8791],[8812],[8863,"daughter"],[8894],[9034]],"socialLow":[[8691],[8791],[8812],[8863,"daughter"],[8894],[8977],[9015,"number"]],"socialHigh":[[8691],[8791],[8812],[8863,"daughter"],[8894],[8977],[8994]]}},"officer":{"first":{"ask":[[134],[159],[204],[275],[294],[339],[418],[457],[518],[539,"daughter"],[576],[605],[648,"daughter"]],"yes":[[747]],"no":[[784],[815]]},"repeat":{"ask":[[1936],[1961],[1994,"daughter"],[2031]],"yes":[[2092]],"no":[[2131],[2164]]}},"jesterHome":[[[93,"parent"],[251],[290],[337],[354],[379],[416],[447],[468],[551],[568],[661],[680],[715]],[[93,"parent"],[1424],[1457],[1476],[1493],[1592],[1603],[1630],[1703],[1720],[1797],[1814]],[[93,"parent"],[2453],[2472],[2505],[2602],[2621],[2650],[2777]]],"entrance":{"first":[[0],[21],[54],[81],[155],[230],[273],[296]],"repeat":[[0],[367]]}}},
 "./martial-presentation-golden.json":function(module){module.exports={"clips":{"10a0/2/0":[0,[]],"10a0/2/1":[0,[]],"10a0/2/2":[0,[]],"10a0/2/3":[0,[]],"10a0/3/0":[1,[]],"10a0/3/1":[1,[]],"10a0/3/2":[1,[]],"10a0/3/3":[1,[]],"10a0/4/0":[2,[]],"10a0/4/1":[2,[]],"10a0/4/2":[2,[]],"10a0/4/3":[2,[]],"10a0/5/0":[3,[]],"10a0/5/1":[3,[]],"10a0/5/2":[3,[]],"10a0/5/3":[3,[]],"10a0/6/0":[0,[]],"10a0/6/1":[0,[]],"10a0/6/2":[0,[]],"10a0/6/3":[0,[]],"10a0/7/0":[4,[]],"10a0/7/1":[4,[]],"10a0/7/2":[4,[]],"10a0/7/3":[4,[]],"10a0/8/0":[0,[]],"10a0/8/1":[0,[]],"10a0/8/2":[0,[]],"10a0/8/3":[0,[]],"10a0/9/0":[4,[]],"10a0/9/1":[4,[]],"10a0/9/2":[4,[]],"10a0/9/3":[4,[]],"10a0/10/0":[5,[]],"10a0/10/1":[5,[]],"10a0/10/2":[5,[]],"10a0/10/3":[5,[]],"10a0/11/0":[5,[]],"10a0/11/1":[5,[]],"10a0/11/2":[5,[]],"10a0/11/3":[5,[]],"10a0/12/0":[0,[]],"10a0/12/1":[0,[]],"10a0/12/2":[0,[]],"10a0/12/3":[0,[]],"10a0/13/0":[0,[]],"10a0/13/1":[0,[]],"10a0/13/2":[0,[]],"10a0/13/3":[0,[]],"10a0/14/0":[3,[]],"10a0/14/1":[3,[]],"10a0/14/2":[3,[]],"10a0/14/3":[3,[]],"10a0/15/0":[3,[]],"10a0/15/1":[3,[]],"10a0/15/2":[3,[]],"10a0/15/3":[3,[]],"10a0/16/0":[1,[]],"10a0/16/1":[1,[]],"10a0/16/2":[1,[]],"10a0/16/3":[1,[]],"10a0/17/0":[0,[]],"10a0/17/1":[0,[]],"10a0/17/2":[0,[]],"10a0/17/3":[0,[]],"10a0/18/0":[0,[]],"10a0/18/1":[0,[]],"10a0/18/2":[0,[]],"10a0/18/3":[0,[]],"10bc/2/0":[6,[]],"10bc/2/1":[6,[[23,1]]],"10bc/2/2":[6,[[23,3]]],"10bc/2/3":[6,[]],"10bc/3/0":[7,[]],"10bc/3/1":[7,[[19,1]]],"10bc/3/2":[7,[[19,3]]],"10bc/3/3":[7,[]],"10bc/4/0":[8,[]],"10bc/4/1":[8,[]],"10bc/4/2":[8,[]],"10bc/4/3":[8,[]],"10bc/5/0":[9,[]],"10bc/5/1":[9,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10bc/5/2":[9,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10bc/5/3":[9,[]],"10bc/6/0":[10,[]],"10bc/6/1":[10,[[18,1]]],"10bc/6/2":[10,[[18,3]]],"10bc/6/3":[10,[]],"10bc/7/0":[11,[]],"10bc/7/1":[11,[[19,1]]],"10bc/7/2":[11,[[19,3]]],"10bc/7/3":[11,[]],"10bc/8/0":[12,[]],"10bc/8/1":[12,[[19,1]]],"10bc/8/2":[12,[[19,3]]],"10bc/8/3":[12,[]],"10bc/9/0":[13,[]],"10bc/9/1":[13,[[7,1],[8,1]]],"10bc/9/2":[13,[[7,3],[8,3]]],"10bc/9/3":[13,[]],"10bc/10/0":[14,[]],"10bc/10/1":[14,[[12,1]]],"10bc/10/2":[14,[[12,3]]],"10bc/10/3":[14,[]],"10bc/11/0":[15,[]],"10bc/11/1":[15,[[15,1]]],"10bc/11/2":[15,[[15,3]]],"10bc/11/3":[15,[]],"10bc/12/0":[10,[]],"10bc/12/1":[10,[[18,1]]],"10bc/12/2":[10,[[18,3]]],"10bc/12/3":[10,[]],"10bc/13/0":[16,[]],"10bc/13/1":[16,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10bc/13/2":[16,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10bc/13/3":[16,[]],"10bc/14/0":[17,[]],"10bc/14/1":[17,[[18,1]]],"10bc/14/2":[17,[[18,3]]],"10bc/14/3":[17,[]],"10bc/15/0":[10,[]],"10bc/15/1":[10,[[18,1]]],"10bc/15/2":[10,[[18,3]]],"10bc/15/3":[10,[]],"10bc/16/0":[18,[]],"10bc/16/1":[18,[[14,1]]],"10bc/16/2":[18,[[14,3]]],"10bc/16/3":[18,[]],"10bc/17/0":[10,[]],"10bc/17/1":[10,[[18,1]]],"10bc/17/2":[10,[[18,3]]],"10bc/17/3":[10,[]],"10bc/18/0":[6,[]],"10bc/18/1":[6,[[23,1]]],"10bc/18/2":[6,[[23,3]]],"10bc/18/3":[6,[]],"10d8/2/0":[6,[]],"10d8/2/1":[6,[[23,1]]],"10d8/2/2":[6,[[23,3]]],"10d8/2/3":[6,[]],"10d8/3/0":[7,[]],"10d8/3/1":[7,[[19,1]]],"10d8/3/2":[7,[[19,3]]],"10d8/3/3":[7,[]],"10d8/4/0":[8,[]],"10d8/4/1":[8,[]],"10d8/4/2":[8,[]],"10d8/4/3":[8,[]],"10d8/5/0":[9,[]],"10d8/5/1":[9,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10d8/5/2":[9,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10d8/5/3":[9,[]],"10d8/6/0":[19,[]],"10d8/6/1":[19,[[9,1],[10,1],[11,1]]],"10d8/6/2":[19,[[9,3],[10,3],[11,3]]],"10d8/6/3":[19,[]],"10d8/7/0":[11,[]],"10d8/7/1":[11,[[19,1]]],"10d8/7/2":[11,[[19,3]]],"10d8/7/3":[11,[]],"10d8/8/0":[12,[]],"10d8/8/1":[12,[[19,1]]],"10d8/8/2":[12,[[19,3]]],"10d8/8/3":[12,[]],"10d8/9/0":[20,[]],"10d8/9/1":[20,[[8,1],[9,1],[10,1]]],"10d8/9/2":[20,[[8,3],[9,3],[10,3]]],"10d8/9/3":[20,[]],"10d8/10/0":[14,[]],"10d8/10/1":[14,[[12,1]]],"10d8/10/2":[14,[[12,3]]],"10d8/10/3":[14,[]],"10d8/11/0":[15,[]],"10d8/11/1":[15,[[15,1]]],"10d8/11/2":[15,[[15,3]]],"10d8/11/3":[15,[]],"10d8/12/0":[21,[]],"10d8/12/1":[21,[[9,1],[10,1],[11,1]]],"10d8/12/2":[21,[[9,3],[10,3],[11,3]]],"10d8/12/3":[21,[]],"10d8/13/0":[16,[]],"10d8/13/1":[16,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10d8/13/2":[16,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10d8/13/3":[16,[]],"10d8/14/0":[17,[]],"10d8/14/1":[17,[[18,1]]],"10d8/14/2":[17,[[18,3]]],"10d8/14/3":[17,[]],"10d8/15/0":[10,[]],"10d8/15/1":[10,[[18,1]]],"10d8/15/2":[10,[[18,3]]],"10d8/15/3":[10,[]],"10d8/16/0":[18,[]],"10d8/16/1":[18,[[14,1]]],"10d8/16/2":[18,[[14,3]]],"10d8/16/3":[18,[]],"10d8/17/0":[10,[]],"10d8/17/1":[10,[[18,1]]],"10d8/17/2":[10,[[18,3]]],"10d8/17/3":[10,[]],"10d8/18/0":[22,[]],"10d8/18/1":[22,[[9,1],[10,1],[11,1]]],"10d8/18/2":[22,[[9,3],[10,3],[11,3]]],"10d8/18/3":[22,[]],"10f9/2/0":[23,[]],"10f9/2/1":[23,[[21,1]]],"10f9/2/2":[23,[[21,3]]],"10f9/2/3":[23,[]],"10f9/3/0":[24,[]],"10f9/3/1":[24,[[15,1]]],"10f9/3/2":[24,[[15,3]]],"10f9/3/3":[24,[]],"10f9/4/0":[25,[]],"10f9/4/1":[25,[[21,1]]],"10f9/4/2":[25,[[21,3]]],"10f9/4/3":[25,[]],"10f9/5/0":[26,[]],"10f9/5/1":[26,[[21,1]]],"10f9/5/2":[26,[[21,3]]],"10f9/5/3":[26,[]],"10f9/6/0":[27,[]],"10f9/6/1":[27,[[9,1]]],"10f9/6/2":[27,[[9,3]]],"10f9/6/3":[27,[]],"10f9/7/0":[28,[]],"10f9/7/1":[28,[[19,1]]],"10f9/7/2":[28,[[19,3]]],"10f9/7/3":[28,[]],"10f9/8/0":[29,[]],"10f9/8/1":[29,[[18,1]]],"10f9/8/2":[29,[[18,3]]],"10f9/8/3":[29,[]],"10f9/9/0":[30,[]],"10f9/9/1":[30,[[19,1]]],"10f9/9/2":[30,[[19,3]]],"10f9/9/3":[30,[]],"10f9/10/0":[31,[]],"10f9/10/1":[31,[[10,1]]],"10f9/10/2":[31,[[10,3]]],"10f9/10/3":[31,[]],"10f9/11/0":[32,[]],"10f9/11/1":[32,[[11,1]]],"10f9/11/2":[32,[[11,3]]],"10f9/11/3":[32,[]],"10f9/12/0":[33,[]],"10f9/12/1":[33,[[9,1]]],"10f9/12/2":[33,[[9,3]]],"10f9/12/3":[33,[]],"10f9/13/0":[27,[]],"10f9/13/1":[27,[[9,1]]],"10f9/13/2":[27,[[9,3]]],"10f9/13/3":[27,[]],"10f9/14/0":[34,[]],"10f9/14/1":[34,[[21,1]]],"10f9/14/2":[34,[[21,3]]],"10f9/14/3":[34,[]],"10f9/15/0":[35,[]],"10f9/15/1":[35,[[9,1]]],"10f9/15/2":[35,[[9,3]]],"10f9/15/3":[35,[]],"10f9/16/0":[36,[]],"10f9/16/1":[36,[[13,1]]],"10f9/16/2":[36,[[13,3]]],"10f9/16/3":[36,[]],"10f9/17/0":[27,[]],"10f9/17/1":[27,[[9,1]]],"10f9/17/2":[27,[[9,3]]],"10f9/17/3":[27,[]],"10f9/18/0":[23,[]],"10f9/18/1":[23,[[21,1]]],"10f9/18/2":[23,[[21,3]]],"10f9/18/3":[23,[]],"1115/2/0":[37,[]],"1115/2/1":[37,[[7,1],[8,1],[9,1]]],"1115/2/2":[37,[[7,3],[8,3],[9,3]]],"1115/2/3":[37,[]],"1115/3/0":[38,[]],"1115/3/1":[38,[[7,1],[8,1],[9,1]]],"1115/3/2":[38,[[7,3],[8,3],[9,3]]],"1115/3/3":[38,[]],"1115/4/0":[39,[]],"1115/4/1":[39,[[7,1],[8,1],[9,1]]],"1115/4/2":[39,[[7,3],[8,3],[9,3]]],"1115/4/3":[39,[]],"1115/5/0":[37,[]],"1115/5/1":[37,[[7,1],[8,1],[9,1]]],"1115/5/2":[37,[[7,3],[8,3],[9,3]]],"1115/5/3":[37,[]],"1115/6/0":[37,[]],"1115/6/1":[37,[[7,1],[8,1],[9,1]]],"1115/6/2":[37,[[7,3],[8,3],[9,3]]],"1115/6/3":[37,[]],"1115/7/0":[40,[]],"1115/7/1":[40,[[7,1],[8,1],[9,1]]],"1115/7/2":[40,[[7,3],[8,3],[9,3]]],"1115/7/3":[40,[]],"1115/8/0":[37,[]],"1115/8/1":[37,[[7,1],[8,1],[9,1]]],"1115/8/2":[37,[[7,3],[8,3],[9,3]]],"1115/8/3":[37,[]],"1115/9/0":[41,[]],"1115/9/1":[41,[[7,1],[8,1],[9,1]]],"1115/9/2":[41,[[7,3],[8,3],[9,3]]],"1115/9/3":[41,[]],"1115/10/0":[42,[]],"1115/10/1":[42,[[10,1],[11,1],[12,1]]],"1115/10/2":[42,[[10,3],[11,3],[12,3]]],"1115/10/3":[42,[]],"1115/11/0":[43,[]],"1115/11/1":[43,[[10,1],[11,1],[12,1]]],"1115/11/2":[43,[[10,3],[11,3],[12,3]]],"1115/11/3":[43,[]],"1115/12/0":[44,[]],"1115/12/1":[44,[[4,1],[5,1],[6,1]]],"1115/12/2":[44,[[4,3],[5,3],[6,3]]],"1115/12/3":[44,[]],"1115/13/0":[45,[]],"1115/13/1":[45,[[5,1],[6,1],[7,1]]],"1115/13/2":[45,[[5,3],[6,3],[7,3]]],"1115/13/3":[45,[]],"1115/14/0":[46,[]],"1115/14/1":[46,[[7,1],[8,1],[9,1]]],"1115/14/2":[46,[[7,3],[8,3],[9,3]]],"1115/14/3":[46,[]],"1115/15/0":[47,[]],"1115/15/1":[47,[[7,1],[8,1],[9,1]]],"1115/15/2":[47,[[7,3],[8,3],[9,3]]],"1115/15/3":[47,[]],"1115/16/0":[48,[]],"1115/16/1":[48,[[5,1],[6,1],[7,1]]],"1115/16/2":[48,[[5,3],[6,3],[7,3]]],"1115/16/3":[48,[]],"1115/17/0":[49,[]],"1115/17/1":[49,[[6,1],[7,1],[8,1]]],"1115/17/2":[49,[[6,3],[7,3],[8,3]]],"1115/17/3":[49,[]],"1115/18/0":[50,[]],"1115/18/1":[50,[[7,1],[8,1],[9,1]]],"1115/18/2":[50,[[7,3],[8,3],[9,3]]],"1115/18/3":[50,[]],"1136/2/0":[51,[]],"1136/2/1":[51,[]],"1136/2/2":[51,[]],"1136/2/3":[51,[]],"1136/3/0":[52,[]],"1136/3/1":[52,[]],"1136/3/2":[52,[]],"1136/3/3":[52,[]],"1136/4/0":[51,[]],"1136/4/1":[51,[]],"1136/4/2":[51,[]],"1136/4/3":[51,[]],"1136/5/0":[51,[]],"1136/5/1":[51,[]],"1136/5/2":[51,[]],"1136/5/3":[51,[]],"1136/6/0":[51,[]],"1136/6/1":[51,[]],"1136/6/2":[51,[]],"1136/6/3":[51,[]],"1136/7/0":[53,[]],"1136/7/1":[53,[]],"1136/7/2":[53,[]],"1136/7/3":[53,[]],"1136/8/0":[51,[]],"1136/8/1":[51,[]],"1136/8/2":[51,[]],"1136/8/3":[51,[]],"1136/9/0":[54,[]],"1136/9/1":[54,[]],"1136/9/2":[54,[]],"1136/9/3":[54,[]],"1136/10/0":[55,[]],"1136/10/1":[55,[]],"1136/10/2":[55,[]],"1136/10/3":[55,[]],"1136/11/0":[54,[]],"1136/11/1":[54,[]],"1136/11/2":[54,[]],"1136/11/3":[54,[]],"1136/12/0":[56,[]],"1136/12/1":[56,[]],"1136/12/2":[56,[]],"1136/12/3":[56,[]],"1136/13/0":[57,[]],"1136/13/1":[57,[]],"1136/13/2":[57,[]],"1136/13/3":[57,[]],"1136/14/0":[55,[]],"1136/14/1":[55,[]],"1136/14/2":[55,[]],"1136/14/3":[55,[]],"1136/15/0":[58,[]],"1136/15/1":[58,[]],"1136/15/2":[58,[]],"1136/15/3":[58,[]],"1136/16/0":[51,[]],"1136/16/1":[51,[]],"1136/16/2":[51,[]],"1136/16/3":[51,[]],"1136/17/0":[51,[]],"1136/17/1":[51,[]],"1136/17/2":[51,[]],"1136/17/3":[51,[]],"1136/18/0":[59,[]],"1136/18/1":[59,[]],"1136/18/2":[59,[]],"1136/18/3":[59,[]],"1152/2/0":[60,[]],"1152/2/1":[60,[]],"1152/2/2":[60,[]],"1152/2/3":[60,[]],"1152/3/0":[61,[]],"1152/3/1":[61,[]],"1152/3/2":[61,[]],"1152/3/3":[61,[]],"1152/4/0":[62,[]],"1152/4/1":[62,[]],"1152/4/2":[62,[]],"1152/4/3":[62,[]],"1152/5/0":[60,[]],"1152/5/1":[60,[]],"1152/5/2":[60,[]],"1152/5/3":[60,[]],"1152/6/0":[63,[]],"1152/6/1":[63,[]],"1152/6/2":[63,[]],"1152/6/3":[63,[]],"1152/7/0":[64,[]],"1152/7/1":[64,[]],"1152/7/2":[64,[]],"1152/7/3":[64,[]],"1152/8/0":[65,[]],"1152/8/1":[65,[]],"1152/8/2":[65,[]],"1152/8/3":[65,[]],"1152/9/0":[66,[]],"1152/9/1":[66,[]],"1152/9/2":[66,[]],"1152/9/3":[66,[]],"1152/10/0":[67,[]],"1152/10/1":[67,[]],"1152/10/2":[67,[]],"1152/10/3":[67,[]],"1152/11/0":[68,[]],"1152/11/1":[68,[]],"1152/11/2":[68,[]],"1152/11/3":[68,[]],"1152/12/0":[69,[]],"1152/12/1":[69,[]],"1152/12/2":[69,[]],"1152/12/3":[69,[]],"1152/13/0":[70,[]],"1152/13/1":[70,[]],"1152/13/2":[70,[]],"1152/13/3":[70,[]],"1152/14/0":[67,[]],"1152/14/1":[67,[]],"1152/14/2":[67,[]],"1152/14/3":[67,[]],"1152/15/0":[71,[]],"1152/15/1":[71,[]],"1152/15/2":[71,[]],"1152/15/3":[71,[]],"1152/16/0":[72,[]],"1152/16/1":[72,[]],"1152/16/2":[72,[]],"1152/16/3":[72,[]],"1152/17/0":[72,[]],"1152/17/1":[72,[]],"1152/17/2":[72,[]],"1152/17/3":[72,[]],"1152/18/0":[73,[]],"1152/18/1":[73,[]],"1152/18/2":[73,[]],"1152/18/3":[73,[]]},"frames":[[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,17,97,1]]],[[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]]],[[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,12,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,16,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,18,97,1]]],[[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,9,97,1]],[[1,32,97,1],[2,10,97,0]],[[1,32,97,1],[2,11,97,1]],[[1,32,97,0],[2,12,97,0]],[[1,32,97,0],[2,13,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,15,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,17,97,1]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,3]]],[[[1,32,97,0],[2,14,97,2]],[[1,32,97,0],[2,15,97,3]],[[1,32,97,1],[2,16,97,2]],[[1,32,97,1],[2,17,97,3]],[[1,32,97,0],[2,18,97,2]],[[1,32,97,0],[2,19,97,3]],[[1,32,97,1],[2,20,97,2]],[[1,32,97,1],[2,21,97,3]],[[1,32,97,0],[2,22,97,2]],[[1,32,97,0],[2,23,97,3]],[[1,32,97,1],[2,24,97,2]],[[1,32,97,1],[2,25,97,3]],[[1,32,97,0],[2,26,97,2]],[[1,32,97,0],[2,27,97,3]],[[1,32,97,1],[2,28,97,2]],[[1,32,97,1],[2,29,97,3]],[[1,32,97,0],[2,30,97,2]],[[1,32,97,0],[2,31,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]]],[[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]]],[[[1,32,97,0],[2,14,97,2]],[[1,32,97,0],[2,15,97,3]],[[1,32,97,1],[2,16,97,2]],[[1,32,97,1],[2,17,97,3]],[[1,32,97,0],[2,18,97,2]],[[1,32,97,0],[2,19,97,3]],[[1,32,97,1],[2,20,97,2]],[[1,32,97,1],[2,21,97,3]],[[1,32,97,0],[2,22,97,2]],[[1,32,97,0],[2,23,97,3]],[[1,32,97,1],[2,24,97,2]],[[1,32,97,1],[2,25,97,3]],[[1,32,97,0],[2,26,97,2]],[[1,32,97,0],[2,27,97,3]],[[1,32,97,1],[2,28,97,2]],[[1,32,97,1],[2,29,97,3]],[[1,32,97,0],[2,30,97,2]],[[1,32,97,0],[2,31,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,31,97,6]],[[1,32,97,4],[2,30,97,7]],[[1,32,97,4],[2,29,97,6]],[[1,32,97,4],[2,28,97,7]],[[1,32,97,4],[2,27,97,6]],[[1,32,97,4],[2,26,97,7]],[[1,32,97,4],[2,25,97,6]],[[1,32,97,4],[2,24,97,7]],[[1,32,97,4],[2,23,97,6]],[[1,32,97,4],[2,22,97,7]],[[1,32,97,4],[2,21,97,6]],[[1,32,97,4],[2,20,97,7]],[[1,32,97,4],[2,19,97,6]],[[1,32,97,4],[2,18,97,7]],[[1,32,97,4],[2,17,97,6]],[[1,32,97,4],[2,16,97,7]],[[1,32,97,4],[2,15,97,6]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,4],[2,28,97,2]],[[1,32,97,4],[2,28,97,3]],[[1,32,97,4],[2,28,97,3]],[[1,32,97,4],[2,28,97,3]]],[[[1,32,97,0],[2,14,97,2],[2,18,73,65535]],[[1,32,97,0],[2,14,97,3],[2,20,73,65535]],[[1,32,97,1],[2,14,97,3],[2,22,73,4]],[[1,32,97,1],[2,14,97,3],[2,24,73,5]],[[1,32,97,0],[2,14,97,3],[2,26,73,4]],[[1,32,97,0],[2,14,97,3],[2,28,73,5]],[[1,32,97,1],[2,14,97,3],[2,30,73,4]],[[1,32,97,4],[2,14,97,3],[2,32,73,5]],[[1,32,97,4],[2,14,97,3],[2,32,73,65535]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,18,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,22,97,1]],[[1,32,97,0],[2,24,97,0]],[[1,32,97,0],[2,26,97,1]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,4]],[[1,32,97,4],[2,27,97,4]],[[1,32,97,4],[2,27,97,4]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,18,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,22,97,1]],[[1,32,97,0],[2,24,97,0]],[[1,32,97,0],[2,26,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,30,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,4],[2,26,97,2]],[[1,32,97,4],[2,26,97,3]],[[1,32,97,4],[2,26,97,4]],[[1,32,97,4],[2,26,97,4]]],[[[1,32,97,0],[2,14,97,8]],[[1,32,97,0],[2,15,97,9]],[[1,32,97,1],[2,16,97,8]],[[1,32,97,1],[2,17,97,9]],[[1,32,97,0],[2,18,97,8]],[[1,32,97,0],[2,19,97,9]],[[1,32,97,1],[2,20,97,8]],[[1,32,97,1],[2,21,97,9]],[[1,32,97,0],[2,22,97,8]],[[1,32,97,0],[2,23,97,9]],[[1,32,97,1],[2,24,97,8]],[[1,32,97,1],[2,25,97,9]],[[1,32,97,0],[2,26,97,8]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,2]],[[1,32,97,0],[2,17,97,65535],[2,10,97,3]],[[1,32,97,1],[2,19,97,8],[2,10,97,3]],[[1,32,97,1],[2,21,97,9],[2,10,97,3]],[[1,32,97,0],[2,23,97,8],[2,10,97,3]],[[1,32,97,0],[2,25,97,9],[2,10,97,3]],[[1,32,97,1],[2,27,97,8],[2,10,97,3]],[[1,32,97,1],[2,29,97,9],[2,10,97,3]],[[1,32,97,0],[2,31,97,8],[2,10,97,3]],[[1,32,97,4],[2,33,97,9],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]]],[[[1,32,97,0],[2,16,97,65535],[2,14,97,7]],[[1,32,97,0],[2,18,97,8],[2,14,97,7]],[[1,32,97,1],[2,20,97,9],[2,14,97,7]],[[1,32,97,1],[2,22,97,8],[2,14,97,7]],[[1,32,97,0],[2,24,97,9],[2,14,97,7]],[[1,32,97,0],[2,26,97,8],[2,14,97,7]],[[1,32,97,1],[2,28,97,9],[2,14,97,7]],[[1,32,97,1],[2,30,97,8],[2,14,97,7]],[[1,32,97,4],[2,32,97,9],[2,14,97,7]],[[1,32,97,4],[2,14,97,7]],[[1,32,97,4],[2,14,97,7]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,4]],[[1,32,97,0],[2,17,97,65535],[2,10,97,4]],[[1,32,97,1],[2,19,97,8],[2,10,97,4]],[[1,32,97,1],[2,21,97,9],[2,10,97,4]],[[1,32,97,0],[2,23,97,8],[2,10,97,4]],[[1,32,97,0],[2,25,97,9],[2,10,97,4]],[[1,32,97,1],[2,27,97,8],[2,10,97,4]],[[1,32,97,1],[2,29,97,9],[2,10,97,4]],[[1,32,97,0],[2,31,97,8],[2,10,97,4]],[[1,32,97,4],[2,33,97,9],[2,10,97,4]],[[1,32,97,4],[2,10,97,4]],[[1,32,97,4],[2,10,97,4]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,2]],[[1,32,97,0],[2,17,97,65535],[2,10,97,3]],[[1,32,97,1],[2,19,97,9],[2,10,97,3]],[[1,32,97,1],[2,21,97,10],[2,10,97,3]],[[1,32,97,0],[2,23,97,9],[2,10,97,3]],[[1,32,97,0],[2,25,97,10],[2,10,97,3]],[[1,32,97,1],[2,27,97,9],[2,10,97,3]],[[1,32,97,1],[2,29,97,10],[2,10,97,3]],[[1,32,97,0],[2,31,97,9],[2,10,97,3]],[[1,32,97,4],[2,33,97,10],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,15,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,13,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,11,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,11,97,0],[1,14,97,0]],[[2,12,97,1],[1,13,97,1]],[[2,12,97,4],[1,12,97,2]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,0],[1,31,97,1]],[[2,14,97,1],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,0],[1,27,97,1]],[[2,14,97,1],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,0],[1,23,97,1]],[[2,14,97,1],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,0],[1,19,97,1]],[[2,14,97,6],[1,18,97,2]],[[2,14,97,6],[1,18,97,3]],[[2,14,97,6],[1,18,97,3]],[[2,14,97,6],[1,18,97,3]]],[[[2,12,97,2],[1,32,97,0]],[[2,12,97,3],[1,31,97,1]],[[2,12,97,2],[1,30,97,0]],[[2,12,97,3],[1,29,97,1]],[[2,12,97,2],[1,28,97,0]],[[2,12,97,3],[1,27,97,1]],[[2,12,97,2],[1,26,97,0]],[[2,12,97,3],[1,25,97,1]],[[2,12,97,2],[1,24,97,0]],[[2,12,97,3],[1,23,97,1]],[[2,12,97,2],[1,22,97,0]],[[2,12,97,3],[1,21,97,1]],[[2,12,97,2],[1,20,97,0]],[[2,12,97,3],[1,19,97,1]],[[2,12,97,2],[1,18,97,0]],[[2,12,97,3],[1,17,97,1]],[[2,12,97,2],[1,16,97,0]],[[2,12,97,3],[1,15,97,1]],[[2,12,97,2],[1,14,97,0]],[[2,12,97,3],[1,13,97,1]],[[2,12,97,6],[1,12,97,2]],[[2,12,97,6],[1,12,97,3]],[[2,12,97,6],[1,12,97,3]],[[2,12,97,6],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,18,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,16,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,12,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,10,97,0],[1,14,97,0]],[[2,10,97,1],[1,13,97,1]],[[2,12,97,4],[1,12,97,2]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,4],[1,24,97,2]],[[2,18,97,4],[1,24,97,3]],[[2,18,97,4],[1,24,97,3]],[[2,18,97,4],[1,24,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,1],[1,31,97,1]],[[2,14,97,0],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,1],[1,23,97,1]],[[2,14,97,0],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,14,97,0],[1,18,97,0]],[[2,14,97,1],[1,17,97,1]],[[2,14,97,0],[1,16,97,0]],[[2,14,97,1],[1,15,97,1]],[[2,14,97,8],[1,14,97,2]],[[2,14,97,8],[1,14,97,3]],[[2,14,97,8],[1,14,97,3]],[[2,14,97,8],[1,14,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,15,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,13,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,11,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,4],[1,15,97,2]],[[2,10,97,4],[1,15,97,3]],[[2,10,97,4],[1,15,97,3]],[[2,10,97,4],[1,15,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,1],[1,31,97,1]],[[2,14,97,0],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,1],[1,23,97,1]],[[2,14,97,0],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,14,97,0],[1,18,97,0]],[[2,14,97,1],[1,17,97,1]],[[2,14,97,0],[1,16,97,0]],[[2,14,97,1],[1,15,97,1]],[[2,14,97,6],[1,14,97,2]],[[2,14,97,6],[1,14,97,3]],[[2,14,97,6],[1,14,97,3]],[[2,14,97,6],[1,14,97,3]]],[[[2,8,97,0],[1,32,97,0]],[[2,9,97,1],[1,31,97,1]],[[2,10,97,0],[1,30,97,0]],[[2,11,97,1],[1,29,97,1]],[[2,12,97,0],[1,28,97,0]],[[2,13,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,15,97,1],[1,25,97,1]],[[2,16,97,0],[1,24,97,0]],[[2,17,97,5],[1,23,97,2]],[[2,17,97,5],[1,23,97,3]],[[2,17,97,5],[1,23,97,3]],[[2,17,97,5],[1,23,97,3]]],[[[2,8,97,0],[1,32,97,0]],[[2,9,97,1],[1,31,97,1]],[[2,10,97,0],[1,30,97,0]],[[2,11,97,1],[1,29,97,1]],[[2,12,97,0],[1,28,97,0]],[[2,13,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,15,97,1],[1,25,97,1]],[[2,16,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,18,97,6],[1,22,97,2]],[[2,18,97,6],[1,22,97,3]],[[2,18,97,6],[1,22,97,3]],[[2,18,97,6],[1,22,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,2]],[[2,18,97,0],[1,24,97,3]],[[2,18,97,0],[1,24,97,3]],[[2,18,97,0],[1,24,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,18,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,16,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,12,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,10,97,0],[1,14,97,0]],[[2,10,97,1],[1,13,97,1]],[[2,12,97,5],[1,12,97,2]],[[2,12,97,5],[1,12,97,3]],[[2,12,97,5],[1,12,97,3]],[[2,12,97,5],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,2],[1,24,97,2]],[[2,18,97,2],[1,24,97,3]],[[2,18,97,2],[1,24,97,3]],[[2,18,97,2],[1,24,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,0],[1,31,97,1]],[[2,14,97,1],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,0],[1,27,97,1]],[[2,14,97,1],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,0],[1,23,97,1]],[[2,14,97,1],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,4],[1,20,97,2]],[[2,14,97,4],[1,20,97,3]],[[2,14,97,4],[1,20,97,3]],[[2,14,97,4],[1,20,97,3]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,13,97,12],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,14,97,2],[1,27,97,65535],[1,32,97,9]],[[2,14,97,3],[1,25,97,65535],[1,32,97,10]],[[2,14,97,2],[1,23,97,11],[1,32,97,10]],[[2,14,97,3],[1,21,97,12],[1,32,97,10]],[[2,14,97,2],[1,19,97,11],[1,32,97,10]],[[2,14,97,3],[1,17,97,12],[1,32,97,10]],[[2,14,97,2],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,8],[1,13,97,12],[1,32,97,10]],[[2,13,97,8],[1,32,97,10]],[[2,13,97,8],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,8,97,0],[1,27,97,65535],[1,32,97,9]],[[2,8,97,0],[1,25,97,65535],[1,32,97,10]],[[2,8,97,0],[1,23,97,11],[1,32,97,10]],[[2,8,97,0],[1,21,97,12],[1,32,97,10]],[[2,8,97,0],[1,19,97,11],[1,32,97,10]],[[2,8,97,0],[1,17,97,12],[1,32,97,10]],[[2,8,97,0],[1,15,97,11],[1,32,97,10]],[[2,8,97,0],[1,13,97,12],[1,32,97,10]],[[2,8,97,0],[1,11,97,11],[1,32,97,10]],[[2,8,97,0],[1,9,97,12],[1,32,97,10]],[[2,7,97,5],[1,7,97,11],[1,32,97,10]],[[2,7,97,5],[1,32,97,10]],[[2,7,97,5],[1,32,97,10]]],[[[2,8,97,0],[1,27,97,65535],[1,32,97,9]],[[2,8,97,0],[1,25,97,65535],[1,32,97,10]],[[2,8,97,0],[1,23,97,11],[1,32,97,10]],[[2,8,97,0],[1,21,97,12],[1,32,97,10]],[[2,8,97,0],[1,19,97,11],[1,32,97,10]],[[2,8,97,0],[1,17,97,12],[1,32,97,10]],[[2,8,97,0],[1,15,97,11],[1,32,97,10]],[[2,8,97,0],[1,13,97,12],[1,32,97,10]],[[2,8,97,0],[1,11,97,11],[1,32,97,10]],[[2,8,97,0],[1,9,97,12],[1,32,97,10]],[[2,7,97,6],[1,7,97,11],[1,32,97,10]],[[2,7,97,6],[1,32,97,10]],[[2,7,97,6],[1,32,97,10]]],[[[2,14,97,2],[1,27,97,65535],[1,32,97,9]],[[2,14,97,2],[1,25,97,65535],[1,32,97,10]],[[2,14,97,2],[1,23,97,11],[1,32,97,10]],[[2,14,97,2],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,32,97,10]],[[2,14,97,0],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,4],[1,17,97,12],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]]],[[[2,14,97,1],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,1],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,5],[1,13,97,12],[1,32,97,10]],[[2,13,97,5],[1,32,97,10]],[[2,13,97,5],[1,32,97,10]]],[[[2,14,97,1],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,1],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,2],[1,13,97,12],[1,32,97,10]],[[2,13,97,2],[1,32,97,10]],[[2,13,97,2],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,4],[1,17,97,12],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,13,97,4],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,13,97,12],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]]],[[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]]],[[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]]],[[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]]],[[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]]],[[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]]],[[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]]],[[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]]],[[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]]],[[[1,32,97,7],[2,14,97,0]],[[1,32,97,7],[2,14,97,0]],[[1,32,97,8],[2,14,97,0]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]]],[[[1,32,97,7],[2,12,97,0]],[[1,32,97,7],[2,13,97,1]],[[1,32,97,8],[2,14,97,0]],[[1,32,97,8],[2,15,97,1]],[[1,32,97,7],[2,16,97,0]],[[1,32,97,7],[2,15,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,13,97,6]],[[1,32,97,7],[2,12,97,5]],[[1,32,97,7],[2,12,97,1]],[[1,32,97,8],[2,13,97,0]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,15,97,0]],[[1,32,97,7],[2,16,97,1]],[[1,32,97,8],[2,15,97,5]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]]],[[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]]],[[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]]],[[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]]],[[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,4]],[[1,32,97,7],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]]]],"awardCards":[[388,389,120,162],[362,363,148,182],[388,389,328,162],[364,365,356,182]]}}},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.MartialPresentation=req("./martial-presentation.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),regionalDragonOpportunity:req("./east-dragons-study.cjs").regionalDragonOpportunity,...req("./south-encounters.cjs"),...req("./north-encounters.cjs"),...req("./west-encounters.cjs"),...req("./south-secondary.cjs"),...req("./regional-secondary-pools.cjs"),supportsSecondary:req("./secondary-registry.cjs").supportsSecondary,northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();
+const qaMode=globalThis.PM2_QA===true
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
@@ -6944,7 +7012,7 @@ function render(s){
  refreshAdventureAvailability()
  refreshOutfitArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
- $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
+ $('status').textContent=s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
  $('info').textContent='體力 '+s.stamina+'　疲勞 '+s.stress+'　智力 '+s.intelligence+'　感受 '+s.sense+'　談話 '+Math.max(0,Math.min(100,s.conversationHidden))+'\n戰士評價 '+s.warrior+'　魔法評價 '+s.magic
  const proportions=Journey.appearance(s)
@@ -7209,7 +7277,7 @@ function render(s){
   else{text=weather+'到了。沒有'+garment+'，體力會減少。';options=['season-continue']}
   break
  }
- case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['mystery-upper','mystery-lower','grant1','grant10','back'];break
+ case 'mystery':text='神秘商店';options=['mystery-upper','mystery-lower','grant1','grant10','back'];break
  case 'mystery-upper':
  case 'mystery-lower':
   text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
@@ -7281,7 +7349,7 @@ function render(s){
  }
  $('calendar').textContent=notices.join('　')
  if(s.daily?.since)$('info').textContent+='\n傳聞影響中，起於 '+s.daily.since.year+' 年 '+s.daily.since.month+' 月'
- if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
+ if(s.months===96&&s.phase==='plan')text='八年育成已完成。\n'+text
  $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
@@ -7387,6 +7455,7 @@ function render(s){
    canvas.hidden=false
   }).catch(()=>{})
  }
+ if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['grant1','grant10','festival-dance-perform','festival-show-art','festival-cook'].includes(id))
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
@@ -7658,13 +7727,14 @@ async function playMartialMotion(state,entry){
 function takeAction(state,action){
  const scene=[]
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(outfitDisc&&!qaMode)scene.sceneReceipts=true
  if(show&&$('activityDaily').checked)scene.allDays=true
- const result=run(()=>Journey.act(state,action,show?scene:undefined),action)
+ const result=run(()=>Journey.act(state,action,show||scene.sceneReceipts?scene:undefined),action)
  if(!result||!scene.length)return
  const martial=scene.find(entry=>entry.kind==='martial')
  if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
- if(!scene.allDays){if(plan.length)void playActivity(plan[0]);return}
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0]);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
@@ -7677,7 +7747,21 @@ function takeAction(state,action){
 async function playActivity(scene,complete,index){
  const epoch=animationEpoch,disc=outfitDisc
  if(!disc||document.hidden)return
- if(!Object.hasOwn(activityNames,scene.kind)){complete?.();return}
+ if(scene.soundOnly){
+  const frame=$('activityAnimation'),canvas=$('activityCanvas')
+  canvas.hidden=true
+  frame.dataset.activity=scene.stage??scene.kind
+  delete frame.dataset.variant
+  $('activityCaption').textContent=scene.stage==='coastal-charm'?'海邊的奇遇':
+   (labels[scene.kind]??scene.kind)+(scene.days?'・'+scene.days+' 日':'')
+  activityMusic=scene;refreshSceneAudio();frame.hidden=false
+  animationTimer=setTimeout(()=>{
+   if(epoch!==animationEpoch||document.hidden)return
+   if(complete)complete();else clearActivityMusic()
+  },1800)
+  return
+ }
+ if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){complete?.();return}
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
@@ -7685,6 +7769,7 @@ async function playActivity(scene,complete,index){
   if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
+  canvas.hidden=false
   frame.dataset.activity=scene.kind
   frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
   let n=0
@@ -7719,7 +7804,7 @@ $('new-default').onclick=()=>{
  scrollRun.startStandard=()=>Journey.fresh(name,blood,...birthday)
  $('new-default').disabled=true
 }
-for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
+for(const id of ['new','lab'])if($(id))$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -8772,10 +8857,10 @@ function refreshAdventureAvailability(){
  const east=ready&&Journey.expeditionAvailable(current,'east')
  $('adventureOpen').hidden=!east||!current.lab
  $('adventurePlan').hidden=!east
- $('adventurePlan').textContent=current?.lab?'排入行程：東部森林出發驗證':'武者修行：東部森林（試作）'
+ $('adventurePlan').textContent='武者修行：東部森林'
  for(const [id,region] of [['adventureSouth','south'],['adventureNorth','north'],['adventureWest','west']]){
   $(id).hidden=!ready||!Journey.expeditionAvailable(current,region)
-  $(id).textContent=(current?.lab?'排入行程：':'武者修行：')+expeditionNames[region]+(current?.lab?'出發驗證':'（試作）')
+  $(id).textContent=(current?.lab?'排入行程：':'武者修行：')+expeditionNames[region]
  }
 }
 function endAdventureLab(reveal=true){
@@ -9326,12 +9411,12 @@ async function openAdventureLab(planned,area='east',queued=false){
  }
  adventureLab=session
  refreshSceneAudio()
- $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
+ $('adventureTitle').textContent=title+'・武者修行'
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
- $('forestTalk').closest('p').hidden=false
- $('forestObserve').closest('label').hidden=!east
- $('southSpecialOption').hidden=false;$('southSpecial').checked=false;$('southSpecial').disabled=true
- $('southSpecialLabel').textContent=title+'特殊遭遇（試作）'
+ $('forestTalk').closest('p').hidden=!qaMode
+ $('forestObserve').closest('label').hidden=!qaMode||!east
+ $('southSpecialOption').hidden=!qaMode;$('southSpecial').checked=false;$('southSpecial').disabled=true
+ $('southSpecialLabel').textContent=title+'特殊遭遇'
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
@@ -9343,7 +9428,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  $('adventureDate').hidden=!departure
  $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
  $('adventureClose').hidden=!!departure&&!current.lab
- $('adventureClose').textContent=departure?'返家並結束本期':'回到驗證前的行程'
+ $('adventureClose').textContent=departure?'返家並結束本期':'返回育成'
  try{
   session.map=await disc.adventureMap(region)
   if(west&&departure?.westSpringDry)session.map=Expedition.dryWestSpringMap(session.map)
@@ -9356,6 +9441,11 @@ async function openAdventureLab(planned,area='east',queued=false){
    if(adventureLab!==session)return
    $('southSpecial').disabled=!session.readSpecial
    $('forestTalk').disabled=!session.readEncounter
+   if(!qaMode&&departure){
+    $('southSpecial').checked=!!session.readSpecial&&!!departure.regionalExpeditionRules
+    $('forestTalk').checked=!!session.readEncounter
+    if(session.readEncounter)$('forestTalk').onchange()
+   }
    await paintAdventureLab(session,warning)
    session.lastTick=Math.floor(performance.now()/16)
    runAdventureLight(session)
@@ -10020,15 +10110,31 @@ async function loadGolden(open){
   void showOpeningArt(0);void prepareScroll(disc)
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
+  if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
    +(hasVoice?' T001 語音可試播。':' T001 語音不是可播放 WAV；可在素材檢查區選擇已備份的語音。')
  }catch(err){if(ticket===discLoad)status.textContent=err.message||'無法讀取光碟映像'}
 }
 
+if(qaMode){
+ $('mediaTools').hidden=false
+ $('bodyPreview').hidden=false
+ document.querySelector('label[for=bodyPreview]').hidden=false
+}
 const privateMedia=document.getElementById('privateGoldenPack')
+function embeddedGoldenPack(node){
+ if(!node.content)return JSON.parse(node.textContent)
+ const files=Object.create(null)
+ for(const entry of node.content.querySelectorAll('script[data-path]')){
+  const path=entry.dataset.path
+  if(Object.hasOwn(files,path))throw Error('個人素材包含重複檔案')
+  Object.defineProperty(files,path,{enumerable:true,get:()=>entry.textContent})
+ }
+ return {format:node.dataset.format,files}
+}
 if(privateMedia){
  $('discTools').querySelector('summary').textContent='已內建自用光碟素材'
- void loadGolden(()=>DiscMedia.openGoldenPack(JSON.parse(privateMedia.textContent)))
+ void loadGolden(()=>DiscMedia.openGoldenPack(embeddedGoldenPack(privateMedia)))
 }
 
 // Original dialogue is looked up only in the selected disc. Keep it out of saves.

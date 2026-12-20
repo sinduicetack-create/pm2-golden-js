@@ -10,7 +10,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000));
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href);
   await p.tap(process.argv.includes('--ordinary-bounty')?'#new':'#lab');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);

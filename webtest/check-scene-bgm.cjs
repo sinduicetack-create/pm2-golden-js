@@ -16,7 +16,7 @@ try {
   const problems=[]
   page.on('pageerror',err=>problems.push(err.message))
   page.on('request',r=>{if(/^https?:/.test(r.url()))problems.push(r.url())})
-  await page.goto(pathToFileURL(path.join(dir,'Journey.html')).href)
+  await page.goto(pathToFileURL(path.join(dir,'Journey-QA.html')).href)
   const metrics=await page.evaluate(()=>[screen.width,screen.height,devicePixelRatio,innerWidth,innerHeight])
   if(mobile)assert.equal(metrics[3],390)
   else if(visible)assert.ok(metrics[0]*metrics[2]>=3000&&metrics[3]*metrics[2]>=3000&&metrics[3]>=1200)

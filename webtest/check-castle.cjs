@@ -7,7 +7,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
  try {
   const p=await b.newPage({offline:true,viewport:{width:390,height:850},hasTouch:true})
   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await p.tap('#new')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.waitForFunction(()=>document.querySelector('#tracks').options.length===31)

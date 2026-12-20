@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
 const {pathToFileURL}=require('node:url');
 const J=require('../rng/journey.cjs'),trained=require('../rng/guardian-trained-route.cjs');
 const visible=process.argv.includes('--visible'),iso=process.argv[2];
-const html=process.argv.find(q=>q.startsWith('--html='))?.slice(7)??resolve(__dirname,'Journey.html');
+const html=process.argv.find(q=>q.startsWith('--html='))?.slice(7)??resolve(__dirname,'Journey-QA.html');
 const only=process.argv.find(q=>q.startsWith('--only='))?.slice(7);
 if(!iso)throw Error('Pass local Golden ISO');
 (async()=>{

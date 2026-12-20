@@ -4,7 +4,7 @@ const {pathToFileURL}=require('node:url')
 const Journey=require('../rng/journey.cjs'),{finalCareerRoute,routes,expected}=require('./final-career-route.cjs')
 const iso=process.argv.slice(2).find(x=>!x.startsWith('--')),visible=process.argv.includes('--visible')
 const only=process.argv.find(x=>x.startsWith('--only='))?.slice(7)
-const url=pathToFileURL(path.join(__dirname,'Journey.html')).href
+const url=pathToFileURL(path.join(__dirname,'Journey-QA.html')).href
 if(!iso)throw Error('Pass Golden ISO')
 ;(async()=>{
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})

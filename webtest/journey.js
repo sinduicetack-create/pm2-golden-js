@@ -1,3 +1,4 @@
+const qaMode=globalThis.PM2_QA===true
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
@@ -35,7 +36,7 @@ function render(s){
  refreshAdventureAvailability()
  refreshOutfitArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
- $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
+ $('status').textContent=s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
  $('info').textContent='體力 '+s.stamina+'　疲勞 '+s.stress+'　智力 '+s.intelligence+'　感受 '+s.sense+'　談話 '+Math.max(0,Math.min(100,s.conversationHidden))+'\n戰士評價 '+s.warrior+'　魔法評價 '+s.magic
  const proportions=Journey.appearance(s)
@@ -300,7 +301,7 @@ function render(s){
   else{text=weather+'到了。沒有'+garment+'，體力會減少。';options=['season-continue']}
   break
  }
- case 'mystery':text='神秘商店 · 已核對金額與離開分支，物品尚未開放';options=['mystery-upper','mystery-lower','grant1','grant10','back'];break
+ case 'mystery':text='神秘商店';options=['mystery-upper','mystery-lower','grant1','grant10','back'];break
  case 'mystery-upper':
  case 'mystery-lower':
   text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
@@ -372,7 +373,7 @@ function render(s){
  }
  $('calendar').textContent=notices.join('　')
  if(s.daily?.since)$('info').textContent+='\n傳聞影響中，起於 '+s.daily.since.year+' 年 '+s.daily.since.month+' 月'
- if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
+ if(s.months===96&&s.phase==='plan')text='八年育成已完成。\n'+text
  $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
@@ -478,6 +479,7 @@ function render(s){
    canvas.hidden=false
   }).catch(()=>{})
  }
+ if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['grant1','grant10','festival-dance-perform','festival-show-art','festival-cook'].includes(id))
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
@@ -749,13 +751,14 @@ async function playMartialMotion(state,entry){
 function takeAction(state,action){
  const scene=[]
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(outfitDisc&&!qaMode)scene.sceneReceipts=true
  if(show&&$('activityDaily').checked)scene.allDays=true
- const result=run(()=>Journey.act(state,action,show?scene:undefined),action)
+ const result=run(()=>Journey.act(state,action,show||scene.sceneReceipts?scene:undefined),action)
  if(!result||!scene.length)return
  const martial=scene.find(entry=>entry.kind==='martial')
  if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
- if(!scene.allDays){if(plan.length)void playActivity(plan[0]);return}
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0]);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
@@ -768,7 +771,21 @@ function takeAction(state,action){
 async function playActivity(scene,complete,index){
  const epoch=animationEpoch,disc=outfitDisc
  if(!disc||document.hidden)return
- if(!Object.hasOwn(activityNames,scene.kind)){complete?.();return}
+ if(scene.soundOnly){
+  const frame=$('activityAnimation'),canvas=$('activityCanvas')
+  canvas.hidden=true
+  frame.dataset.activity=scene.stage??scene.kind
+  delete frame.dataset.variant
+  $('activityCaption').textContent=scene.stage==='coastal-charm'?'海邊的奇遇':
+   (labels[scene.kind]??scene.kind)+(scene.days?'・'+scene.days+' 日':'')
+  activityMusic=scene;refreshSceneAudio();frame.hidden=false
+  animationTimer=setTimeout(()=>{
+   if(epoch!==animationEpoch||document.hidden)return
+   if(complete)complete();else clearActivityMusic()
+  },1800)
+  return
+ }
+ if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){complete?.();return}
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
@@ -776,6 +793,7 @@ async function playActivity(scene,complete,index){
   if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
+  canvas.hidden=false
   frame.dataset.activity=scene.kind
   frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
   let n=0
@@ -810,7 +828,7 @@ $('new-default').onclick=()=>{
  scrollRun.startStandard=()=>Journey.fresh(name,blood,...birthday)
  $('new-default').disabled=true
 }
-for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
+for(const id of ['new','lab'])if($(id))$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -1863,10 +1881,10 @@ function refreshAdventureAvailability(){
  const east=ready&&Journey.expeditionAvailable(current,'east')
  $('adventureOpen').hidden=!east||!current.lab
  $('adventurePlan').hidden=!east
- $('adventurePlan').textContent=current?.lab?'排入行程：東部森林出發驗證':'武者修行：東部森林（試作）'
+ $('adventurePlan').textContent='武者修行：東部森林'
  for(const [id,region] of [['adventureSouth','south'],['adventureNorth','north'],['adventureWest','west']]){
   $(id).hidden=!ready||!Journey.expeditionAvailable(current,region)
-  $(id).textContent=(current?.lab?'排入行程：':'武者修行：')+expeditionNames[region]+(current?.lab?'出發驗證':'（試作）')
+  $(id).textContent=(current?.lab?'排入行程：':'武者修行：')+expeditionNames[region]
  }
 }
 function endAdventureLab(reveal=true){
@@ -2417,12 +2435,12 @@ async function openAdventureLab(planned,area='east',queued=false){
  }
  adventureLab=session
  refreshSceneAudio()
- $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
+ $('adventureTitle').textContent=title+'・武者修行'
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
- $('forestTalk').closest('p').hidden=false
- $('forestObserve').closest('label').hidden=!east
- $('southSpecialOption').hidden=false;$('southSpecial').checked=false;$('southSpecial').disabled=true
- $('southSpecialLabel').textContent=title+'特殊遭遇（試作）'
+ $('forestTalk').closest('p').hidden=!qaMode
+ $('forestObserve').closest('label').hidden=!qaMode||!east
+ $('southSpecialOption').hidden=!qaMode;$('southSpecial').checked=false;$('southSpecial').disabled=true
+ $('southSpecialLabel').textContent=title+'特殊遭遇'
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
@@ -2434,7 +2452,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  $('adventureDate').hidden=!departure
  $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
  $('adventureClose').hidden=!!departure&&!current.lab
- $('adventureClose').textContent=departure?'返家並結束本期':'回到驗證前的行程'
+ $('adventureClose').textContent=departure?'返家並結束本期':'返回育成'
  try{
   session.map=await disc.adventureMap(region)
   if(west&&departure?.westSpringDry)session.map=Expedition.dryWestSpringMap(session.map)
@@ -2447,6 +2465,11 @@ async function openAdventureLab(planned,area='east',queued=false){
    if(adventureLab!==session)return
    $('southSpecial').disabled=!session.readSpecial
    $('forestTalk').disabled=!session.readEncounter
+   if(!qaMode&&departure){
+    $('southSpecial').checked=!!session.readSpecial&&!!departure.regionalExpeditionRules
+    $('forestTalk').checked=!!session.readEncounter
+    if(session.readEncounter)$('forestTalk').onchange()
+   }
    await paintAdventureLab(session,warning)
    session.lastTick=Math.floor(performance.now()/16)
    runAdventureLight(session)
@@ -3111,15 +3134,31 @@ async function loadGolden(open){
   void showOpeningArt(0);void prepareScroll(disc)
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
+  if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
    +(hasVoice?' T001 語音可試播。':' T001 語音不是可播放 WAV；可在素材檢查區選擇已備份的語音。')
  }catch(err){if(ticket===discLoad)status.textContent=err.message||'無法讀取光碟映像'}
 }
 
+if(qaMode){
+ $('mediaTools').hidden=false
+ $('bodyPreview').hidden=false
+ document.querySelector('label[for=bodyPreview]').hidden=false
+}
 const privateMedia=document.getElementById('privateGoldenPack')
+function embeddedGoldenPack(node){
+ if(!node.content)return JSON.parse(node.textContent)
+ const files=Object.create(null)
+ for(const entry of node.content.querySelectorAll('script[data-path]')){
+  const path=entry.dataset.path
+  if(Object.hasOwn(files,path))throw Error('個人素材包含重複檔案')
+  Object.defineProperty(files,path,{enumerable:true,get:()=>entry.textContent})
+ }
+ return {format:node.dataset.format,files}
+}
 if(privateMedia){
  $('discTools').querySelector('summary').textContent='已內建自用光碟素材'
- void loadGolden(()=>DiscMedia.openGoldenPack(JSON.parse(privateMedia.textContent)))
+ void loadGolden(()=>DiscMedia.openGoldenPack(embeddedGoldenPack(privateMedia)))
 }
 
 // Original dialogue is looked up only in the selected disc. Keep it out of saves.

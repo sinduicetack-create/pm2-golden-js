@@ -10,7 +10,7 @@ const only=Number(process.argv.find(arg=>arg.startsWith('--only='))?.split('=')[
 const decline=process.argv.includes('--decline')
 if(decline&&only!==5)throw Error('Use --decline with --only=5')
 if(!iso)throw Error('Pass Golden ISO')
-const url=pathToFileURL(path.join(__dirname,'Journey.html')).href
+const url=pathToFileURL(path.join(__dirname,'Journey-QA.html')).href
 const directions=['north','south','west','east']
 async function banquet(p,hit,disc){
  await disc();await hit('#adventureWest')

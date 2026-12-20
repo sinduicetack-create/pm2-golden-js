@@ -23,7 +23,7 @@ function earnedCharm(){
   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
   const hit=id=>mobile?p.tap('#'+id):p.click('#'+id)
   p.setDefaultTimeout(8000)
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   const before=earnedCharm(),legacy=J.act(before,'vacation-coast')
   // Replaying a pre-opt-in save cannot retroactively use a charm.

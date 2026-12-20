@@ -9,7 +9,7 @@ const {pathToFileURL}=require('node:url')
  const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}})
  const hit=sel=>p.locator(sel)[visible?'click':'tap']()
  const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
- await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+ await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
  if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
  await hit('#new')
  if(older){

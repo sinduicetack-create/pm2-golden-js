@@ -20,4 +20,9 @@ for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-w
 }
 const js='(()=>{const mods={'+units.join(',\n')+'},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.MartialPresentation=req("./martial-presentation.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),regionalDragonOpportunity:req("./east-dragons-study.cjs").regionalDragonOpportunity,...req("./south-encounters.cjs"),...req("./north-encounters.cjs"),...req("./west-encounters.cjs"),...req("./south-secondary.cjs"),...req("./regional-secondary-pools.cjs"),supportsSecondary:req("./secondary-registry.cjs").supportsSecondary,northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();'
 const ui=readFileSync(path.join(__dirname,'journey.js'),'utf8')
-writeFileSync(path.join(__dirname,'Journey.html'),readFileSync(path.join(__dirname,'journey-template.html'),'utf8').replace('<!--bundle-->',()=>'<script>'+[js,ui].join('\n').replace(/<\/script/gi,'<\\/script')+'</script>'))
+const html=readFileSync(path.join(__dirname,'journey-template.html'),'utf8')
+const production=html.replace('<!--qa-start-->','')
+function bake(doc,extras=''){return doc.replace('<!--bundle-->',()=>'<script>'+[extras,js,ui].join('\n').replace(/<\/script/gi,'<\\/script')+'</script>')}
+writeFileSync(path.join(__dirname,'Journey.html'),bake(production))
+writeFileSync(path.join(__dirname,'Journey-QA.html'),bake(html.replace('<!--qa-start-->',
+ ' <button id="new" type="button">舊版預設</button> <button id="lab">測試局</button>'),'globalThis.PM2_QA=true;'))

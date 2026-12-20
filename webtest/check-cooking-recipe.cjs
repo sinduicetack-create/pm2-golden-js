@@ -9,7 +9,7 @@ const visible=process.argv.includes('--visible'), original=process.argv.includes
  const hit=id=>p.locator('[id="'+id+'"]')[visible?'click':'tap'](), snap=()=>p.evaluate(()=>current)
  const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
  const reload=async()=>{const s=await snap();await p.reload();await hit('resume');a.deepEqual(await snap(),s)}
- await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+ await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
  if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
  for(const id of ['new','work-enable','recipe-enable'])await hit(id)
  let finish;const stages=[]

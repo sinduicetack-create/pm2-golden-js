@@ -17,7 +17,7 @@ const {pathToFileURL}=require('node:url')
    a.equal(await p.locator('#error').textContent(),'')
    return snap()
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new')
   for(const id of ['health-enable','work-enable','work-conditions-enable'])await hit(id)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))

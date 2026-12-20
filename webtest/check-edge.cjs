@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('path'),fs=require('fs')
 const root=path.resolve(__dirname,'../private-artifacts')
 fs.mkdirSync(root,{recursive:true})
-const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey.html')).href
+const url=require('url').pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href
 ;(async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true,downloadsPath:root})
  try{

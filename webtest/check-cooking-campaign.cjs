@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url')
    for(const [i,id] of items.entries())await p.selectOption('#period'+i,id)
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new');await hit('work-enable')
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   for(let m=0;m<9;m++)await plan(['free','housework','free'])

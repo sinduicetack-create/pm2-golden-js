@@ -75,24 +75,88 @@ async function openGoldenISO(file){
   }
   return file.slice(start,start+r.size,mime)
  }
- // The executable is never run. For expeditions only, read bounded map resources by alias.
- let adventure,expeditionFile
+ // Read only bounded original program ranges. Export those ranges, never the executable.
+ async function programSource(){
+  const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
+  try{await require('./adventure-map.cjs').openExpeditionResources(original);return original}
+  catch(error){
+   if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
+   const start=265995*SECTOR
+   return file.slice(start,start+exe.size)
+  }
+ }
+ async function personalMedia(out){
+  const programs=new Map(),source=await programSource()
+  const trace={size:source.size,slice(start,end){
+   const k='@NE/'+start+'-'+end,part=source.slice(start,end)
+   if(!personalSpec(k)||part.size!==end-start)throw Error('Unexpected personal resource range')
+   programs.set(k,part)
+   return part
+  }}
+  const decoder=completeGoldenMedia(asset,async()=>trace)
+  for(const name of Object.keys(require('./adventure-map.cjs').sizes))await decoder.adventureMap(name)
+  await decoder.openingFinale()
+  for(const name of ['forestReader','treeReader','eastDragonReader','dragonBountyReader','westSignsReader','southSignsReader','southSpecialReader'])await decoder[name]()
+  for(const [start,size] of Object.values(dialogueSegments()))trace.slice(start,start+size)
+  for(const [key,part] of programs)await out(key,part)
+  for(const dir of personalDirectories){
+   const parent=await find(dir)
+   if(!parent)continue
+   for(const name of (await entries(parent)).keys()){
+    const key=dir+'/'+name,spec=personalSpec(key)
+    if(spec){const f=await asset(key,...spec);if(f)await out(key,f)}
+   }
+  }
+ }
+ return {...completeGoldenMedia(asset,programSource),personalMedia}
+}
+function dialogueSegments(){
+ return {
+   6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
+   69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
+   77:[720896,7435,'33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d'],
+   120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
+   68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
+   113:require('./f7-career-scenes.json').source.slice(1),
+   88:(()=>{const {offset,length,sha256}=require('./final-review.cjs').source;return [offset,length,sha256]})(),
+   62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
+   92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
+   93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
+   94:[953856,15726,'395f1b6110a5d298c13b09cea3ec21bea89de2ce9decbfca83c8a5da4ea2134e'],
+   95:[973824,1898,'92b2882bc35839a276bcaecd8748319fc0d0c339a4cd411eca2cb015055d6d5d'],
+   23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
+   26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
+   25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
+   47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
+   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
+   78:[731136,4629,'4ab93d00cc7ac08a2216dc1311e3d2113487351c382051cafa1cfc2cd1155117'],
+   70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
+   73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
+   124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
+   ...require('./city-service-scenes.cjs').segmentSources,
+   118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
+   11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
+   85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
+   91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
+   18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
+   19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
+  ,
+  ...require('./north-swim-presentation.cjs').northernSceneText,
+  ...require('./castle-fidelity.cjs').castleOriginalSegments,
+  ...require('./extended-career-scenes.json').segments,
+  76:require('./western-fixed-scenes.json').hut.segment,
+  63:require('./western-fixed-scenes.json').annual.segment
+ }
+}
+function completeGoldenMedia(asset,programSource){
+ let pending
+ const program=()=>pending??=programSource()
+ const adventure=()=>mapReader??=program().then(require('./adventure-map.cjs').openExpeditionResources)
+ let mapReader
  const adventureMap=async(name,flags)=>{
   const maps=require('./adventure-map.cjs')
   if(!Object.hasOwn(maps.sizes,name))return null
-  if(!adventure)adventure=(async()=>{
-   const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
-   try{expeditionFile=original;return await maps.openExpeditionResources(original)}
-   catch(error){
-    // This specific Golden ISO has a stale program extent in both directory trees.
-    // Do not scan arbitrary images, accept raw executables, or execute either slice.
-    if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
-    const start=265995*SECTOR
-    expeditionFile=file.slice(start,start+exe.size)
-    return maps.openExpeditionResources(expeditionFile)
-   }
-  })()
-  return maps.southTerrain(maps.northTerrain(await (await adventure)(name),flags),flags)
+  return maps.southTerrain(maps.northTerrain(await (await adventure())(name),flags),flags)
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
@@ -147,39 +211,25 @@ async function openGoldenISO(file){
   return {width,height,rgba}
  }
  const forestReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').encounterReader(expeditionFile)
+  return require('./adventure-map.cjs').encounterReader(await program())
  }
  const treeReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').sacredTreeReader(expeditionFile)
+  return require('./adventure-map.cjs').sacredTreeReader(await program())
  }
  const eastDragonReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').eastDragonReader(expeditionFile)
+  return require('./adventure-map.cjs').eastDragonReader(await program())
  }
  const dragonBountyReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').dragonBountyReader(expeditionFile)
+  return require('./adventure-map.cjs').dragonBountyReader(await program())
  }
  const westSignsReader=async()=>{
-  if(!adventure)await adventureMap('RPGW')
-  await adventure
-  return require('./adventure-map.cjs').westSignsReader(expeditionFile)
+  return require('./adventure-map.cjs').westSignsReader(await program())
  }
  const southSignsReader=async()=>{
-  if(!adventure)await adventureMap('RPGS')
-  await adventure
-  return require('./adventure-map.cjs').southSignsReader(expeditionFile)
+  return require('./adventure-map.cjs').southSignsReader(await program())
  }
  const southSpecialReader=async()=>{
-  if(!adventure)await adventureMap('RPGS')
-  await adventure
-  return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
+  return require('./adventure-map.cjs').southSpecialReader(await program())
  }
  async function duelFace(opponent){
   const id=require('./martial-portraits.json')[opponent]
@@ -198,42 +248,10 @@ async function openGoldenISO(file){
  }
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
-  const f7=require('./f7-career-scenes.json')
-  const spec={
-   6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
-   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
-   69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
-   77:[720896,7435,'33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d'],
-   120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
-   68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
-   113:f7.source.slice(1),
-   88:(()=>{const {offset,length,sha256}=require('./final-review.cjs').source;return [offset,length,sha256]})(),
-   62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
-   92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
-   93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
-   94:[953856,15726,'395f1b6110a5d298c13b09cea3ec21bea89de2ce9decbfca83c8a5da4ea2134e'],
-   95:[973824,1898,'92b2882bc35839a276bcaecd8748319fc0d0c339a4cd411eca2cb015055d6d5d'],
-   23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
-   26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
-   25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
-   47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
-   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
-   78:[731136,4629,'4ab93d00cc7ac08a2216dc1311e3d2113487351c382051cafa1cfc2cd1155117'],
-   70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
-   73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
-   124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
-   ...require('./city-service-scenes.cjs').segmentSources,
-   118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
-   11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
-   85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
-   91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
-   18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
-   19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]??northWaterArt.northernSceneText[segment]??require('./castle-fidelity.cjs').castleOriginalSegments[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
+  const spec=dialogueSegments()[segment]
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
-   if(!adventure)await adventureMap('RPGE')
-   await adventure
+   const expeditionFile=await program()
    if(spec[0]+spec[1]>expeditionFile.size)throw Error('Truncated home dialogue segment')
    const buf=await expeditionFile.slice(spec[0],spec[0]+spec[1]).arrayBuffer()
    const bytes=new Uint8Array(buf)
@@ -415,8 +433,7 @@ async function openGoldenISO(file){
  // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
  // The validated Golden executable is read locally, never executed or bundled.
  async function openingBrushes(){
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
+  const expeditionFile=await program()
   const read=async(start,end)=>{
    if(start<0||end>expeditionFile.size||start>=end)throw Error('Truncated NE resource')
    return new DataView(await expeditionFile.slice(start,end).arrayBuffer())
@@ -555,10 +572,13 @@ function goldenMedia(asset,openingBrushes){
  }
  async function portraitArt(id,age=10,form='medium'){
   const row=standingPortrait(id,age,form)
-  if(!row?.dress)return null // Do not draw the body alone when no outfit layer exists.
+  if(!row)return null
+  // Original standing renderer still draws the two base layers when the
+  // native selector supplies no third (dress) layer. A missing file is different.
+  const stems=['GIRL/'+row.body,'GIRL/'+row.body+'B']
+  if(row.dress)stems.push('DRESS/'+row.dress)
   const ab=async (path)=>{const f=await asset('DATA/'+path+'.DAT','application/octet-stream',131072);return f?.arrayBuffer()}
-  const layers=await Promise.all(['GIRL/'+row.body,'GIRL/'+row.body+'B','DRESS/'+row.dress]
-   .map(stem=>Promise.all([ab(stem),ab(stem+'M')])))
+  const layers=await Promise.all(stems.map(stem=>Promise.all([ab(stem),ab(stem+'M')])))
   if(layers.some(p=>p.some(x=>!x)))return null
   return composeStanding(layers)
  }
@@ -985,7 +1005,7 @@ function maskedLayer(image,mask){
  return pic
 }
 function composeStanding(layers){
- if(layers.length!==3)throw Error('立繪需要三層')
+ if(![2,3].includes(layers.length))throw Error('立繪需要原版的底圖與表情，服裝層依原版選擇')
  const decoded=layers.map(([image,mask])=>maskedLayer(image,mask))
  const {width,height}=decoded[0]
  const pic={width,height,rgba:new Uint8ClampedArray(width*height*4)}
@@ -1075,22 +1095,61 @@ function personalPaths(){
  }
  return map
 }
-function openGoldenPack(pack){
- if(pack?.format!=='pm2-personal-media-1'||!pack.files||typeof pack.files!=='object')throw Error('個人素材包格式不符')
- const allowed=personalPaths()
- for(const [path,data] of Object.entries(pack.files)){
-  const spec=allowed.get(path)
-  if(!spec||typeof data!=='string'||data.length>Math.ceil(spec[1]/3)*4)throw Error('個人素材包含不支援欄位')
+// All disc-backed browser routes share the same decoders and bounded files.
+const personalDirectories=Object.freeze(['BGM','VOICE','DATA/BATTLE','DATA/DRESS','DATA/ENDING','DATA/FACE',
+ 'DATA/FESTIVAL','DATA/GIRL','DATA/JOB','DATA/RPG','DATA/SCHOOL','MDATA/DANCE','MDATA/ENDING',
+ 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/RES','MDATA/ROOM'])
+const personalByteLimit=224*1024*1024
+const personalProgramSize=1978368
+function personalSpec(key){
+ const range=/^@NE\/(\d{1,7})-(\d{1,7})$/.exec(key)
+ if(range){
+  const start=Number(range[1]),end=Number(range[2])
+  if(start>=0&&end>start&&end<=personalProgramSize&&end-start<=65536)return ['application/octet-stream',end-start]
+  return null
  }
- if(!pack.files['MDATA/RES/F001.BMP'])throw Error('個人素材包缺少基本肖像')
- return goldenMedia(async(path,mime,cap)=>{
-  if(!allowed.has(path)||!Object.hasOwn(pack.files,path))return null
-  const bytes=atob(pack.files[path])
-  if(!bytes.length||bytes.length>cap)throw Error('個人素材包尺寸不符')
-  const data=new Uint8Array(bytes.length)
-  for(let i=0;i<bytes.length;i++)data[i]=bytes.charCodeAt(i)
-  return new Blob([data],{type:mime})
- })
+ const i=key.lastIndexOf('/'),dir=key.slice(0,i),name=key.slice(i+1)
+ if(!personalDirectories.includes(dir))return null
+ if(dir==='BGM')return /^G(?:0[1-9]|[12][0-9]|3[01])\.WAV$/.test(name)?['audio/wav',32*1024*1024]:null
+ if(dir==='VOICE')return /^T(?:00[1-9]|0[1-9]\d|[12]\d\d|3[0-4]\d)\.WAV$/.test(name)?['audio/wav',2097152]:null
+ if(dir==='MDATA/RES')return name==='F001.BMP'?['image/bmp',131072]:null
+ return /^[A-Z0-9_]{1,16}\.DAT$/.test(name)?['application/octet-stream',400000]:null
 }
-module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+function openGoldenPack(pack){
+ const legacy=pack?.format==='pm2-personal-media-1'
+ if((!legacy&&pack?.format!=='pm2-personal-media-2')||!pack.files||typeof pack.files!=='object'||Array.isArray(pack.files))
+  throw Error('個人素材包格式錯誤')
+ const allowed=legacy?personalPaths():null
+ let total=0
+ for(const key of Object.keys(pack.files)){
+  const data=pack.files[key]
+  const spec=legacy?allowed.get(key):personalSpec(key)
+  if(!spec||typeof data!=='string'||data.length>Math.ceil(spec[1]/3)*4||data.length%4)
+   throw Error('個人素材包含不支援的檔案')
+  total+=data.length
+  if(total>Math.ceil(personalByteLimit/3)*4+16384)throw Error('個人素材包過大')
+ }
+ if(!Object.hasOwn(pack.files,'MDATA/RES/F001.BMP'))throw Error('個人素材包缺少基本影像')
+ const decode=(key,cap)=>{
+  const raw=atob(pack.files[key])
+  if(!raw.length||raw.length>cap)throw Error('個人素材包大小錯誤')
+  const bytes=new Uint8Array(raw.length)
+  for(let n=0;n<raw.length;n++)bytes[n]=raw.charCodeAt(n)
+  return bytes
+ }
+ const asset=async(key,mime,cap)=>Object.hasOwn(pack.files,key)?new Blob([decode(key,cap)],{type:mime}):null
+ if(legacy)return goldenMedia(asset)
+ for(const key of ['@NE/0-64','MDATA/OPENING/O008.DAT','BGM/G31.WAV'])
+  if(!Object.hasOwn(pack.files,key))throw Error('個人素材包不完整：'+key)
+ const program={size:personalProgramSize,slice(start,end){
+  const key='@NE/'+start+'-'+end
+  if(!personalSpec(key)||!Object.hasOwn(pack.files,key))throw Error('個人素材包缺少原版資料區段')
+  const bytes=decode(key,end-start)
+  if(bytes.length!==end-start)throw Error('個人素材包資料區段大小錯誤')
+  return new Blob([bytes])
+ }}
+ return completeGoldenMedia(asset,async()=>program)
+}
+
+module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
 module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')

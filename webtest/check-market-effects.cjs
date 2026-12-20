@@ -13,7 +13,7 @@ const {pathToFileURL}=require('node:url')
    for(const [i,el] of (await p.locator('#planner select').all()).entries())await el.selectOption(jobs[i])
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   await hit('new')
   for(let i=0;i<6;i++)await plan(['farm','farm','free'])

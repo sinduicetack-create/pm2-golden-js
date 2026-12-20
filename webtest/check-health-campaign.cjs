@@ -21,7 +21,7 @@ if(!process.argv[2])throw Error('Pass the original Golden ISO')
    for(const l of await p.locator('#planner select').all())await l.selectOption(job)
    await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
   }
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
   await hit('new');await loadMedia();await hit('health-enable')
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   if(mobile)a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

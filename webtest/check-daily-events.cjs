@@ -35,7 +35,7 @@ if(!process.argv[2])throw Error('Pass the original Golden ISO')
    await p.waitForFunction(()=>!!outfitDisc)
   }
   const start=async actions=>{
-   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href)
+   await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
    await p.fill('#name','Test');await p.selectOption('#blood','O');await hit('new')
    for(let i=0;i<actions.length;i+=45)await apply(actions.slice(i,i+45))
   }

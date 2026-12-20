@@ -18,7 +18,7 @@ const {chromium}=require('playwright-core')
    const reload=async()=>{
     const prior=await state();await p.reload();await hit('resume');a.deepEqual(await state(),prior)
    }
-   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
    if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
    for(const k of ['new','health-enable','allowance-outing-enable'])await hit(k)
    await month('farm');await month('farm')

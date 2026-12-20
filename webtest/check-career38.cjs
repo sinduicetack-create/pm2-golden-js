@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const {careerInput}=require('../rng/career-ending.cjs')
-const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journey.html')).href
+const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journey-QA.html')).href
 ;(async()=>{
  const b=await chromium.launch({channel:'msedge',headless:false,args:['--start-maximized']})
  try{

@@ -6,7 +6,7 @@ const {pathToFileURL}=require('node:url')
  try {
   const p=await b.newPage({offline:true,viewport:{width:390,height:850},hasTouch:true})
   const bad=[];p.on('pageerror',e=>bad.push(e.message))
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await p.tap('#new')
   const setup=await p.evaluate(()=>{
    function click(id){const btn=document.getElementById(id);if(!btn)throw Error('Missing '+id);btn.click()}

@@ -1,7 +1,7 @@
 'use strict'
 const a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright-core')
 const positional=process.argv.slice(2).filter(x=>!x.startsWith('--'))
-const iso=positional[0],html=positional[1]??path.join(__dirname,'Journey.html')
+const iso=positional[0],html=positional[1]??path.join(__dirname,'Journey-QA.html')
 const visible=process.argv.includes('--visible'),mobile=!visible
 if(!iso)throw Error('Pass Golden ISO and optional HTML path')
 ;(async()=>{

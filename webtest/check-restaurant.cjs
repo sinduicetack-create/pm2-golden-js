@@ -16,7 +16,7 @@ const {pathToFileURL}=require('node:url')
   const reload=async expected=>{
    await p.reload();await hit('resume');a.deepEqual(await snap(),expected)
   }
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000))
   await hit('new');await rest()
   for(const [id,cost,relief,weight,stamina] of [[41,200,0,120,15],[40,120,30,30,0],[39,80,50,100,0]]){

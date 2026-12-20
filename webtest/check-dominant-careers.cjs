@@ -3,7 +3,7 @@ const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path
 const {pathToFileURL}=require('node:url'),Journey=require('../rng/journey.cjs')
 const route=require('./dominant-career-route.cjs'),registry=require('../rng/dominant-career-scenes.json')
 const iso=process.argv.slice(2).find(x=>!x.startsWith('--')),visible=process.argv.includes('--visible')
-const only=process.argv.find(x=>x.startsWith('--only='))?.slice(7),url=pathToFileURL(path.join(__dirname,'Journey.html')).href
+const only=process.argv.find(x=>x.startsWith('--only='))?.slice(7),url=pathToFileURL(path.join(__dirname,'Journey-QA.html')).href
 if(!iso)throw Error('Pass Golden ISO')
 const expected={martial:[40,3,300],martialLow:[44,1,80],magic:[50,1,180],magicLow:[52,3,40],
  social:[59,3,80],socialLow:[62,3,30],household:[63,3,50]}

@@ -18,7 +18,7 @@ function legacy(){
   p.setDefaultTimeout(17000)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
   const widths=await p.evaluate(()=>[screen.width*devicePixelRatio,innerWidth])
   if(visible)assert.ok(widths[0]>=3000&&widths[1]>=1200);else assert.equal(widths[1],390)
   const hit=id=>p.locator('#'+id)[visible?'click':'tap']()

@@ -12,7 +12,7 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   const bad=[];
   p.on('pageerror',e=>bad.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href);
   p.setDefaultTimeout(5000)
   let state=J.create('QA')
   for(let i=0;i<17;i++){

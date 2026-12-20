@@ -16,7 +16,7 @@ const unlock={
   const options=()=>p.locator('#period0 option').evaluateAll(a=>a.map(x=>x.value).filter(x=>x==='housework'||x==='farm'||x==='nursery'||x==='church'||x==='hairdresser'||x==='nightclub'||/^job\d+/.test(x)))
   const history=new Map(),ages=new Set(),all=Object.values(unlock).flat()
   let promoted=false,observedRaisedWage=false
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await hit('new');await hit('work-enable')
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   for(let m=0;m<=96;m++){

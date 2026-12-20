@@ -10,7 +10,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}}),errors=[];
    p.on('pageerror',e=>errors.push(e.message));
    p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
-   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+   await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href);
    const hit=selector=>p.locator(selector)[visible?'click':'tap']();
    const dims=await p.evaluate(()=>[screen.width,devicePixelRatio,innerWidth]);
    if(visible)a.ok(dims[0]*dims[1]>=3000&&dims[2]>=1200);

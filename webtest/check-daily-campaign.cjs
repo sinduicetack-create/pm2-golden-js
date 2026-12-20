@@ -20,7 +20,7 @@ function autumn(){
   const phase=async want=>a.equal((await state()).phase,want)
   p.setDefaultTimeout(6000)
   p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
   await p.locator('#read').setInputFiles({name:'autumn.json',mimeType:'application/json',buffer:Buffer.from(J.save(autumn()))})
   await phase('plan')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))

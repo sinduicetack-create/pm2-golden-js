@@ -323,6 +323,13 @@ function schedule(s,job,presentation,paidTrip=null){
   if(work)s.artwork=work
  }
  if(vacation)vacationClose(s,vacation)
+ // These receipt cues do not touch gameplay, replay, or the RNG.
+ if(presentation?.sceneReceipts){
+  if(vacation?.paid){
+   pushScene({kind:job,soundOnly:true,paid:true,days:vacation.days})
+   if(vacation.coastalCharm)pushScene({kind:job,soundOnly:true,paid:true,stage:'coastal-charm'})
+  }else if(!vacation&&(care||job==='free'||job==='surveillance'))pushScene({kind:job,soundOnly:true})
+ }
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
  if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
  const restOuting=restStatus&&restAllowanceGate(s,restStatus,draw)?finishAllowanceOuting(s,draw):null

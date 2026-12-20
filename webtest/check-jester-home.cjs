@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url')
  const b=await chromium.launch({channel:'msedge'})
  try {
   const p=await b.newPage({offline:true,viewport:{width:390,height:850},hasTouch:true})
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   await p.tap('#new');await p.tap('#confirm')
   // Controlled test only: the existing player does not yet provide a natural
   // conversation-skill route to create 21 successful knight audiences.
