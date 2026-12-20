@@ -2,7 +2,10 @@
 const assert=require('node:assert/strict')
 const {create,act,save,load}=require('./journey.cjs')
 let s=create('QA',true)
-assert.throws(()=>act(create('QA'),'expedition-east'))
+const ordinary=create('QA')
+assert.equal(act(ordinary,'expedition-east').phase,'expedition')
+for(const region of ['south','north','west'])assert.throws(()=>act(ordinary,'expedition-'+region))
+assert.throws(()=>act({...ordinary,age:18,monthClosed:true},'expedition-east'))
 assert.throws(()=>act(s,'month:expedition-east,free,free'))
 const period=s.queue[0], seed=s.seed
 const before=save(s)

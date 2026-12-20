@@ -160,8 +160,12 @@ function schedule(s,job,presentation){
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
+function expeditionAvailable(s,region){
+ return s?.phase==='plan'&&s.queue.length>0&&!(s.age>=18&&s.monthClosed)&&
+  (region==='east'||s.lab&&['west','south','north'].includes(region))
+}
 function departExpedition(s,region){
- check(s.lab&&s.queue.length)
+ check(expeditionAvailable(s,region))
  const [period]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
  s=advanceDate(s,{year:period.year,month:period.month,day:period.lo})
@@ -188,7 +192,7 @@ function finishExpedition(s,day){
 // do not gain any fields, and presentation seeds never replace the career seed.
 function treeVisit(s,accept=false){
  const e=s.expedition
- check(s.lab&&s.phase==='expedition'&&e.region==='east'&&!e.treeEncounter&&!e.lastBattle)
+ check(s.phase==='expedition'&&e.region==='east'&&!e.treeEncounter&&!e.lastBattle)
  return forestTreeVisit({sensitivity:s.sense,weapon:s.weapon??0,armour:s.armor??0,
   visits:s.eastTreeVisits??0,technique:gear(s).pSkill,magicSkill:s.magicHidden,
   magicAttack:s.magicPowerHidden,magicDefence:gear(s).pMDef},accept)
@@ -201,7 +205,7 @@ function forestDraw(s){
  return limit
 }
 function forestAttack(s,day,id){
- check(s.lab&&s.expedition.region==='east'&&forestGearAllowed(s)&&day>=s.date.day&&day<=s.expedition.period.hi)
+ check(s.expedition.region==='east'&&forestGearAllowed(s)&&day>=s.date.day&&day<=s.expedition.period.hi)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const e=s.expedition, v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0,'沒有足夠生命參戰。')
@@ -358,7 +362,7 @@ function act(old,a,presentation){
   const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){
    const e=s.expedition,day=Number(east[2]),choice=east[1],area={east:1,south:3,north:4}[e.region]
-   check(s.lab&&area&&day>=s.date.day&&day<=e.period.hi)
+   check(area&&(area===1||s.lab)&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    const draw=forestDraw(s)
    if(choice==='gate'){
@@ -446,7 +450,7 @@ function act(old,a,presentation){
   const found=/^east-find:([1-9][0-9]?):(i|g)([1-9][0-9]?)$/.exec(a)
   if(found){
    const day=Number(found[1]),value=Number(found[3]),item=found[2]==='i'
-   check(s.lab&&s.expedition.region==='east'&&day>=s.date.day&&day<=s.expedition.period.hi)
+   check(s.expedition.region==='east'&&day>=s.date.day&&day<=s.expedition.period.hi)
    const award=forestPickupAward(s.gold,s.bag?.length??0,item?value:0,item?0:value)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    if(award.item)s.bag=[...(s.bag??[]),award.item]
@@ -493,7 +497,7 @@ function act(old,a,presentation){
    return s
   }
   if(a==='east-item:2'){
-   check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(2))
+   check(s.expedition.region==='east'&&!s.eastChests?.includes(2))
    const item=chestItem(s.bag?.length??0,50)
    check(item,'行囊已滿')
    s.eastChests=[...(s.eastChests??[]),2]
@@ -502,7 +506,7 @@ function act(old,a,presentation){
   }
   if(/^east-chest:[13]$/.test(a)){
    const id=Number(a.at(-1))
-   check(s.lab&&s.expedition.region==='east'&&!s.eastChests?.includes(id))
+   check(s.expedition.region==='east'&&!s.eastChests?.includes(id))
    s.eastChests=[...(s.eastChests??[]),id]
    const before=s.gold
    s.gold=creditWallet(before,chestAmount(id))
@@ -694,4 +698,4 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview}
+module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

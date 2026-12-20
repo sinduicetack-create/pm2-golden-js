@@ -473,9 +473,13 @@ async function refreshFestivalArt(){
 
 let adventureLab=null
 function refreshAdventureAvailability(){
- const allowed=!!(current?.lab&&current.phase==='plan'&&outfitDisc?.adventureView)
- $('adventureOpen').hidden=!allowed
- $('adventureSouth').hidden=$('adventureNorth').hidden=$('adventureWest').hidden=$('adventurePlan').hidden=!allowed||(current.age>=18&&current.monthClosed)
+ const allowed=!!outfitDisc?.adventureView
+ const east=allowed&&Journey.expeditionAvailable(current,'east')
+ $('adventureOpen').hidden=!east||!current.lab
+ $('adventurePlan').hidden=!east
+ $('adventurePlan').textContent=current?.lab?'排入行程：東部森林出發驗證':'武者修行：東部森林（試作）'
+ for(const [id,region] of [['adventureSouth','south'],['adventureNorth','north'],['adventureWest','west']])
+  $(id).hidden=!allowed||!Journey.expeditionAvailable(current,region)
 }
 function endAdventureLab(reveal=true){
  if($('eastDragon').open)$('eastDragon').close()
@@ -709,7 +713,7 @@ async function openAdventureLab(planned,area='east'){
  const [region,title]={east:['RPGE','東部森林'],west:['RPGW','西部沙漠'],south:['RPGS','南部'],north:['RPGN1','北部'] }[area]
  const west=area==='west',east=area==='east'
  const disc=outfitDisc
- if(!disc?.adventureView||adventureLab||!current?.lab||current.phase!=='plan')return
+ if(!disc?.adventureView||adventureLab||!Journey.expeditionAvailable(current,area)||!planned&&!current.lab)return
  const origin=current
  let departure
  if(planned){
@@ -724,7 +728,7 @@ async function openAdventureLab(planned,area='east'){
   session.clock.encounter=Expedition.expeditionEncounterTicks(session.southRoll(1080))
  }
  adventureLab=session
- $('adventureTitle').textContent=title+'・移動驗證'
+ $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
  $('forestTalk').closest('p').hidden=!east
  $('forestObserve').closest('label').hidden=!east
@@ -737,6 +741,7 @@ async function openAdventureLab(planned,area='east'){
  $('adventureStatus').textContent='讀取原版'+title
  $('adventureDate').hidden=!departure
  $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
+ $('adventureClose').hidden=!!departure&&!current.lab
  $('adventureClose').textContent=departure?'返家並結束本期':'回到驗證前的行程'
  try{
   session.map=await disc.adventureMap(region)
@@ -893,7 +898,7 @@ $('westExit').onclose=()=>{
  if(!s?.encounter?.exit)return
  const at=s.encounter.at
  const back=s.encounter.back
- s.walker=back?{...at,row:at.row+back.dy,facing:back.facing}:{...at,column:at.column-2,facing:2}
+ s.walker=back?{...at,column:at.column+(back.dx??0),row:at.row+(back.dy??0),facing:back.facing}:{...at,column:at.column-2,facing:2}
  s.encounter=null
  void paintAdventureLab(s,'已取消返家。')
  s.lastTick=Math.floor(performance.now()/16)
@@ -1102,6 +1107,11 @@ async function walkAdventure(direction){
      if(adventureLab===session)return paintAdventureLab(session,'無法讀取下一張地圖，保留原位置。')
      return
     }
+   }
+   if(session.departure&&Expedition.eastExit(x,y)){
+    session.encounter={exit:true,at:w,back:{dx:2,facing:3}}
+    $('westExit').showModal()
+    return
    }
    const dest=Expedition.forestLanding(x,y,w.facing)
    if(dest){

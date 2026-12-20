@@ -56,6 +56,9 @@ function expeditionTerrainStep(s,direction,attributes){
 module.exports={beginExpedition,shiftExpeditionCamera,expeditionTerrainStep}
 
 // 47:0163 and 01EE, using the foot row. Call only for event terrain.
+module.exports.eastExit=function(x,y){
+ return x===5&&y>=36&&y<=40?1:x===1&&y>=60&&y<=64?2:0
+}
 module.exports.westExit=function(x,y){
  return x===193&&y>=63&&y<=66?1:x===197&&y>=35&&y<=38?2:0
 }
