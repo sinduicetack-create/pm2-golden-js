@@ -3287,6 +3287,22 @@ const artFrames=['000000011111111','222223333322333333','4444555544455555','6666
 function artContestFrame(tick){
  return artPoses.map(([x,y],i)=>[x,y,Number(artFrames[i][tick%artFrames[i].length])])
 }
+// 25:1D88 draws the six odd roster entries and two auxiliary sprites.
+// The original normal-speed delay operands are 420 + 60 on a 12-unit draw.
+const cookingWarmupPositions=[[29,89],[40,89],[23,89],[14,89],[44,89],[1,89],[11,97],[37,97]]
+const cookingWarmupFrames=[
+ [0,1,0,1,0,1,0,1,0,1,0,1,2,3,2,3,2,3,2,3,2,3,2,3,4,4,4,4,4,4],
+ [6,7,6,7,6,7,6,7,8,9,10,9,10,9,10,8,10,9,10,9,10,9,10,9,10],
+ [20,21,20,21,22,23,22,23,22,23,22,23],
+ [16,17,16,17,16,17,16,17,18,18,18,18,16,17,16,17,16,17,16,17],
+ [25,26,25,26,25,26,25,26,25,26,27,28,27,28,27,28,27,28,27,28],
+ [12,13,12,13,12,13,12,13,12,13,12,13,12,13,12,13,14,14,14,14,12,13,12,13],
+ [0,1,2,3],
+ [4,5,6,7]
+]
+function cookingWarmupFrame(tick){
+ return cookingWarmupPositions.map(([x,y],i)=>[i<6?2:3,x,y,cookingWarmupFrames[i][tick%cookingWarmupFrames[i].length]])
+}
 function goldenMedia(asset){
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
@@ -3461,6 +3477,37 @@ function goldenMedia(asset){
      const counter=maskedLayer(foreground,foregroundMask)
      if(counter.width!==432||counter.height!==180)throw Error('Unexpected original cooking foreground dimensions')
      overlayAt(counter,104,94)
+     const [aux,auxMask,nextCounter,nextMask]=await Promise.all(['C001A2','C001A2M','C001B3','C001B3M'].map(readDat))
+     if(aux&&auxMask&&nextCounter&&nextMask){
+      const smallAtlas=maskedLayer(aux,auxMask),next=maskedLayer(nextCounter,nextMask)
+      if(smallAtlas.width!==520||smallAtlas.height<80||next.width!==432||next.height!==180)
+       throw Error('Unexpected original cooking warmup asset dimensions')
+      const compose=(poses,front)=>{
+       const rgba=viewport.rgba.slice()
+       const blend=(layer,left,top)=>{
+        for(let j=0;j<layer.height;j++)for(let k=0;k<layer.width;k++){
+         const src=(j*layer.width+k)*4
+         if(layer.rgba[src+3])rgba.set(layer.rgba.subarray(src,src+4),((top+j)*432+left+k)*4)
+        }
+       }
+       for(const [slot,x,y,frame] of poses){
+        if(slot===2){blend(tileFor(frame),8*x,y);continue}
+        const rgba=new Uint8ClampedArray(40*80*4)
+        const sx=frame%13*40,sy=Math.floor(frame/13)*80
+        for(let j=0;j<80;j++){
+         const from=((sy+j)*smallAtlas.width+sx)*4
+         rgba.set(smallAtlas.rgba.subarray(from,from+160),j*160)
+        }
+        blend({rgba,width:40,height:80},8*x,y)
+       }
+       blend(front,0,0)
+       return rgba
+      }
+      const frames=Array.from({length:40},(_,i)=>compose(cookingWarmupFrame(i),counter))
+      // 25:1E1A restores the opening figures with the next kitchen overlay.
+      frames.push(compose(sprites.map(row=>[2,...row]),next))
+      scene.judging={frames,width:432,height:180,left:104,top:94}
+     }
     }
    }
   }
@@ -3682,7 +3729,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C001A2','C001A2M','C001B3','C001B3M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
  pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
@@ -3710,7 +3757,7 @@ function openGoldenPack(pack){
   return new Blob([data],{type:mime})
  })
 }
-module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame}
+module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame}
 
 },
 "./physique.cjs":function(module,exports,require){
@@ -6365,7 +6412,7 @@ async function refreshFestivalArt(){
  const canvas=$('festivalArt'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
  const age=current?.age,weapon=current?.weapon??null
- const judging=phase==='art'&&current.phase==='festival-contest-result'
+ const judging=(phase==='art'||phase==='cooking')&&current.phase==='festival-contest-result'
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
  const key=assetKey&&judging?assetKey+':judging':assetKey
  if(key===festivalCurrent)return

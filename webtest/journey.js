@@ -1111,7 +1111,7 @@ async function refreshFestivalArt(){
  const canvas=$('festivalArt'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
  const age=current?.age,weapon=current?.weapon??null
- const judging=phase==='art'&&current.phase==='festival-contest-result'
+ const judging=(phase==='art'||phase==='cooking')&&current.phase==='festival-contest-result'
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
  const key=assetKey&&judging?assetKey+':judging':assetKey
  if(key===festivalCurrent)return
