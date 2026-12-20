@@ -5,6 +5,8 @@ const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
 const {farmDay}=require('./farm-day.cjs')
+const {workCatalog,byKey:workByKey,jobMenu,jobRate,closePaidPeriod}=require('./work-catalog.cjs')
+const {ordinaryWorkDay,ordinaryWorkIds}=require('./ordinary-work-day.cjs')
 const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
@@ -116,13 +118,19 @@ function clock(seed){
  draw.seed=()=>seed
  return draw
 }
+function jobAllowed(s,key){
+ if(s.workRules)return Object.hasOwn(workByKey,key)&&s.age>=workByKey[key].age
+ return ['farm','church','nursery','job43'].includes(key)
+}
 function schedule(s,job,presentation){
  const tier=course(job,s.log)
- check(tier||['farm','church','free','nursery','job43'].includes(job))
+ check(tier||job==='free'||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
- const rate=job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
+ const catalogJob=s.workRules?workByKey[job]:null
+ const experienceBefore=catalogJob?(s[catalogJob.experienceKey]??0):null
+ const rate=catalogJob?jobRate(job,experienceBefore):job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  delete s.lastSeason
  const opening=s.gold,presentationDays=presentation?.allDays===true
@@ -141,10 +149,11 @@ function schedule(s,job,presentation){
   s.week=info.week
   const show=Array.isArray(presentation)&&(!presentation.length||presentationDays)
   if(!['science','poetry'].includes(job)&&!Object.hasOwn(repeatRange,job)&&show&&!representativeShown){pushScene({kind:job});representativeShown=true}
-  if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
-  if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
-  if(job==='church')church(s,draw)
-  if(job==='job43')tavernDay(s,draw)
+  if(!catalogJob&&job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
+  if(!catalogJob&&job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
+  if(!catalogJob&&job==='church')church(s,draw)
+  if(!catalogJob&&job==='job43')tavernDay(s,draw)
+  if(catalogJob&&ordinaryWorkIds.includes(job))ordinaryWorkDay(s,job,draw)
   if(show&&Object.hasOwn(repeatRange,job)){
    if(presentationDays){
     const clip=jobClipStep(job,jobTimers,s.ok,!!s.flag10,clock(draw.seed()))
@@ -172,13 +181,20 @@ function schedule(s,job,presentation){
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }
- if(['nursery','farm','church','job43'].includes(job)){
+ if(catalogJob){
+  if(catalogJob.paid){
+   const close=closePaidPeriod(job,{experience:experienceBefore,work:s.work,wins:s.wins,subtotal:s.wage})
+   if(close.allSuccess||s.wins>0)s.gold=creditWallet(s.gold,close.wage)
+   Object.assign(s,{base:close.base,bonus:close.bonus,wage:close.wage})
+   s[catalogJob.experienceKey]=close.experience
+  }else s[catalogJob.experienceKey]=add16(experienceBefore,Number(s.wins>0))
+ }else if(['nursery','farm','church','job43'].includes(job)){
   s=step(s,'settle',[]).state
   if(job==='church')s.churchExp=(s.churchExp??0)+Number(s.wins>0)
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work})
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
@@ -394,6 +410,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
@@ -416,7 +433,7 @@ function act(old,a,presentation){
    check(agenda.length===s.queue.length&&agenda.some(expeditionRegion))
    for(const job of agenda){
     const to=expeditionRegion(job)
-    check(to?expeditionAvailable(s,to):course(job,s.log)||['farm','church','free','nursery','job43'].includes(job))
+    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||jobAllowed(s,job))
    }
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
@@ -844,4 +861,4 @@ function notices(s){
  }
  return events
 }
-module.exports={healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

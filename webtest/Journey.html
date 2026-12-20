@@ -787,6 +787,8 @@ const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
 const {farmDay}=require('./farm-day.cjs')
+const {workCatalog,byKey:workByKey,jobMenu,jobRate,closePaidPeriod}=require('./work-catalog.cjs')
+const {ordinaryWorkDay,ordinaryWorkIds}=require('./ordinary-work-day.cjs')
 const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDay}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
@@ -898,13 +900,19 @@ function clock(seed){
  draw.seed=()=>seed
  return draw
 }
+function jobAllowed(s,key){
+ if(s.workRules)return Object.hasOwn(workByKey,key)&&s.age>=workByKey[key].age
+ return ['farm','church','nursery','job43'].includes(key)
+}
 function schedule(s,job,presentation){
  const tier=course(job,s.log)
- check(tier||['farm','church','free','nursery','job43'].includes(job))
+ check(tier||job==='free'||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
- const rate=job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
+ const catalogJob=s.workRules?workByKey[job]:null
+ const experienceBefore=catalogJob?(s[catalogJob.experienceKey]??0):null
+ const rate=catalogJob?jobRate(job,experienceBefore):job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
  delete s.lastSeason
  const opening=s.gold,presentationDays=presentation?.allDays===true
@@ -923,10 +931,11 @@ function schedule(s,job,presentation){
   s.week=info.week
   const show=Array.isArray(presentation)&&(!presentation.length||presentationDays)
   if(!['science','poetry'].includes(job)&&!Object.hasOwn(repeatRange,job)&&show&&!representativeShown){pushScene({kind:job});representativeShown=true}
-  if(job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
-  if(job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
-  if(job==='church')church(s,draw)
-  if(job==='job43')tavernDay(s,draw)
+  if(!catalogJob&&job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
+  if(!catalogJob&&job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
+  if(!catalogJob&&job==='church')church(s,draw)
+  if(!catalogJob&&job==='job43')tavernDay(s,draw)
+  if(catalogJob&&ordinaryWorkIds.includes(job))ordinaryWorkDay(s,job,draw)
   if(show&&Object.hasOwn(repeatRange,job)){
    if(presentationDays){
     const clip=jobClipStep(job,jobTimers,s.ok,!!s.flag10,clock(draw.seed()))
@@ -954,13 +963,20 @@ function schedule(s,job,presentation){
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
  }
- if(['nursery','farm','church','job43'].includes(job)){
+ if(catalogJob){
+  if(catalogJob.paid){
+   const close=closePaidPeriod(job,{experience:experienceBefore,work:s.work,wins:s.wins,subtotal:s.wage})
+   if(close.allSuccess||s.wins>0)s.gold=creditWallet(s.gold,close.wage)
+   Object.assign(s,{base:close.base,bonus:close.bonus,wage:close.wage})
+   s[catalogJob.experienceKey]=close.experience
+  }else s[catalogJob.experienceKey]=add16(experienceBefore,Number(s.wins>0))
+ }else if(['nursery','farm','church','job43'].includes(job)){
   s=step(s,'settle',[]).state
   if(job==='church')s.churchExp=(s.churchExp??0)+Number(s.wins>0)
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work})
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
@@ -1176,6 +1192,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
@@ -1198,7 +1215,7 @@ function act(old,a,presentation){
    check(agenda.length===s.queue.length&&agenda.some(expeditionRegion))
    for(const job of agenda){
     const to=expeditionRegion(job)
-    check(to?expeditionAvailable(s,to):course(job,s.log)||['farm','church','free','nursery','job43'].includes(job))
+    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||jobAllowed(s,job))
    }
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
@@ -1626,7 +1643,7 @@ function notices(s){
  }
  return events
 }
-module.exports={healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1888,6 +1905,78 @@ function healthNotice(prior,now){
 }
 const healthNotices=['','女兒生病了。','女兒變壞了。','女兒恢復健康。','女兒變乖了。','女兒加入不良幫派。']
 module.exports={healthStatus,healthNotice,healthNotices}
+
+},
+"./work-catalog.cjs":function(module,exports,require){
+'use strict'
+const data=require('./job-wages-static.json')
+const {i16,add16}=require('./win16-width.cjs')
+const {settleSubtotal}=require('./settlement.cjs')
+// Original work drawer 8:2A20–2C64. ID 0x40 is unpaid home management.
+const keys=['nursery','job34','farm','church','job37','job38','hairdresser','job39','job40','job41','job42','job43','job44','nightclub']
+const ages=[10,10,10,10,10,11,11,12,12,13,14,14,15,16]
+const xpKeys=['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp']
+const workCatalog=Object.freeze([
+ Object.freeze({key:'housework',name:'家庭管理',age:10,menu:0x40,paid:false,experienceKey:'houseworkExp',rates:Object.freeze([0,0,0,0,0])}),
+ ...data.entries.map((it,i)=>Object.freeze({key:keys[i],name:i===6?'美容院':it.name,age:ages[i],
+   menu:i===3?0x38:0x41+(i>3?i-1:i),segment:it.segment,paid:true,
+   experienceKey:xpKeys[i],rates:Object.freeze(it.normalRateByExperience.slice())}))
+])
+const byKey=Object.freeze(Object.fromEntries(workCatalog.map(row=>[row.key,row])))
+function jobMenu(age){return workCatalog.filter(row=>row.age<=i16(age))}
+function jobRate(job,xp){
+ const row=byKey[job]
+ if(!row)throw RangeError('unknown job')
+ const grade=data.experienceStarts.slice(1).filter(n=>i16(xp)>=n).length
+ return row.rates[grade]
+}
+function closePaidPeriod(job,{experience,work,wins,subtotal}){
+ if(!byKey[job]?.paid)throw RangeError('paid job required')
+ return {...settleSubtotal(subtotal,wins,work),experience:add16(experience,Number(i16(wins)>0))}
+}
+module.exports={workCatalog,byKey,jobRate,jobMenu,closePaidPeriod}
+
+},
+"./ordinary-work-day.cjs":function(module,exports,require){
+'use strict'
+const {i16,add16,sub16}=require('./win16-width.cjs')
+// The ordinary instruction path, up to attendance/outcome. Presentation,
+// special events, and injuries after this boundary are tested separately.
+const plans={
+ nursery:[3,[['hidden','+?'],['sense',1],['charm',-1]],[['stamina',20]]],
+ farm:[3,[['stamina',1],['strength',1],['temperament',-1]],[['stamina',30]]],
+ church:[1,[['faith',2],['moral',1],['sin',-2]],[['stamina',10]]],
+ job43:[5,[['cookingHidden','+?'],['conversationHidden','+?'],['intelligence',-2]],[['stamina',60],['charm',50]]],
+ housework:[1,[['serviceHidden','+?'],['familyRelation','+r'],['cleaningHidden','+?'],['cookingHidden','+?'],['sense',-2]],[['stamina',5]]],
+ job34:[2,[['cleaningHidden','+?'],['fightHidden','-?']],[['stamina',30]]],
+ job37:[2,[['cookingHidden','+?'],['fightHidden','-?']],[['cookingHidden',50]]],
+ job38:[4,[['strength',2],['temperament',-2]],[['strength',80]]],
+ hairdresser:[3,[['sense',1],['strength',-1]],[['art',40]]],
+ job39:[3,[['stamina',2],['charm',-1]],[['stamina',80],['art',30]]],
+ job40:[3,[['stamina',1],['fightHidden','+?'],['temperament',-1],['hidden',-1],['sin','+?']],[['stamina',80],['intelligence',40]]],
+ job41:[5,[['magicDefenseHidden','+?'],['sense',1],['charm',-1]],[['faith',10],['stamina',10]]],
+ job42:[7,[['moral',1],['hidden','+?'],['charm',-1]],[['intelligence',120]]],
+ job44:[12,[['charm',2],['sin',2],['moral',-3],['faith',-3],['serviceHidden','-?'],['familyRelation',-1]],[['charm',70]]],
+ nightclub:[8,[['charm',3],['sin',1],['temperament',-2],['intelligence',-1],['serviceHidden','-?']],[['charm',70],['art',30]]]
+}
+const normalized=new Set(['fightHidden','magicDefenseHidden','serviceHidden','cleaningHidden','cookingHidden','conversationHidden','familyRelation'])
+function ordinaryWorkDay(s,id,draw){
+ const spec=plans[id];if(!spec)throw RangeError('unknown ordinary job')
+ const [fatigue,fields,tests]=spec
+ for(const [key,op] of fields){
+  let d=op
+  if(typeof op==='string')d=(op==='-?'?-1:1)*(draw(1,2)-1)
+  const v=add16(s[key]??0,d)
+  s[key]=normalized.has(key)?Math.min(100,Math.max(0,v)):d<0?Math.max(0,v):v
+ }
+ s.stress=add16(s.stress,fatigue)
+ s.work=add16(s.work,1)
+ const scores=tests.map(([key])=>sub16(key==='art'?(s.artHidden??s.art):s[key],draw(0,s.stress)))
+ s.ok=Number(scores.every((v,i)=>v>=tests[i][1]))
+ if(s.ok){s.wins=add16(s.wins,1);if(id!=='housework')s.wage=add16(s.wage,s.rate)}
+ return scores
+}
+module.exports={ordinaryWorkDay,ordinaryWorkIds:Object.freeze(Object.keys(plans))}
 
 },
 "./activities.cjs":function(module,exports,require){
@@ -4114,9 +4203,10 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -4145,7 +4235,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
@@ -4307,12 +4397,13 @@ function render(s){
   submit.id='confirm';submit.textContent='確認整份安排'
   panel.append(heading)
   const tours=Object.keys(expeditionNames).filter(to=>Journey.expeditionAvailable(s,to)).map(to=>'expedition-'+to)
+  const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
   const fields=s.queue.map((period,i)=>{
    const select=document.createElement('select')
    select.id='period'+i
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
-   for(const id of ['free','nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[]),...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   for(const id of ['free',...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
    panel.append(span,select)
    select.onchange=preview
    return select
@@ -4323,7 +4414,8 @@ function render(s){
    cost.textContent=fields.map(f=>{
     const job=f.value,t=Journey.course(job,log)
     log.push({job})
-    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':'')
+    const w=s.workRules&&Journey.workByKey[job]
+    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':w&&w.paid?' 目前日薪 '+Journey.jobRate(job,s[w.experienceKey]??0)+'G':'')
    }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
   }
   submit.onclick=()=>{
@@ -4360,7 +4452,9 @@ function render(s){
  if(s.bag?.length)$('info').textContent+='\n行囊 '+s.bag.length+'/50　'+s.bag.map(id=>id===28?'龍之牙':id===104?'古代的牛奶':items[id]??outfits[id]).join('、')
  const last=s.log.at(-1)
  refreshSceneAudio()
- $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G').join('\n')
+ $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map(x=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
+  '　'+(Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
+  (Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':''):'')).join('\n')
 }
 let animationEpoch=0,animationTimer=0
 const activityNames={...Journey.courseNames,nursery:'育幼院',farm:'農場',church:'教堂',housework:'家事',job34:'旅館',job37:'餐廳',job38:'伐木場',hairdresser:'美髮師',job39:'工地',job40:'狩獵區',job41:'墓園',job42:'家庭教師',job43:'酒店',job44:'酒家',nightclub:'大夜總會'}
