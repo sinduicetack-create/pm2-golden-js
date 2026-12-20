@@ -811,7 +811,8 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
-const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue}=require('./father-talk.cjs')
+const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
+const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -877,6 +878,12 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false){
  }
  delete s.jesterPendingDone
  s=closeMonth(s,null)
+ if(s.healthRules){
+  const h=healthStatus(s),id=s.months>0?healthNotice(s.previousMonthHealth,h):0
+  s.previousMonthHealth=h
+  s.lastHealthNotice=id?{id,date:{...s.date}}:null
+  delete s.parentalAllowanceRebel
+ }
  const words={'7D3F':s.fightHidden,'7D41':s.swordHidden,'7D43':0,'7D45':s.magicHidden,'7D47':s.magicPowerHidden,'7D23':s.stamina,'7D4D':s.art,'7D33':s.sense}
  s.rivals=updateRivalDate(s.date,words,s.rivals,draw)
  s.seed=draw.seed()
@@ -1169,6 +1176,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
@@ -1402,7 +1410,11 @@ function act(old,a,presentation){
  }
  case 'father-talk':{
   if(a==='back'){s.phase='plan';return s}
-  check(appearance(s).pose==='standing','生病與不良狀態的談話分支尚未接入')
+  const h=s.healthRules?healthStatus(s):null
+  if(h&&(h.sick||h.bad)&&['father-recent','father-allowance','father-reprimand'].includes(a)){
+   s=abnormalTalk(s,a.slice(7),h);s.phase='father-reply';return s
+  }
+  check(h||appearance(s).pose==='standing','請先啟用生病與不良事件')
   if(a==='father-allowance')s=allowance(s)
   else if(a==='father-reprimand')s=reprimand(s)
   else{
@@ -1610,11 +1622,11 @@ function notices(s){
  }
  if(s.monthClosed){
   if(s.preparedBodyBurden)events.push('身體負擔 '+s.preparedBodyBurden)
-  if(s.flag90||s.flag10)events.push('狀態門檻 '+(s.flag90?90:10)+'（後續事件未接）')
+  if(!s.healthRules&&(s.flag90||s.flag10))events.push('狀態門檻 '+(s.flag90?90:10)+'（後續事件未接）')
  }
  return events
 }
-module.exports={dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1783,6 +1795,7 @@ function voiceCue(r){
  // Segment 19:363D raises the shared semantic cue by 145 before building T%03d.wav.
  const offset=r.segment===19?145:0
  if(r.kind==='allowance')return 0x88+offset
+ if(r.kind==='abnormal')return r.code+offset
  const rows=catalog[r.segment]?.[r.kind]
  const find=items=>typeof items?.[0]==='number'?(items[0]===r.text?items[1]:null):
   (items?.map(find).find(x=>x!=null)??null)
@@ -1796,7 +1809,7 @@ function recentTalk(s,roll){
  const n={...s,familyRelation:repeat?rel:Math.min(100,add16(rel,1)),fatherTalkDate:date,
   fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherRecentCount:add16(s.fatherRecentCount??0,1)}
  const [key,limits,young,older]=replies[roll-1],value=i16(n[key]??0)
- const pos=limits.filter(x=>value>=x).length, text=(s.age<=14?young:older)[pos]
+ const pos=limits.filter(x=>(s.healthRules&&key==='moral'?i16(n.faith):value)>=x).length, text=(s.age<=14?young:older)[pos]
  return {...n,fatherReply:{kind:'recent',text,segment:s.age<=14?18:19,gain:n.familyRelation-rel}}
 }
 function allowance(s){
@@ -1808,7 +1821,73 @@ function allowance(s){
   fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherAllowanceCount:add16(s.fatherAllowanceCount??0,1),
   fatherReply:{kind:'allowance',amount,relief:s.stress-stress,text:s.age<=14?0x2e2f:0x2f2f,segment:s.age<=14?18:19}}
 }
-module.exports={dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue}
+const abnormalVoice=[null,1,2,3,4,5,6,7,8]
+const abnormalLines={
+ 18:[[383,428,471,518],[772,793,838,851],[11766,11708],[12646,12524]],
+ 19:[[383,420,459,500],[746,785,822,871],[12022,11952],[12816,12752]]
+}
+function abnormalTalk(s,mode,h){
+ if(!h.sick&&!h.bad)throw Error('正常狀態不走異常對話')
+ const date=dayKey(s),same=s.fatherTalkDate===date,rel=i16(s.familyRelation??0),segment=ageSegment(s.age)
+ const n={...s,fatherTalkDate:date,fatherTalkCount:add16(s.fatherTalkCount??0,1)}
+ let code,text,amount=0
+ const rows=abnormalLines[segment]
+ if(mode==='recent'){
+  const k=h.sick?0:1, index=bands(h.sick?h.illness:h.trouble,[30,60,90])
+  n.fatherRecentCount=add16(s.fatherRecentCount??0,1)
+  if(!same)n.familyRelation=Math.min(100,add16(rel,k?3:5))
+  code=abnormalVoice[1+k*4+index];text=rows[k][index]
+ }else if(mode==='allowance'){
+  amount=allowanceAmount(s.age)
+  if(s.fatherAllowanceDate===date)throw Error('今天已經給過零用錢')
+  if(s.gold<amount)throw Error('持有金額不足')
+  n.fatherAllowanceCount=add16(s.fatherAllowanceCount??0,1)
+  n.fatherAllowanceDate=date
+  code=h.bad?134:135;text=rows[2][Number(h.bad)]
+  if(h.bad){n.gold=debitWalletFloor(s.gold,amount);n.parentalAllowanceRebel=true}
+  else amount=0
+ }else if(mode==='reprimand'){
+  n.fatherReprimandCount=add16(s.fatherReprimandCount??0,1)
+  code=h.bad?137:138;text=rows[3][Number(h.bad)]
+  if(!same){
+   n.stress=h.bad?Math.max(0,s.stress-Math.max(1,rel)):add16(s.stress,5)
+   n.familyRelation=h.bad?Math.min(100,add16(rel,5)):Math.max(0,add16(rel,-5))
+  }
+ }else throw Error('未知對話')
+ return {...n,fatherReply:{kind:'abnormal',mode,text,segment,code,amount,
+  relief:s.stress-n.stress,gain:i16(n.familyRelation??0)-rel}}
+}
+module.exports={dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}
+
+},
+"./health.cjs":function(module,exports,require){
+'use strict'
+const {i16,sub16}=require('./win16-width.cjs')
+const clamp=v=>Math.max(0,Math.min(100,v))
+// 12:0701–07E9. Minor flags actually control how she replies; severe
+// flags are independent and control notices/poses. Code 5 (another form
+// of normal) isn't needed by the notice selection below.
+function healthStatus(s){
+ const stress=i16(s.stress)
+ const illness=clamp(sub16(stress,i16(s.stamina)))
+ const trouble=clamp(sub16(stress,Math.max(i16(s.moral),i16(s.faith))))
+ const sick=illness>=10,bad=trouble>=10,severeSick=illness>=90,severeBad=trouble>=90
+ const type=sick&&(!bad||illness>trouble)?3:bad?2:stress===0?4:1
+ return {illness,trouble,sick,bad,severeSick,severeBad,type}
+}
+// Order recovered from 6:04E9–05E1; no extra RNG rolls.
+function healthNotice(prior,now){
+ if(!prior)return 0
+ if(now.severeSick)return prior.severeSick?0:1
+ if(now.severeBad&&!prior.severeBad)return 5
+ if(prior.type!==3&&now.type===3)return 1
+ if(prior.type===3&&[1,4,5].includes(now.type))return 3
+ if(prior.type!==2&&now.type===2)return 2
+ if(prior.type===2&&now.type!==2)return 4
+ return 0
+}
+const healthNotices=['','女兒生病了。','女兒變壞了。','女兒恢復健康。','女兒變乖了。','女兒加入不良幫派。']
+module.exports={healthStatus,healthNotice,healthNotices}
 
 },
 "./activities.cjs":function(module,exports,require){
@@ -2224,7 +2303,7 @@ async function openGoldenISO(file){
   return new TextDecoder('big5',{fatal:true}).decode(bytes.subarray(text,end))
  }
  async function fatherTalkVoice(id){
-  if(!Number.isInteger(id)||id<9||id>284)return null
+  if(!Number.isInteger(id)||id<1||id>284)return null
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
  }
  return {...goldenMedia(asset),fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
@@ -2580,6 +2659,7 @@ module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressed
 "./physique.cjs":function(module,exports,require){
 'use strict'
 const {next,scale}=require('./core.cjs')
+const {healthStatus}=require('./health.cjs')
 
 // Golden startup 12:1771–1825. Height and weight stored in hundredths.
 function startPhysique(draw){
@@ -2621,7 +2701,8 @@ function appearance(s){
   appearanceMonths.set(months,Object.freeze(body))
  }
  const body=appearanceMonths.get(months)
- const pose=(s.preparedBodyBurdenWord??0)>=90?'sick':s.flag90?'delinquent':'standing'
+ const h=s.healthRules?healthStatus(s):null
+ const pose=(h?h.severeSick:(s.preparedBodyBurdenWord??0)>=90)?'sick':(h?h.severeBad:s.flag90)?'delinquent':'standing'
  return {...body,form:frameBody(body,s.age),pose}
 }
 module.exports={startPhysique,growPhysique,frameBody,appearance}
@@ -2667,6 +2748,7 @@ module.exports={jobOpeningVariant,jobClipStep,repeatRange}
 "./scene-music.cjs":function(module,exports,require){
 'use strict'
 const {dateInfo}=require('./calendar.cjs')
+const {healthStatus}=require('./health.cjs')
 // Original normal home dispatchers at NE 6:01BB and 12:006C.
 const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
@@ -2678,7 +2760,7 @@ function sceneTrack(state){
  if(state?.phase==='church-visit')return 'G11'
  if(state?.phase==='castle'||['castle-guard','castle-officer','castle-officer-result'].includes(state?.phase))return 'G09'
  if(townPhases.has(state?.phase))return 'G10'
- if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return (state.preparedBodyBurdenWord??0)>=90?'G08':homeTrack(state.date)
+ if(state?.phase==='plan'&&!(state.age===18&&state.monthClosed))return (state.healthRules?healthStatus(state).severeSick:(state.preparedBodyBurdenWord??0)>=90)?'G08':homeTrack(state.date)
  return null
 }
 module.exports={homeTrack,sceneTrack}
@@ -4032,7 +4114,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
@@ -4063,7 +4145,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
@@ -4071,18 +4153,21 @@ function render(s){
   text='本期安排了'+labels[s.itinerary[0]]+'。'+(!outfitDisc?'請先載入自備的黃金合輯 ISO。':'')
   options=['scheduled-expedition'];break
  case 'father-talk':{
-  const normal=proportions.pose==='standing'
+  const h=s.healthRules?Journey.healthStatus(s):null
+  const normal=h?!(h.sick||h.bad):proportions.pose==='standing'
   const given=s.fatherAllowanceDate===Journey.dayKey(s),allowance=Journey.allowanceAmount(s.age)
-  text=normal?'父女談話 · 最近情況'+(given?'。今天給過零用錢。':'，或給 '+allowance+'G 零用錢。'):'生病與不良狀態的對話還未接入。'
-  options=normal?['father-recent','father-study','father-other',...(!given?['father-allowance']:[]),'father-reprimand','back']:['back'];break
+  text=normal?'父女談話 · 最近情況'+(given?'。今天給過零用錢。':'，或給 '+allowance+'G 零用錢。'):'身體狀況：'+(h?.sick?'身體不適':'')+(h?.sick&&h?.bad?'、':'')+(h?.bad?'有不良傾向':'')+'。'
+  options=normal||h?['father-recent','father-study','father-other',...(!given?['father-allowance']:[]),'father-reprimand','back']:['back'];break
  }
  case 'father-reply':{
   const r=s.fatherReply,summary=r.kind==='allowance'?'零用錢 '+r.amount+'G，疲勞 −'+r.relief+'。':r.gain?'親子關係 '+(r.gain>0?'+':'')+r.gain+'。':'這次沒有改變親子關係。'
-  text=summary;options=['back']
+  const detail=r.kind==='abnormal'?(r.amount?'零用錢 '+r.amount+'G。':'')+
+   (r.relief?'疲勞 '+(r.relief>0?'−':'+')+Math.abs(r.relief)+'。':'')+summary:summary
+  text=detail;options=['back']
   const disc=outfitDisc
   if(disc&&Journey.voiceCue(r))options.unshift('father-voice')
   if(disc&&r.text!=null)void disc.fatherTalkLine(r).then(line=>{
-   if(current===s&&outfitDisc===disc)$('event').textContent=line+'\n'+summary
+   if(current===s&&outfitDisc===disc)$('event').textContent=line+'\n'+detail
   }).catch(()=>{})
   break
  }
@@ -4198,6 +4283,8 @@ function render(s){
  case 'ending':text=s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  const notices=Journey.notices(s)
+ if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
+  notices.push(Journey.healthNotices[s.lastHealthNotice.id])
  const bounty=s.lastDragonBounty
  if(bounty&&bounty.date.year===s.date.year&&bounty.date.month===s.date.month&&bounty.date.day===s.date.day)
   notices.push('龍族懸賞：入帳 '+bounty.amount+'G，'+(bounty.kind===1?'戰士':'魔法')+'評價 +'+bounty.bonus)

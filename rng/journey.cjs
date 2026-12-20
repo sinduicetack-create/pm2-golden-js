@@ -29,7 +29,8 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
-const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue}=require('./father-talk.cjs')
+const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
+const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -95,6 +96,12 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false){
  }
  delete s.jesterPendingDone
  s=closeMonth(s,null)
+ if(s.healthRules){
+  const h=healthStatus(s),id=s.months>0?healthNotice(s.previousMonthHealth,h):0
+  s.previousMonthHealth=h
+  s.lastHealthNotice=id?{id,date:{...s.date}}:null
+  delete s.parentalAllowanceRebel
+ }
  const words={'7D3F':s.fightHidden,'7D41':s.swordHidden,'7D43':0,'7D45':s.magicHidden,'7D47':s.magicPowerHidden,'7D23':s.stamina,'7D4D':s.art,'7D33':s.sense}
  s.rivals=updateRivalDate(s.date,words,s.rivals,draw)
  s.seed=draw.seed()
@@ -387,6 +394,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
@@ -620,7 +628,11 @@ function act(old,a,presentation){
  }
  case 'father-talk':{
   if(a==='back'){s.phase='plan';return s}
-  check(appearance(s).pose==='standing','生病與不良狀態的談話分支尚未接入')
+  const h=s.healthRules?healthStatus(s):null
+  if(h&&(h.sick||h.bad)&&['father-recent','father-allowance','father-reprimand'].includes(a)){
+   s=abnormalTalk(s,a.slice(7),h);s.phase='father-reply';return s
+  }
+  check(h||appearance(s).pose==='standing','請先啟用生病與不良事件')
   if(a==='father-allowance')s=allowance(s)
   else if(a==='father-reprimand')s=reprimand(s)
   else{
@@ -828,8 +840,8 @@ function notices(s){
  }
  if(s.monthClosed){
   if(s.preparedBodyBurden)events.push('身體負擔 '+s.preparedBodyBurden)
-  if(s.flag90||s.flag10)events.push('狀態門檻 '+(s.flag90?90:10)+'（後續事件未接）')
+  if(!s.healthRules&&(s.flag90||s.flag10))events.push('狀態門檻 '+(s.flag90?90:10)+'（後續事件未接）')
  }
  return events
 }
-module.exports={dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

@@ -197,7 +197,7 @@ async function openGoldenISO(file){
   return new TextDecoder('big5',{fatal:true}).decode(bytes.subarray(text,end))
  }
  async function fatherTalkVoice(id){
-  if(!Number.isInteger(id)||id<9||id>284)return null
+  if(!Number.isInteger(id)||id<1||id>284)return null
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
  }
  return {...goldenMedia(asset),fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}

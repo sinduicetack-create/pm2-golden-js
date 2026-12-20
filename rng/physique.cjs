@@ -1,5 +1,6 @@
 'use strict'
 const {next,scale}=require('./core.cjs')
+const {healthStatus}=require('./health.cjs')
 
 // Golden startup 12:1771–1825. Height and weight stored in hundredths.
 function startPhysique(draw){
@@ -41,7 +42,8 @@ function appearance(s){
   appearanceMonths.set(months,Object.freeze(body))
  }
  const body=appearanceMonths.get(months)
- const pose=(s.preparedBodyBurdenWord??0)>=90?'sick':s.flag90?'delinquent':'standing'
+ const h=s.healthRules?healthStatus(s):null
+ const pose=(h?h.severeSick:(s.preparedBodyBurdenWord??0)>=90)?'sick':(h?h.severeBad:s.flag90)?'delinquent':'standing'
  return {...body,form:frameBody(body,s.age),pose}
 }
 module.exports={startPhysique,growPhysique,frameBody,appearance}
