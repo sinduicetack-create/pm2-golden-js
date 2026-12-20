@@ -119,3 +119,6 @@ node webtest/check-media.cjs "<自備 PM2WIN 資料夾>"
 ### 開場原始素材與順序待查
 載入 ISO 後，開始新局前可看原版標題及 10 張開場素材，並點播 G01。使用 Windows 版 `MDATA/OPENING`（不是同碟 DOS 版的 `DATA/OPENING`）；O009 是 384×1224 的長圖，標題為 640×480。素材以有上限的區段讀取，不隨 Git 發布。切進新局會停止 G01，育成配樂仍由玩家啟用。
 驗收：`node webtest/check-opening-media.cjs <ISO> --visible` 和不加旗標的 390px 觸控模式。下一步先錄黃金合輯原版完整開場，對照 O008 遮罩、O009 捲動、台詞、停留時間、背景轉場與實際曲／語音觸發點，再做可略過的演出。不要把依檔名排列的素材預覽當成原版動畫。
+
+### 遭遇視窗回歸
+建置和 Node 94/94 通過。node webtest/check-expedition-campaign.cjs <合輯 ISO> --carry 搭配 --visible 或 --mobile，離線 Edge 桌面及 390px 觸控模擬各跑一局。遭遇視窗保持 640ms，計時、步數、錢包、背包及次級事件編號不變。東南西北依序事件 8/1/15/2，戰鬥結果碼 1/1/4/1，返家讀回一致。拾金和稀有道具分支使用指定抽樣。只驗網頁回歸，未執行原版視窗。

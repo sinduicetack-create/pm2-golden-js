@@ -129,6 +129,14 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
    for(let attempt=0;attempt<12;attempt++){
     for(let i=0;i<350&&await p.isHidden('#forestDialog');i++)await p.clock.runFor(160);
     a.ok(await p.isVisible('#forestDialog'),region+' timed event');
+    const snapshot=()=>p.evaluate(()=>{
+     const s=adventureLab;
+     return [s.clock,s.probe.steps,s.departure.gold,s.departure.bag,s.departure.expedition.secondary?.event??null];
+    });
+    const paused=await snapshot();
+    await p.clock.runFor(640);
+    a.deepEqual(await snapshot(),paused,region+' encounter blocks timer and pickup');
+    a.ok(await p.isVisible('#forestDialog'));
     monster=await p.evaluate(()=>adventureLab.departure.expedition.secondary?.event);
     if(Number.isInteger(monster))break;
     await hit('#forestGreet');await hit('#forestBack');
