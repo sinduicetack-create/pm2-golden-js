@@ -139,3 +139,7 @@ npm run build、Node 96/96、node webtest/check-career38.cjs <合輯 ISO> --farm
 ### 開場 O009 → O001
 Journey.html 選擇自備合輯 ISO，點「播放開場前兩段（G02）」。11:0171→038A 的 0x38B 圖片置於 (0,40)，640×400。校驗第 11 段後解 Big5 三組字幕，預設速度字 2，29:128C 以 16ms tick 計時，11:1AB7 在等候後更新。python -B rng/check-opening-second-local.py 隔離取出目的座標、三對文字指標與六個等待參數 60/180/30/240/30/240，平台繪圖、讀檔和計時呼叫由測試替代。
 建置、Node 96/96。node webtest/check-opening-media.cjs <合輯 ISO> 加 --visible 及預設 390px 各離線跑完，約 57.55 秒，O001 在第 60、270、540 tick 更新字幕，核對畫布上方 300 列、字幕非空無替代字、同一 G02 播放、回標題及重選 ISO。另加速定位第二段測略過，check-media-gesture.cjs 測父女語音、復播與錯誤檔。網頁以本機字型近似字幕，未核對原版逐字像素。O001 後暫回標題，後續場景、G03 和 iPad Safari 真機尚未驗收。
+
+### 開場 O009 → O001 → O002
+原版 11:05CB 接續載入 O002 與 F198 表情。由本機 ISO 讀取背景、表情及 Big5 字串，G02 繼續播放。`rng/check-opening-second-local.py` 另對照原指令的載入、對話及計時；繪圖、讀檔及計時外呼使用替身。瀏覽器的對話框、字型和「家長」稱呼為近似，不是原版排版像素比對。
+`npm run build`、`npm test`；實體 4K Edge 與 390px 觸控模擬各離線跑完整三段約 87.78 秒，逐點核對未遮擋的背景、表情、字幕、略過及回標題。O003、日期畫面、G03 和 iPad Safari 真機仍待驗證。整體完成度：約 67%。

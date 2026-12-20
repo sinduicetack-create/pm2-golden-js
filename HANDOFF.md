@@ -151,3 +151,6 @@ npm run build、Node 96/96、node webtest/check-career38.cjs <合輯 ISO> --farm
 ### 開場 O009 → O001
 Journey.html 選擇自備合輯 ISO，點「播放開場前兩段（G02）」。11:0171→038A 的 0x38B 圖片置於 (0,40)，640×400。校驗第 11 段後解 Big5 三組字幕，預設速度字 2，29:128C 以 16ms tick 計時，11:1AB7 在等候後更新。python -B rng/check-opening-second-local.py 隔離取出目的座標、三對文字指標與六個等待參數 60/180/30/240/30/240，平台繪圖、讀檔和計時呼叫由測試替代。
 建置、Node 96/96。node webtest/check-opening-media.cjs <合輯 ISO> 加 --visible 及預設 390px 各離線跑完，約 57.55 秒，O001 在第 60、270、540 tick 更新字幕，核對畫布上方 300 列、字幕非空無替代字、同一 G02 播放、回標題及重選 ISO。另加速定位第二段測略過，check-media-gesture.cjs 測父女語音、復播與錯誤檔。網頁以本機字型近似字幕，未核對原版逐字像素。O001 後暫回標題，後續場景、G03 和 iPad Safari 真機尚未驗收。
+
+### 開場第三段（O002）
+`Journey.html` 選本機合輯 ISO 後用「播放開場前三段（G02）」。原版 11:05CB 的 O002、F198 和字幕已接在 O001 後。`node webtest/check-opening-media.cjs <合輯 ISO> --visible` 跑實體 Edge，不加旗標跑 390px 觸控模擬。下一段從 11:0924 的 O003 開始；接續 11:0B10 日期畫面，再追 11:0DE9 內 0E14 換 G03。勿公開原版圖音、ISO 或存檔；iPad Safari 不以 Edge 模擬驗收。

@@ -47,11 +47,15 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
     if(!scrollRun){resolve([seen,performance.now()-start,pages]);return}
     if(scrollRun.page===pages.length){
      const ctx=document.querySelector('#openingCanvas').getContext('2d')
-     const data=ctx.getImageData(0,40,640,300).data
-     const ok=data.every((v,i)=>v===openingScene.image.data[i])
+     // Dialogue box covers y=304..415. Compare the unobscured rows and the face separately.
+     const dialogue=scrollRun.page>=8&&scrollRun.page<=12
+     const data=ctx.getImageData(0,40,640,dialogue?264:300).data
+     const asset=scrollRun.page>=4?openingScene.next:openingScene
+     const ok=data.every((v,i)=>v===asset.image.data[i])&&
+       (!dialogue||ctx.getImageData(40,308,96,104).data.every((v,i)=>v===asset.face.data[i]))
      const cap=document.querySelector('#openingCaption').textContent
      pages.push([scrollRun.page,Math.floor((scrollRun.elapsed-45024)/16),ok,
-      music.src===scenePCM.G02&&!music.paused,cap.length,cap.includes('�')])
+      music.src===scenePCM.G02&&!music.paused,cap.length,cap.includes('�')||cap.includes('%s')])
     }
     const y=scrollRun.y
     if(y>=(seen.length===0?0:seen.length===1?468:936)&&seen.length<3){
@@ -70,17 +74,17 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    assert.equal(y%2,0);assert.deepEqual(actual,[true,640,480,true])
   }
   assert.equal(samples[0][2][0],936)
-  assert(samples[1]>=57504&&samples[1]<63000)
-  assert.equal(samples[2].length,4)
+  assert(samples[1]>=87744&&samples[1]<94000)
+  assert.equal(samples[2].length,16)
   for(const [page,tick,ok,sound,len,broken] of samples[2]){
    assert(ok&&sound&&len>5&&!broken)
-   assert(Math.abs(tick-[0,60,270,540][page])<10)
+   assert(Math.abs(tick-[0,60,270,540,780,840,1110,1350,1380,1560,1590,1770,1800,2040,2100,2370][page])<10)
   }
   await p.waitForFunction(()=>openingIndex===0&&music.paused&&!document.querySelector('#openingNext').disabled)
   assert.equal((await image()).hash,title.hash)
   await hit('openingScroll')
-  await p.evaluate(()=>{scrollRun.elapsed=47000})
-  await p.waitForFunction(()=>scrollRun?.page===1)
+  await p.evaluate(()=>{scrollRun.elapsed=68000})
+  await p.waitForFunction(()=>scrollRun?.page===10)
   await hit('openingScroll')
   await p.waitForFunction(()=>!scrollRun&&music.paused)
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))

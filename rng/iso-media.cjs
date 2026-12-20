@@ -174,6 +174,12 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
+ async function openingFace(){
+  const f=await asset('DATA/FACE/F198.DAT','application/octet-stream',131072)
+  if(!f)return null
+  const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
+  return pic.width===96&&pic.height===104?pic:null
+ }
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
@@ -215,7 +221,7 @@ async function openGoldenISO(file){
   const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
   return {pic,face,lines}
  }
- return {...goldenMedia(asset),occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
