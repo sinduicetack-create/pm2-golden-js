@@ -292,14 +292,16 @@ function completeGoldenMedia(asset,programSource){
   return {scene,lines,daughter,other,spirit,restore}
  }
  async function campaignReview(state){
-  const {source,creditRows,creditPan,recapValues}=require('./final-review.cjs')
+  const {source,creditRows,creditPan,recapValues,recapAssessment,scoreCaption}=require('./final-review.cjs')
   const read=text=>fatherTalkLine({segment:source.segment,text})
   const art=await asset('DATA/ENDING/W016.DAT','application/octet-stream',400000)
   if(!art)throw Error('Missing original review image')
   const portrait=indexedBMP(unpackDat(await art.arrayBuffer(),1400000))
   const rows=await Promise.all(recapValues(state).map(async ({text,value})=>(await read(text)).replace(/%4d/,String(value)).trimEnd()))
   const credits=await Promise.all(creditRows.map(async ({text,y})=>({y,line:(await read(text)).trim()})))
-  return {portrait,rows,credits,pan:creditPan}
+  const {total,rank}=recapAssessment(state)
+  const [label,judgment]=await Promise.all([read(scoreCaption),read(rank)])
+  return {portrait,rows,credits,pan:creditPan,assessment:{total,label:label.replace(/%4d/,String(total)).trimEnd(),judgment:judgment.trim()}}
  }
  async function endingAssessmentVoice(id){
   if(!Number.isInteger(id)||id<285||id>349)return null

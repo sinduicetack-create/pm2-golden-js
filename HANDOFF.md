@@ -8,6 +8,11 @@
 - [iPad Safari 檢查表](#ipad-safari-真機驗收清單) 仍待真機。以下原始筆記依開發順序保留；若和現行行為不同，以 `PROGRESS.md` 最上面較新的驗收為準。
 
 
+### 成年總評驗收
+
+成年回顧已顯示原版總評與五級原始評語。總評是可重播成年狀態的衍生資料，不會回寫 JSON；已保存的正式舊局可照原樣讀取。`python -B rng/check-final-review-score-local.py` 驗原盤算術及分數門檻，`node webtest/check-final-review.cjs "<ISO>" --visible` 與 `--mobile` 側重畫面、音樂銜接及存讀。總評只使用確定的原指令條件，未推算原版尚未取證的其他漸變、時間或隱藏演出。
+
+
 ## 正式介面與免掛載自用包
 
 公開版 `webtest/Journey.html` 只含程式，接受從本機選取玩家自備的黃金合輯 ISO。正式畫面沒有測試起點、人工戰力、-enable 按鈕和遠征觀察模式；標準新局自帶 27 項規則，遠征通常及特殊遭遇不需再逐趟勾選。建置一併產生 Git 不追蹤的 `webtest/Journey-QA.html`，只給回歸測試使用，不是發行入口。

@@ -37,6 +37,10 @@ function legacy(){
    if(mode==='reduced')await p.emulateMedia({reducedMotion:'reduce'})
    await hit('openCampaignReview')
    await p.waitForFunction(()=>document.querySelectorAll('#campaignReviewStats li').length===16)
+   const score=require('../rng/final-review.cjs').recapAssessment(J.load(text))
+   assert.equal(await p.locator('#campaignReviewScore').getAttribute('data-total'),String(score.total))
+   const assessment=await p.evaluate(async()=>(await outfitDisc.campaignReview(current)).assessment)
+   assert.equal(await p.locator('#campaignReviewScore').textContent(),assessment.label+'\n'+assessment.judgment)
    assert.match(await p.locator('#campaignReviewStats').textContent(),/體力/)
    await waitCue('G30')
    const imageLooksOriginal=await p.evaluate(async()=>{
@@ -62,6 +66,6 @@ function legacy(){
   await p.reload();await hit('resume')
   assert.equal(await p.evaluate(()=>Journey.save(current)),classic)
   assert.deepEqual(errors,[])
-  console.log(medium+': original W016 pixels, 46 ISO credit rows, G30→G31→G30, normal + reduced motion, legacy & standard exact readonly review/save/reload')
+  console.log(medium+': original W016 pixels, total and judgment, 46 ISO credit rows, G30→G31→G30, normal + reduced motion, legacy & standard exact readonly review/save/reload')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
