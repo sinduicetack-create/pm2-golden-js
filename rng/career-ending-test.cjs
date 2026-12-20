@@ -36,7 +36,21 @@ for(const stamina of [121,149,150,399,400,401])for(const farmExp of [9,10,11]){
  const r=occupation({...f,stamina,farmExp})
  assert.deepEqual(r,farmExp===9?{code:38,variant:3}:{code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50})
 }
-assert.equal(occupation({...f,experience:10}).code,null)
+assert.equal(occupation({...f,experience:10}).code,24)
 const end=j.act(f,'adulthood')
 assert.deepEqual(j.load(j.save(end)),end)
 assert.deepEqual(j.load(j.save({...end,ending:{code:null}})),end)
+
+for(const [sum,variant] of [[149,3],[150,2],[499,2],[500,1],[32767,1],[32768,3]]){
+ const r=occupation({...f,farmExp:9,churchExp:10,moral:100,faith:sum-100,sin:0})
+ assert.deepEqual(r,{code:27,variant,occupationScore:50})
+}
+assert.equal(occupation({...f,churchExp:10}).code,26,'farm wins an exact weighting tie')
+let church=j.create('晴')
+for(let i=0;i<97;i++){
+ if(church.phase==='announcement')church=['continue','skip'].reduce(j.act,church)
+ church=j.act(church,i===0?'month:combat,church,free':church.churchExp<10?'month:church,church,free':'month:free,free,free')
+}
+church=j.act(church,'adulthood')
+assert.deepEqual([church.churchExp,church.moral,church.faith,church.ending],[11,425,212,{code:27,variant:1,occupationScore:50}])
+assert.deepEqual(j.load(j.save({...church,ending:{code:null}})),church)

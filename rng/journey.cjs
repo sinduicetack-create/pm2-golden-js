@@ -1031,8 +1031,8 @@ function load(raw){
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
- // A v1 replay made before occupations 26 or 38 could only show an unresolved result.
- if(s.phase==='ending'&&[26,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
+ // A v1 replay made before occupations 24, 26, 27 or 38 could only show an unresolved result.
+ if(s.phase==='ending'&&[24,26,27,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
   if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]

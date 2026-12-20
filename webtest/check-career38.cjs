@@ -17,15 +17,17 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   await p.waitForFunction(()=>!!outfitDisc)
  }
  const farm=process.argv.includes('--farm')
- const code=farm?26:38
+ const church=process.argv.includes('--church')
+ const nursery=process.argv.includes('--nursery')
+ const code=farm?26:church?27:nursery?24:38
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=farm?({10:3,30:2,50:1})[farmLimit]:3
+ const variant=farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
  const face=['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
-  const working=farm&&await p.evaluate(limit=>current.farmExp<limit,farmLimit)
-  for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':working&&k<2?'farm':'free')
+  const working=farm?await p.evaluate(limit=>current.farmExp<limit,farmLimit):church?await p.evaluate(()=>(current.churchExp??0)<10):nursery&&await p.evaluate(()=>current.experience<10)
+  for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
   await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
   if(i%12===0){
@@ -65,6 +67,18 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   assert.deepEqual([s.farmExp,s.stamina,s.ending],[farmLimit,{10:121,30:291,50:462}[farmLimit],{code:26,variant,occupationScore:50}])
   assert.match(scene,/職業分 50/)
   assert.equal(scene.split('\n').length,variant===3?6:5)
+ }
+ if(church){
+  const s=JSON.parse(saved).state
+  assert.deepEqual([s.churchExp,s.moral,s.faith,s.ending],[11,425,212,{code:27,variant:1,occupationScore:50}])
+  assert.match(scene,/教會中的工作.*職業分 50/)
+  assert.equal(scene.split('\n').length,5)
+ }
+ if(nursery){
+  const s=JSON.parse(saved).state
+  assert.deepEqual([s.experience,s.stamina,s.ending],[11,25,{code:24,variant:3,occupationScore:50}])
+  assert.match(scene,/保姆.*職業分 50/)
+  assert.equal(scene.split('\n').length,6)
  }
  const downloadPromise=p.waitForEvent('download')
  await p.click('#save')

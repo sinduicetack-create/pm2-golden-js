@@ -52,8 +52,17 @@ function occupation(s){
  if(peak<211&&peak-Math.min(...ratings)<50){
   const xp=workScores(s)
   if(Math.max(0,...xp)>=10){
-   // 86:0B9D retains earlier jobs on ties. 86:041B job 4 -> 26.
-   if(firstMax(xp)!==2)return {code:null}
+   // 86:0B9D retains earlier jobs on ties. 86:0428 job 5 -> 27.
+   const job=firstMax(xp)
+   if(job===0){
+    const stamina=i16(s.stamina)
+    return {code:24,variant:stamina>=300?1:stamina>=100?2:3,occupationScore:50}
+   }
+   if(job===3){
+    const devotion=i16(i16(s.moral)+i16(s.faith))
+    return {code:27,variant:devotion>=500?1:devotion>=150?2:3,occupationScore:50}
+   }
+   if(job!==2)return {code:null}
    const stamina=i16(s.stamina)
    return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
   }
