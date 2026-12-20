@@ -189,6 +189,11 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
+   92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
+   93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
+   94:[953856,15726,'395f1b6110a5d298c13b09cea3ec21bea89de2ce9decbfca83c8a5da4ea2134e'],
+   95:[973824,1898,'92b2882bc35839a276bcaecd8748319fc0d0c339a4cd411eca2cb015055d6d5d'],
    23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
    26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
    25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
@@ -226,8 +231,20 @@ async function openGoldenISO(file){
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
  }
  async function occupationArt(s){
-  const v=s.ending?.variant
-  if(![24,25,26,27,28,29,30,31,32,33,34,35,36,37,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  const {code,variant:v}=s.ending??{}
+  if(!Number.isInteger(code)||code<24||code>63||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  let lines,face,jobName
+  if(code>=39){
+   const [segment,title,variations]=require('./dominant-career-scenes.json')[code]
+   const [id,cues]=variations[v-1]
+   face='F'+String(id).padStart(3,'0')
+   const words=await Promise.all([fatherTalkLine({segment:62,text:title}),...cues.map(async ([text,parentFirst])=>{
+    const value=await fatherTalkLine({segment,text})
+    let next=parentFirst?s.parent:s.daughter
+    return value.replace(/%s/g,()=>{const token=next;next=s.daughter;return token})
+   })])
+   ;[jobName,...lines]=words
+  }else{
   const offsets=s.ending.code===26
    ?[null,[0x659,0x676,0x6e7,0x738],[0x765,0x782,0x7b9,0x7fe],[0x819,0x836,0x87d,0x930,0x96b]][v]
    :s.ending.code===24
@@ -257,10 +274,11 @@ async function openGoldenISO(file){
    :s.ending.code===37
    ?[null,[0x2b24,0x2b4b,0x2b80,0x2bc7,0x2c26],[0x2c53,0x2c7a,0x2caf,0x2cea,0x2d39,0x2d6a],[0x2dbb,0x2de2,0x2e17,0x2e3c,0x2e8f,0x2ee6]][v]
    :[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
-  const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
-  const face=s.ending.code===35?[null,'F030','F029','F028'][v]:s.ending.code===36?[null,'F033','F038','F032'][v]:
+  lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
+  face=s.ending.code===35?[null,'F030','F029','F028'][v]:s.ending.code===36?[null,'F033','F038','F032'][v]:
    s.ending.code===37?[null,'F030','F029','F031'][v]:s.ending.code===34?[null,'F021','F029','F023'][v]:s.ending.code===32?[null,'F030','F020','F028'][v]:
    s.ending.code===33?[null,'F020','F038','F028'][v]:[29,30].includes(s.ending.code)&&v===1?'F030':[null,'F021','F020','F031'][v]
+  }
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
   const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
   // 113:1782/1837 use the common occupation title and backdrop.
@@ -269,7 +287,7 @@ async function openGoldenISO(file){
    return f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
   }
   const art=await Promise.allSettled(['Z074','W017A'].map(scene))
-  return {pic,face,lines,title:art[0].value??null,backdrop:art[1].value??null}
+  return {pic,face,lines,jobName,title:art[0].value??null,backdrop:art[1].value??null}
  }
  // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
  // The validated Golden executable is read locally, never executed or bundled.

@@ -20,4 +20,16 @@ function updateCareerRatings(words){
  }
  return x;
 }
-module.exports={groups,updateCareerRatings};
+// Map the currently modeled skill and bonus words through the same signed
+// update. This is a projection, not a reconstruction of old monthly caches.
+function projectCareerRatings(skills,adjustments){
+ if(skills.length!==12||adjustments.length!==4)throw RangeError('invalid career projection')
+ const words={}
+ groups.forEach(([rating,cache,...statKeys],i)=>{
+  words[rating]=u16(adjustments[i]);words[cache]=0
+  statKeys.forEach((k,j)=>{words[k]=u16(skills[3*i+j])})
+ })
+ const updated=updateCareerRatings(words)
+ return groups.map(([rating])=>updated[rating])
+}
+module.exports={groups,updateCareerRatings,projectCareerRatings};

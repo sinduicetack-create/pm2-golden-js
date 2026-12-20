@@ -1189,7 +1189,8 @@ function load(raw){
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
  // A v1 replay made before these occupation routes were connected could only show an unresolved result.
- if(s.phase==='ending'&&[24,25,26,27,28,29,30,31,32,33,34,35,36,37,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
+ if(s.phase==='ending'&&s.ending.code>=24&&s.ending.code<=63&&doc.state.ending?.code===null)compatible.ending={code:null}
+ if(s.phase==='ending'&&s.ending.code===63&&doc.state.ending?.code===63&&Object.keys(doc.state.ending).length===1)compatible.ending={code:63}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
   if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]

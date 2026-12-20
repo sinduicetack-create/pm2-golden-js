@@ -224,3 +224,9 @@ O007／O008 已有原盤素材與遮罩；這個版本補的是播放失敗時�
 - 舞會與藝術展新增 `festival-dance-original`、`festival-art-original`，原有快速結算的 v1 動作不改。播放器用已結算結果產生畫面，不再抽取決策亂數；重讀進賽果而非重播入帳。料理保持原版料理入口既有 40 抽上菜順序，技術預覽/相容結算保留。
 - `rng/check-royal-dance-motion-local.py` 核對 11 位舞者 523 筆原指令表演位置／姿勢／等待。皇家舞會逐幀從單張 640×80 原盤圖集疊到舞台，沒有展開全部位圖；衣服 51 延續上次登台的樣式，首次為 A。`rng/check-festival-cues-local.py` 對三條開始配樂、段落停止、G26 及九塊名次牌匾。
 - 用 `node webtest/check-three-festival-years.cjs "<ISO>" --visible` 跑實體 4K，`--mobile` 跑 390px 觸控，同一局 1210 料理、1211 藝術、1212 舞會、1213 一月；另跑 `check-cooking-recipe.cjs <ISO> --original` 驗略過演出。每年需核對開場曲在進入評審後沒有重啟，頒獎之後才開放返家；重選 ISO 後結果頁直接呈現頒獎畫面。
+
+
+### 主導評價職業 39–63
+- `rng/career-ratings.cjs` 用同一有號字寬及 0–999 夾值投影已實作的評價；未把原版尚未補齊的逐月快取硬寫入既有存檔。`career-ending.cjs` 對照 86:0174、09CD、0223、0D57、13EF；在顯示職業前使用婚姻分流結果。高分均衡、藝術優先與罪孽路徑先回傳未接入，以免套入錯誤職業。
+- `rng/dominant-career-scenes.json` 僅存本機資源索引、字幕與職業名稱位置。62 段讀名稱，92–95 段取 25 職業各三個變體，使用原盤 Z074／W017A 和表情。94 段兩個未帶參數的原版格式詞在瀏覽器補入女兒姓名，避免顯示 %s；保留其餘原作措辭。讀不到原盤時仍可看到職業代碼與分數。
+- `python -B rng/check-dominant-careers-local.py` 驗完整分流矩陣、變體與七條正常養成的終點；`python -B rng/check-dominant-scenes-local.py` 核對 75 項原版分派。`node webtest/check-dominant-careers.cjs "<ISO>" --visible` 驗 4K，去掉 `--visible` 驗 390px 觸控；可用 `--only=martial` 等指定一個診斷案例。

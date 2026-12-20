@@ -1,5 +1,8 @@
 'use strict'
-const {i16}=require('./win16-width.cjs')
+const {i16,add16,sub16}=require('./win16-width.cjs')
+const {projectCareerRatings}=require('./career-ratings.cjs')
+const {marriageCandidates}=require('./butler-ending.cjs')
+const {appearance}=require('./physique.cjs')
 
 // 86:0174 calls the skill/evaluation selectors before selecting a group.
 // Keep the original group 7 selector separate from the balanced route.
@@ -20,18 +23,76 @@ function career63({ratings,skills,sin,moral,art,marriagePrimary}){
  return {code:63}
 }
 
-// Approximate projection of the web game's modeled values into the selector.
-// The browser campaign has not reproduced all original cached evaluations or marriage flags.
-// Limit the projection to dominance by household, where marriage code cannot affect group 7.
+// 86:0174 → 0801, 0917, 09CD. A positive tie goes to the first value;
+// if all words are nonpositive martial stays the default, as in the executable.
+function careerGroup({ratings,skills,sin,moral,art,marriagePrimary}){
+ if(ratings.length!==4||skills.length!==12)throw RangeError('invalid career input')
+ const r=ratings.map(i16),peak=Math.max(0,...r),spread=sub16(peak,Math.min(peak,...r))
+ const tier=1+[421,381,311,211].filter(x=>peak<x).length,dominant=firstMax(r)
+ sin=i16(sin);moral=i16(moral)
+ const group=(moral===0&&sin>=100)||(moral<30&&sin>=250)?2:
+  firstMax(skills.map(i16))===7&&i16(art)>=80?1:
+  spread<50?3:dominant===0?4:dominant===1?5:dominant===2&&!marriagePrimary?6:7
+ return {group,tier,dominant,peak,spread}
+}
+// 86:4C5, 5BD, 664, 6F1. Only the single-evaluation groups are
+// translated here; the arts, villain and high balanced branches stay separate.
+function dominantCareerCode({group,tier},state){
+ const moral=i16(state.moral),temperament=i16(state.temperament),charm=i16(state.charm)
+ const intellect=i16(state.intelligence),sense=i16(state.sense),faith=i16(state.faith)
+ const senseWins=sense>intellect&&sense>faith
+ if(group===4){
+  if(tier===1)return moral<30?45:senseWins?39:40
+  if(tier===2)return moral<30?45:temperament>=100?41:42
+  if(tier===3)return moral<30?45:temperament>=150?43:42
+  return moral>=(tier===4?30:50)?44:46
+ }
+ if(group===5){
+  if(tier===1)return moral<50?50:senseWins?47:48
+  if(tier===2)return moral<50?50:49
+  if(tier===3)return 51
+  if(tier===4)return 52
+  return temperament>=100?53:54
+ }
+ if(group===6){
+  if(tier===1)return charm>=500?55:56
+  if(tier===2)return 55
+  if(tier===3)return temperament>=charm?57:58
+  if(tier===4)return intellect>=sense?59:60
+  return charm>=150?61:62
+ }
+ return group===7?63:null
+}
+const dominantScores=Object.freeze([420,300,200,150,160,80,-100,0,420,280,160,180,120,40,20,10,170,260,130,100,80,80,-40,30,50])
+const dominantVariants=Object.freeze([
+ ['moral',600,100],['intelligence',600,100],null,['conversationHidden',70,20],['moral',300,100],
+ ['fightHidden',75,30],['fightHidden',85,60],['fightHidden',70,50],['moral',600,100],
+ ['intelligence',500,100],['intelligence',300,100],['stamina',200,50],['magicHidden',80,50],
+ ['conversationHidden',80,50],['conversationHidden',80,50],['conversationHidden',80,50],
+ ['temperament',400,150],['temperament',400,150],['serviceHidden',80,50],['temperament',250,100],
+ [null,220,140],['stamina',200,80],['conversationHidden',80,50],['temperament',200,50]
+])
+function dominantCareerDetail(code,s){
+ if(!Number.isInteger(code)||code<39||code>63)throw RangeError('invalid dominant occupation')
+ let variant
+ if(code===41)variant=i16(s.moral)>=150?1:i16(s.charm)<250?2:3
+ else if(code===63)variant=i16(s.charm)<100?3:s.careerBodyWord??(appearance(s).form==='heavy'?2:1)
+ else{
+  const [key,high,mid]=dominantVariants[code-39]
+  const value=key?i16(s[key]):add16(add16(s.serviceHidden,s.cookingHidden),s.cleaningHidden)
+  variant=value>=high?1:value>=mid?2:3
+ }
+ return {code,variant:[1,2].includes(variant)?variant:3,occupationScore:dominantScores[code-39]}
+}
+// Preserve the original signed sum/clamp for the visible modeled projection;
+// unported monthly side effects are not inserted into old action tapes.
 function careerInput(s){
  const base=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicHidden,s.magicPowerHidden,s.magicDefenseHidden,
   s.mannerHidden,s.artHidden??s.art,s.conversationHidden,s.cookingHidden,s.cleaningHidden,s.serviceHidden]
- const ratings=[base[0]+base[1]+base[2]+s.warrior,base[3]+base[4]+base[5]+s.magic,
-  base[6]+base[7]+base[8]+(s.socialFestivalBonus??0)-(s.socialRatingPenalty??0),base[9]+base[10]+base[11]+(s.householdFestivalBonus??0)].map(v=>Math.min(999,Math.max(0,i16(v))))
- return {ratings,skills:base,sin:s.sin??0,moral:s.moral,art:base[7],
-  marriagePrimary:firstMax(ratings)===3?0:null}
+ const ratings=projectCareerRatings(base,[s.warrior,s.magic,(s.socialFestivalBonus??0)-(s.socialRatingPenalty??0),s.householdFestivalBonus??0])
+ return {ratings,skills:base,sin:s.sin??0,moral:s.moral,art:base[7],marriagePrimary:marriageCandidates(s).primary}
 }
-module.exports={career63,careerInput}
+module.exports={career63,careerInput,careerGroup,dominantCareerCode,dominantCareerDetail}
 
 // 86:0B9D. Paid job counters 8951..896B. Only the maximum is needed here.
 function workScores(s){
@@ -106,6 +167,7 @@ function occupation(s){
   const relation=i16(s.familyRelation??0)
   return {code:38,variant:relation>=80?1:relation>=30?2:3}
  }
- return career63(input)
+ const code=dominantCareerCode(careerGroup(input),s)
+ return code===null?{code:null}:dominantCareerDetail(code,s)
 }
 Object.assign(module.exports,{occupation,workPeak})
