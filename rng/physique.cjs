@@ -42,7 +42,8 @@ function appearance(s){
   appearanceMonths.set(months,Object.freeze(body))
  }
  const base=appearanceMonths.get(months)
- const body=s.vacationWeightDelta?{...base,weight:Math.min(8000,Math.max(2500,base.weight+s.vacationWeightDelta))}:base
+ const travelWeight=s.vacationWeightDelta?Math.min(8000,Math.max(2500,base.weight+s.vacationWeightDelta)):base.weight
+ const body={...base,weight:travelWeight+(s.itemWeightDelta??0),bust:base.bust+(s.itemBustDelta??0)}
  const h=s.healthRules?healthStatus(s):null
  const pose=(h?h.severeSick:(s.preparedBodyBurdenWord??0)>=90)?'sick':(h?h.severeBad:s.flag90)?'delinquent':'standing'
  return {...body,form:frameBody(body,s.age),pose}

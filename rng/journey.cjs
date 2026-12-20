@@ -34,6 +34,7 @@ const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
+const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
@@ -461,6 +462,7 @@ function act(old,a,presentation){
   }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='father-talk'){s.phase='father-talk';return s}
+  if(a==='home-items'){s.phase='home-items';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
   if(a==='castle'){s.phase='castle';return s}
   if(a==='town'||a==='town-z'){
@@ -706,6 +708,19 @@ function act(old,a,presentation){
  }
  case 'father-reply':
   check(a==='back');delete s.fatherReply;s.phase='father-talk';return s
+ case 'home-items':{
+  if(a==='back'){s.phase='plan';return s}
+  const match=/^home-item-offer:([0-9]|[1-4][0-9])$/.exec(a)
+  check(match&&Object.hasOwn(homeItems,s.bag?.[Number(match[1])]),'此物品不能在家使用。')
+  s.homeItemIndex=Number(match[1]);s.phase='home-item-offer';return s
+ }
+ case 'home-item-offer':{
+  check(a==='home-item-use'||a==='back')
+  if(a==='home-item-use')s=useHomeItem(s,s.homeItemIndex)
+  delete s.homeItemIndex;s.phase=a==='back'?'home-items':'home-item-result';return s
+ }
+ case 'home-item-result':
+  check(a==='back');delete s.homeItemReceipt;s.phase='home-items';return s
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
@@ -911,4 +926,4 @@ function notices(s){
  }
  return events
 }
-module.exports={travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
