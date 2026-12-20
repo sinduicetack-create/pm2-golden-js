@@ -1,7 +1,7 @@
 'use strict'
 const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
-const visible=process.argv.includes('--visible'), iso=process.argv[2]
+const visible=process.argv.includes('--visible'), original=process.argv.includes('--original'), iso=process.argv[2]
 ;(async()=>{
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
  try{
@@ -31,13 +31,19 @@ const visible=process.argv.includes('--visible'), iso=process.argv[2]
     await p.locator('#discFile').setInputFiles(path.resolve(iso))
     await p.waitForFunction(()=>!!scenePCM.G26);await hit('sceneAudio')
    }
-   for(const id of ['continue','festival-cooking','festival-cook'])await hit(id)
+   for(const id of ['continue','festival-cooking',original?'festival-cook-original':'festival-cook'])await hit(id)
    const rated=await snap(),r=rated.festivalResult
    if(after.bag?.includes(32)&&!finish){
+    if(original){
+     await p.locator('#cookingReveal').waitFor()
+     await hit('cookingReveal')
+     await p.waitForFunction(()=>document.querySelector('#festivalArt').dataset.scene==='cooking-awards')
+     a.equal(new Set(r.servingOrder).size,3)
+    }
     await p.waitForFunction(()=>music.src===scenePCM.G26&&!music.paused&&music.currentTime>0.1)
     const high=Math.max(...r.scores);a.ok(r.scores[0]<high,'initial judging must not already win')
     a.equal(r.rankings[0].entry,1);a.ok(r.rankings[0].score-high>=11&&r.rankings[0].score-high<=100)
-    a.deepEqual([r.prize,r.evaluation,rated.gold-after.gold],[3000,40,3000])
+    a.deepEqual([r.prize,r.evaluation,rated.gold-after.gold,r.item,rated.bag?.includes(34)],[3000,40,3000,34,true])
     a.match(await p.locator('#event').textContent(),/正式首獎得分/)
     finish={year:rated.date.year,result:r};await reload()
    }

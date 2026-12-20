@@ -397,7 +397,7 @@ function goldenMedia(asset){
   return tracks
  }
  async function festivalArt(phase,opponent,age,weapon=null){
-  if(!['lobby','arena','battle','cooking','art','dance'].includes(phase))return null
+  if(!['lobby','arena','battle','cooking','cooking-awards','art','dance'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
   // 27:0523 (registration), 27:069A (arena), 120:305F (start of the bout).
@@ -407,6 +407,7 @@ function goldenMedia(asset){
    battle:['WSS1','WSS1M',48,30,544,282],
    dance:['WSS2','WSS2M',48,30,544,282],
    art:['WSS3','WSS3M',48,30,544,282],
+   'cooking-awards':['E19','E19M',184,40,280,90],
    cooking:['WSS4','WSS4M',48,30,544,282]
   }[phase]
   const [base,picture,mask]=await Promise.all([readDat('U002'),readDat(art),maskName?readDat(maskName):null])
@@ -421,6 +422,21 @@ function goldenMedia(asset){
    }
   }
   overlayAt(overlay,x0,y0)
+  if(phase==='cooking-awards'){
+   const pieces=['SSSHOU','SSSHOUM','SMOJI01','SMOJI01M','SMOJI09','SMOJI09M','SMOJI10','SMOJI10M']
+   const [board,boardM,first,firstM,second,secondM,third,thirdM]=await Promise.all(pieces.map(readDat))
+   if(![board,boardM,first,firstM,second,secondM,third,thirdM].every(Boolean))return null
+   const panel=maskedLayer(board,boardM)
+   if(panel.width!==192||panel.height!==134)throw Error('Invalid original cooking award board')
+   // 25:1569 hands off third, second, first; 25:15EB supplies each position.
+   for(const [x,pic,m] of [[240,third,thirdM],[40,second,secondM],[440,first,firstM]]){
+    overlayAt(panel,x-8,162)
+    const sign=maskedLayer(pic,m)
+    if(sign.width!==136||sign.height!==40)throw Error('Invalid original cooking rank label')
+    overlayAt(sign,x+20,182)
+   }
+   return scene
+  }
   // The movement/presentation rectangle is shared by the four original stages.
   // Native setup: 120:2723, 25:2009, 23:2364, and 26:1F57 respectively.
   const floorName={battle:'G001B',cooking:'C001B1',art:'C003B',dance:'G004'}[phase]
@@ -743,7 +759,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C001A2','C001A2M','C001B3','C001B3M','C002A','C002AM','C001B4','C001B4M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','E19','SSSHOU','SSSHOUM','SMOJI01','SMOJI01M','SMOJI09','SMOJI09M','SMOJI10','SMOJI10M','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C001A2','C001A2M','C001B3','C001B3M','C002A','C002AM','C001B4','C001B4M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
  pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)

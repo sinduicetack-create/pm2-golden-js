@@ -32,7 +32,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p id="openingBirthday">女兒生日（也是 1210 年出發日）：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
 <p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details><details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details><details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・移動驗證</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
@@ -835,7 +835,7 @@ const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
 const {danceCostume,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
-const {priorEggGate,consumeEgg,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
+const {priorEggGate,consumeEgg,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
@@ -1869,11 +1869,12 @@ function act(old,a,presentation){
  }
  case 'festival-cooking':
   {
-   check(a==='festival-cook')
-   const draw=clock(s.seed),result=cookingContest({...s,secretRecipe:s.recipeRules&&s.bag?.includes(32)},draw)
+   check(a==='festival-cook'||a==='festival-cook-original')
+   const draw=clock(s.seed),order=a==='festival-cook-original'?cookingServingOrder(draw):null
+   const result=cookingContest({...s,secretRecipe:s.recipeRules&&s.bag?.includes(32)},draw)
    if(s.eggRules&&result.item===34)s.eggAward=true
    s=settleCooking(s,result);s.seed=draw.seed()
-   s.festivalResult={kind:'cooking',year:s.date.year,...result};s.phase='festival-contest-result'
+   s.festivalResult={kind:'cooking',year:s.date.year,...result,...(order?{servingOrder:order}:{})};s.phase='festival-contest-result'
    return s
   }
  case 'recipe-visit':
@@ -2499,6 +2500,15 @@ function cookingVariation(base,draw){
  const rolled=draw(0,n)
  return Math.max(0,i16(rolled-Math.trunc(n/2)+base))
 }
+// 25:1503 swaps two 1-based slots exactly twenty times, before 25:0DD0.
+function cookingServingOrder(draw){
+ const ids=[1,2,3,4,5,6]
+ for(let i=0;i<20;i++){
+  const a=draw(1,6)-1,b=draw(1,6)-1
+  ;[ids[a],ids[b]]=[ids[b],ids[a]]
+ }
+ return ids.slice(0,3)
+}
 function cookingContest(s,draw){
  const rows=[[s.sense,s.cookingHidden??0],[s.rivals['8B27'],s.rivals['8B25']],[150,85],[130,75],[125,75],[135,75]]
  const scores=rows.map(([sense,cooking])=>cookingVariation(percentLong16(sense,cooking),draw))
@@ -2547,7 +2557,7 @@ function settleRecipeStage(s){
  if(stage===3&&(s.bag?.length??0)>=50)return s
  return {...s,recipeStage:stage+1,...(stage===3?{bag:[...(s.bag??[]),32]}:{})}
 }
-module.exports={priorEggGate,consumeEgg,cookingVariation,cookingContest,settleCooking,recipeGate,settleRecipeStage}
+module.exports={priorEggGate,consumeEgg,cookingVariation,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}
 
 },
 "./art-festival.cjs":function(module,exports,require){
@@ -3442,7 +3452,7 @@ function goldenMedia(asset){
   return tracks
  }
  async function festivalArt(phase,opponent,age,weapon=null){
-  if(!['lobby','arena','battle','cooking','art','dance'].includes(phase))return null
+  if(!['lobby','arena','battle','cooking','cooking-awards','art','dance'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
   // 27:0523 (registration), 27:069A (arena), 120:305F (start of the bout).
@@ -3452,6 +3462,7 @@ function goldenMedia(asset){
    battle:['WSS1','WSS1M',48,30,544,282],
    dance:['WSS2','WSS2M',48,30,544,282],
    art:['WSS3','WSS3M',48,30,544,282],
+   'cooking-awards':['E19','E19M',184,40,280,90],
    cooking:['WSS4','WSS4M',48,30,544,282]
   }[phase]
   const [base,picture,mask]=await Promise.all([readDat('U002'),readDat(art),maskName?readDat(maskName):null])
@@ -3466,6 +3477,21 @@ function goldenMedia(asset){
    }
   }
   overlayAt(overlay,x0,y0)
+  if(phase==='cooking-awards'){
+   const pieces=['SSSHOU','SSSHOUM','SMOJI01','SMOJI01M','SMOJI09','SMOJI09M','SMOJI10','SMOJI10M']
+   const [board,boardM,first,firstM,second,secondM,third,thirdM]=await Promise.all(pieces.map(readDat))
+   if(![board,boardM,first,firstM,second,secondM,third,thirdM].every(Boolean))return null
+   const panel=maskedLayer(board,boardM)
+   if(panel.width!==192||panel.height!==134)throw Error('Invalid original cooking award board')
+   // 25:1569 hands off third, second, first; 25:15EB supplies each position.
+   for(const [x,pic,m] of [[240,third,thirdM],[40,second,secondM],[440,first,firstM]]){
+    overlayAt(panel,x-8,162)
+    const sign=maskedLayer(pic,m)
+    if(sign.width!==136||sign.height!==40)throw Error('Invalid original cooking rank label')
+    overlayAt(sign,x+20,182)
+   }
+   return scene
+  }
   // The movement/presentation rectangle is shared by the four original stages.
   // Native setup: 120:2723, 25:2009, 23:2364, and 26:1F57 respectively.
   const floorName={battle:'G001B',cooking:'C001B1',art:'C003B',dance:'G004'}[phase]
@@ -3788,7 +3814,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C001A2','C001A2M','C001B3','C001B3M','C002A','C002AM','C001B4','C001B4M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','E19','SSSHOU','SSSHOUM','SMOJI01','SMOJI01M','SMOJI09','SMOJI09M','SMOJI10','SMOJI10M','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C001A2','C001A2M','C001B3','C001B3M','C002A','C002AM','C001B4','C001B4M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
  pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
@@ -5368,7 +5394,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -5390,7 +5416,7 @@ function render(s){
  current=s;shortcut=false
  if(adventureLab)endAdventureLab(false)
  refreshAdventureAvailability()
- refreshOutfitArt();void refreshFestivalArt()
+ refreshOutfitArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
@@ -5577,7 +5603,7 @@ function render(s){
   options=Journey.danceOutfits(s).map(id=>{const key='festival-dress:'+id;labels[key]=outfits[id];return key});break
  case 'festival-dance-ready':text='已選 '+outfits[s.danceDress]+'。技術、藝術與優勝由評審分別選出。';options=['festival-dance-perform','festival-dance-back'];break
  case 'festival-art':text='藝術大展 · 參賽作品：'+Journey.paintings[s.artwork.grade]+'。展覽期間會用掉十月其餘日期。';options=['festival-show-art'];break
- case 'festival-cooking':text='烹飪大賽 · 六位參賽者現場做菜，由評審選出前三名。';options=['festival-cook'];break
+ case 'festival-cooking':text='烹飪大賽 · 六位參賽者現場做菜，由評審選出前三名。';options=['festival-cook-original','festival-cook'];break
  case 'recipe-visit':{
   const stage=(s.recipeStage??0)+1
   text='家事專長 · 第 '+stage+'／4 階。'+(stage===4?(s.bag?.length??0)>=50?' 行囊已滿，本階留待下次。':' 繼續可獲得幸福的麵包粉。':' 這次歷練會記入下一階。')
@@ -5635,6 +5661,7 @@ function render(s){
  }
  $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
+ $('event').hidden=!!(cookingShow?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
@@ -5756,6 +5783,7 @@ function render(s){
   if(!tier)return ''
   return '　課程 Lv '+tier.level+'，每堂 '+tier.fee+'G，成功 '+entry.wins+'/'+entry.work+' 堂。'
  }
+ void refreshFestivalArt()
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.restOuting?'　休息後外出，實付 '+x.restOuting.paid+'G。':'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
@@ -5939,7 +5967,7 @@ function refreshSceneAudio(){
  button.textContent=sceneEnabled?'關閉場景配樂':'啟用場景配樂'
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
- const track=Journey.sceneTrack(current)
+ const track=(current?.festivalResult?.servingOrder&&current.phase==='festival-contest-result'&&cookingShow?.result===current.festivalResult)?null:Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
  const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G22:'中央競技場',G23:'武鬥大會',G26:'祭典評分'}[track]
@@ -6485,39 +6513,74 @@ async function refreshOutfitArt(){
  }
 }
 
-let festivalEpoch=0,festivalCurrent=null,festivalMotion=null
+let festivalEpoch=0,festivalCurrent=null,festivalMotion=null,cookingShow=null
 const festivalCache=new Map()
 async function refreshFestivalArt(){
  const phase=current?.phase==='festival-contest-result'?current.festivalResult?.kind:
   {'festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
    'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[current?.phase]
- const canvas=$('festivalArt'),caption=$('festivalCue'),disc=outfitDisc
+ const canvas=$('festivalArt'),caption=$('festivalCue'),reveal=$('cookingReveal'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
  const age=current?.age,weapon=current?.weapon??null
  const judging=(phase==='art'||phase==='cooking')&&current.phase==='festival-contest-result'
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
  const key=assetKey&&judging?assetKey+':judging':assetKey
- if(key===festivalCurrent)return
+ if(key===festivalCurrent){
+  if(cookingShow?.result===current?.festivalResult&&cookingShow){
+   $('contestBoard').hidden=$('event').hidden=$('festival-return-plan').hidden=true
+  }
+  return
+ }
  festivalCurrent=key
+ cookingShow=null;reveal.hidden=true;reveal.onclick=null
  clearTimeout(festivalMotion);festivalMotion=null
  const epoch=++festivalEpoch
  canvas.hidden=caption.hidden=true
  caption.textContent=''
  if(!key)return
+ const r=judging&&phase==='cooking'?current.festivalResult:null
+ const original=!!r?.servingOrder
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+ if(original&&!reduced.matches){
+  cookingShow={result:r}
+  $('contestBoard').hidden=true
+  $('event').hidden=true
+  $('festival-return-plan').hidden=true
+  reveal.hidden=false
+ }
+ let awardsRequested=false
+ const showAwards=()=>{
+  if(epoch!==festivalEpoch||!original||awardsRequested)return
+  awardsRequested=true
+  clearTimeout(festivalMotion);cookingShow=null
+  reveal.hidden=caption.hidden=true
+  $('event').hidden=false
+  $('contestBoard').hidden=false
+  $('festival-return-plan').hidden=false
+  refreshSceneAudio()
+  void disc.festivalArt('cooking-awards').then(art=>{
+   if(!art||epoch!==festivalEpoch)return
+   canvas.width=640;canvas.height=480
+   canvas.getContext('2d').putImageData(new ImageData(art.rgba,640,480),0,0)
+   canvas.dataset.scene='cooking-awards';canvas.hidden=false
+  }).catch(()=>{})
+ }
+ if(original)reveal.onclick=showAwards
  try{
   if(!festivalCache.has(assetKey))festivalCache.set(assetKey,disc.festivalArt(phase,opponent,age,weapon))
+  const textOffsets=[0x1495,0x14a0,0x14ab,...(original?[0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315,0x12c,0x137]:[])]
   const [pic,judgeLines]=await Promise.all([festivalCache.get(assetKey),
    phase==='cooking'&&judging&&disc.fatherTalkLine?Promise.allSettled(
-    [0x1495,0x14a0,0x14ab].map(async text=>[text,await disc.fatherTalkLine({segment:25,text})])):[]])
+    textOffsets.map(async text=>[text,await disc.fatherTalkLine({segment:25,text})])):[]])
   const judges=new Map(judgeLines.filter(row=>row.status==='fulfilled').map(row=>row.value))
-  if(epoch!==festivalEpoch||!pic)return
+  if(epoch!==festivalEpoch||awardsRequested)return
+  if(!pic){showAwards();return}
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.dataset.scene=phase;canvas.dataset.opponent=opponent??'';canvas.hidden=false
   delete canvas.dataset.idleFrame;delete canvas.dataset.judgingFrame
   if(judging&&pic.judging){
    const {frames,width,height,left,top}=pic.judging,ctx=canvas.getContext('2d')
-   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
    // Map the native 12 clock units per draw to normal browser speed.
    let tick=0
    function pass(){
@@ -6526,18 +6589,31 @@ async function refreshFestivalArt(){
      ctx.putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
      delete canvas.dataset.judgingFrame
      caption.hidden=true
+     showAwards()
      return
     }
     if(document.hidden){festivalMotion=setTimeout(pass,192);return}
     ctx.putImageData(new ImageData(frames[tick],width,height),left,top)
-    const line=phase==='cooking'?judges.get(DiscMedia.cookingJudgeCue(tick)):null
+    const judgeCue=phase==='cooking'?DiscMedia.cookingJudgeCue(tick):null
+    const dishIndex=judgeCue===null?-1:[0x1495,0x14a0,0x14ab].indexOf(judgeCue)
+    const dish=original&&dishIndex>=0?judges.get([0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315][r.servingOrder[dishIndex]-1]):null
+    const judge=judges.get(judgeCue)
+    const line=judge?(dish?judge+' '+dish:judge):null
     if(line&&caption.textContent!==line)caption.textContent=line
     caption.hidden=!line
     canvas.dataset.judgingFrame=String(++tick)
     if(tick<frames.length)festivalMotion=setTimeout(pass,192)
+    else if(original)festivalMotion=setTimeout(()=>{
+     if(epoch!==festivalEpoch)return
+     caption.textContent=[0x12c,0x137].map(k=>judges.get(k)).filter(Boolean).join(' ')
+     caption.hidden=!caption.textContent
+     festivalMotion=setTimeout(showAwards,1000)
+    },192)
    }
-   if(!reduced.matches)festivalMotion=setTimeout(pass,192)
-  }else if(pic.idle){
+   if(!reduced.matches&&(!original||cookingShow))festivalMotion=setTimeout(pass,192)
+   else if(original)showAwards()
+  }else if(original)showAwards()
+  else if(pic.idle){
    const {frames,left,top,size}=pic.idle,ctx=canvas.getContext('2d')
    const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
    const images=frames.map(rgba=>new ImageData(rgba,size,size))
@@ -6552,7 +6628,7 @@ async function refreshFestivalArt(){
    }
    playIdle()
   }
- }catch{if(epoch===festivalEpoch){festivalCache.delete(assetKey);festivalCurrent=null}}
+ }catch{if(epoch===festivalEpoch){festivalCache.delete(assetKey);festivalCurrent=null;showAwards()}}
 }
 
 let adventureLab=null

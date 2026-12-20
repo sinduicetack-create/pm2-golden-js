@@ -80,8 +80,13 @@ const {pathToFileURL}=require('node:url')
      judgingFrames.push([Number(c.dataset.judgingFrame),hash,cue.hidden?'':cue.textContent])
     }).observe(c,{attributeFilter:['data-judging-frame']})
    })
-   await hit({cooking:'festival-cook',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
-   await track('G26')
+   await hit({cooking:'festival-cook-original',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
+   if(iso&&kind==='cooking'){
+    await p.locator('#cookingReveal').waitFor()
+    a.ok(await p.locator('#contestBoard').isHidden())
+    a.ok(await p.locator('#festival-return-plan').isHidden())
+    a.ok(await p.evaluate(()=>music.paused))
+   }else await track('G26')
    if(iso&&kind!=='dance'){
     const settled=await snap(),count=kind==='cooking'?86:20
     await p.waitForFunction(n=>window.judgingFrames?.length===n,count,{timeout:25000})
@@ -94,10 +99,18 @@ const {pathToFileURL}=require('node:url')
      const labels=['審查員木里','審查員宮澤','審查員暮瀨']
      for(const [i,t] of trace.entries()){
       const p=i-51
-      a.equal(t[2],p>=0&&p%15<5?labels[Math.floor(p/15)]:'')
+      if(p>=0&&p%15<5){
+       a.ok(t[2].startsWith(labels[Math.floor(p/15)]+' 『'))
+      }else a.equal(t[2],'')
      }
     }
     a.deepEqual(await snap(),settled)
+    if(kind==='cooking'){
+     a.equal(new Set(settled.festivalResult.servingOrder).size,3)
+     await p.waitForFunction(()=>document.querySelector('#festivalArt').dataset.scene==='cooking-awards')
+     a.ok(await p.locator('#contestBoard').isVisible())
+     await track('G26')
+    }
     await p.emulateMedia({reducedMotion:'reduce'})
    }else await venue(kind)
    const beforeBoard=await board()
@@ -115,7 +128,9 @@ const {pathToFileURL}=require('node:url')
    const metric=kind==='cooking'?'householdFestivalBonus':'socialFestivalBonus'
    a.equal(post[metric]??0,(pre[metric]??0)+r.evaluation)
    a.deepEqual(post.bag??[],[...(pre.bag??[]),...(r.item==null?[]:[r.item])])
-   await enable();await track('G26');await venue(kind)
+   await enable();await track('G26')
+   if(iso&&kind==='cooking')await p.waitForFunction(()=>document.querySelector('#festivalArt').dataset.scene==='cooking-awards')
+   else await venue(kind)
    if(iso&&kind!=='dance'){
     a.equal(await p.locator('#festivalArt').getAttribute('data-judging-frame'),null)
     console.log(kind==='art'?'Original art: 20 judging passes.':'Original cooking: 40 warmup passes, counter change and 45 formal passes with three judge labels.')

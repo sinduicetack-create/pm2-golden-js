@@ -39,7 +39,7 @@ const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
 const {danceCostume,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
-const {priorEggGate,consumeEgg,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
+const {priorEggGate,consumeEgg,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
@@ -1073,11 +1073,12 @@ function act(old,a,presentation){
  }
  case 'festival-cooking':
   {
-   check(a==='festival-cook')
-   const draw=clock(s.seed),result=cookingContest({...s,secretRecipe:s.recipeRules&&s.bag?.includes(32)},draw)
+   check(a==='festival-cook'||a==='festival-cook-original')
+   const draw=clock(s.seed),order=a==='festival-cook-original'?cookingServingOrder(draw):null
+   const result=cookingContest({...s,secretRecipe:s.recipeRules&&s.bag?.includes(32)},draw)
    if(s.eggRules&&result.item===34)s.eggAward=true
    s=settleCooking(s,result);s.seed=draw.seed()
-   s.festivalResult={kind:'cooking',year:s.date.year,...result};s.phase='festival-contest-result'
+   s.festivalResult={kind:'cooking',year:s.date.year,...result,...(order?{servingOrder:order}:{})};s.phase='festival-contest-result'
    return s
   }
  case 'recipe-visit':

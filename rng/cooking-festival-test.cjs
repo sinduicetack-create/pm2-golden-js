@@ -27,3 +27,17 @@ for(const [stage,xp,score] of [[0,15,100],[1,30,200],[2,60,300],[3,120,400]]){
 const full={recipeStage:3,bag:Array(50).fill(16)}
 a.deepEqual(C.settleRecipeStage(full),full)
 a.equal(C.recipeGate({recipeStage:4,houseworkExp:300},999),false)
+
+let entered=J.create('Cook')
+for(let i=0;i<9;i++)entered=J.act(entered,'month:free,free,free')
+entered=['continue','festival-cooking'].reduce(J.act,entered)
+const compatible=J.act(entered,'festival-cook'),original=J.act(entered,'festival-cook-original')
+a.equal(compatible.festivalResult.servingOrder,undefined)
+a.equal(new Set(original.festivalResult.servingOrder).size,3)
+a.notEqual(original.seed,compatible.seed)
+for(const result of [original,compatible]){
+ a.deepEqual(J.load(J.save(result)),result)
+ const returned=J.act(result,'festival-return-plan')
+ a.deepEqual([returned.gold,returned.queue[0].lo],[result.gold,2])
+ a.deepEqual(J.load(J.save(returned)),returned)
+}

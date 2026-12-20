@@ -4,7 +4,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -26,7 +26,7 @@ function render(s){
  current=s;shortcut=false
  if(adventureLab)endAdventureLab(false)
  refreshAdventureAvailability()
- refreshOutfitArt();void refreshFestivalArt()
+ refreshOutfitArt()
  $('setup').hidden=true;$('game').hidden=false;$('save').disabled=false
  $('status').textContent=(s.lab?'高戰力測試局':'一般新局')+'　·　'+s.daughter+'　'+s.age+' 歲　'+s.blood+' 型'
  $('date').textContent=[s.date.year,s.date.month,s.date.day].join(' / ')+'　'+s.gold+' G'
@@ -213,7 +213,7 @@ function render(s){
   options=Journey.danceOutfits(s).map(id=>{const key='festival-dress:'+id;labels[key]=outfits[id];return key});break
  case 'festival-dance-ready':text='已選 '+outfits[s.danceDress]+'。技術、藝術與優勝由評審分別選出。';options=['festival-dance-perform','festival-dance-back'];break
  case 'festival-art':text='藝術大展 · 參賽作品：'+Journey.paintings[s.artwork.grade]+'。展覽期間會用掉十月其餘日期。';options=['festival-show-art'];break
- case 'festival-cooking':text='烹飪大賽 · 六位參賽者現場做菜，由評審選出前三名。';options=['festival-cook'];break
+ case 'festival-cooking':text='烹飪大賽 · 六位參賽者現場做菜，由評審選出前三名。';options=['festival-cook-original','festival-cook'];break
  case 'recipe-visit':{
   const stage=(s.recipeStage??0)+1
   text='家事專長 · 第 '+stage+'／4 階。'+(stage===4?(s.bag?.length??0)>=50?' 行囊已滿，本階留待下次。':' 繼續可獲得幸福的麵包粉。':' 這次歷練會記入下一階。')
@@ -271,6 +271,7 @@ function render(s){
  }
  $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
+ $('event').hidden=!!(cookingShow?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
@@ -392,6 +393,7 @@ function render(s){
   if(!tier)return ''
   return '　課程 Lv '+tier.level+'，每堂 '+tier.fee+'G，成功 '+entry.wins+'/'+entry.work+' 堂。'
  }
+ void refreshFestivalArt()
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.restOuting?'　休息後外出，實付 '+x.restOuting.paid+'G。':'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
@@ -575,7 +577,7 @@ function refreshSceneAudio(){
  button.textContent=sceneEnabled?'關閉場景配樂':'啟用場景配樂'
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
- const track=Journey.sceneTrack(current)
+ const track=(current?.festivalResult?.servingOrder&&current.phase==='festival-contest-result'&&cookingShow?.result===current.festivalResult)?null:Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
  const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G22:'中央競技場',G23:'武鬥大會',G26:'祭典評分'}[track]
@@ -1121,39 +1123,74 @@ async function refreshOutfitArt(){
  }
 }
 
-let festivalEpoch=0,festivalCurrent=null,festivalMotion=null
+let festivalEpoch=0,festivalCurrent=null,festivalMotion=null,cookingShow=null
 const festivalCache=new Map()
 async function refreshFestivalArt(){
  const phase=current?.phase==='festival-contest-result'?current.festivalResult?.kind:
   {'festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
    'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[current?.phase]
- const canvas=$('festivalArt'),caption=$('festivalCue'),disc=outfitDisc
+ const canvas=$('festivalArt'),caption=$('festivalCue'),reveal=$('cookingReveal'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
  const age=current?.age,weapon=current?.weapon??null
  const judging=(phase==='art'||phase==='cooking')&&current.phase==='festival-contest-result'
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
  const key=assetKey&&judging?assetKey+':judging':assetKey
- if(key===festivalCurrent)return
+ if(key===festivalCurrent){
+  if(cookingShow?.result===current?.festivalResult&&cookingShow){
+   $('contestBoard').hidden=$('event').hidden=$('festival-return-plan').hidden=true
+  }
+  return
+ }
  festivalCurrent=key
+ cookingShow=null;reveal.hidden=true;reveal.onclick=null
  clearTimeout(festivalMotion);festivalMotion=null
  const epoch=++festivalEpoch
  canvas.hidden=caption.hidden=true
  caption.textContent=''
  if(!key)return
+ const r=judging&&phase==='cooking'?current.festivalResult:null
+ const original=!!r?.servingOrder
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+ if(original&&!reduced.matches){
+  cookingShow={result:r}
+  $('contestBoard').hidden=true
+  $('event').hidden=true
+  $('festival-return-plan').hidden=true
+  reveal.hidden=false
+ }
+ let awardsRequested=false
+ const showAwards=()=>{
+  if(epoch!==festivalEpoch||!original||awardsRequested)return
+  awardsRequested=true
+  clearTimeout(festivalMotion);cookingShow=null
+  reveal.hidden=caption.hidden=true
+  $('event').hidden=false
+  $('contestBoard').hidden=false
+  $('festival-return-plan').hidden=false
+  refreshSceneAudio()
+  void disc.festivalArt('cooking-awards').then(art=>{
+   if(!art||epoch!==festivalEpoch)return
+   canvas.width=640;canvas.height=480
+   canvas.getContext('2d').putImageData(new ImageData(art.rgba,640,480),0,0)
+   canvas.dataset.scene='cooking-awards';canvas.hidden=false
+  }).catch(()=>{})
+ }
+ if(original)reveal.onclick=showAwards
  try{
   if(!festivalCache.has(assetKey))festivalCache.set(assetKey,disc.festivalArt(phase,opponent,age,weapon))
+  const textOffsets=[0x1495,0x14a0,0x14ab,...(original?[0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315,0x12c,0x137]:[])]
   const [pic,judgeLines]=await Promise.all([festivalCache.get(assetKey),
    phase==='cooking'&&judging&&disc.fatherTalkLine?Promise.allSettled(
-    [0x1495,0x14a0,0x14ab].map(async text=>[text,await disc.fatherTalkLine({segment:25,text})])):[]])
+    textOffsets.map(async text=>[text,await disc.fatherTalkLine({segment:25,text})])):[]])
   const judges=new Map(judgeLines.filter(row=>row.status==='fulfilled').map(row=>row.value))
-  if(epoch!==festivalEpoch||!pic)return
+  if(epoch!==festivalEpoch||awardsRequested)return
+  if(!pic){showAwards();return}
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.dataset.scene=phase;canvas.dataset.opponent=opponent??'';canvas.hidden=false
   delete canvas.dataset.idleFrame;delete canvas.dataset.judgingFrame
   if(judging&&pic.judging){
    const {frames,width,height,left,top}=pic.judging,ctx=canvas.getContext('2d')
-   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
    // Map the native 12 clock units per draw to normal browser speed.
    let tick=0
    function pass(){
@@ -1162,18 +1199,31 @@ async function refreshFestivalArt(){
      ctx.putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
      delete canvas.dataset.judgingFrame
      caption.hidden=true
+     showAwards()
      return
     }
     if(document.hidden){festivalMotion=setTimeout(pass,192);return}
     ctx.putImageData(new ImageData(frames[tick],width,height),left,top)
-    const line=phase==='cooking'?judges.get(DiscMedia.cookingJudgeCue(tick)):null
+    const judgeCue=phase==='cooking'?DiscMedia.cookingJudgeCue(tick):null
+    const dishIndex=judgeCue===null?-1:[0x1495,0x14a0,0x14ab].indexOf(judgeCue)
+    const dish=original&&dishIndex>=0?judges.get([0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315][r.servingOrder[dishIndex]-1]):null
+    const judge=judges.get(judgeCue)
+    const line=judge?(dish?judge+' '+dish:judge):null
     if(line&&caption.textContent!==line)caption.textContent=line
     caption.hidden=!line
     canvas.dataset.judgingFrame=String(++tick)
     if(tick<frames.length)festivalMotion=setTimeout(pass,192)
+    else if(original)festivalMotion=setTimeout(()=>{
+     if(epoch!==festivalEpoch)return
+     caption.textContent=[0x12c,0x137].map(k=>judges.get(k)).filter(Boolean).join(' ')
+     caption.hidden=!caption.textContent
+     festivalMotion=setTimeout(showAwards,1000)
+    },192)
    }
-   if(!reduced.matches)festivalMotion=setTimeout(pass,192)
-  }else if(pic.idle){
+   if(!reduced.matches&&(!original||cookingShow))festivalMotion=setTimeout(pass,192)
+   else if(original)showAwards()
+  }else if(original)showAwards()
+  else if(pic.idle){
    const {frames,left,top,size}=pic.idle,ctx=canvas.getContext('2d')
    const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
    const images=frames.map(rgba=>new ImageData(rgba,size,size))
@@ -1188,7 +1238,7 @@ async function refreshFestivalArt(){
    }
    playIdle()
   }
- }catch{if(epoch===festivalEpoch){festivalCache.delete(assetKey);festivalCurrent=null}}
+ }catch{if(epoch===festivalEpoch){festivalCache.delete(assetKey);festivalCurrent=null;showAwards()}}
 }
 
 let adventureLab=null

@@ -7,6 +7,15 @@ function cookingVariation(base,draw){
  const rolled=draw(0,n)
  return Math.max(0,i16(rolled-Math.trunc(n/2)+base))
 }
+// 25:1503 swaps two 1-based slots exactly twenty times, before 25:0DD0.
+function cookingServingOrder(draw){
+ const ids=[1,2,3,4,5,6]
+ for(let i=0;i<20;i++){
+  const a=draw(1,6)-1,b=draw(1,6)-1
+  ;[ids[a],ids[b]]=[ids[b],ids[a]]
+ }
+ return ids.slice(0,3)
+}
 function cookingContest(s,draw){
  const rows=[[s.sense,s.cookingHidden??0],[s.rivals['8B27'],s.rivals['8B25']],[150,85],[130,75],[125,75],[135,75]]
  const scores=rows.map(([sense,cooking])=>cookingVariation(percentLong16(sense,cooking),draw))
@@ -55,4 +64,4 @@ function settleRecipeStage(s){
  if(stage===3&&(s.bag?.length??0)>=50)return s
  return {...s,recipeStage:stage+1,...(stage===3?{bag:[...(s.bag??[]),32]}:{})}
 }
-module.exports={priorEggGate,consumeEgg,cookingVariation,cookingContest,settleCooking,recipeGate,settleRecipeStage}
+module.exports={priorEggGate,consumeEgg,cookingVariation,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}
