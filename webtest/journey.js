@@ -528,11 +528,12 @@ function paintForestCombat(s){
  $('forestHit').hidden=$('forestSpell').hidden=!battle
  $('forestSpell').disabled=hero.mp<10
  const pills=s.departure.bag?.filter(id=>id===16).length??0
- $('forestPill').hidden=!battle||pills===0
+ $('forestPill').hidden=!battle||battle.guardian||pills===0
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
-  const description={1:'獲勝',2:'戰倒，必須返家',3:'失去鬥志，退出戰鬥',4:'對方撤退或戰鬥時間結束'}[lastBattle.status]
+  const north=s.encounter?.guardian
+  const description=north?{1:'擊倒武神，罪孽增加 3',2:'戰倒，必須返家',3:'撤退至北部第二區',4:'武神撤退'}[lastBattle.status]:{1:'獲勝',2:'戰倒，必須返家',3:'失去鬥志，退出戰鬥',4:'對方撤退或戰鬥時間結束'}[lastBattle.status]
   $('forestCombatLog').textContent=description+(lastBattle.delta?'・獲得 '+lastBattle.delta+'G':'')+
    (lastBattle.item?'・取得道具 #'+lastBattle.item:'')
   $('forestContinue').textContent=lastBattle.status===2?'返家並結束本期':'繼續探索'
@@ -547,10 +548,22 @@ function forestCombatAction(action){
  const s=adventureLab
  if(!s?.encounter||!s.departure)return
  try{
+  const last=s.departure.expedition?.lastBattle
   const next=Journey.act(s.departure,action)
+  if(action==='forest-battle-continue'&&s.encounter.guardian&&last.status===3){
+   void retreatNorth(next)
+   return
+  }
   s.departure=next
   if(action==='forest-battle-continue'){
-   if(next.phase==='expedition')$('forestDialog').close()
+   if(next.phase==='expedition'){
+    if(s.encounter.guardian&&next.guardianCleared){
+     const at=s.encounter.at
+     s.walker={...at,cameraY:at.cameraY-10,row:at.row+11}
+     void paintAdventureLab(s,'已通過武神。')
+    }
+    $('forestDialog').close()
+   }
    else run(()=>next)
   }else paintForestCombat(s)
  }catch(e){
@@ -736,7 +749,21 @@ $('adventureClose').onclick=()=>{
   run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
  }else endAdventureLab()
 }
-async function retreatNorth(){
+function engageGuardian(action){
+ const s=adventureLab
+ if(!s?.encounter?.guardian||s.busy||!$('northGuardian').open)return
+ try{
+  s.departure=Journey.act(s.departure,action+':'+s.day)
+  $('northGuardian').close()
+  $('forestPerson').textContent='武神'
+  $('forestIntro').textContent=action==='north-talk'?'交談後進入戰鬥。':'武神戰鬥'
+  paintForestCombat(s)
+  $('forestDialog').showModal()
+ }catch(e){$('northError').textContent=e.message}
+}
+$('northFight').onclick=()=>engageGuardian('north-fight')
+$('northTalk').onclick=()=>engageGuardian('north-talk')
+async function retreatNorth(next){
  const s=adventureLab
  if(!s?.encounter?.guardian||s.busy)return
  s.busy=true
@@ -747,17 +774,20 @@ async function retreatNorth(){
   s.map=map
   s.walker={...s.walker,...dest}
   s.encounter=null
-  $('northGuardian').close()
+  if(next){
+   s.departure=next
+   $('forestDialog').close()
+  }else $('northGuardian').close()
   s.lastTick=Math.floor(performance.now()/16)
   await paintAdventureLab(s,'已撤退至北部第二區。')
  }catch{
   if(adventureLab===s){
    s.busy=false
-   $('northError').textContent='無法讀取北部第二區，請重試。'
+   $(next?'forestCombatLog':'northError').textContent='無法讀取北部第二區，請重試。'
   }
  }
 }
-$('northRun').onclick=retreatNorth
+$('northRun').onclick=()=>void retreatNorth()
 $('northGuardian').oncancel=e=>{e.preventDefault();void retreatNorth()}
 async function walkAdventure(direction){
  const session=adventureLab
@@ -818,18 +848,34 @@ async function walkAdventure(direction){
      $('westExit').showModal()
      return
     }
-    // 49:141B. Only the initial story state is currently playable.
+    // 15:02DA latches the flag at departure, not during this visit.
     if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
+     if(session.origin.northBlessing){
+      session.walker={...w,row:w.row+3}
+      return paintAdventureLab(session,'此行無法再進入北部深處。')
+     }
      session.walker=w
      return paintAdventureLab(session)
     }
+    if(w.area===6&&session.departure.guardianCleared){
+     if((x===17||x===18)&&y===33&&!session.departure.northBlessing){
+      session.walker=w
+      return paintAdventureLab(session)
+     }
+     if(x===17&&y===23&&!session.departure.northBlessing){
+      session.departure=Journey.act(session.departure,'north-blessing')
+      const label={temperament:'氣質',sense:'感受',moral:'道德',intelligence:'智力',faith:'信仰',charm:'魅力'}
+      session.walker={...w,cameraY:w.cameraY-10,row:w.row+12}
+      return paintAdventureLab(session,'守護星祝福 · '+label[session.departure.northBlessing]+' +100。後續事件尚未開放，請使用返家按鈕。')
+     }
+    }
     const event=Expedition.northApproach(w.area,x,y)
-    if(event==='path'){
+    if(event==='path'||(event==='guardian'&&session.departure.guardianCleared)){
      session.walker=w
      return paintAdventureLab(session)
     }
     if(event==='guardian'){
-     session.encounter={guardian:true}
+     session.encounter={guardian:true,at:w}
      $('northError').textContent=''
      $('northGuardian').showModal()
      return

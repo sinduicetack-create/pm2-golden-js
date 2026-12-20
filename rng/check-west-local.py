@@ -313,6 +313,12 @@ for flag in (0,1):
   assert approach(6,x,y)=={94:[0x111,0x1983],69:[0x8ce,0x111],23:[0x8ce,0x111]}[y][flag]
   if not flag and y!=94:assert gate.u.reg_read(UC_X86_REG_AX)==(0xaa if y==69 else 0xab)
   if y==23:assert move.get(0x4b1c)==(23 if flag else 33)
+gate.set(0x8acf,0)
+for x in (17,18):
+ assert approach(6,x,33)==0x111 and move.get(0x4b1c)==21
+gate.set(0x8acf,1)
+assert approach(6,17,33)==0x8ce
+assert gate.u.reg_read(UC_X86_REG_AX)==0xac and gate.get(0x9f39)==55
 def route(vm,a,size,_):
  if size==5 and vm.mem_read(a,1)[0]==0x9a:main.stop(vm,a,size,None)
 main.u.hook_add(UC_HOOK_CODE,route)

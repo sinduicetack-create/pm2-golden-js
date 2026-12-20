@@ -22,7 +22,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
-const {expeditionVitals,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
+const {expeditionVitals,guardianTrial,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -188,10 +188,32 @@ function forestAttack(s,day,id){
  Object.assign(s,{moral:trial.cost.morality,faith:trial.cost.faith,sin:trial.cost.sin,attackCount:trial.cost.count,phase:'expedition-combat'})
  return concludeForestRound(s,draw)
 }
+function startGuardian(s,day){
+ const e=s.expedition
+ check(s.lab&&e.region==='north'&&!s.guardianCleared&&day>=s.date.day&&day<=e.period.hi)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ check(v.hp>0,'沒有足夠生命參戰。')
+ e.vitals=v
+ e.battle=guardianTrial(v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+ s.phase='expedition-combat'
+ return s
+}
+function guardianOutcome(s,t,draw){
+ const status=t.status
+ if(status===1||status===4)s.guardianCleared=true
+ let item=0
+ if(status===1){
+  s.sin=add16(s.sin??0,3)
+  draw(100)
+  if((s.bag?.length??0)<50)item=9
+ }
+ return {gold:s.gold,item,butler:status===2?Math.min(100,s.butler+2):s.butler}
+}
 function concludeForestRound(s,draw){
  const e=s.expedition,t=e.battle
  if(t.status){
-  const r=aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  const r=t.guardian?guardianOutcome(s,t,draw):aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
   const delta=r.gold-s.gold
   if(delta)e.loot=(e.loot??0)+delta
   s.gold=r.gold;s.butler=r.butler
@@ -254,7 +276,7 @@ function act(old,a,presentation){
  }
  case 'expedition-combat':{
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill'}
-  check(Object.hasOwn(action,a))
+  check(Object.hasOwn(action,a)&&!(s.expedition.battle.guardian&&a==='forest-pill'))
   const draw=forestDraw(s)
   if(a==='forest-pill'){
    const i=s.bag?.indexOf(16)??-1
@@ -273,6 +295,16 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  if(a==='north-blessing'){
+   check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&!s.northBlessing)
+   const stat=['temperament','sense','moral','intelligence','faith','charm','temperament','sense','intelligence','sense'][s.planet]
+   check(stat&&Number.isInteger(s[stat]))
+   s[stat]=add16(s[stat],100)
+   s.northBlessing=stat
+   return s
+  }
+  const guardian=/^north-(?:fight|talk):([1-9][0-9]?)$/.exec(a)
+  if(guardian)return startGuardian(s,Number(guardian[1]))
   const strike=/^east-attack:([1-9][0-9]?):([1-9])$/.exec(a)
   if(strike)return forestAttack(s,Number(strike[1]),Number(strike[2]))
   // The lab's map clock is not part of the career seed. Record the

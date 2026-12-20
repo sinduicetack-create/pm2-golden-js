@@ -124,9 +124,20 @@ function runTrialRound(state,action,draw){
  const result=strike(t.foe,t.hero,false,draw)
  t.log.push({side:'player',...result})
  if(result.hit)hit('player',t.hero,result.damage)
- if(!t.status&&++t.turn>=20)t.status=4
+ if(!t.status){
+  t.turn++
+  if(t.guardian){if(t.turn>=60)t.status=3}
+  else if(t.turn>=20)t.status=4
+ }
  return t
 }
+// 51:3FED profile 7 is separate from ordinary opponent 7 in segment 50.
+function guardianTrial(v,gear,magic,power){
+ return {guardian:true,turn:0,status:0,log:[],
+  hero:{hp:v.hp,maxHp:v.maxHp,mp:v.mp,resolve:v.resolve,skill:gear.pSkill,attack:gear.pAtk,defence:gear.pDef,magic,power,critical:gear.critical},
+  foe:{hp:780,skill:120,attack:120,defence:80,magic:0,ward:65,resolve:999,escape:100,critical:10}}
+}
+module.exports.guardianTrial=guardianTrial
 function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
 Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound,prepareTrial})
 

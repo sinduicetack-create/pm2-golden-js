@@ -38,7 +38,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 </dialog>
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
-<dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。戰鬥尚未開放，撤退會回到第二區。</p><button disabled>開始戰鬥</button> <button disabled>試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
+<dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight" disabled>向龍挑戰（尚未開放）</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
@@ -792,7 +792,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
-const {expeditionVitals,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
+const {expeditionVitals,guardianTrial,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
 function create(name,lab=false,blood='A'){
@@ -958,10 +958,32 @@ function forestAttack(s,day,id){
  Object.assign(s,{moral:trial.cost.morality,faith:trial.cost.faith,sin:trial.cost.sin,attackCount:trial.cost.count,phase:'expedition-combat'})
  return concludeForestRound(s,draw)
 }
+function startGuardian(s,day){
+ const e=s.expedition
+ check(s.lab&&e.region==='north'&&!s.guardianCleared&&day>=s.date.day&&day<=e.period.hi)
+ while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+ const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+ check(v.hp>0,'沒有足夠生命參戰。')
+ e.vitals=v
+ e.battle=guardianTrial(v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+ s.phase='expedition-combat'
+ return s
+}
+function guardianOutcome(s,t,draw){
+ const status=t.status
+ if(status===1||status===4)s.guardianCleared=true
+ let item=0
+ if(status===1){
+  s.sin=add16(s.sin??0,3)
+  draw(100)
+  if((s.bag?.length??0)<50)item=9
+ }
+ return {gold:s.gold,item,butler:status===2?Math.min(100,s.butler+2):s.butler}
+}
 function concludeForestRound(s,draw){
  const e=s.expedition,t=e.battle
  if(t.status){
-  const r=aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+  const r=t.guardian?guardianOutcome(s,t,draw):aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
   const delta=r.gold-s.gold
   if(delta)e.loot=(e.loot??0)+delta
   s.gold=r.gold;s.butler=r.butler
@@ -1024,7 +1046,7 @@ function act(old,a,presentation){
  }
  case 'expedition-combat':{
   const action={'forest-hit':'attack','forest-spell':'spell','forest-pill':'pill'}
-  check(Object.hasOwn(action,a))
+  check(Object.hasOwn(action,a)&&!(s.expedition.battle.guardian&&a==='forest-pill'))
   const draw=forestDraw(s)
   if(a==='forest-pill'){
    const i=s.bag?.indexOf(16)??-1
@@ -1043,6 +1065,16 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
+  if(a==='north-blessing'){
+   check(s.lab&&s.expedition.region==='north'&&s.guardianCleared&&!s.northBlessing)
+   const stat=['temperament','sense','moral','intelligence','faith','charm','temperament','sense','intelligence','sense'][s.planet]
+   check(stat&&Number.isInteger(s[stat]))
+   s[stat]=add16(s[stat],100)
+   s.northBlessing=stat
+   return s
+  }
+  const guardian=/^north-(?:fight|talk):([1-9][0-9]?)$/.exec(a)
+  if(guardian)return startGuardian(s,Number(guardian[1]))
   const strike=/^east-attack:([1-9][0-9]?):([1-9])$/.exec(a)
   if(strike)return forestAttack(s,Number(strike[1]),Number(strike[2]))
   // The lab's map clock is not part of the career seed. Record the
@@ -2797,9 +2829,20 @@ function runTrialRound(state,action,draw){
  const result=strike(t.foe,t.hero,false,draw)
  t.log.push({side:'player',...result})
  if(result.hit)hit('player',t.hero,result.damage)
- if(!t.status&&++t.turn>=20)t.status=4
+ if(!t.status){
+  t.turn++
+  if(t.guardian){if(t.turn>=60)t.status=3}
+  else if(t.turn>=20)t.status=4
+ }
  return t
 }
+// 51:3FED profile 7 is separate from ordinary opponent 7 in segment 50.
+function guardianTrial(v,gear,magic,power){
+ return {guardian:true,turn:0,status:0,log:[],
+  hero:{hp:v.hp,maxHp:v.maxHp,mp:v.mp,resolve:v.resolve,skill:gear.pSkill,attack:gear.pAtk,defence:gear.pDef,magic,power,critical:gear.critical},
+  foe:{hp:780,skill:120,attack:120,defence:80,magic:0,ward:65,resolve:999,escape:100,critical:10}}
+}
+module.exports.guardianTrial=guardianTrial
 function trialTurn(state,action,draw){return settle(runTrialRound(state,action,draw),draw)}
 Object.assign(module.exports,{opponent,strike,startTrial,trialTurn,runTrialRound,prepareTrial})
 
@@ -3375,11 +3418,12 @@ function paintForestCombat(s){
  $('forestHit').hidden=$('forestSpell').hidden=!battle
  $('forestSpell').disabled=hero.mp<10
  const pills=s.departure.bag?.filter(id=>id===16).length??0
- $('forestPill').hidden=!battle||pills===0
+ $('forestPill').hidden=!battle||battle.guardian||pills===0
  $('forestPill').textContent='使用快癒丸（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
-  const description={1:'獲勝',2:'戰倒，必須返家',3:'失去鬥志，退出戰鬥',4:'對方撤退或戰鬥時間結束'}[lastBattle.status]
+  const north=s.encounter?.guardian
+  const description=north?{1:'擊倒武神，罪孽增加 3',2:'戰倒，必須返家',3:'撤退至北部第二區',4:'武神撤退'}[lastBattle.status]:{1:'獲勝',2:'戰倒，必須返家',3:'失去鬥志，退出戰鬥',4:'對方撤退或戰鬥時間結束'}[lastBattle.status]
   $('forestCombatLog').textContent=description+(lastBattle.delta?'・獲得 '+lastBattle.delta+'G':'')+
    (lastBattle.item?'・取得道具 #'+lastBattle.item:'')
   $('forestContinue').textContent=lastBattle.status===2?'返家並結束本期':'繼續探索'
@@ -3394,10 +3438,22 @@ function forestCombatAction(action){
  const s=adventureLab
  if(!s?.encounter||!s.departure)return
  try{
+  const last=s.departure.expedition?.lastBattle
   const next=Journey.act(s.departure,action)
+  if(action==='forest-battle-continue'&&s.encounter.guardian&&last.status===3){
+   void retreatNorth(next)
+   return
+  }
   s.departure=next
   if(action==='forest-battle-continue'){
-   if(next.phase==='expedition')$('forestDialog').close()
+   if(next.phase==='expedition'){
+    if(s.encounter.guardian&&next.guardianCleared){
+     const at=s.encounter.at
+     s.walker={...at,cameraY:at.cameraY-10,row:at.row+11}
+     void paintAdventureLab(s,'已通過武神。')
+    }
+    $('forestDialog').close()
+   }
    else run(()=>next)
   }else paintForestCombat(s)
  }catch(e){
@@ -3583,7 +3639,21 @@ $('adventureClose').onclick=()=>{
   run(()=>Journey.act(s.departure,'expedition-return:'+s.day))
  }else endAdventureLab()
 }
-async function retreatNorth(){
+function engageGuardian(action){
+ const s=adventureLab
+ if(!s?.encounter?.guardian||s.busy||!$('northGuardian').open)return
+ try{
+  s.departure=Journey.act(s.departure,action+':'+s.day)
+  $('northGuardian').close()
+  $('forestPerson').textContent='武神'
+  $('forestIntro').textContent=action==='north-talk'?'交談後進入戰鬥。':'武神戰鬥'
+  paintForestCombat(s)
+  $('forestDialog').showModal()
+ }catch(e){$('northError').textContent=e.message}
+}
+$('northFight').onclick=()=>engageGuardian('north-fight')
+$('northTalk').onclick=()=>engageGuardian('north-talk')
+async function retreatNorth(next){
  const s=adventureLab
  if(!s?.encounter?.guardian||s.busy)return
  s.busy=true
@@ -3594,17 +3664,20 @@ async function retreatNorth(){
   s.map=map
   s.walker={...s.walker,...dest}
   s.encounter=null
-  $('northGuardian').close()
+  if(next){
+   s.departure=next
+   $('forestDialog').close()
+  }else $('northGuardian').close()
   s.lastTick=Math.floor(performance.now()/16)
   await paintAdventureLab(s,'已撤退至北部第二區。')
  }catch{
   if(adventureLab===s){
    s.busy=false
-   $('northError').textContent='無法讀取北部第二區，請重試。'
+   $(next?'forestCombatLog':'northError').textContent='無法讀取北部第二區，請重試。'
   }
  }
 }
-$('northRun').onclick=retreatNorth
+$('northRun').onclick=()=>void retreatNorth()
 $('northGuardian').oncancel=e=>{e.preventDefault();void retreatNorth()}
 async function walkAdventure(direction){
  const session=adventureLab
@@ -3665,18 +3738,34 @@ async function walkAdventure(direction){
      $('westExit').showModal()
      return
     }
-    // 49:141B. Only the initial story state is currently playable.
+    // 15:02DA latches the flag at departure, not during this visit.
     if(w.area===5&&x===16&&y===33&&move.dx===0&&Math.abs(move.dy)===1){
+     if(session.origin.northBlessing){
+      session.walker={...w,row:w.row+3}
+      return paintAdventureLab(session,'此行無法再進入北部深處。')
+     }
      session.walker=w
      return paintAdventureLab(session)
     }
+    if(w.area===6&&session.departure.guardianCleared){
+     if((x===17||x===18)&&y===33&&!session.departure.northBlessing){
+      session.walker=w
+      return paintAdventureLab(session)
+     }
+     if(x===17&&y===23&&!session.departure.northBlessing){
+      session.departure=Journey.act(session.departure,'north-blessing')
+      const label={temperament:'氣質',sense:'感受',moral:'道德',intelligence:'智力',faith:'信仰',charm:'魅力'}
+      session.walker={...w,cameraY:w.cameraY-10,row:w.row+12}
+      return paintAdventureLab(session,'守護星祝福 · '+label[session.departure.northBlessing]+' +100。後續事件尚未開放，請使用返家按鈕。')
+     }
+    }
     const event=Expedition.northApproach(w.area,x,y)
-    if(event==='path'){
+    if(event==='path'||(event==='guardian'&&session.departure.guardianCleared)){
      session.walker=w
      return paintAdventureLab(session)
     }
     if(event==='guardian'){
-     session.encounter={guardian:true}
+     session.encounter={guardian:true,at:w}
      $('northError').textContent=''
      $('northGuardian').showModal()
      return

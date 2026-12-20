@@ -29,9 +29,10 @@ const {pathToFileURL}=require('node:url')
      for(let n=0;m.forcedDirection!==null&&n<256;n++)
       m=Expedition.expeditionTerrainStep(m.state,dirs[m.forcedDirection],map.attributes)
      const v=m.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2
+     if(target==='blessing'&&v.area===6&&x===17&&y===23&&m.code===7)return path+d
      if(target==='guardian'&&m.code===7&&v.area===6&&y===69&&[16,17].includes(x))return path+d
      if(!(v.area===5&&target===4&&x<128)&&m.code===7&&(m.dx||m.dy)&&(target!=='guardian'&&(typeof target==='number'?Expedition.northLink(v.area,x,y)?.area===target:Expedition.regionalExit(v.area,x,y))))return path+d
-     if(m.code===null||(m.code===7&&v.area===6&&y===94&&[16,17].includes(x))||(m.code===7&&v.area===5&&x===16&&y===33&&!m.dx&&m.dy))q.push([v,path+d])
+     if(m.code===null||(target==='blessing'&&v.area===6&&[69,33].includes(y)&&m.code===7)||(m.code===7&&v.area===6&&y===94&&[16,17].includes(x))||(m.code===7&&v.area===5&&x===16&&y===33&&!m.dx&&m.dy))q.push([v,path+d])
     }
    }
    throw Error('No route to '+target+' from '+map.region)
@@ -73,6 +74,51 @@ const {pathToFileURL}=require('node:url')
   await p.keyboard.press('ArrowUp')
   await p.waitForFunction(()=>!adventureLab.busy)
   assert.equal(await pos(),'16,100')
+  if(process.argv.includes('--synthetic-win')){
+   // Test-only stats in the pending trip. Never return or save this synthetic run.
+   const original=await p.evaluate(()=>localStorage.getItem('pm2-journey-v1'))
+   await reach('guardian')
+   const old=await p.evaluate(()=>{
+    const d=adventureLab.departure
+    Object.assign(d,{stamina:500,fightHidden:260,swordHidden:320,defenseHidden:180})
+    return d.temperament
+   })
+   await p.tap('#northFight')
+   for(let n=0;n<60&&await p.isVisible('#forestHit');n++)await p.tap('#forestHit')
+   assert.match(await p.textContent('#forestCombatLog'),/擊倒武神/)
+   await p.tap('#forestContinue')
+   await p.waitForFunction(()=>!adventureLab.encounter&&!adventureLab.busy)
+   assert.equal(await pos(),'16,68')
+   await reach('blessing')
+   assert.deepEqual(await p.evaluate(()=>{
+    const d=adventureLab.departure
+    return [d.temperament,d.bag,d.sin,d.northBlessing]
+   }),[old+100,[9],3,'temperament'])
+   assert.equal(await p.evaluate(()=>localStorage.getItem('pm2-journey-v1')),original)
+   assert.deepEqual(bad,[])
+   console.log('Synthetic stats only: guardian victory and blessing; no save')
+   return
+  }
+  if(process.argv.includes('--fight')||process.argv.includes('--talk')){
+   await reach('guardian')
+   const talk=process.argv.includes('--talk')
+   await p.tap(talk?'#northTalk':'#northFight')
+   await p.waitForSelector('#forestDialog[open]',{timeout:4000})
+   assert.match(await p.textContent('#forestMeters'),/對手生命 780/)
+   await p.keyboard.press('Escape')
+   assert(await p.isVisible('#forestDialog'))
+   await p.tap(talk?'#forestSpell':'#forestHit')
+   assert.match(await p.textContent('#forestCombatLog'),/戰倒/)
+   await p.tap('#forestContinue')
+   await p.waitForSelector('#game',{timeout:4000})
+   assert.deepEqual(await p.evaluate(()=>{
+    const saved=Journey.load(localStorage.getItem('pm2-journey-v1')),last=saved.log.at(-1)
+    return [last.region,last.returnedDay,saved.butler,!!saved.guardianCleared,Journey.save(saved)===Journey.save(current)]
+   }),['north',13,2,false,true])
+   assert.deepEqual(bad,[])
+   console.log('Guardian defeat, return and reload passed',talk?'talk/spell':'fight/hit')
+   return
+  }
   if(process.argv.includes('--guardian')){
    const before=await p.evaluate(()=>Journey.save(adventureLab.departure))
    await reach('guardian')

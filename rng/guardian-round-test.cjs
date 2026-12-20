@@ -1,0 +1,42 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {create,act,save,load}=require('./journey.cjs')
+const {guardianTrial,runTrialRound}=require('./forest-attack-study.cjs')
+const base=create('QA',true)
+const depart=s=>act(s,'expedition-north')
+const start=depart(base)
+assert.throws(()=>act(start,'north-blessing'))
+assert.throws(()=>act(act(base,'expedition-east'),'north-fight:3'))
+for(const [open,action] of [['north-fight:3','forest-hit'],['north-talk:3','forest-spell']]){
+ const t=act(start,open)
+ assert.deepEqual(load(save(t)),t)
+ assert.throws(()=>act(t,'forest-pill'))
+ const loss=act(t,action)
+ assert.equal(loss.expedition.lastBattle.status,2)
+ const back=act(loss,'forest-battle-continue')
+ assert.equal(back.butler,2)
+ assert.deepEqual(load(save(back)),back)
+}
+// Synthetic attributes only. No fixture is imported as a player save.
+for(const used of [0,49,50]){
+ let s=act(depart({...base,stamina:500,fightHidden:260,swordHidden:320,defenseHidden:180,bag:Array(used).fill(16)}),'north-fight:3')
+ for(let i=0;i<60&&s.expedition.battle;i++)s=act(s,'forest-hit')
+ assert.equal(s.expedition.lastBattle.status,1)
+ assert.equal(s.sin,3)
+ assert.equal(s.bag.length,Math.min(50,used+1))
+ if(used<50)assert.equal(s.bag.at(-1),9)
+ s=act(s,'forest-battle-continue')
+ assert.throws(()=>act(s,'north-talk:3'))
+ s=act(s,'north-blessing')
+ assert.equal(s.temperament,base.temperament+100)
+ assert.throws(()=>act(s,'north-blessing'))
+ const next=depart(act(s,'expedition-return:3'))
+ assert.throws(()=>act(next,'north-blessing'))
+ assert.throws(()=>act(next,'north-fight:13'))
+}
+const t=guardianTrial({hp:900,maxHp:900,mp:9,resolve:999},{pSkill:120,pAtk:80,pDef:120,critical:3},0,0)
+assert.throws(()=>runTrialRound(t,'spell',()=>1))
+t.turn=58
+const penultimate=runTrialRound(t,'attack',()=>1)
+assert.equal(penultimate.status,0)
+assert.equal(runTrialRound(penultimate,'attack',()=>1).status,3)
