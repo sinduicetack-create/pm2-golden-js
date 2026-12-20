@@ -157,3 +157,14 @@ function southSign(w){
  return {sign,state:{...w,column:w.column-Number(west),row:w.row+Number(!west),facing:west?3:0}}
 }
 module.exports.southSign=southSign
+
+// 47:1552–167E, left-foot coordinates. Facing north (or an actual
+// northward step) reads the sign, then the native presentation backs off.
+function westSign(w,dx,dy){
+ if(w.area!==2||w.facing!==0&&(dx!==0||dy!==-1))return null
+ const x=w.cameraX+w.column,y=w.cameraY+w.row+2
+ const signs=[[179,181,34],[136,138,20],[120,122,11],[27,29,48],[61,63,74],[105,107,82]]
+ const index=signs.findIndex(([from,to,row])=>y===row&&x>=from&&x<=to)
+ return index<0?null:{sign:index+1,state:{...w,row:w.row+1,facing:0}}
+}
+module.exports.westSign=westSign

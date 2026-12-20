@@ -1,7 +1,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 const {create,act,save,load}=require('./journey.cjs')
-const {westExit,beginExpedition}=require('./adventure-motion.cjs')
+const {westExit,beginExpedition,westSign}=require('./adventure-motion.cjs')
 assert.equal(act(create('QA'),'expedition-west').expedition.region,'west')
 const s=act(create('QA',true),'expedition-west')
 assert.equal(s.expedition.region,'west')
@@ -85,4 +85,12 @@ assert.throws(()=>act(act(found,'expedition-west'),tooth))
   }
   assert.deepEqual(J.load(J.save(s)),s)
  }
+}
+
+for(const [index,x,y] of [[1,179,34],[2,136,20],[3,120,11],[4,27,48],[5,61,74],[6,105,82]]){
+ const w={...beginExpedition('RPGW'),cameraX:x-4,column:4,cameraY:y-10,row:8,facing:0}
+ assert.deepEqual(westSign(w,0,-1),{sign:index,state:{...w,row:9}})
+ assert.equal(westSign({...w,area:3},0,-1),null)
+ assert.equal(westSign({...w,facing:2},-1,0),null)
+ assert.equal(westSign({...w,column:3},0,-1),null)
 }

@@ -2962,6 +2962,11 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').dragonBountyReader(expeditionFile)
  }
+ const westSignsReader=async()=>{
+  if(!adventure)await adventureMap('RPGW')
+  await adventure
+  return require('./adventure-map.cjs').westSignsReader(expeditionFile)
+ }
  const southSignsReader=async()=>{
   if(!adventure)await adventureMap('RPGS')
   await adventure
@@ -3036,7 +3041,7 @@ async function openGoldenISO(file){
   const art=await Promise.allSettled(['Z074','W017A'].map(scene))
   return {pic,face,lines,title:art[0].value??null,backdrop:art[1].value??null}
  }
- return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -3806,6 +3811,19 @@ async function southSpecialReader(exe){
 }
 module.exports.southSpecialReader=southSpecialReader
 
+async function westSignsReader(exe){
+ const part=await read(exe,430080,8052)
+ const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',part)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b')throw Error('Unsupported West sign segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ return [0x1492,0x14c5,0x14e8,0x1511,0x1520,0x152f].map(at=>{
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid original West sign')
+  return decoder.decode(bytes.subarray(at,end))
+ })
+}
+module.exports.westSignsReader=westSignsReader
+
 },
 "./adventure-motion.cjs":function(module,exports,require){
 'use strict'
@@ -3967,6 +3985,17 @@ function southSign(w){
  return {sign,state:{...w,column:w.column-Number(west),row:w.row+Number(!west),facing:west?3:0}}
 }
 module.exports.southSign=southSign
+
+// 47:1552–167E, left-foot coordinates. Facing north (or an actual
+// northward step) reads the sign, then the native presentation backs off.
+function westSign(w,dx,dy){
+ if(w.area!==2||w.facing!==0&&(dx!==0||dy!==-1))return null
+ const x=w.cameraX+w.column,y=w.cameraY+w.row+2
+ const signs=[[179,181,34],[136,138,20],[120,122,11],[27,29,48],[61,63,74],[105,107,82]]
+ const index=signs.findIndex(([from,to,row])=>y===row&&x>=from&&x<=to)
+ return index<0?null:{sign:index+1,state:{...w,row:w.row+1,facing:0}}
+}
+module.exports.westSign=westSign
 
 },
 "./adventure-clock.cjs":function(module,exports,require){
@@ -6570,6 +6599,19 @@ async function walkAdventure(direction){
    if(move.dx===1&&move.dy===0&&Expedition.westExit(x+1,y)){
     session.walker=w
     return paintAdventureLab(session,'前方是沙漠出口。')
+   }
+   const sign=Expedition.westSign(w,move.dx,move.dy)
+   if(sign){
+    session.walker=sign.state
+    session.busy=true
+    try{
+     session.westSigns??=await session.disc.westSignsReader()
+     if(adventureLab!==session)return
+     return paintAdventureLab(session,session.westSigns[sign.sign-1])
+    }catch{
+     if(adventureLab===session)return paintAdventureLab(session,'無法讀取這張原版告示。')
+     return
+    }
    }
    if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
    session.encounter={exit:true,at:w}

@@ -164,6 +164,11 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').dragonBountyReader(expeditionFile)
  }
+ const westSignsReader=async()=>{
+  if(!adventure)await adventureMap('RPGW')
+  await adventure
+  return require('./adventure-map.cjs').westSignsReader(expeditionFile)
+ }
  const southSignsReader=async()=>{
   if(!adventure)await adventureMap('RPGS')
   await adventure
@@ -238,7 +243,7 @@ async function openGoldenISO(file){
   const art=await Promise.allSettled(['Z074','W017A'].map(scene))
   return {pic,face,lines,title:art[0].value??null,backdrop:art[1].value??null}
  }
- return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){

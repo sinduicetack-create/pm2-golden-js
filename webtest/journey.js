@@ -1685,6 +1685,19 @@ async function walkAdventure(direction){
     session.walker=w
     return paintAdventureLab(session,'前方是沙漠出口。')
    }
+   const sign=Expedition.westSign(w,move.dx,move.dy)
+   if(sign){
+    session.walker=sign.state
+    session.busy=true
+    try{
+     session.westSigns??=await session.disc.westSignsReader()
+     if(adventureLab!==session)return
+     return paintAdventureLab(session,session.westSigns[sign.sign-1])
+    }catch{
+     if(adventureLab===session)return paintAdventureLab(session,'無法讀取這張原版告示。')
+     return
+    }
+   }
    if(!Expedition.westExit(x,y))return paintAdventureLab(session,'此處的沙漠事件尚未開放。')
    session.encounter={exit:true,at:w}
    $('westExit').showModal()

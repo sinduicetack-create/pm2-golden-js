@@ -229,3 +229,16 @@ async function southSpecialReader(exe){
  }
 }
 module.exports.southSpecialReader=southSpecialReader
+
+async function westSignsReader(exe){
+ const part=await read(exe,430080,8052)
+ const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',part)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b')throw Error('Unsupported West sign segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ return [0x1492,0x14c5,0x14e8,0x1511,0x1520,0x152f].map(at=>{
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid original West sign')
+  return decoder.decode(bytes.subarray(at,end))
+ })
+}
+module.exports.westSignsReader=westSignsReader
