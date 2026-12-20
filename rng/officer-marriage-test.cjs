@@ -23,6 +23,6 @@ a.deepEqual(years,[1210,1211,1212,1213,1214,1215,1216,1217])
 a.deepEqual([s.officerVisits,s.officerRelation,s.charm,s.temperament,s.moral,s.sin,s.gold],[8,96,208,258,148,98,569])
 a.equal(J.marriageOutcome(s),null)
 act('adulthood')
-const expected={primary:1,marriageScore:200}
+const expected={primary:1,alternative:0,marriageScore:200,style:1,narrative:0xc71,name:'青年武官（王子）',alternativeName:''}
 a.deepEqual(J.marriageOutcome(s),expected)
 a.deepEqual(J.marriageOutcome(J.load(J.save(s))),expected)

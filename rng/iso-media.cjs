@@ -191,6 +191,8 @@ async function openGoldenISO(file){
   const spec={
    25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
    47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
+   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
+   78:[731136,4629,'4ab93d00cc7ac08a2216dc1311e3d2113487351c382051cafa1cfc2cd1155117'],
    70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
    73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
    124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
@@ -302,7 +304,22 @@ async function openGoldenISO(file){
   }
   return brushes
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
+ async function marriageArt(planet){
+  const faceId=187+planet
+  if(!Number.isInteger(planet)||planet<0||planet>9)throw Error('Unknown marriage guardian')
+  const read=async(path,width,height)=>{
+   const blob=await asset(path,'application/octet-stream',384*1024)
+   if(!blob)return null
+   const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+   if(pic.width!==width||pic.height!==height)throw Error('Unexpected marriage scene image')
+   return pic
+  }
+  const [background,frame,face]=await Promise.all([
+   read('MDATA/ENDING/Z075.DAT',640,480),read('MDATA/ROOM/FRM02.DAT',112,156),openingFace(faceId)])
+  if(!background||!frame||!face)return null
+  return {background,frame,face,faceId}
+ }
+ return {...goldenMedia(asset,openingBrushes),openingFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.

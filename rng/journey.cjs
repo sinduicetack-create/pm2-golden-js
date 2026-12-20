@@ -21,6 +21,7 @@ const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation}=require('./career-ending.cjs')
 const {add16,sub16}=require('./win16-width.cjs')
+const {marriageCandidates,marriageScore,marriageStyle,marriageLines,spouses,dragonProposalGate,demonBanquetGate,demonBoonStats}=require('./butler-ending.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
 const {secondaryOpening,supportsSecondary,secondaryDropEffect}=require('./secondary-registry.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
@@ -122,6 +123,14 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
   s.jesterPendingDone=true
   s.seed=draw.seed()
   s.phase='jester-home'
+  return s
+ }
+ // 7:0383. Seat the proposal after earlier supported monthly visitors; keep
+ // this slot opt-in so legacy v1 action tapes do not encounter a new prompt.
+ if(s.marriageRoutes&&!resumed&&!modeledSlotResolved&&s.age<18&&dragonProposalGate(s)){
+  s.dragonProposalDone=true
+  s.phase='dragon-proposal'
+  s.seed=draw.seed()
   return s
  }
  delete s.jesterPendingDone
@@ -511,6 +520,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='marriage-routes-enable'){check(!s.marriageRoutes);s.marriageRoutes=true;return s}
   if(a==='west-spring-enable'){check(!s.westSpringRules);s.westSpringRules=true;return s}
   if(a==='west-house-enable'){check(!s.westHouseRules);s.westHouseRules=true;return s}
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
@@ -707,6 +717,26 @@ function act(old,a,presentation){
    const e=s.expedition
    check(e.region==='west'&&s.westHouseRules&&!s.bag?.includes(27))
    if(e.westHouseResident)e.westHouseVisits=add16(e.westHouseVisits??0,1)
+   return s
+  }
+  const banquet=/^west-banquet:([1-9][0-9]?):([0-9]{1,3}):([0-9]{1,3}):(leave|[0-4])$/.exec(a)
+  if(banquet){
+   const day=Number(banquet[1]),x=Number(banquet[2]),y=Number(banquet[3]),choice=banquet[4]
+   check(s.marriageRoutes&&s.expedition.region==='west'&&demonBanquetGate(x,y,s.expedition.demonBanquetSeen)&&day>s.expedition.period.lo&&day>=s.date.day&&day<=s.expedition.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   s.expedition.demonBanquetSeen=true
+   s.demonBanquetVisits=add16(s.demonBanquetVisits??0,1)
+   if(s.faith<20)s.sin=add16(s.sin??0,80)
+   else if(choice!=='leave'){
+    const draw=forestDraw(s),stat=demonBoonStats[Number(choice)]
+    const bonus=44+draw(16),cost=9+draw(11)
+    s.expedition.battleSeed=draw.seed()
+    s[stat]=add16(s[stat],bonus)
+    s.faith=Math.max(0,sub16(s.faith,cost))
+    s.sin=add16(s.sin??0,25)
+    s.demonBargains=add16(s.demonBargains??0,1)
+    s.lastDemonBoon={stat,bonus,cost,date:{...s.date}}
+   }
    return s
   }
   const elder=/^west-elder:([1-9][0-9]?)$/.exec(a)
@@ -934,6 +964,20 @@ function act(old,a,presentation){
   s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
   s.phase='castle-guard'
   return s
+ case 'dragon-proposal':{
+  check(a==='dragon-proposal-accept'||a==='dragon-proposal-decline')
+  if(a==='dragon-proposal-accept'){
+   s.dragonBetrothed=true
+   s.gold=creditWallet(s.gold,10000)
+   s.moral=Math.max(0,sub16(s.moral,30))
+   s.familyRelation=Math.max(0,sub16(s.familyRelation??0,20))
+  }else{
+   // 67:14C9 / 14DE, the refusal recovers the daughter's trust.
+   s.temperament=add16(s.temperament,5)
+   s.familyRelation=Math.min(100,add16(s.familyRelation??0,10))
+  }
+  return finish(s,clock(s.seed),true,true)
+ }
  case 'dragon-bounty':{
   check(a==='bounty-claim'&&s.dragonBounties)
   const r=bountyPreview(s)
@@ -1177,13 +1221,13 @@ function butlerOutcome(s){
  if(s.temperament>=200||Math.max(s.moral,s.faith)>=16384)return null
  return {primary:3,marriageScore:0}
 }
-// The public campaign currently reaches the first narrative branch (planet 6).
-// Keep candidate 3's existing proof gate and do not infer candidate 2, 4 or 5.
+// Recompute from the adult replay, not from editable receipt fields.
 function marriageOutcome(s){
- if(s.phase!=='ending'||s.age!==18||s.planet!==6)return null
- const {officerMarriageEligible}=require('./butler-ending.cjs')
- if(officerMarriageEligible({relationship:s.officerRelation??0,charm:s.charm,temperament:s.temperament,moral:s.moral,sin:s.sin??0}))
-  return {primary:1,marriageScore:200}
- return butlerOutcome(s)
+ if(s.phase!=='ending'||s.age!==18)return null
+ const {primary,alternative}=marriageCandidates(s)
+ if(!primary)return null
+ const style=marriageStyle[s.planet]
+ return {primary,alternative,marriageScore:marriageScore(primary),style,
+  narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={campaignMonthLength,...require('./opening-profile.cjs'),meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={campaignMonthLength,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

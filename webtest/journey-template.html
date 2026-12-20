@@ -39,7 +39,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <div id="adventureStage"><canvas id="adventureCanvas" width="448" height="384" aria-label="武者修行地圖"></canvas><aside aria-label="武者修行操作"><button id="wideMapToggle" type="button" aria-pressed="true">地圖：大畫面</button>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <button id="adventureBag" type="button" hidden>使用道具</button>
-<div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
+<div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button> <button id="adventureCamp" hidden>在此紮營</button></div>
 <p><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物（試作）</label></p>
 <p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled><span id="southSpecialLabel">南部特殊遭遇（試作：七種）</span></label> <small>需同時啟用途中遭遇。</small></p></aside></div>
 <dialog id="trailItems" aria-labelledby="trailItemTitle"><h2 id="trailItemTitle">行囊道具</h2><p id="trailItemStatus" role="status"></p><div id="trailItemChoices"></div><button id="trailItemBack" type="button">返回探索</button></dialog>
@@ -61,6 +61,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
 <dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
+<dialog id="demonBanquet" aria-label="西部夜間酒宴"><p id="demonMessage" role="status"></p><div id="demonActions"></div></dialog>
 <dialog id="westElder" aria-label="西部石室"><p id="westElderLine" role="status"></p><button id="westElderNext">繼續</button><button id="westSpringReturn" hidden>歸還精靈戒指</button><button id="westSpringKeep" hidden>保留戒指</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>

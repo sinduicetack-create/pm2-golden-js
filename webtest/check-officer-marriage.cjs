@@ -48,7 +48,7 @@ if(!iso)throw Error('Pass Golden ISO')
   const readLine=async()=>{
    await p.waitForFunction(()=>document.querySelector('#marriage')?.textContent.split('\n').length===2)
    const copy=await p.locator('#marriage').textContent()
-   a.match(copy,/青年武官（代碼 1）　婚姻分 200/);a.equal(copy.split('\n')[1].length,57)
+   a.match(copy,/青年武官（王子）（代碼 1）　婚姻分 200/);a.equal(copy.split('\n')[1].length,57)
    return copy
   }
   const original=await readLine()
