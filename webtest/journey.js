@@ -713,8 +713,8 @@ function observeRegionalPickup(s,region){
 }
 function showSouthSpecial(s,event){
  const read=s.readSpecial
- const name=read(event===2?0x26a7:0x24eb),intro=read(0x11,name),choices=read(0x37).split(',')
- const candidate=Journey.act(s.departure,'south-special-open:'+s.day+(event===2?':2':''))
+ const candidate=Journey.act(s.departure,'south-special-open:'+s.day+(event===1?'':':'+event))
+ const name=read(candidate.expedition.secondary.opening.name),intro=read(0x11,name),choices=read(0x37).split(',')
  s.departure=candidate;s.encounter={secondary:true,name}
  $('forestPerson').textContent=name;$('forestIntro').textContent=intro
  for(const [i,key] of ['forestAttack','forestGreet','forestIgnore','forestHide'].entries()){
@@ -766,7 +766,7 @@ function observeSouthRegular(s,code){
  // Dry-ground slice only; skip water and special terrain until their flags are ported.
  if(x<0||x+1>=w||y<0||y>=s.map.height||![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
  const event=Expedition.southSecondary({x,y},s.probe.draw)
- if(event===1||event===2){
+ if([1,2,13].includes(event)){
   try{showSouthSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
  }
 }

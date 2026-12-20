@@ -1,0 +1,13 @@
+'use strict';
+const a=require('node:assert/strict');
+const {event13Opening:o,secondaryChoice:c}=require('./secondary-opening.cjs');
+const {event1Settlement:f}=require('./secondary-settlement.cjs');
+const calls=[],low=o(599,n=>(calls.push(n),1)),high=o(600,n=>n);
+a.deepEqual(calls,[16,16,121,3,3]);
+a.deepEqual(low.combat,[50,0,280,0]);a.deepEqual(high.combat,[65,0,400,0]);
+a.equal(low.eligible,false);a.equal(high.eligible,true);
+a.equal(c(low,2,1,()=>100).path,'leave');a.equal(c(low,3,90,()=>100).path,'leave');
+const state={event:13,status:1,reward:0,gold:500,sin:0,wins:0,butler:0,bag:49};
+a.deepEqual(f(state,()=>10),{gold:500,sin:3,wins:1,butler:0,item:42,returnHome:false});
+a.equal(f({...state,bag:50},()=>10).item,0);a.equal(f(state,()=>11).item,0);
+a.equal(f({...state,status:4},()=>a.fail('retreat must not award loot')).wins,0);

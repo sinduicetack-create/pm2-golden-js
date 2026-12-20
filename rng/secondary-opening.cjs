@@ -21,6 +21,14 @@ function event2Opening(sense,draw){
   pointers:[0x26ae,0,1,0x26b9,0x26ce,0x26e1,0x26ee,0x2707,0x2720],
   eligible:i16(sense)>=200}
 }
+function event13Opening(sense,draw){
+ const skill=39+draw(16),attack=49+draw(16),hp=279+draw(121)
+ const p=[0x31e4,0x3203,0x3220][draw(3)-1],q=[0x3233,0x3246,0x3263][draw(3)-1]
+ return {opponent:13,name:0x31b0,menu:0x37,opening:0x11,combat:[attack,0,hp,0],
+  stats:[30,skill,60,60,0,0,30,100,25,0,1,42,200,4000,10],
+  pointers:[0x31b7,0x31c2,0x31cb,0x31d3,p,q,0x327a,0x3285,0x3292],
+  eligible:i16(sense)>=600}
+}
 function secondaryChoice(opening,action,stamina,draw){
  stamina=i16(stamina)
  const [size,,,,,,,escape]=opening.stats;
@@ -38,4 +46,4 @@ function secondaryChoice(opening,action,stamina,draw){
 function event1Choice(action,stamina,draw){
  return secondaryChoice({eligible:i16(stamina)>=200,stats:[50,0,0,0,0,0,0,70]},action,stamina,draw)
 }
-module.exports={event1Opening,event2Opening,event1Choice,secondaryChoice};
+module.exports={event1Opening,event2Opening,event13Opening,event1Choice,secondaryChoice};

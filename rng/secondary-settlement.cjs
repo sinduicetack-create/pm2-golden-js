@@ -4,12 +4,13 @@ const {creditWallet}=require('./wallet.cjs');
 const {guardianTrial,runTrialRound}=require('./forest-attack-study.cjs');
 // Segment 51 event 1. This is settlement for a known result, not a turn simulator.
 function event1Settlement({status,reward,gold,sin,wins,butler,bag,event=1},draw){
- if(![1,2,3,4].includes(status)||![1,2].includes(event))throw RangeError('secondary result');
+ if(![1,2,3,4].includes(status)||![1,2,13].includes(event))throw RangeError('secondary result');
  let item=0;
  if(status===1){
   if(i16(reward)>0)gold=creditWallet(gold,reward);
   sin=add16(sin,3);wins=add16(wins,1);
-  if(event===1&&draw(100)<=15&&bag<50)item=16;
+  const drop={1:[16,15],13:[42,10]}[event];
+  if(drop&&draw(100)<=drop[1]&&bag<50)item=drop[0];
  }else if(status===2){
   butler=Math.min(100,add16(butler,2));
  }
