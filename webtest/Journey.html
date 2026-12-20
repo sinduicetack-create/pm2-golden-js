@@ -816,6 +816,7 @@ const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
+const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
 const {cookingContest,settleCooking}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
@@ -998,6 +999,11 @@ function schedule(s,job,presentation){
   if(job==='church')s.churchExp=(s.churchExp??0)+Number(s.wins>0)
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
+ }
+ if(job==='painting'&&s.artFestivalRules){
+  const completed=s.log.filter(x=>x.job==='painting').length+1
+  const work=readyPainting(completed,Math.min(100,Math.max(0,s.artHidden??s.art)),s.artwork)
+  if(work)s.artwork=work
  }
  if(vacation)vacationClose(s,vacation)
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
@@ -1231,6 +1237,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='festival-art-enable'){check(!s.artFestivalRules);s.artFestivalRules=true;return s}
   if(a==='vacation-enable'){check(s.careRules&&!s.vacationRules);s.vacationRules=true;return s}
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
@@ -1654,12 +1661,20 @@ function act(old,a,presentation){
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
-  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||a==='skip')
+  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||(a==='festival-art'&&s.artFestivalRules&&s.artwork)||a==='skip')
   if(a==='skip'){s.phase='plan';break}
   s=advanceDate(s,nextDate(s.date));s.monthClosed=false
+  if(a==='festival-art'){s.phase='festival-art';return s}
   if(a==='festival-cooking'){s.phase='festival-cooking';return s}
   if(a==='festival-lobby'){s.phase='festival-lobby';return s}
   s.phase='battle';s.moves=[];return battle(s)
+ case 'festival-art':{
+  check(a==='festival-show-art')
+  const draw=clock(s.seed),result=artContest(s,draw)
+  s=settleArt(s,result);s.seed=draw.seed()
+  s.festivalResult={kind:'art',year:s.date.year,...result};s.phase='festival-contest-result'
+  return s
+ }
  case 'festival-cooking':
   {
    check(a==='festival-cook')
@@ -1670,6 +1685,7 @@ function act(old,a,presentation){
   }
  case 'festival-contest-result':
   check(a==='festival-return-plan')
+  if(s.festivalResult.kind==='art'){s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))}
   s.queue=monthlyPeriods(nextDate(s.date));s.monthClosed=true;s.phase='plan';return s
  case 'festival-lobby':
   check(a==='festival-arena');s.phase='festival-arena';return s
@@ -1721,7 +1737,7 @@ function notices(s){
  }
  return events
 }
-module.exports={homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -2150,6 +2166,39 @@ function settleCooking(s,r){
 module.exports={cookingVariation,cookingContest,settleCooking}
 
 },
+"./art-festival.cjs":function(module,exports,require){
+'use strict'
+const {i16,add16}=require('./win16-width.cjs')
+const {creditWallet}=require('./wallet.cjs')
+const paintings=Object.freeze(['插有花束的陶壺','有酒瓶和蘋果的靜物畫','帶點蒼白的山脈','自畫像','降臨的天使'])
+// Original painting school asks after every fourth completed course block.
+function readyPainting(periods,art,prior){
+ if(periods<=0||periods%4)return prior
+ const grade=[51,65,79,93].filter(n=>art>=n).length
+ return !prior||grade>prior.grade?{grade,score:i16(art)}:prior
+}
+// 23:1164–1296: original order, first occurrence wins ties.
+function artContest(s,draw){
+ if(!s.artwork)throw Error('沒有可參展的畫作。')
+ const scores=[s.artwork.score,...[[36,49],[36,49],[21,74],[41,39],[36,49],[36,49]].map(([n,base])=>base+draw(1,n))]
+ if(s.artOpponentAbsent)scores[2]=0
+ const pool=scores.slice(), rankings=Array.from({length:3},()=>{
+  let idx=0,score=0
+  for(let i=0;i<pool.length;i++)if(pool[i]>score){idx=i;score=pool[i]}
+  pool[idx]=0
+  return {entry:idx+1,score}
+ })
+ const place=rankings.findIndex(x=>x.entry===1)+1
+ return {scores,rankings,place,prize:[0,4000,1200,800][place],evaluation:[0,30,20,10][place],
+  item:place===1&&(s.bag?.length??0)<50?35:null}
+}
+function settleArt(s,r){
+ return {...s,gold:creditWallet(s.gold,r.prize),socialFestivalBonus:add16(s.socialFestivalBonus??0,r.evaluation),
+  bag:r.item?[...s.bag??[],r.item]:s.bag}
+}
+module.exports={paintings,readyPainting,artContest,settleArt}
+
+},
 "./work-catalog.cjs":function(module,exports,require){
 'use strict'
 const data=require('./job-wages-static.json')
@@ -2440,7 +2489,7 @@ function careerInput(s){
  const base=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicHidden,s.magicPowerHidden,s.magicDefenseHidden,
   s.mannerHidden,s.artHidden??s.art,s.conversationHidden,s.cookingHidden,s.cleaningHidden,s.serviceHidden]
  const ratings=[base[0]+base[1]+base[2]+s.warrior,base[3]+base[4]+base[5]+s.magic,
-  base[6]+base[7]+base[8]-(s.socialRatingPenalty??0),base[9]+base[10]+base[11]+(s.householdFestivalBonus??0)].map(v=>Math.min(999,Math.max(0,i16(v))))
+  base[6]+base[7]+base[8]+(s.socialFestivalBonus??0)-(s.socialRatingPenalty??0),base[9]+base[10]+base[11]+(s.householdFestivalBonus??0)].map(v=>Math.min(999,Math.max(0,i16(v))))
  return {ratings,skills:base,sin:s.sin??0,moral:s.moral,art:base[7],
   marriagePrimary:firstMax(ratings)===3?0:null}
 }
@@ -4460,7 +4509,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -4492,7 +4541,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(!s.artFestivalRules?['festival-art-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
@@ -4642,14 +4691,17 @@ function render(s){
   text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
   options=Journey.mysteryClothing[s.phase].map(([id,cost])=>{labels['buy'+id]=outfits[id]+' '+cost+'G';return 'buy'+id}).concat('back');break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
- case 'choice':text='選擇十月行程';options=['enter','festival-cooking','skip'];break
+ case 'choice':text='選擇十月行程';options=['enter',...(s.artwork?['festival-art']:[]),'festival-cooking','skip'];break
+ case 'festival-art':text='藝術大展 · 參賽作品：'+Journey.paintings[s.artwork.grade]+'。展覽期間會用掉十月其餘日期。';options=['festival-show-art'];break
  case 'festival-cooking':text='烹飪大賽 · 六位參賽者現場做菜，由評審選出前三名。';options=['festival-cook'];break
  case 'festival-contest-result':{
   const result=s.festivalResult
   const own=result.rankings.flatMap(({entry},i)=>entry===1?[i+1]:[])
-  text='烹飪大賽 · 得分 '+result.scores[0]+'\n'+
+  const art=result.kind==='art'
+  labels['festival-return-plan']=art?'結束展覽，回家安排十一月':'回家安排十月行程'
+  text=(art?'藝術大展':'烹飪大賽')+' · 得分 '+result.scores[0]+'\n'+
    (own.length?'名次：第 '+own.join('、')+' 名。':'未進前三名。')+
-   ' 獎金 '+result.prize+'G，家事評價 +'+result.evaluation+'。'
+   ' 獎金 '+result.prize+'G，'+(art?'社交':'家事')+'評價 +'+result.evaluation+'。'
   options=['festival-return-plan'];break
  }
  case 'festival-lobby':text='10 月 1 日・收穫祭會場。選擇武鬥大會後，管家陪同前往中央競技場。';options=['festival-arena'];break

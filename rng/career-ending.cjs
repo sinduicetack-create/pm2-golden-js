@@ -27,7 +27,7 @@ function careerInput(s){
  const base=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicHidden,s.magicPowerHidden,s.magicDefenseHidden,
   s.mannerHidden,s.artHidden??s.art,s.conversationHidden,s.cookingHidden,s.cleaningHidden,s.serviceHidden]
  const ratings=[base[0]+base[1]+base[2]+s.warrior,base[3]+base[4]+base[5]+s.magic,
-  base[6]+base[7]+base[8]-(s.socialRatingPenalty??0),base[9]+base[10]+base[11]+(s.householdFestivalBonus??0)].map(v=>Math.min(999,Math.max(0,i16(v))))
+  base[6]+base[7]+base[8]+(s.socialFestivalBonus??0)-(s.socialRatingPenalty??0),base[9]+base[10]+base[11]+(s.householdFestivalBonus??0)].map(v=>Math.min(999,Math.max(0,i16(v))))
  return {ratings,skills:base,sin:s.sin??0,moral:s.moral,art:base[7],
   marriagePrimary:firstMax(ratings)===3?0:null}
 }

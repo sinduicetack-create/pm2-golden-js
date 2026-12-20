@@ -34,6 +34,7 @@ const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
+const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
 const {cookingContest,settleCooking}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
@@ -216,6 +217,11 @@ function schedule(s,job,presentation){
   if(job==='church')s.churchExp=(s.churchExp??0)+Number(s.wins>0)
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
+ }
+ if(job==='painting'&&s.artFestivalRules){
+  const completed=s.log.filter(x=>x.job==='painting').length+1
+  const work=readyPainting(completed,Math.min(100,Math.max(0,s.artHidden??s.art)),s.artwork)
+  if(work)s.artwork=work
  }
  if(vacation)vacationClose(s,vacation)
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
@@ -449,6 +455,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='festival-art-enable'){check(!s.artFestivalRules);s.artFestivalRules=true;return s}
   if(a==='vacation-enable'){check(s.careRules&&!s.vacationRules);s.vacationRules=true;return s}
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
@@ -872,12 +879,20 @@ function act(old,a,presentation){
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
-  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||a==='skip')
+  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||(a==='festival-art'&&s.artFestivalRules&&s.artwork)||a==='skip')
   if(a==='skip'){s.phase='plan';break}
   s=advanceDate(s,nextDate(s.date));s.monthClosed=false
+  if(a==='festival-art'){s.phase='festival-art';return s}
   if(a==='festival-cooking'){s.phase='festival-cooking';return s}
   if(a==='festival-lobby'){s.phase='festival-lobby';return s}
   s.phase='battle';s.moves=[];return battle(s)
+ case 'festival-art':{
+  check(a==='festival-show-art')
+  const draw=clock(s.seed),result=artContest(s,draw)
+  s=settleArt(s,result);s.seed=draw.seed()
+  s.festivalResult={kind:'art',year:s.date.year,...result};s.phase='festival-contest-result'
+  return s
+ }
  case 'festival-cooking':
   {
    check(a==='festival-cook')
@@ -888,6 +903,7 @@ function act(old,a,presentation){
   }
  case 'festival-contest-result':
   check(a==='festival-return-plan')
+  if(s.festivalResult.kind==='art'){s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))}
   s.queue=monthlyPeriods(nextDate(s.date));s.monthClosed=true;s.phase='plan';return s
  case 'festival-lobby':
   check(a==='festival-arena');s.phase='festival-arena';return s
@@ -939,4 +955,4 @@ function notices(s){
  }
  return events
 }
-module.exports={homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
