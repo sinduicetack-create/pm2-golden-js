@@ -459,6 +459,7 @@ function act(old,a,presentation){
  case 'plan':{
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
   if(a==='festival-art-enable'){check(!s.artFestivalRules);s.artFestivalRules=true;return s}
+  if(a==='coastal-charm-enable'){check(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules);s.coastalCharmRules=true;return s}
   if(a==='vacation-enable'){check(s.careRules&&!s.vacationRules);s.vacationRules=true;return s}
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
