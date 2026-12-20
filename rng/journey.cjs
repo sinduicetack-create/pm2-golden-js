@@ -1055,4 +1055,12 @@ function notices(s){
  }
  return events
 }
-module.exports={danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+// 86:113F, 1229, 184C. Only show candidate 3 when the first two
+// cannot qualify, regardless of unmodeled relationship scores.
+function butlerOutcome(s){
+ if(s.phase!=='ending'||s.age!==18||s.planet!==6)return null
+ if(!require('./butler-ending.cjs').butlerMarriageEligible({relationship:s.butler,charm:s.charm,sense:s.sense}))return null
+ if(s.temperament>=200||Math.max(s.moral,s.faith)>=16384)return null
+ return {primary:3,marriageScore:0}
+}
+module.exports={butlerOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

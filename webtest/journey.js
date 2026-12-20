@@ -260,6 +260,18 @@ function render(s){
    face.dataset.asset=id;face.hidden=false
   }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這份映像的結局素材。'})
  }
+ $('marriage')?.remove()
+ const marriage=Journey.butlerOutcome(s)
+ if(marriage){
+  const line=document.createElement('p'),disc=outfitDisc
+  line.id='marriage'
+  line.textContent='婚姻結算 · 管家（代碼 3）　婚姻分 '+marriage.marriageScore
+  $('event').after(line)
+  if(disc?.fatherTalkLine)disc.fatherTalkLine({segment:85,text:0xf09}).then(value=>{
+   if(current===s&&disc===outfitDisc)line.textContent+='\n'+value
+  }).catch(()=>{line.textContent+=' · 無法讀取原版婚姻敘事'})
+  else line.textContent+=' · 載入合輯 ISO 可讀取婚姻敘事'
+ }
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)

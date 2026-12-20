@@ -1845,7 +1845,15 @@ function notices(s){
  }
  return events
 }
-module.exports={danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+// 86:113F, 1229, 184C. Only show candidate 3 when the first two
+// cannot qualify, regardless of unmodeled relationship scores.
+function butlerOutcome(s){
+ if(s.phase!=='ending'||s.age!==18||s.planet!==6)return null
+ if(!require('./butler-ending.cjs').butlerMarriageEligible({relationship:s.butler,charm:s.charm,sense:s.sense}))return null
+ if(s.temperament>=200||Math.max(s.moral,s.faith)>=16384)return null
+ return {primary:3,marriageScore:0}
+}
+module.exports={butlerOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -2915,6 +2923,7 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
@@ -5057,6 +5066,18 @@ function render(s){
    face.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
    face.dataset.asset=id;face.hidden=false
   }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這份映像的結局素材。'})
+ }
+ $('marriage')?.remove()
+ const marriage=Journey.butlerOutcome(s)
+ if(marriage){
+  const line=document.createElement('p'),disc=outfitDisc
+  line.id='marriage'
+  line.textContent='婚姻結算 · 管家（代碼 3）　婚姻分 '+marriage.marriageScore
+  $('event').after(line)
+  if(disc?.fatherTalkLine)disc.fatherTalkLine({segment:85,text:0xf09}).then(value=>{
+   if(current===s&&disc===outfitDisc)line.textContent+='\n'+value
+  }).catch(()=>{line.textContent+=' · 無法讀取原版婚姻敘事'})
+  else line.textContent+=' · 載入合輯 ISO 可讀取婚姻敘事'
  }
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];
