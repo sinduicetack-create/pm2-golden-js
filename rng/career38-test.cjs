@@ -18,3 +18,19 @@ for(const [field,xp] of [['experience',10],['graveyardExp',7],['tutorExp',5],['t
  a.equal(occupation({...s,[field]:xp-1}).code,38)
 }
 a.equal(occupation({...s,sin:250,moral:10}).code,null)
+
+// These routes earn the two lumber variants through ordinary scheduling.
+for(const [target,experience,fitness,variant] of [[10,10,303,2],[17,18,441,1]]){
+ let t=j.act(j.create('QA'),'work-enable')
+ for(let month=0;month<97;month++){
+  if(t.phase==='announcement')t=j.act(j.act(t,'continue'),'skip')
+  const plan=month===0?'combat,free,free':t.farmExp<2?'farm,free,free'
+   :t.age>=11&&(t.lumberExp??0)<target?'job38,job38,free':'free,free,free'
+  t=j.act(t,'month:'+plan)
+ }
+ a.deepEqual([t.farmExp,t.lumberExp,t.stamina+t.strength],[2,experience,fitness])
+ const final=j.act(t,'adulthood')
+ a.deepEqual(final.ending,{code:29,variant,occupationScore:50})
+ a.deepEqual(j.load(j.save(final)),final)
+ a.deepEqual(j.load(j.save({...final,ending:{code:null}})),final)
+}

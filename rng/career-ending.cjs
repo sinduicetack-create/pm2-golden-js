@@ -62,6 +62,10 @@ function occupation(s){
     const devotion=i16(i16(s.moral)+i16(s.faith))
     return {code:27,variant:devotion>=500?1:devotion>=150?2:3,occupationScore:50}
    }
+   if(job===5){
+    const fitness=i16(i16(s.stamina)+i16(s.strength))
+    return {code:29,variant:fitness>=400?1:fitness>=150?2:3,occupationScore:50}
+   }
    if(job!==2)return {code:null}
    const stamina=i16(s.stamina)
    return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}

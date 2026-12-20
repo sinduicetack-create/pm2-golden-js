@@ -1821,8 +1821,8 @@ function load(raw){
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
- // A v1 replay made before occupations 24, 26, 27 or 38 could only show an unresolved result.
- if(s.phase==='ending'&&[24,26,27,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
+ // A v1 replay made before occupations 24, 26, 27, 29 or 38 could only show an unresolved result.
+ if(s.phase==='ending'&&[24,26,27,29,38].includes(s.ending.code)&&doc.state.ending?.code===null)compatible.ending={code:null}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
   if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]
@@ -2745,6 +2745,10 @@ function occupation(s){
     const devotion=i16(i16(s.moral)+i16(s.faith))
     return {code:27,variant:devotion>=500?1:devotion>=150?2:3,occupationScore:50}
    }
+   if(job===5){
+    const fitness=i16(i16(s.stamina)+i16(s.strength))
+    return {code:29,variant:fitness>=400?1:fitness>=150?2:3,occupationScore:50}
+   }
    if(job!==2)return {code:null}
    const stamina=i16(s.stamina)
    return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}
@@ -2972,16 +2976,18 @@ async function openGoldenISO(file){
  }
  async function occupationArt(s){
   const v=s.ending?.variant
-  if(![24,26,27,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  if(![24,26,27,29,38].includes(s.ending?.code)||![1,2,3].includes(v))throw Error('Unknown occupation scene')
   const offsets=s.ending.code===26
    ?[null,[0x659,0x676,0x6e7,0x738],[0x765,0x782,0x7b9,0x7fe],[0x819,0x836,0x87d,0x930,0x96b]][v]
    :s.ending.code===24
    ?[null,[0x76,0x8d,0x11c],[0x155,0x16c,0x1ab,0x1ec],[0x21b,0x22e,0x273,0x2e4,0x311]][v]
    :s.ending.code===27
    ?[null,[0x9a0,0x9b7,0xa30,0xa85],[0xab2,0xac9,0xb6a],[0xb97,0xbae,0xbe1,0xc6c,0xc99]][v]
+   :s.ending.code===29
+   ?[null,[0xf8e,0xfa5,0x1020,0x104b],[0x1072,0x1089,0x10be,0x10fb,0x112e],[0x114f,0x1166,0x11b1,0x11de,0x1283,0x12be]][v]
    :[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
   const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
-  const face=[null,'F021','F020','F031'][v]
+  const face=s.ending.code===29&&v===1?'F030':[null,'F021','F020','F031'][v]
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
   const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
   // 113:1782/1837 use the common occupation title and backdrop.
@@ -5074,7 +5080,7 @@ function render(s){
   if(r.item)lines.push('獲得 '+r.item.name)
   text=lines.join('\n');options=['return'];break
  }
- case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
+ case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  const notices=Journey.notices(s)
  if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
@@ -5092,7 +5098,7 @@ function render(s){
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
  face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
- if(s.phase==='ending'&&[24,26,27,38].includes(s.ending.code)){
+ if(s.phase==='ending'&&[24,26,27,29,38].includes(s.ending.code)){
   const disc=outfitDisc
   $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
   if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id,title:opening,backdrop:background})=>{
