@@ -1971,9 +1971,18 @@ async function northernPresentation(s,kind,walker,landing){
    $('northSceneLine').textContent=art.lines[i]
    if(!dialog.open)dialog.showModal()
    return new Promise(resolve=>{
-    next.onclick=resolve
-    dialog.onclose=resolve
-    dialog.oncancel=e=>{e.preventDefault();resolve()}
+    // Closing the previous speech group queues a close event. The final line
+    // can open before it runs (notably with reduced motion). Do not let that
+    // old event advance a newly opened line.
+    const closed=()=>{if(!dialog.open)finishLine()}
+    const finishLine=()=>{
+     dialog.removeEventListener('close',closed)
+     next.onclick=null;dialog.oncancel=null
+     resolve()
+    }
+    next.onclick=finishLine
+    dialog.addEventListener('close',closed)
+    dialog.oncancel=e=>{e.preventDefault();finishLine()}
    })
   }
   const sweep=async()=>{

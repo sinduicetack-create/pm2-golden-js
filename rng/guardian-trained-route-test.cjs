@@ -21,3 +21,17 @@ assert.equal(again.northBridgeGone,true)
 assert.throws(()=>Journey.act(again,'north-bridge-close'))
 assert.throws(()=>Journey.act(again,'north-stairs'))
 assert.throws(()=>Journey.act(again,'north-fight:'+again.date.day))
+
+const standard=training.standard()
+assert.equal(standard.state.lab,false)
+assert.deepEqual(standard.actions.reduce(Journey.act,Journey.fresh('QA','A')),standard.state)
+assert.deepEqual(standard.state.date,{year:1215,month:4,day:30})
+let base=Journey.act(standard.state,'expedition-north')
+base=Journey.act(base,'north-fight:'+base.date.day)
+let ordinaryHits=0
+while(base.phase==='expedition-combat'&&ordinaryHits<60){base=Journey.act(base,'forest-hit');ordinaryHits++}
+assert.equal(ordinaryHits,11)
+assert.equal(base.expedition.lastBattle.status,1)
+base=['forest-battle-continue','north-blessing','north-stairs','north-bridge-close','expedition-return:1'].reduce(Journey.act,base)
+assert.equal(base.guardianCleared,true)
+assert.deepEqual(Journey.load(Journey.save(base)),base)

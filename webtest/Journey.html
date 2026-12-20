@@ -41,7 +41,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林</button><button id="adventurePlan" hidden>排入本期：東部森林</button><button id="adventureWest" hidden>排入本期：西部沙漠</button><button id="adventureSouth" hidden>排入本期：南部</button><button id="adventureNorth" hidden>排入本期：北部</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・武者修行</h2>
-<p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
+<p>點地圖可走到指定地磚，也可用方向鍵或下方按鈕。排入行程時，返家才結算本期。</p>
 <div id="adventureStage"><canvas id="adventureCanvas" width="448" height="384" aria-label="武者修行地圖，可點地面移動"></canvas><aside aria-label="武者修行操作"><button id="wideMapToggle" type="button" aria-pressed="true">地圖：大畫面</button>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <button id="adventureBag" type="button" hidden>使用道具</button>
@@ -9032,9 +9032,18 @@ async function northernPresentation(s,kind,walker,landing){
    $('northSceneLine').textContent=art.lines[i]
    if(!dialog.open)dialog.showModal()
    return new Promise(resolve=>{
-    next.onclick=resolve
-    dialog.onclose=resolve
-    dialog.oncancel=e=>{e.preventDefault();resolve()}
+    // Closing the previous speech group queues a close event. The final line
+    // can open before it runs (notably with reduced motion). Do not let that
+    // old event advance a newly opened line.
+    const closed=()=>{if(!dialog.open)finishLine()}
+    const finishLine=()=>{
+     dialog.removeEventListener('close',closed)
+     next.onclick=null;dialog.oncancel=null
+     resolve()
+    }
+    next.onclick=finishLine
+    dialog.addEventListener('close',closed)
+    dialog.oncancel=e=>{e.preventDefault();finishLine()}
    })
   }
   const sweep=async()=>{
