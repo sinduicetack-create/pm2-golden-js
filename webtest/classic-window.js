@@ -158,12 +158,15 @@ function clickIfPresent(id){
  return false
 }
 function showPlanner(){
+ if(typeof current!=='undefined'&&current&&typeof render==='function'&&!$('period0'))render(current)
  setClassicPanel('schedule')
+ const panel=$('pm2SchedulePanel')
+ if(panel){panel.hidden=false;panel.dataset.open='true'}
  $('confirm')?.focus()
 }
 function bindCommandBar(){
  const map={
-  cmdSchedule(){showPlanner()},
+  cmdSchedule(){if(typeof unlockSceneAudio==='function')unlockSceneAudio();showPlanner()},
   cmdTalk(){if(!clickIfPresent('father-talk'))$('event').textContent='現在無法進行父女談話。'},
   cmdOut(){if(!clickIfPresent('town')&&!clickIfPresent('castle'))$('event').textContent='現在無法外出。'},
   cmdWardrobe(){if(!clickIfPresent('wardrobe')&&!clickIfPresent('home-items'))setClassicPanel('hub')},
@@ -172,7 +175,7 @@ function bindCommandBar(){
   cmdFiles(){setClassicPanel(classicPanel==='files'?'hub':'files')},
   cmdSettings(){setClassicPanel(classicPanel==='settings'?'hub':'settings')}
  }
- for(const [id,fn] of Object.entries(map))if($(id))$(id).onclick=fn
+ for(const [id,fn] of Object.entries(map))if($(id))$(id).onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();fn()}
 }
 async function openHdDb(){
  if(hdState.db)return hdState.db
@@ -465,20 +468,21 @@ function resolveSceneBgm(track){
  const id=classicBgm.normalizeTrack(track)
  const pcm=typeof scenePCM!=='undefined'?scenePCM[id]:null
  const mp3=id&&bgmState.urls.get(id)
- if(id&&!mp3&&(bgmState.keys.has(classicBgm.trackFileName(id))||classicSettings.readBgmBaseUrl())&&!bgmState.pending.has(id)){
-  bgmState.pending.add(id)
-  void ensureBgmUrl(id).then(url=>{
-   bgmState.pending.delete(id)
-   if(url&&typeof refreshSceneAudio==='function')refreshSceneAudio()
-  })
- }
- return classicBgm.resolveTrack({
+ const resolved=classicBgm.resolveTrack({
   mode:classicSettings.readBgmMode(),
   track:id,
   mp3Url:mp3||null,
   pcmUrl:pcm||null,
   sceneAUrl:typeof sceneA!=='undefined'?sceneA:null
  })
+ if(id&&!mp3&&(bgmState.keys.has(classicBgm.trackFileName(id))||classicSettings.readBgmBaseUrl())&&!bgmState.pending.has(id)){
+  bgmState.pending.add(id)
+  void ensureBgmUrl(id).then(url=>{
+   bgmState.pending.delete(id)
+   if(url&&typeof refreshSceneAudio==='function')refreshSceneAudio()
+  }).catch(()=>{bgmState.pending.delete(id)})
+ }
+ return resolved
 }
 function installCanvasScalingHook(){
  const original=HTMLCanvasElement.prototype.getContext
@@ -512,6 +516,7 @@ function bootClassicWindow(){
  bindClassicSettings()
  applySpriteScaling(classicSettings.readScaling())
  applyAudioSettings()
+ if(!qaMode&&$('activityDaily'))$('activityDaily').checked=true
  void refreshHdInventory()
  void preloadBgmPack()
  syncClassicWindow(typeof current!=='undefined'?current:null)

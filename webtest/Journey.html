@@ -89,14 +89,26 @@ body.classic-window.qa-mode.in-game #sceneAudioStatus{display:revert!important}
 #event,#calendar,#notes{white-space:pre-line;margin:.3em 0}
 #actions{position:absolute;right:.45em;top:.45em;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:.28em;width:min(42%,220px);max-height:58cqh;overflow:auto}
 #actions button{width:100%;background:linear-gradient(#f3e2b0,#d2b36a)}
-#planner{margin:.35em 0 0}
+#planner{margin:.35em 0 0;display:block!important;visibility:visible!important;color:#3b2714}
 #planner select{width:100%;margin:.15em 0 .4em}
 #plannerTabs{display:flex;gap:.25em;flex-wrap:wrap;margin:.3em 0}
-#plannerCatalog{max-height:28cqh;overflow:auto;border:2px solid #8d6a32;background:#fff6dc;padding:.35em}
+#plannerCatalog{max-height:28cqh;overflow:auto;border:2px solid #8d6a32;background:#fff6dc;padding:.35em;display:block!important}
+#plannerCatalog button{display:block;width:100%;text-align:left;margin:.12em 0}
 #plannerCatalog .locked{opacity:.72}
 #pm2SchedulePanel,#pm2StatsPanel,#pm2SettingsPanel,#pm2DietPanel,#pm2FilesPanel{position:absolute;inset:.45em;z-index:8;
  background:linear-gradient(#f7edd2,#e6d3a3);border:4px solid #6b4a22;padding:.55em;overflow-x:hidden;overflow-y:auto;color:#3b2714;
  box-shadow:inset 0 0 0 2px #fff6d8,0 8px 24px #0006}
+#pm2SchedulePanel{inset:.4em .4em .4em auto;left:auto;width:min(48%,360px);max-height:calc(100% - .8em);z-index:9}
+#pm2SchedulePanel #planner,#pm2SchedulePanel #plannerTabs,#pm2SchedulePanel #plannerCatalog,#pm2SchedulePanel #confirm{display:revert}
+#pm2SchedulePanel #planner{display:block!important}
+body.classic-window[data-panel=schedule] #pm2Commands{visibility:hidden}
+#activityAnimation{position:absolute;left:.45em;top:22%;z-index:7;width:min(42%,280px);margin:0;padding:.4em;
+ background:linear-gradient(#f7edd2ee,#e6d3a3ee);border:3px solid #6b4a22;color:#3b2714;
+ box-shadow:inset 1px 1px 0 #fff6d8,0 6px 16px #0005}
+#activityAnimation[hidden]{display:none!important}
+#activityAnimation canvas{display:block;width:100%;height:auto;background:#1b140e}
+#activityCaption,#activityProgress,#activityResult{margin:.2em 0;white-space:pre-line}
+body.classic-window.activity-playing #pm2Commands{visibility:hidden}
 #pm2SettingsPanel input,#pm2SettingsPanel select,#pm2SettingsPanel p,#pm2SettingsPanel fieldset{max-width:100%}
 #pm2SchedulePanel[hidden],#pm2StatsPanel[hidden],#pm2SettingsPanel[hidden],#pm2DietPanel[hidden],#pm2FilesPanel[hidden]{display:none!important}
 #pm2Tools{display:flex;flex-wrap:wrap;align-items:center;gap:.3em;padding:.2em .45em;background:#efe0b8;border-top:2px solid #6b4a22;font-size:clamp(9px,1.8cqh,12px);max-height:14cqh;overflow:auto;color:#3b2714}
@@ -156,6 +168,8 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
  body.classic-window #setup::before{display:none}
  body.classic-window #pm2Hud{font-size:10px}
  body.classic-window #pm2Commands button{font-size:10px;padding:.25em .1em}
+ body.classic-window #pm2SchedulePanel{width:min(92%,360px)}
+ body.classic-window #activityAnimation{width:min(70%,240px);top:16%}
 }
 @media (min-width:1200px) and (min-height:760px){
  body.legacy-notebook.expedition-layout{max-width:min(1480px,96vw)}
@@ -202,6 +216,12 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
  <canvas id="roomCanvas" aria-label="原版女兒房間" hidden></canvas>
  <div id="pm2Standin" class="classic-only" aria-hidden="true"></div>
  <canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas>
+ <figure id="activityAnimation" hidden>
+  <figcaption id="activityCaption"></figcaption>
+  <canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫"></canvas>
+  <p id="activityProgress"></p>
+  <p id="activityResult"></p>
+ </figure>
  <figure id="wardrobeArt" hidden>
   <img id="hdPortrait" alt="HD 女兒立繪" hidden>
   <canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas>
@@ -224,7 +244,6 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
 <details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details>
 <figure id="martialMotion" hidden><canvas id="martialCanvas" width="640" height="480"></canvas><figcaption id="martialCue"></figcaption><button id="martialSkip" type="button">略過本回合演出</button></figure>
 <canvas id="festivalArt" aria-label="原版收穫祭插圖" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button>
-<figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫"></canvas></figure>
 <label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button>
 <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small>
 <button id="adventureOpen" hidden>東部森林</button><button id="adventurePlan" hidden>排入本期：東部森林</button><button id="adventureWest" hidden>排入本期：西部沙漠</button><button id="adventureSouth" hidden>排入本期：南部</button><button id="adventureNorth" hidden>排入本期：北部</button>
@@ -8176,7 +8195,7 @@ function render(s){
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
   const heading=document.createElement('h3');heading.textContent='安排本月剩餘行程'
   const cost=document.createElement('p'),submit=document.createElement('button')
-  submit.id='confirm';submit.textContent='確認整份安排'
+  submit.id='confirm';submit.textContent=(!qaMode&&!classicLegacyMode())?'開始本月行程':'確認整份安排'
   panel.append(heading)
   const tours=Object.keys(expeditionNames).filter(to=>Journey.expeditionAvailable(s,to)).map(to=>'expedition-'+to)
   const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
@@ -8470,6 +8489,7 @@ function stopActivityAnimation(restoreScene=true){
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
+ document.body.classList.remove('activity-playing')
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
@@ -8518,29 +8538,88 @@ function enterMysteryShop(state){
  }
  return takeAction(next,'mystery')
 }
+function classicMonthPlayback(){
+ return !qaMode&&!classicLegacyMode()
+}
+function activityResultText(before,after,entry){
+ if(!entry)return ''
+ const gold=(after?.gold??0)-(before?.gold??0)
+ const bits=[(labels[entry.job]||entry.job)+'　'+entry.wins+'/'+entry.work+'　收支 '+(entry.delta??gold)+' G']
+ if(Number.isInteger(entry.delta))bits.push('本期收支 '+entry.delta+' G')
+ return bits.join('\n')
+}
+function showClassicActivityCard(scene,before,after,index){
+ const frame=$('activityAnimation')
+ if(!frame)return
+ const entry=(after?.log||[]).find(row=>scene?.date&&row.month===scene.date.month&&scene.date.day>=row.lo&&scene.date.day<=row.hi)||after?.log?.at(-1)
+ frame.hidden=false
+ document.body.classList.add('activity-playing')
+ frame.dataset.activity=scene?.kind||entry?.job||''
+ $('activityCaption').textContent=(scene?.date?scene.date.month+'/'+scene.date.day+' ':'')+(activityNames[scene?.kind]||labels[scene?.kind]||labels[entry?.job]||scene?.kind||'行程')
+ if($('activityProgress'))$('activityProgress').textContent=index?('進度 '+index[0]+'／'+index[1]):(entry?entry.month+' 月 '+entry.lo+'–'+entry.hi+' 日':'')
+ if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+}
+function playClassicMonthFallback(before,after){
+ const added=(after?.log||[]).slice(before?.log?.length||0)
+ if(!added.length)return
+ const epoch=++animationEpoch
+ let i=0
+ const step=()=>{
+  if(epoch!==animationEpoch)return
+  if(i>=added.length){
+   document.body.classList.remove('activity-playing')
+   $('activityAnimation').hidden=true
+   clearActivityMusic()
+   return
+  }
+  const entry=added[i]
+  activityMusic={kind:entry.job}
+  refreshSceneAudio()
+  showClassicActivityCard({kind:entry.job,date:{month:entry.month,day:entry.lo}},before,after,[i+1,added.length])
+  if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+  i++
+  animationTimer=setTimeout(step,900)
+ }
+ step()
+}
 function takeAction(state,action){
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const scene=[]
+ const classicPlay=classicMonthPlayback()
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(outfitDisc&&!qaMode)scene.sceneReceipts=true
- if(show&&$('activityDaily').checked)scene.allDays=true
- const result=run(()=>Journey.act(state,action,show||scene.sceneReceipts?scene:undefined),action)
- if(!result||!scene.length)return
+ if((show&&$('activityDaily').checked)||classicPlay)scene.allDays=true
+ if(classicPlay&&typeof setClassicPanel==='function')setClassicPanel('hub')
+ const result=run(()=>Journey.act(state,action,(show||scene.sceneReceipts||classicPlay)?scene:undefined),action)
+ if(!result)return
+ if(classicPlay&&!scene.length){playClassicMonthFallback(state,result);return}
+ if(!scene.length)return
  const martial=scene.find(entry=>entry.kind==='martial')
  if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
- if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0]);return}
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0],null,null,state,result);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch||document.hidden)return
-  if(i===plan.length){$('activitySkip').hidden=true;clearActivityMusic();return}
-  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length])
+  if(i===plan.length){$('activitySkip').hidden=true;document.body.classList.remove('activity-playing');clearActivityMusic();return}
+  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result)
  }
  sequence(0)
 }
-async function playActivity(scene,complete,index){
+async function playActivity(scene,complete,index,before,after){
  const epoch=animationEpoch,disc=outfitDisc
- if(!disc||document.hidden)return
+ if(document.hidden)return
+ if(classicMonthPlayback())showClassicActivityCard(scene,before,after,index)
+ if(!disc){
+  if(!classicMonthPlayback())return
+  activityMusic=scene;refreshSceneAudio()
+  animationTimer=setTimeout(()=>{
+   if(epoch!==animationEpoch||document.hidden)return
+   if(complete)complete();else{document.body.classList.remove('activity-playing');$('activityAnimation').hidden=true;clearActivityMusic()}
+  },900)
+  return
+ }
  if(scene.soundOnly){
   const frame=$('activityAnimation'),canvas=$('activityCanvas')
   canvas.hidden=true
@@ -8549,23 +8628,34 @@ async function playActivity(scene,complete,index){
   $('activityCaption').textContent=scene.stage==='coastal-charm'?'海邊的奇遇':
    (labels[scene.kind]??scene.kind)+(scene.days?'・'+scene.days+' 日':'')
   activityMusic=scene;refreshSceneAudio();frame.hidden=false
+  document.body.classList.add('activity-playing')
   animationTimer=setTimeout(()=>{
    if(epoch!==animationEpoch||document.hidden)return
-   if(complete)complete();else clearActivityMusic()
+   if(complete)complete();else{document.body.classList.remove('activity-playing');clearActivityMusic()}
   },1800)
   return
  }
- if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){complete?.();return}
+ if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(classicMonthPlayback()){
+   animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700)
+   return
+  }
+  complete?.();return
+ }
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
-  if(!clip){complete?.();return}
+  if(!clip){
+   if(classicMonthPlayback()){animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700);return}
+   complete?.();return
+  }
   if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
   canvas.hidden=false
   frame.dataset.activity=scene.kind
   frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
+  document.body.classList.add('activity-playing')
   let n=0
   function next(){
    if(epoch!==animationEpoch||document.hidden)return
@@ -8590,6 +8680,7 @@ function run(fn,action){
  return current
 }
 $('new-default').onclick=()=>{
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const start=()=>Journey.fresh($('name').value,$('blood').value,...chosenBirthday())
  if(!scrollPicture||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))||current)return run(start)
  const name=$('name').value,blood=$('blood').value,birthday=chosenBirthday()
@@ -8599,13 +8690,13 @@ $('new-default').onclick=()=>{
  $('new-default').disabled=true
 }
 for(const id of ['new','lab'])if($(id))$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
-$('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
+$('resume').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(localStorage.getItem(key)))}
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
- try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
+ try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
 }
 
 // Files remain in this tab and are never part of the replay.
@@ -8713,6 +8804,16 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+function classicSceneAudioAuto(){
+ return !qaMode&&new URLSearchParams(location.search).get('mode')!=='legacy'
+}
+function unlockSceneAudio(){
+ if(!classicSceneAudioAuto())return
+ sceneEnabled=true
+ if(typeof applyAudioSettings==='function')applyAudioSettings()
+ refreshSceneAudio()
+}
+document.addEventListener('pointerdown',()=>{if(classicSceneAudioAuto()&&current)unlockSceneAudio()},{passive:true})
 let campaignReview=null
 function paintCampaignReview(run,offset=null){
  const c=$('campaignReviewCanvas'),ctx=c.getContext('2d')
@@ -9269,7 +9370,7 @@ function paintScroll(run){
  }else run.last=null
  run.frame=requestAnimationFrame(()=>paintScroll(run))
 }
-$('openingSkipBlocked').onclick=()=>finishScroll(true)
+$('openingSkipBlocked').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();finishScroll(true)}
 $('openingSilent').onclick=()=>{
  const run=scrollRun
  if(!run||$('openingSilent').hidden)return
@@ -11039,7 +11140,8 @@ async function loadGolden(open){
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
   void showOpeningArt(0);void prepareScroll(disc)
-  refreshSceneAudio()
+  if(typeof unlockSceneAudio==='function')unlockSceneAudio()
+  else refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
@@ -11339,12 +11441,15 @@ function clickIfPresent(id){
  return false
 }
 function showPlanner(){
+ if(typeof current!=='undefined'&&current&&typeof render==='function'&&!$('period0'))render(current)
  setClassicPanel('schedule')
+ const panel=$('pm2SchedulePanel')
+ if(panel){panel.hidden=false;panel.dataset.open='true'}
  $('confirm')?.focus()
 }
 function bindCommandBar(){
  const map={
-  cmdSchedule(){showPlanner()},
+  cmdSchedule(){if(typeof unlockSceneAudio==='function')unlockSceneAudio();showPlanner()},
   cmdTalk(){if(!clickIfPresent('father-talk'))$('event').textContent='現在無法進行父女談話。'},
   cmdOut(){if(!clickIfPresent('town')&&!clickIfPresent('castle'))$('event').textContent='現在無法外出。'},
   cmdWardrobe(){if(!clickIfPresent('wardrobe')&&!clickIfPresent('home-items'))setClassicPanel('hub')},
@@ -11353,7 +11458,7 @@ function bindCommandBar(){
   cmdFiles(){setClassicPanel(classicPanel==='files'?'hub':'files')},
   cmdSettings(){setClassicPanel(classicPanel==='settings'?'hub':'settings')}
  }
- for(const [id,fn] of Object.entries(map))if($(id))$(id).onclick=fn
+ for(const [id,fn] of Object.entries(map))if($(id))$(id).onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();fn()}
 }
 async function openHdDb(){
  if(hdState.db)return hdState.db
@@ -11646,20 +11751,21 @@ function resolveSceneBgm(track){
  const id=classicBgm.normalizeTrack(track)
  const pcm=typeof scenePCM!=='undefined'?scenePCM[id]:null
  const mp3=id&&bgmState.urls.get(id)
- if(id&&!mp3&&(bgmState.keys.has(classicBgm.trackFileName(id))||classicSettings.readBgmBaseUrl())&&!bgmState.pending.has(id)){
-  bgmState.pending.add(id)
-  void ensureBgmUrl(id).then(url=>{
-   bgmState.pending.delete(id)
-   if(url&&typeof refreshSceneAudio==='function')refreshSceneAudio()
-  })
- }
- return classicBgm.resolveTrack({
+ const resolved=classicBgm.resolveTrack({
   mode:classicSettings.readBgmMode(),
   track:id,
   mp3Url:mp3||null,
   pcmUrl:pcm||null,
   sceneAUrl:typeof sceneA!=='undefined'?sceneA:null
  })
+ if(id&&!mp3&&(bgmState.keys.has(classicBgm.trackFileName(id))||classicSettings.readBgmBaseUrl())&&!bgmState.pending.has(id)){
+  bgmState.pending.add(id)
+  void ensureBgmUrl(id).then(url=>{
+   bgmState.pending.delete(id)
+   if(url&&typeof refreshSceneAudio==='function')refreshSceneAudio()
+  }).catch(()=>{bgmState.pending.delete(id)})
+ }
+ return resolved
 }
 function installCanvasScalingHook(){
  const original=HTMLCanvasElement.prototype.getContext
@@ -11693,6 +11799,7 @@ function bootClassicWindow(){
  bindClassicSettings()
  applySpriteScaling(classicSettings.readScaling())
  applyAudioSettings()
+ if(!qaMode&&$('activityDaily'))$('activityDaily').checked=true
  void refreshHdInventory()
  void preloadBgmPack()
  syncClassicWindow(typeof current!=='undefined'?current:null)

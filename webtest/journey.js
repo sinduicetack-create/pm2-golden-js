@@ -492,7 +492,7 @@ function render(s){
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
   const heading=document.createElement('h3');heading.textContent='安排本月剩餘行程'
   const cost=document.createElement('p'),submit=document.createElement('button')
-  submit.id='confirm';submit.textContent='確認整份安排'
+  submit.id='confirm';submit.textContent=(!qaMode&&!classicLegacyMode())?'開始本月行程':'確認整份安排'
   panel.append(heading)
   const tours=Object.keys(expeditionNames).filter(to=>Journey.expeditionAvailable(s,to)).map(to=>'expedition-'+to)
   const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
@@ -786,6 +786,7 @@ function stopActivityAnimation(restoreScene=true){
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
+ document.body.classList.remove('activity-playing')
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
@@ -834,29 +835,88 @@ function enterMysteryShop(state){
  }
  return takeAction(next,'mystery')
 }
+function classicMonthPlayback(){
+ return !qaMode&&!classicLegacyMode()
+}
+function activityResultText(before,after,entry){
+ if(!entry)return ''
+ const gold=(after?.gold??0)-(before?.gold??0)
+ const bits=[(labels[entry.job]||entry.job)+'　'+entry.wins+'/'+entry.work+'　收支 '+(entry.delta??gold)+' G']
+ if(Number.isInteger(entry.delta))bits.push('本期收支 '+entry.delta+' G')
+ return bits.join('\n')
+}
+function showClassicActivityCard(scene,before,after,index){
+ const frame=$('activityAnimation')
+ if(!frame)return
+ const entry=(after?.log||[]).find(row=>scene?.date&&row.month===scene.date.month&&scene.date.day>=row.lo&&scene.date.day<=row.hi)||after?.log?.at(-1)
+ frame.hidden=false
+ document.body.classList.add('activity-playing')
+ frame.dataset.activity=scene?.kind||entry?.job||''
+ $('activityCaption').textContent=(scene?.date?scene.date.month+'/'+scene.date.day+' ':'')+(activityNames[scene?.kind]||labels[scene?.kind]||labels[entry?.job]||scene?.kind||'行程')
+ if($('activityProgress'))$('activityProgress').textContent=index?('進度 '+index[0]+'／'+index[1]):(entry?entry.month+' 月 '+entry.lo+'–'+entry.hi+' 日':'')
+ if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+}
+function playClassicMonthFallback(before,after){
+ const added=(after?.log||[]).slice(before?.log?.length||0)
+ if(!added.length)return
+ const epoch=++animationEpoch
+ let i=0
+ const step=()=>{
+  if(epoch!==animationEpoch)return
+  if(i>=added.length){
+   document.body.classList.remove('activity-playing')
+   $('activityAnimation').hidden=true
+   clearActivityMusic()
+   return
+  }
+  const entry=added[i]
+  activityMusic={kind:entry.job}
+  refreshSceneAudio()
+  showClassicActivityCard({kind:entry.job,date:{month:entry.month,day:entry.lo}},before,after,[i+1,added.length])
+  if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+  i++
+  animationTimer=setTimeout(step,900)
+ }
+ step()
+}
 function takeAction(state,action){
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const scene=[]
+ const classicPlay=classicMonthPlayback()
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(outfitDisc&&!qaMode)scene.sceneReceipts=true
- if(show&&$('activityDaily').checked)scene.allDays=true
- const result=run(()=>Journey.act(state,action,show||scene.sceneReceipts?scene:undefined),action)
- if(!result||!scene.length)return
+ if((show&&$('activityDaily').checked)||classicPlay)scene.allDays=true
+ if(classicPlay&&typeof setClassicPanel==='function')setClassicPanel('hub')
+ const result=run(()=>Journey.act(state,action,(show||scene.sceneReceipts||classicPlay)?scene:undefined),action)
+ if(!result)return
+ if(classicPlay&&!scene.length){playClassicMonthFallback(state,result);return}
+ if(!scene.length)return
  const martial=scene.find(entry=>entry.kind==='martial')
  if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
- if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0]);return}
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0],null,null,state,result);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch||document.hidden)return
-  if(i===plan.length){$('activitySkip').hidden=true;clearActivityMusic();return}
-  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length])
+  if(i===plan.length){$('activitySkip').hidden=true;document.body.classList.remove('activity-playing');clearActivityMusic();return}
+  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result)
  }
  sequence(0)
 }
-async function playActivity(scene,complete,index){
+async function playActivity(scene,complete,index,before,after){
  const epoch=animationEpoch,disc=outfitDisc
- if(!disc||document.hidden)return
+ if(document.hidden)return
+ if(classicMonthPlayback())showClassicActivityCard(scene,before,after,index)
+ if(!disc){
+  if(!classicMonthPlayback())return
+  activityMusic=scene;refreshSceneAudio()
+  animationTimer=setTimeout(()=>{
+   if(epoch!==animationEpoch||document.hidden)return
+   if(complete)complete();else{document.body.classList.remove('activity-playing');$('activityAnimation').hidden=true;clearActivityMusic()}
+  },900)
+  return
+ }
  if(scene.soundOnly){
   const frame=$('activityAnimation'),canvas=$('activityCanvas')
   canvas.hidden=true
@@ -865,23 +925,34 @@ async function playActivity(scene,complete,index){
   $('activityCaption').textContent=scene.stage==='coastal-charm'?'海邊的奇遇':
    (labels[scene.kind]??scene.kind)+(scene.days?'・'+scene.days+' 日':'')
   activityMusic=scene;refreshSceneAudio();frame.hidden=false
+  document.body.classList.add('activity-playing')
   animationTimer=setTimeout(()=>{
    if(epoch!==animationEpoch||document.hidden)return
-   if(complete)complete();else clearActivityMusic()
+   if(complete)complete();else{document.body.classList.remove('activity-playing');clearActivityMusic()}
   },1800)
   return
  }
- if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){complete?.();return}
+ if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(classicMonthPlayback()){
+   animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700)
+   return
+  }
+  complete?.();return
+ }
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
-  if(!clip){complete?.();return}
+  if(!clip){
+   if(classicMonthPlayback()){animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700);return}
+   complete?.();return
+  }
   if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
   canvas.hidden=false
   frame.dataset.activity=scene.kind
   frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
+  document.body.classList.add('activity-playing')
   let n=0
   function next(){
    if(epoch!==animationEpoch||document.hidden)return
@@ -906,6 +977,7 @@ function run(fn,action){
  return current
 }
 $('new-default').onclick=()=>{
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const start=()=>Journey.fresh($('name').value,$('blood').value,...chosenBirthday())
  if(!scrollPicture||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))||current)return run(start)
  const name=$('name').value,blood=$('blood').value,birthday=chosenBirthday()
@@ -915,13 +987,13 @@ $('new-default').onclick=()=>{
  $('new-default').disabled=true
 }
 for(const id of ['new','lab'])if($(id))$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
-$('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
+$('resume').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(localStorage.getItem(key)))}
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
- try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
+ try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
 }
 
 // Files remain in this tab and are never part of the replay.
@@ -1029,6 +1101,16 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+function classicSceneAudioAuto(){
+ return !qaMode&&new URLSearchParams(location.search).get('mode')!=='legacy'
+}
+function unlockSceneAudio(){
+ if(!classicSceneAudioAuto())return
+ sceneEnabled=true
+ if(typeof applyAudioSettings==='function')applyAudioSettings()
+ refreshSceneAudio()
+}
+document.addEventListener('pointerdown',()=>{if(classicSceneAudioAuto()&&current)unlockSceneAudio()},{passive:true})
 let campaignReview=null
 function paintCampaignReview(run,offset=null){
  const c=$('campaignReviewCanvas'),ctx=c.getContext('2d')
@@ -1585,7 +1667,7 @@ function paintScroll(run){
  }else run.last=null
  run.frame=requestAnimationFrame(()=>paintScroll(run))
 }
-$('openingSkipBlocked').onclick=()=>finishScroll(true)
+$('openingSkipBlocked').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();finishScroll(true)}
 $('openingSilent').onclick=()=>{
  const run=scrollRun
  if(!run||$('openingSilent').hidden)return
@@ -3355,7 +3437,8 @@ async function loadGolden(open){
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
   void showOpeningArt(0);void prepareScroll(disc)
-  refreshSceneAudio()
+  if(typeof unlockSceneAudio==='function')unlockSceneAudio()
+  else refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
