@@ -1894,6 +1894,7 @@ function refreshAdventureAvailability(){
  }
 }
 function endAdventureLab(reveal=true){
+ stopTapWalk(adventureLab)
  if($('trailItems').open)$('trailItems').close()
  if($('eastDragon').open)$('eastDragon').close()
  if($('sacredTree').open)$('sacredTree').close()
@@ -1921,6 +1922,7 @@ async function paintAdventureLab(session,message=''){
   if(adventureLab!==session)return
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
+  session.paintedWalker=walker
   canvas.dataset.position=x+','+y;canvas.dataset.light=session.night?'night':'day'
   canvas.dataset.water=String(walker.region==='RPGS'&&Expedition.southWaterFlag(session.map,x,y+2)===-1)
   refreshSceneAudio()
@@ -2441,6 +2443,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  }
  adventureLab=session
  refreshSceneAudio()
+ stopTapWalk(session)
  $('adventureTitle').textContent=title+'・武者修行'
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
  $('forestTalk').closest('p').hidden=!qaMode
@@ -2742,7 +2745,7 @@ async function retreatNorth(next){
 }
 $('northRun').onclick=()=>void retreatNorth()
 $('northGuardian').oncancel=e=>{e.preventDefault();void retreatNorth()}
-async function walkAdventure(direction){
+async function walkAdventure(direction,route){
  const session=adventureLab
  if(!session?.map||session.busy||session.encounter||session.bagOpen)return
  let w=session.walker
@@ -2756,6 +2759,7 @@ async function walkAdventure(direction){
    direction=['north','south','west','east'][move.forcedDirection]
    continue
   }
+  if(route&&move.code===7)route.event=true
   const x=w.cameraX+w.column,y=w.cameraY+w.row+2
   if(move.code===7&&session.west){
    if(Expedition.ruinsGate(x,y)){
@@ -3076,12 +3080,59 @@ async function walkAdventure(direction){
  $('adventureStatus').textContent='強制移動超出安全範圍，停在原處。'
 
 }
-$('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.walk;if(move)void walkAdventure(move)}
+function stopTapWalk(s,text=''){
+ if(s)s.tapWalk=null
+ $('tapWalkStop').hidden=true
+ $('tapWalkStatus').textContent=text
+}
+function tapWalkClear(s){
+ return adventureLab===s&&!s.busy&&!s.encounter&&!s.bagOpen&&!document.hidden&&
+  !$('adventureLab').querySelector('dialog[open]')
+}
+function manualExpeditionStep(dir){
+ if(adventureLab?.tapWalk)stopTapWalk(adventureLab)
+ return walkAdventure(dir)
+}
+$('tapWalkStop').onclick=()=>stopTapWalk(adventureLab,'已停止移動。')
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&adventureLab?.tapWalk)stopTapWalk(adventureLab)})
+$('adventureCanvas').onclick=async e=>{
+ const s=adventureLab,canvas=$('adventureCanvas')
+ if(!s?.map||!s.paintedWalker||!tapWalkClear(s))return
+ const rect=canvas.getBoundingClientRect()
+ const target=Expedition.expeditionTapTile(s.paintedWalker,(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height)
+ if(!target)return
+ stopTapWalk(s)
+ const directions=Expedition.expeditionTapRoute(s.walker,s.map.attributes,target)
+ if(!directions){stopTapWalk(s,'無法走到該處。可點較近的路面，或用方向鍵。');return}
+ if(!directions.length){stopTapWalk(s,'已在該處。');return}
+ const route=s.tapWalk={event:false},region=s.walker.region,day=s.day
+ $('tapWalkStop').hidden=false
+ $('tapWalkStatus').textContent='正在前往指定地點…'
+ try{
+  for(const dir of directions){
+   if(s.tapWalk!==route)return
+   if(!tapWalkClear(s)||s.walker.region!==region||s.day!==day){stopTapWalk(s,'行程已暫停。');return}
+   const before=s.departure
+   await walkAdventure(dir,route)
+   if(adventureLab!==s||s.tapWalk!==route)return
+   if(route.event||s.departure!==before||!tapWalkClear(s)||s.walker.region!==region||s.day!==day){
+    stopTapWalk(s,'途中遇到事件，已停止移動。');return
+   }
+   // Yield to the existing light, encounter and animation timer between inputs.
+   await new Promise(resolve=>setTimeout(resolve,84))
+  }
+  if(adventureLab===s&&s.tapWalk===route){
+   const p=Expedition.expeditionFoot(s.walker)
+   stopTapWalk(s,p.x===target.x&&p.y===target.y?'已到達指定地點。':'路況已變，移動已停止。')
+  }
+ }catch{if(adventureLab===s&&s.tapWalk===route)stopTapWalk(s,'無法繼續移動。')}
+}
+$('adventureKeys').onclick=e=>{const move=e.target.closest('button')?.dataset.walk;if(move)void manualExpeditionStep(move)}
 document.addEventListener('keydown',e=>{
  if(!adventureLab||adventureLab.encounter||adventureLab.bagOpen||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
  const map={ArrowUp:'north',ArrowDown:'south',ArrowLeft:'west',ArrowRight:'east'}
- if(e.key==='Escape'){e.preventDefault();if(!adventureLab.departure)endAdventureLab();return}
- if(Object.hasOwn(map,e.key)){e.preventDefault();void walkAdventure(map[e.key])}
+ if(e.key==='Escape'){e.preventDefault();if(adventureLab.tapWalk)stopTapWalk(adventureLab,'已停止移動。');else if(!adventureLab.departure)endAdventureLab();return}
+ if(Object.hasOwn(map,e.key)){e.preventDefault();void manualExpeditionStep(map[e.key])}
 })
 // Keep the selected File alive: clearing the picker immediately can revoke
 // WebKit's file-backed slices, including later on-demand voice and art reads.

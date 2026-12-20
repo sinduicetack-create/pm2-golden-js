@@ -12,6 +12,7 @@ const matrix=[
  ['daily jobs, classes, shops, condition and travel','check-daily-regression.cjs'],
  ['cross-year compulsory events and duels','check-daily-events.cjs'],
  ['four-region expeditions','check-region-regression.cjs'],
+ ['point-to-walk expedition controls','check-adventure-tap.cjs'],
  ['three noncombat festivals','check-three-festival-years.cjs'],
  ['martial tournament and sale','check-life-sale-and-martial.cjs'],
  ['original castle and officer ending','check-castle-fidelity.cjs'],
