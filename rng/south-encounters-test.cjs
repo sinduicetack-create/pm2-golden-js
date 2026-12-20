@@ -1,0 +1,14 @@
+'use strict';
+const a=require('node:assert/strict'),{southOpponent:o,southEncounter:f}=require('./south-encounters.cjs');
+const noDraw=()=>{throw Error('unexpected rng');};
+a.equal(o(61,8,0,n=>{a.equal(n,9);return 9;}),9);
+a.equal(o(61,40,0,n=>{a.equal(n,7);return 3;}),4);
+a.equal(o(61,51,0,noDraw),1);
+a.equal(o(61,51,65535,noDraw),0);
+a.equal(o(130,135,0,noDraw),0);
+const input={x:61,y:8,phase:1,signal:70};
+a.equal(f({...input,signal:4},noDraw),null);
+a.equal(f({...input,phase:3},noDraw),null);
+a.equal(f({...input,blocked:true},noDraw),null);
+a.equal(f(input,n=>{a.equal(n,2);return 2;}),null);
+a.deepEqual(f(input,n=>n===2?1:7),{id:7,code:0x8e});

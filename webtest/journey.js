@@ -622,7 +622,7 @@ function forestCombatAction(action){
 }
  $('forestAttack').onclick=()=>{
   const s=adventureLab
-  if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled)forestCombatAction('east-attack:'+s.day+':'+s.encounter.id)
+  if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled)forestCombatAction((s.east?'east':'south')+'-attack:'+s.day+':'+s.encounter.id)
  }
  $('forestHit').onclick=()=>forestCombatAction('forest-hit')
  $('forestSpell').onclick=()=>forestCombatAction('forest-spell')
@@ -643,6 +643,18 @@ $('forestDialog').onclose=()=>{
 $('forestTalk').onchange=$('forestObserve').onchange=()=>{
  const s=adventureLab
  if(!s)return
+ if(s.walker.area===3){
+  const on=$('forestTalk').checked
+  const newTimer=on&&!s.southRoll
+  if(newTimer)s.southRoll=Expedition.previewDraw(s.origin.seed)
+  s.probe=on?{draw:s.southRoll}:null
+  if(newTimer)s.clock.encounter=Expedition.expeditionEncounterTicks(s.southRoll(1080))
+  if(!on&&!(s.departure?.eastDragonWon&&!s.departure?.southDragonWon)){
+   s.southRoll=null
+   s.clock.encounter=0x7fffffff
+  }
+  return
+ }
  const enabled=$('forestObserve').checked||$('forestTalk').checked
  $('forestSignal').hidden=!$('forestObserve').checked
  if(enabled&&s.probe)return
@@ -679,6 +691,13 @@ function observeForest(s){
  $('forestSignal').textContent=(r.timer?'計時回傳 '+r.code:'方向計數 80')+' · '+
   (label[r.branch]??r.branch.replace('enemy:','對手 #').replace('event:','地區事件 #'))+suffix
 }
+function observeSouthRegular(s,code){
+ if(!s.probe||!s.readEncounter||s.encounter)return
+ const {cameraX,cameraY,column,row}=s.walker
+ const opponent=Expedition.southEncounter({x:cameraX+column,y:cameraY+row+2,
+  signal:code,phase:s.night?2:1},s.probe.draw)
+ if(opponent)showForestEncounter(s,opponent.id)
+}
 function runAdventureLight(session){
  if(adventureLab!==session)return
  const now=Math.floor(performance.now()/16)
@@ -699,9 +718,10 @@ function runAdventureLight(session){
    }else if(signal==='encounter-timer'){
     const code=session.southRoll(1080)
     session.clock.encounter=Expedition.expeditionEncounterTicks(code)
-    if(tryRegionalDragon(session,session.walker,code)){
+    if(tryRegionalDragon(session,session.walker,code,()=>observeSouthRegular(session,code))){
      session.timer=setTimeout(()=>runAdventureLight(session),32);return
     }
+    observeSouthRegular(session,code)
    }
   }
   if(signal==='light-ended'){
@@ -748,7 +768,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  adventureLab=session
  $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
- $('forestTalk').closest('p').hidden=!east
+ $('forestTalk').closest('p').hidden=!east&&area!=='south'
  $('forestObserve').closest('label').hidden=!east
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
@@ -766,7 +786,7 @@ async function openAdventureLab(planned,area='east',queued=false){
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
-   else if(!east)warning='可探索及返家，部分區域事件未開放。'
+   else if(!east&&area!=='south')warning='可探索及返家，部分區域事件未開放。'
    else try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
@@ -779,24 +799,27 @@ async function openAdventureLab(planned,area='east',queued=false){
   if(adventureLab===session){$('adventureStatus').textContent='無法讀取原版'+title+'。';session.busy=false}
  }
 }
-function tryRegionalDragon(s,w,signal){
+function tryRegionalDragon(s,w,signal,afterMiss){
  const trip=s.departure
  if(!trip)return false
  const {area,cameraX,cameraY,column,row}=w,x=cameraX+column,y=cameraY+row+2
  const gate={area,x,y,signal,first:Number(!!trip.eastDragonWon),second:Number(!!trip.southDragonWon),third:Number(!!trip.northDragonWon)}
  if(!Expedition.regionalDragonOpportunity(gate,()=>2))return false
  s.walker=w
- void openDragonGate(s,':'+x+':'+y+':'+signal,area===3?2:3)
+ void openDragonGate(s,':'+x+':'+y+':'+signal,area===3?2:3,afterMiss)
  return true
 }
-async function openDragonGate(s,suffix,stage){
+async function openDragonGate(s,suffix,stage,afterMiss){
  s.busy=true
  try{
   s.dragonReader??=await s.disc.eastDragonReader()
   if(adventureLab!==s)return
   const d=s.dragonReader(stage)
   s.departure=Journey.act(s.departure,'east-dragon-gate:'+s.day+suffix)
-  if(!s.departure.expedition.eastDragonPending)return paintAdventureLab(s,'已通過。')
+  if(!s.departure.expedition.eastDragonPending){
+   afterMiss?.()
+   return paintAdventureLab(s,'已通過。')
+  }
   s.dragonText=d
   $('eastDragonTitle').textContent=d.name
   $('eastDragonLines').textContent=d.intro.join('\n')

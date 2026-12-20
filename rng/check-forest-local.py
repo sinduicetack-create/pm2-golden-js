@@ -244,6 +244,12 @@ for ident in range(1,10):
     person.set(0x7863,0);person.set(0x787b,phase)
     person.call(0x13e,ident)
     cases.append(['encounterChoice',[ident,phase,action,roll],0,result])
+    east=result.copy()
+    result=dict(reply=None)
+    person.set(0x7863,2);person.set(0x787b,phase)
+    person.call(0x13e,ident)
+    assert result==dict(east,exit=0x58 if east.get('exit')==0x56 else east.get('exit'))
+
 # Separate attack probe. Do not enter combat or award loot.
 # Execute the pickup from the first roll through wallet/slot effects.
 pickup=n.Oracle(46)

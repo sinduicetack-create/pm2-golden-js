@@ -221,8 +221,8 @@ function forestDraw(s){
  limit.seed=draw.seed
  return limit
 }
-function forestAttack(s,day,id){
- check(s.expedition.region==='east'&&forestGearAllowed(s)&&day>=s.date.day&&day<=s.expedition.period.hi)
+function forestAttack(s,day,id,region){
+ check(s.expedition.region===region&&forestGearAllowed(s)&&day>=s.date.day&&day<=s.expedition.period.hi)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const e=s.expedition, v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0,'沒有足夠生命參戰。')
@@ -287,7 +287,7 @@ function concludeForestRound(s,draw){
   const r=t.guardian?guardianOutcome(s,t,draw):
    t.eastDragon?concludeEastDragon(s,t.status,'fight',draw):
    t.dragon?dragonReward(t.status,s.butler,s.bag?.length??0,s.gold,draw):
-   aftermath(0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
+   aftermath(e.region==='south'?2:0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
   if(t.dragon&&!t.eastDragon&&(t.status===1||t.status===4)){
    e.insideRuins=true
    s.westDragonCleared=true
@@ -486,8 +486,8 @@ function act(old,a,presentation){
   }
   const guardian=/^north-(?:fight|talk):([1-9][0-9]?)$/.exec(a)
   if(guardian)return startGuardian(s,Number(guardian[1]))
-  const strike=/^east-attack:([1-9][0-9]?):([1-9])$/.exec(a)
-  if(strike)return forestAttack(s,Number(strike[1]),Number(strike[2]))
+  const strike=/^(east|south)-attack:([1-9][0-9]?):([1-9])$/.exec(a)
+  if(strike)return forestAttack(s,Number(strike[2]),Number(strike[3]),strike[1])
   // The lab's map clock is not part of the career seed. Record the
   // sampled outcome, not the wall clock, so return/save replay is deterministic.
   const found=/^east-find:([1-9][0-9]?):(i|g)([1-9][0-9]?)$/.exec(a)
