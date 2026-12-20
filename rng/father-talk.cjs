@@ -1,6 +1,7 @@
 'use strict'
 const {debitWalletFloor}=require('./wallet.cjs')
 const {i16,add16}=require('./win16-width.cjs')
+const catalog=require('./father-dialogue-catalog.json')
 // Segment 18 (through age 14), segment 19 (from 15), normal recent-life topic.
 const replies=[
  ['familyRelation',[20,50,80],[0x42f,0x45e,0x481,0x4ac],[0x44d,0x480,0x4c1,0x4de]],
@@ -13,6 +14,53 @@ const replies=[
 ]
 const dayKey=s=>s.date.year*10000+s.date.month*100+s.date.day
 const allowanceAmount=age=>20+(age-10)*10
+const ageSegment=age=>age<=14?18:19
+const bands=(value,limits)=>limits.filter(x=>i16(value??0)>=x).length
+function topicBase(s){
+ const date=dayKey(s),repeat=s.fatherTalkDate===date,rel=i16(s.familyRelation??0)
+ return {...s,familyRelation:repeat?rel:Math.min(100,add16(rel,1)),fatherTalkDate:date,
+  fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherRecentCount:add16(s.fatherRecentCount??0,1)}
+}
+function replyFor(s,prior,kind,row){
+ return {kind,text:row?.[0]??null,segment:ageSegment(s.age),gain:s.familyRelation-i16(prior??0)}
+}
+function newTopic(s,kind,roll,context){
+ const n=topicBase(s), rows=catalog[ageSegment(s.age)]
+ let row
+ if(kind==='study'){
+  if(!Number.isInteger(roll)||roll<1||roll>3)throw RangeError('study talk roll')
+  const r=context.ratings.map(i16),best=r.indexOf(Math.max(...r))
+  row=rows.study[best][roll-1][bands(context.skills[best*3+roll-1],[30,60,90])]
+ }else{
+  if(kind!=='other'||!Number.isInteger(roll)||roll<1||roll>13)throw RangeError('other talk roll')
+  const {height,weight,bustTrack,hipTrack}=context
+  const bust=bustTrack??0,hip=hipTrack??0
+  const choices=[0,['A','B','O','AB'].indexOf(s.blood),0,s.sign,
+   bands(height,[15000,16300,17000]),bands(weight,[4500,5200]),0,
+   bust+(bust&&i16(s.charm)>=120?3:0),hip,bands(n.familyRelation,[30,60,90]),
+   bands(s.butler,[50,80]),bands(s.familyWord8a69,[30,80]),bands(s.familyWord8a6b,[1,10,50])]
+  row=rows.other[roll-1][choices[roll-1]]
+ }
+ return {...n,fatherReply:replyFor(n,s.familyRelation,kind,row)}
+}
+function reprimand(s){
+ const date=dayKey(s),rel=i16(s.familyRelation??0)
+ const relation=s.fatherTalkDate===date?rel:Math.max(0,add16(rel,-2))
+ const n={...s,familyRelation:relation,fatherTalkDate:date,fatherTalkCount:add16(s.fatherTalkCount??0,1),
+  fatherReprimandCount:add16(s.fatherReprimandCount??0,1)}
+ return {...n,fatherReply:replyFor(n,rel,'reprimand',catalog[ageSegment(s.age)].reprimand)}
+}
+function voiceCue(r){
+ if(!r||r.text==null)return null
+ // Segment 19:363D raises the shared semantic cue by 145 before building T%03d.wav.
+ const offset=r.segment===19?145:0
+ if(r.kind==='allowance')return 0x88+offset
+ const rows=catalog[r.segment]?.[r.kind]
+ const find=items=>typeof items?.[0]==='number'?(items[0]===r.text?items[1]:null):
+  (items?.map(find).find(x=>x!=null)??null)
+ const code=find(rows)
+ return code==null?null:code+offset
+}
 function recentTalk(s,roll){
  if(!Number.isInteger(roll)||roll<1||roll>7)throw RangeError('father talk roll')
  const date=dayKey(s),repeat=s.fatherTalkDate===date
@@ -32,4 +80,4 @@ function allowance(s){
   fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherAllowanceCount:add16(s.fatherAllowanceCount??0,1),
   fatherReply:{kind:'allowance',amount,relief:s.stress-stress,text:s.age<=14?0x2e2f:0x2f2f,segment:s.age<=14?18:19}}
 }
-module.exports={dayKey,allowanceAmount,recentTalk,allowance}
+module.exports={dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue}

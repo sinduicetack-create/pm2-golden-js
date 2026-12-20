@@ -29,7 +29,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
-const {dayKey,allowanceAmount,recentTalk,allowance}=require('./father-talk.cjs')
+const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue}=require('./father-talk.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -622,10 +622,14 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='plan';return s}
   check(appearance(s).pose==='standing','生病與不良狀態的談話分支尚未接入')
   if(a==='father-allowance')s=allowance(s)
+  else if(a==='father-reprimand')s=reprimand(s)
   else{
-   check(a==='father-recent')
+   check(['father-recent','father-study','father-other'].includes(a))
    const draw=clock(s.seed)
-   s=recentTalk(s,draw(1,7));s.seed=draw.seed()
+   if(a==='father-recent')s=recentTalk(s,draw(1,7))
+   if(a==='father-study')s=newTopic(s,'study',draw(1,3),careerInput(s))
+   if(a==='father-other')s=newTopic(s,'other',draw(1,13),appearance(s))
+   s.seed=draw.seed()
   }
   s.phase='father-reply';return s
  }
@@ -828,4 +832,4 @@ function notices(s){
  }
  return events
 }
-module.exports={dayKey,allowanceAmount,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

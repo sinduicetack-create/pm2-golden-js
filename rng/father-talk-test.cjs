@@ -18,3 +18,16 @@ a.equal(t.familyRelation,1)
 t=J.act(t,'free');a.equal(t.familyRelation,0)
 a.deepEqual(J.load(J.save(t)),t)
 console.log('Parental recent topic, age cut, same-day allowance, rest and replay')
+
+const skills=Array(12).fill(0)
+for(const [input,expected] of [[29,37],[30,38],[60,39],[90,40]]){
+ skills[0]=input
+ const r=m.newTopic({...base,blood:'A'},'study',1,{ratings:[20,20,20,20],skills}).fatherReply
+ a.equal(m.voiceCue(r),expected)
+ a.equal(m.voiceCue({...r,text:m.newTopic({...base,age:15},'study',1,{ratings:[20,20,20,20],skills}).fatherReply.text,segment:19}),expected+145)
+}
+a.equal(m.voiceCue(m.newTopic({...base,blood:'O'},'other',2,{}).fatherReply),89)
+a.equal(m.voiceCue(m.newTopic(base,'other',8,{bustTrack:0}).fatherReply),null)
+let d=m.reprimand({...base,familyRelation:10})
+a.deepEqual([d.familyRelation,d.fatherReprimandCount,m.voiceCue(d.fatherReply)],[8,1,139])
+d=m.reprimand(d);a.equal(d.familyRelation,8);a.equal(d.fatherReprimandCount,2)

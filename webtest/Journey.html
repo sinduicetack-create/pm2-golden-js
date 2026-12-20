@@ -811,7 +811,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
-const {dayKey,allowanceAmount,recentTalk,allowance}=require('./father-talk.cjs')
+const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue}=require('./father-talk.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -1404,10 +1404,14 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='plan';return s}
   check(appearance(s).pose==='standing','生病與不良狀態的談話分支尚未接入')
   if(a==='father-allowance')s=allowance(s)
+  else if(a==='father-reprimand')s=reprimand(s)
   else{
-   check(a==='father-recent')
+   check(['father-recent','father-study','father-other'].includes(a))
    const draw=clock(s.seed)
-   s=recentTalk(s,draw(1,7));s.seed=draw.seed()
+   if(a==='father-recent')s=recentTalk(s,draw(1,7))
+   if(a==='father-study')s=newTopic(s,'study',draw(1,3),careerInput(s))
+   if(a==='father-other')s=newTopic(s,'other',draw(1,13),appearance(s))
+   s.seed=draw.seed()
   }
   s.phase='father-reply';return s
  }
@@ -1610,7 +1614,7 @@ function notices(s){
  }
  return events
 }
-module.exports={dayKey,allowanceAmount,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1725,6 +1729,7 @@ module.exports={merchantStock,merchantGate,merchantBuy}
 'use strict'
 const {debitWalletFloor}=require('./wallet.cjs')
 const {i16,add16}=require('./win16-width.cjs')
+const catalog=require('./father-dialogue-catalog.json')
 // Segment 18 (through age 14), segment 19 (from 15), normal recent-life topic.
 const replies=[
  ['familyRelation',[20,50,80],[0x42f,0x45e,0x481,0x4ac],[0x44d,0x480,0x4c1,0x4de]],
@@ -1737,6 +1742,53 @@ const replies=[
 ]
 const dayKey=s=>s.date.year*10000+s.date.month*100+s.date.day
 const allowanceAmount=age=>20+(age-10)*10
+const ageSegment=age=>age<=14?18:19
+const bands=(value,limits)=>limits.filter(x=>i16(value??0)>=x).length
+function topicBase(s){
+ const date=dayKey(s),repeat=s.fatherTalkDate===date,rel=i16(s.familyRelation??0)
+ return {...s,familyRelation:repeat?rel:Math.min(100,add16(rel,1)),fatherTalkDate:date,
+  fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherRecentCount:add16(s.fatherRecentCount??0,1)}
+}
+function replyFor(s,prior,kind,row){
+ return {kind,text:row?.[0]??null,segment:ageSegment(s.age),gain:s.familyRelation-i16(prior??0)}
+}
+function newTopic(s,kind,roll,context){
+ const n=topicBase(s), rows=catalog[ageSegment(s.age)]
+ let row
+ if(kind==='study'){
+  if(!Number.isInteger(roll)||roll<1||roll>3)throw RangeError('study talk roll')
+  const r=context.ratings.map(i16),best=r.indexOf(Math.max(...r))
+  row=rows.study[best][roll-1][bands(context.skills[best*3+roll-1],[30,60,90])]
+ }else{
+  if(kind!=='other'||!Number.isInteger(roll)||roll<1||roll>13)throw RangeError('other talk roll')
+  const {height,weight,bustTrack,hipTrack}=context
+  const bust=bustTrack??0,hip=hipTrack??0
+  const choices=[0,['A','B','O','AB'].indexOf(s.blood),0,s.sign,
+   bands(height,[15000,16300,17000]),bands(weight,[4500,5200]),0,
+   bust+(bust&&i16(s.charm)>=120?3:0),hip,bands(n.familyRelation,[30,60,90]),
+   bands(s.butler,[50,80]),bands(s.familyWord8a69,[30,80]),bands(s.familyWord8a6b,[1,10,50])]
+  row=rows.other[roll-1][choices[roll-1]]
+ }
+ return {...n,fatherReply:replyFor(n,s.familyRelation,kind,row)}
+}
+function reprimand(s){
+ const date=dayKey(s),rel=i16(s.familyRelation??0)
+ const relation=s.fatherTalkDate===date?rel:Math.max(0,add16(rel,-2))
+ const n={...s,familyRelation:relation,fatherTalkDate:date,fatherTalkCount:add16(s.fatherTalkCount??0,1),
+  fatherReprimandCount:add16(s.fatherReprimandCount??0,1)}
+ return {...n,fatherReply:replyFor(n,rel,'reprimand',catalog[ageSegment(s.age)].reprimand)}
+}
+function voiceCue(r){
+ if(!r||r.text==null)return null
+ // Segment 19:363D raises the shared semantic cue by 145 before building T%03d.wav.
+ const offset=r.segment===19?145:0
+ if(r.kind==='allowance')return 0x88+offset
+ const rows=catalog[r.segment]?.[r.kind]
+ const find=items=>typeof items?.[0]==='number'?(items[0]===r.text?items[1]:null):
+  (items?.map(find).find(x=>x!=null)??null)
+ const code=find(rows)
+ return code==null?null:code+offset
+}
 function recentTalk(s,roll){
  if(!Number.isInteger(roll)||roll<1||roll>7)throw RangeError('father talk roll')
  const date=dayKey(s),repeat=s.fatherTalkDate===date
@@ -1756,7 +1808,7 @@ function allowance(s){
   fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherAllowanceCount:add16(s.fatherAllowanceCount??0,1),
   fatherReply:{kind:'allowance',amount,relief:s.stress-stress,text:s.age<=14?0x2e2f:0x2f2f,segment:s.age<=14?18:19}}
 }
-module.exports={dayKey,allowanceAmount,recentTalk,allowance}
+module.exports={dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue}
 
 },
 "./activities.cjs":function(module,exports,require){
@@ -2034,7 +2086,21 @@ async function openGoldenISO(file){
   const r=await find(path)
   if(!r||r.flags&(2|128)||r.unit||r.gap)return null
   if(!r.size||r.size>cap||r.start+r.size>file.size)throw Error('光碟檔案無效：'+path)
-  return file.slice(r.start,r.start+r.size,mime)
+  let start=r.start
+  // The pressed Golden image has old extent numbers for all 349 voice files.
+  // Verified byte-for-byte with the user's installed copies; this is not a generic scan.
+  if(/^VOICE\/T[0-9]{3}\.WAV$/i.test(path)&&file.size===548349952&&exe.start===265707*SECTOR&&exe.size===1978368){
+   const valid=async at=>{
+    if(at<0||at+r.size>file.size||r.size<44)return false
+    const h=await read(file,at,12)
+    return ascii(h,0,4)==='RIFF'&&ascii(h,8,4)==='WAVE'&&h.getUint32(4,true)===r.size-8
+   }
+   if(!await valid(start)){
+    start+=288*SECTOR
+    if(!await valid(start))return null
+   }
+  }
+  return file.slice(start,start+r.size,mime)
  }
  // The executable is never run. For expeditions only, read bounded map resources by alias.
  let adventure,expeditionFile
@@ -2157,7 +2223,11 @@ async function openGoldenISO(file){
   if(end<=text||end-text>512)throw Error('Invalid home dialogue')
   return new TextDecoder('big5',{fatal:true}).decode(bytes.subarray(text,end))
  }
- return {...goldenMedia(asset),fatherTalkLine,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ async function fatherTalkVoice(id){
+  if(!Number.isInteger(id)||id<9||id>284)return null
+  return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
+ return {...goldenMedia(asset),fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -3953,6 +4023,7 @@ module.exports={regionalSecondaryPool,regionalSecondary};
 "./wardrobe-portrait-oracle.json":function(module){module.exports=[{"age":10,"forms":[{"body":"A001","outfits":{"43":"D001","44":"D012","45":"D034","46":"D042","47":null,"48":null,"49":null,"50":null,"51":null,"52":null,"53":null}},{"body":"A002","outfits":{"43":"D001","44":"D013","45":"D034","46":"D043","47":null,"48":null,"49":null,"50":null,"51":null,"52":null,"53":null}}]},{"age":11,"forms":[{"body":"A008","outfits":{"43":"D002","44":"D014","45":"D035","46":"D044","47":null,"48":null,"49":null,"50":null,"51":null,"52":null,"53":null}},{"body":"A009","outfits":{"43":"D002","44":"D015","45":"D035","46":"D045","47":null,"48":null,"49":null,"50":null,"51":null,"52":null,"53":null}}]},{"age":12,"forms":[{"body":"A015","outfits":{"43":"D003","44":"D016","45":"D036","46":"D046","47":null,"48":null,"49":null,"50":null,"51":null,"52":null,"53":null}},{"body":"A016","outfits":{"43":"D003","44":"D017","45":"D036","46":"D047","47":null,"48":null,"49":null,"50":null,"51":null,"52":null,"53":null}}]},{"age":13,"forms":[{"body":"A022","outfits":{"43":"D004","44":"D018","45":"D037","46":"D048","47":"D058","48":null,"49":"D073","50":null,"51":null,"52":null,"53":null}},{"body":"A023","outfits":{"43":"D004","44":"D019","45":"D037","46":"D049","47":"D058","48":null,"49":"D073","50":null,"51":null,"52":null,"53":null}}]},{"age":14,"forms":[{"body":"A029","outfits":{"43":"D005","44":"D020","45":"D038","46":"D050","47":"D059","48":"D066","49":"D074","50":null,"51":null,"52":"D101","53":null}},{"body":"A030","outfits":{"43":"D005","44":"D021","45":"D038","46":"D051","47":"D059","48":"D066","49":"D074","50":null,"51":null,"52":"D101","53":null}}]},{"age":15,"forms":[{"body":"A036","outfits":{"43":"D006","44":"D022","45":"D039","46":"D052","47":"D060","48":"D067","49":"D075","50":"D081","51":null,"52":"D102","53":"D108"}},{"body":"A037","outfits":{"43":"D006","44":"D023","45":"D039","46":"D053","47":"D060","48":"D067","49":"D075","50":"D082","51":null,"52":"D102","53":"D108"}}]},{"age":16,"forms":[{"body":"A045","outfits":{"43":"D008","44":"D026","45":"D040","46":"D054","47":"D062","48":"D069","49":"D077","50":"D085","51":null,"52":"D104","53":"D110"}},{"body":"A046","outfits":{"43":"D008","44":"D027","45":"D040","46":"D055","47":"D062","48":"D069","49":"D077","50":"D086","51":null,"52":"D104","53":"D110"}}]},{"age":17,"forms":[{"body":"A054","outfits":{"43":"D010","44":"D030","45":"D041","46":"D056","47":"D064","48":"D071","49":"D079","50":"D089","51":null,"52":"D106","53":"D112"}},{"body":"A055","outfits":{"43":"D010","44":"D031","45":"D041","46":"D057","47":"D064","48":"D071","49":"D079","50":"D090","51":null,"52":"D106","53":"D112"}}]}]},
 "./martial-names.json":function(module){module.exports={"2":"赫魯斯特‧海姆曼","3":"邦邦‧比澤羅","4":"卡爾‧霍克斯","5":"米亞","6":"達姆達姆","7":"法蘭蘇瓦‧摩雷","8":"唐＝雷歐‧強納生","9":"塔歐‧蘭方","10":"卡達納‧泰拉","11":"娜塔夏‧朵蘭普秀","12":"莎拉姆‧納席爾","13":"陳‧克隆","14":"珍妮佛‧女王","15":"巴斯魯‧哈魯巴魯","16":"劍士雷夫德魯","17":"安妮塔‧卡山多拉","18":"溫蒂‧拉克西斯"}},
 "./martial-portraits.json":function(module){module.exports={"2":"F102","3":"F103","4":"F056","5":"F104","6":"F105","7":"F106","8":"F107","9":"F108","10":"F109","11":"F110","12":"F111","13":"F112","14":"F113","15":"F114","16":"F055","17":"F098","18":"F099"}},
+"./father-dialogue-catalog.json":function(module){module.exports={"18":{"recent":[[[1071,9],[1118,10],[1153,11],[1196,12]],[[1388,13],[1439,14],[1490,15],[1521,16]],[[1735,17],[1766,18],[1819,19],[1862,20]],[[2081,21],[2140,22],[2197,23],[2254,24]],[[2486,25],[2513,26],[2554,27],[2607,28]],[[2836,29],[2899,30],[2944,31],[2993,32]],[[3211,33],[3246,34],[3289,35],[3340,36]]],"study":[[[[3696,37],[3739,38],[3780,39],[3843,40]],[[4058,41],[4103,42],[4162,43],[4221,44]],[[4436,45],[4497,46],[4552,47],[4603,48]]],[[[4862,49],[4909,50],[4954,51],[4989,52]],[[5185,53],[5250,54],[5295,55],[5370,56]],[[5575,57],[5644,58],[5693,59],[5768,60]]],[[[6046,61],[6081,62],[6140,63],[6199,64]],[[6410,65],[6457,66],[6500,67],[6531,68]],[[6744,69],[6787,70],[6836,71],[6887,72]]],[[[7135,73],[7202,74],[7239,75],[7280,76]],[[7497,77],[7540,78],[7577,79],[7602,80]],[[7821,81],[7852,82],[7885,83],[7918,84]]]],"other":[[[8125,85]],[[8156,86],[8183,87],[8239,89],[8210,88]],[[8264,90]],[[8289,91],[8322,92],[8355,93],[8390,94],[8431,95],[8474,96],[8513,97],[8542,98],[8577,99],[8628,100],[8667,101],[8706,102]],[[8743,103],[8766,104],[8797,105],[8832,106]],[[8871,107],[8914,108],[8943,109]],[[8980,110]],[null,[9182,116],[9100,114],[9032,112],[9143,115],[9069,113],[9003,111]],[null,[9279,119],[9250,118],[9215,117]],[[9310,120],[9343,121],[9370,122],[9409,123]],[[9440,124],[9467,125],[9508,126]],[[9539,127],[9576,128],[9617,129]],[[9666,130],[9705,131],[9754,132],[9787,133]]],"reprimand":[12707,139]},"19":{"recent":[[[1101,9],[1152,10],[1217,11],[1246,12]],[[1440,13],[1465,14],[1504,15],[1581,16]],[[1799,17],[1836,18],[1909,19],[1968,20]],[[2179,21],[2212,22],[2259,23],[2314,24]],[[2538,25],[2573,26],[2616,27],[2651,28]],[[2854,29],[2899,30],[2934,31],[2997,32]],[[3209,33],[3234,34],[3269,35],[3306,36]]],"study":[[[[3702,37],[3751,38],[3806,39],[3861,40]],[[4074,41],[4123,42],[4168,43],[4207,44]],[[4432,45],[4481,46],[4528,47],[4581,48]]],[[[4854,49],[4901,50],[4932,51],[4989,52]],[[5191,53],[5234,54],[5307,55],[5342,56]],[[5565,57],[5614,58],[5653,59],[5678,60]]],[[[5956,61],[6011,62],[6058,63],[6129,64]],[[6346,65],[6385,66],[6434,67],[6487,68]],[[6706,69],[6749,70],[6784,71],[6837,72]]],[[[7097,73],[7158,74],[7189,75],[7226,76]],[[7427,77],[7474,78],[7513,79],[7560,80]],[[7781,81],[7822,82],[7867,83],[7924,84]]]],"other":[[[8145,85]],[[8196,86],[8231,87],[8303,89],[8276,88]],[[8344,90]],[[8393,91],[8420,92],[8447,93],[8474,94],[8501,95],[8528,96],[8555,97],[8582,98],[8611,99],[8638,100],[8665,101],[8694,102]],[[8723,103],[8756,104],[8801,105],[8864,106]],[[8917,107],[8958,108],[8989,109]],[[9032,110]],[null,[9292,116],[9214,114],[9116,112],[9247,115],[9175,113],[9063,111]],[null,[9405,119],[9368,118],[9329,117]],[[9460,120],[9497,121],[9538,122],[9575,123]],[[9618,124],[9659,125],[9690,126]],[[9749,127],[9800,128],[9845,129]],[[9894,130],[9935,131],[9976,132],[10015,133]]],"reprimand":[12879,139]}}},
 "./activity-animation-oracle.json":function(module){module.exports={"housework":{"src":"32:1BB9","backdrop":"JOB\\J001BG.DAT","atlases":{"1":[0,"JOB\\J001.DAT","JOB\\J001M.DAT"]},"frames":[[[1,64,34,17],[1,32,34,0]],[[1,64,34,17],[1,40,34,1]],[[1,64,34,18],[1,48,34,0]],[[1,64,34,17],[1,56,34,1]],[[1,64,34,18],[1,64,34,0]]],"delays":[12,12,12,12,12]},"nursery":{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,48,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,56,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,64,35,0],[1,0,35,27]]],"delays":[12,12,12,12,12]},"job34":{"src":"34:0DDB","backdrop":"JOB\\J003BG.DAT","atlases":{"1":[0,"JOB\\J003.DAT","JOB\\J003M.DAT"]},"frames":[[[1,0,34,20],[1,200,34,13],[1,176,34,26]],[[1,0,34,21],[1,200,34,14],[1,168,34,27]],[[1,0,34,20],[1,200,34,13],[1,168,34,24]],[[1,0,34,21],[1,200,34,14],[1,176,34,25]],[[1,0,34,20],[1,200,34,13],[1,184,34,24]]],"delays":[12,12,12,12,12]},"farm":{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,1],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,0],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,1],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,2],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,80,35,3],[1,136,35,38]]],"delays":[12,12,12,12,12]},"church":{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,2]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,1]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,0]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,1]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,0]]],"delays":[12,12,12,12,12]},"job37":{"src":"37:0E63","backdrop":"JOB\\J006BG.DAT","atlases":{"1":[0,"JOB\\J006.DAT","JOB\\J006M.DAT"]},"frames":[[[1,48,35,48],[1,56,34,30],[1,160,35,38],[1,224,35,42],[1,264,35,44],[1,8,34,0]],[[1,48,35,49],[1,56,34,31],[1,160,35,39],[1,224,35,43],[1,264,35,45],[1,16,34,1]],[[1,48,35,48],[1,56,34,32],[1,160,35,38],[1,224,35,42],[1,264,35,44],[1,24,34,2]],[[1,48,35,49],[1,56,34,33],[1,160,35,39],[1,224,35,43],[1,264,35,45],[1,32,34,3]],[[1,48,35,48],[1,56,34,34],[1,160,35,38],[1,224,35,42],[1,264,35,46],[1,40,34,0]]],"delays":[12,12,12,12,12]},"job38":{"src":"38:0C31","backdrop":"JOB\\J007BG.DAT","atlases":{"1":[0,"JOB\\J007.DAT","JOB\\J007M.DAT"],"2":[2,"JOB\\J007BG2.DAT","JOB\\J007BG2M.DAT"]},"frames":[[[1,256,13,13],[1,152,35,17],[1,192,35,18],[1,232,35,19],[1,8,34,23],[1,64,34,0],[2,0,0,0]],[[1,256,13,13],[1,152,35,20],[1,192,35,21],[1,232,35,22],[1,8,34,23],[1,64,34,1],[2,0,0,0]],[[1,256,13,13],[1,152,35,17],[1,192,35,18],[1,232,35,19],[1,8,34,23],[1,64,34,0],[2,0,0,0]],[[1,256,13,16],[1,152,35,20],[1,192,35,21],[1,232,35,22],[1,8,34,23],[1,64,34,1],[2,0,0,0]],[[1,256,13,13],[1,152,35,17],[1,192,35,18],[1,232,35,19],[1,8,34,24],[1,64,34,0],[2,0,0,0]]],"delays":[12,12,12,12,12]},"hairdresser":{"src":"38:1BF4","backdrop":"JOB\\J008BG.DAT","atlases":{"1":[0,"JOB\\J008.DAT","JOB\\J008M.DAT"]},"frames":[[[1,128,35,22],[1,144,35,23],[1,216,35,17],[1,200,35,20],[1,64,35,0],[1,48,35,8]],[[1,128,35,22],[1,144,35,24],[1,216,35,18],[1,200,35,20],[1,64,35,1],[1,48,35,8]],[[1,128,35,22],[1,144,35,25],[1,216,35,17],[1,200,35,20],[1,64,35,2],[1,48,35,8]],[[1,128,35,22],[1,144,35,26],[1,216,35,18],[1,200,35,21],[1,64,35,3],[1,48,35,8]],[[1,128,35,22],[1,144,35,25],[1,216,35,19],[1,200,35,21],[1,64,35,0],[1,48,35,8]]],"delays":[12,12,12,12,12]},"job39":{"src":"39:0DC8","backdrop":"JOB\\J009BG.DAT","atlases":{"1":[0,"JOB\\J009.DAT","JOB\\J009M.DAT"]},"frames":[[[1,168,34,33],[1,216,34,31],[1,0,-24,24],[1,16,16,-1],[1,16,34,0]],[[1,168,34,34],[1,216,34,31],[1,0,-24,24],[1,16,16,2],[1,16,34,1]],[[1,168,34,33],[1,216,34,32],[1,0,-24,24],[1,16,16,3],[1,16,34,1]],[[1,168,34,34],[1,216,34,32],[1,0,-24,24],[1,16,16,4],[1,16,34,1]],[[1,168,34,33],[1,216,34,31],[1,0,-24,25],[1,16,16,5],[1,16,34,1]]],"delays":[12,12,12,12,12]},"job40":{"src":"40:0E18","backdrop":"JOB\\J010BG.DAT","atlases":{"1":[0,"JOB\\J010.DAT","JOB\\J010M.DAT"],"2":[2,"JOB\\J010BG2.DAT","JOB\\J010BG2M.DAT"]},"frames":[[[1,56,35,25],[1,8,35,0],[2,0,0,0]],[[1,72,35,26],[1,24,35,1],[2,0,0,0]],[[1,88,35,25],[1,40,35,0],[2,0,0,0]],[[1,104,35,26],[1,56,35,1],[2,0,0,0]],[[1,120,35,25],[1,72,35,0],[2,0,0,0]]],"delays":[12,12,12,12,12]},"job41":{"src":"41:104C","backdrop":"JOB\\J011BG.DAT","atlases":{"1":[0,"JOB\\J011.DAT","JOB\\J011M.DAT"]},"frames":[[[1,72,48,48],[1,104,34,20],[1,160,34,14]],[[1,72,48,49],[1,104,34,20],[1,160,34,13]],[[1,72,48,48],[1,104,34,21],[1,168,34,12]],[[1,72,48,49],[1,104,34,21],[1,176,34,13]],[[1,72,48,48],[1,104,34,20],[1,184,34,12]]],"delays":[12,12,12,12,12]},"job42":{"src":"42:0B40","backdrop":"JOB\\J012BG.DAT","atlases":{"1":[0,"JOB\\J012.DAT","JOB\\J012M.DAT"]},"frames":[[[1,112,34,0],[1,168,34,10],[1,16,34,19]],[[1,112,34,1],[1,168,34,10],[1,16,34,19]],[[1,112,34,0],[1,168,34,11],[1,16,34,19]],[[1,112,34,1],[1,168,34,10],[1,16,34,19]],[[1,112,34,2],[1,168,34,10],[1,16,34,19]]],"delays":[12,12,12,12,12]},"job43":{"src":"43:0E46","backdrop":"JOB\\J013BG.DAT","atlases":{"1":[0,"JOB\\J013.DAT","JOB\\J013M.DAT"]},"frames":[[[1,48,-7,43],[1,160,0,40],[1,64,-7,0],[1,168,34,47],[1,216,34,51]],[[1,48,-7,43],[1,160,0,41],[1,72,-7,1],[1,168,34,48],[1,216,34,51]],[[1,48,-7,44],[1,160,0,40],[1,80,-7,0],[1,168,34,49],[1,216,34,51]],[[1,48,-7,43],[1,160,0,41],[1,88,-7,1],[1,168,34,48],[1,216,34,52]],[[1,48,-7,43],[1,160,0,40],[1,96,-7,0],[1,168,34,49],[1,216,34,52]]],"delays":[12,12,12,12,12]},"job44":{"src":"44:0CD1","backdrop":"JOB\\J014BG.DAT","atlases":{"1":[0,"JOB\\J014.DAT","JOB\\J014M.DAT"]},"frames":[[[1,56,0,37],[1,240,34,12],[1,96,34,24],[1,208,34,16],[1,120,34,22],[1,64,34,26],[1,0,34,32],[1,168,0,34],[1,264,34,0]],[[1,56,0,38],[1,240,34,12],[1,96,34,24],[1,208,34,17],[1,120,34,22],[1,64,34,27],[1,0,34,32],[1,168,0,35],[1,264,34,0]],[[1,56,0,37],[1,240,34,12],[1,96,34,24],[1,208,34,16],[1,120,34,23],[1,64,34,26],[1,0,34,32],[1,168,0,34],[1,264,34,1]],[[1,56,0,38],[1,240,34,13],[1,96,34,24],[1,208,34,17],[1,120,34,22],[1,64,34,26],[1,0,34,32],[1,168,0,35],[1,264,34,1]],[[1,56,0,37],[1,240,34,13],[1,96,34,25],[1,208,34,16],[1,120,34,20],[1,64,34,28],[1,0,34,32],[1,168,0,34],[1,264,34,0]]],"delays":[12,12,12,12,12]},"nightclub":{"src":"45:0DE0","backdrop":"JOB\\J015BG.DAT","atlases":{"1":[0,"JOB\\J015.DAT","JOB\\J015M.DAT"]},"frames":[[[1,104,27,30],[1,160,27,34],[1,280,34,42],[1,0,34,44],[1,40,34,40],[1,280,34,0]],[[1,104,27,31],[1,160,27,35],[1,280,34,42],[1,0,34,44],[1,40,34,41],[1,280,34,4]],[[1,104,27,32],[1,160,27,36],[1,280,34,42],[1,0,34,44],[1,40,34,40],[1,280,34,5]],[[1,104,27,33],[1,160,27,37],[1,280,34,42],[1,0,34,44],[1,40,34,41],[1,280,34,6]],[[1,104,27,30],[1,160,27,34],[1,280,34,42],[1,0,34,44],[1,40,34,40],[1,280,34,7]]],"delays":[12,12,12,12,12]},"science":{"src":"52:1058","backdrop":"SCHOOL\\T001BG.DAT","atlases":{"1":[0,"SCHOOL\\T001.DAT","SCHOOL\\T001M.DAT"]},"frames":[[[1,112,34,7],[1,176,34,9],[1,8,34,11],[1,240,34,0]],[[1,112,34,8],[1,176,34,10],[1,8,34,11],[1,240,34,1]],[[1,112,34,7],[1,176,34,9],[1,8,34,11],[1,240,34,0]],[[1,112,34,8],[1,176,34,10],[1,8,34,11],[1,240,34,1]],[[1,112,34,7],[1,176,34,9],[1,8,34,11],[1,240,34,0]]],"delays":[12,12,12,12,12]},"poetry":{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,120,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,128,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,136,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,144,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,152,34,0]]],"delays":[12,12,12,12,12]},"theology":{"src":"54:0EDE","backdrop":"SCHOOL\\T003BG.DAT","atlases":{"1":[0,"SCHOOL\\T003.DAT","SCHOOL\\T003M.DAT"]},"frames":[[[1,280,34,6],[1,64,34,8],[1,0,34,10],[1,120,34,12],[1,208,34,0]],[[1,280,34,7],[1,64,34,9],[1,0,34,10],[1,120,34,13],[1,208,34,0]],[[1,280,34,6],[1,64,34,8],[1,0,34,11],[1,120,34,14],[1,208,34,0]],[[1,280,34,7],[1,64,34,9],[1,0,34,10],[1,120,34,15],[1,208,34,1]],[[1,280,34,6],[1,64,34,8],[1,0,34,11],[1,120,34,13],[1,208,34,0]]],"delays":[12,12,12,12,12]},"strategy":{"src":"55:0DF4","backdrop":"SCHOOL\\T004BG.DAT","atlases":{"1":[0,"SCHOOL\\T004.DAT","SCHOOL\\T004M.DAT"]},"frames":[[[1,112,34,7],[1,176,34,9],[1,40,16,12],[1,240,34,2]],[[1,112,34,8],[1,176,34,10],[1,40,16,13],[1,240,34,2]],[[1,112,34,7],[1,176,34,9],[1,40,16,12],[1,240,34,2]],[[1,112,34,8],[1,176,34,10],[1,40,16,13],[1,240,34,0]],[[1,112,34,7],[1,176,34,9],[1,40,16,12],[1,240,34,1]]],"delays":[12,12,12,12,12]},"sword":{"src":"56:0EDE","backdrop":"SCHOOL\\T005BG.DAT","atlases":{"1":[0,"SCHOOL\\T005.DAT","SCHOOL\\T005M.DAT"]},"frames":[[[1,224,34,8],[1,72,34,12],[1,16,34,16],[1,144,8,21],[1,272,34,0]],[[1,224,34,9],[1,72,34,13],[1,16,34,17],[1,144,8,22],[1,272,34,1]],[[1,224,34,10],[1,72,34,14],[1,16,34,18],[1,144,8,21],[1,272,34,2]],[[1,224,34,11],[1,72,34,15],[1,16,34,19],[1,144,8,22],[1,272,34,3]],[[1,224,34,8],[1,72,34,12],[1,16,34,20],[1,144,8,21],[1,272,34,0]]],"delays":[12,12,12,12,12]},"combat":{"src":"57:0E42","backdrop":"SCHOOL\\T006BG.DAT","atlases":{"1":[0,"SCHOOL\\T006.DAT","SCHOOL\\T006M.DAT"]},"frames":[[[1,136,35,7],[1,192,35,10],[1,32,35,13],[1,0,35,14],[1,248,35,0]],[[1,136,35,8],[1,192,35,11],[1,32,35,13],[1,0,35,15],[1,248,35,1]],[[1,136,35,9],[1,192,35,12],[1,32,35,13],[1,0,35,16],[1,248,35,2]],[[1,136,35,7],[1,192,35,10],[1,32,35,13],[1,0,35,17],[1,248,35,0]],[[1,136,35,7],[1,192,35,10],[1,32,35,13],[1,0,35,14],[1,248,35,0]]],"delays":[12,12,12,12,12]},"magic":{"src":"58:0D9E","backdrop":"SCHOOL\\T007BG.DAT","atlases":{"1":[0,"SCHOOL\\T007.DAT","SCHOOL\\T007M.DAT"]},"frames":[[[1,232,0,20],[1,72,0,22],[1,8,0,24],[1,120,35,18],[1,72,35,14],[1,232,34,8]],[[1,232,0,21],[1,72,0,23],[1,8,0,25],[1,120,35,19],[1,72,35,15],[1,232,34,9]],[[1,232,0,20],[1,72,0,22],[1,8,0,26],[1,120,35,18],[1,72,35,14],[1,232,34,10]],[[1,232,0,21],[1,72,0,23],[1,8,0,27],[1,120,35,19],[1,72,35,15],[1,232,34,11]],[[1,232,0,20],[1,72,0,22],[1,8,0,24],[1,120,35,18],[1,72,35,14],[1,232,34,10]]],"delays":[12,12,12,12,12]},"etiquette":{"src":"59:0E15","backdrop":"SCHOOL\\T008BG.DAT","atlases":{"1":[0,"SCHOOL\\T008.DAT","SCHOOL\\T008M.DAT"]},"frames":[[[1,216,34,7],[1,8,34,9],[1,72,34,11],[1,144,22,13],[1,272,34,2]],[[1,216,34,8],[1,8,34,10],[1,72,34,12],[1,144,22,14],[1,272,34,2]],[[1,216,34,7],[1,8,34,9],[1,72,34,11],[1,144,22,13],[1,272,34,0]],[[1,216,34,8],[1,8,34,10],[1,72,34,11],[1,144,22,14],[1,272,34,1]],[[1,216,34,7],[1,8,34,9],[1,72,34,11],[1,144,22,13],[1,272,34,0]]],"delays":[12,12,12,12,12]},"painting":{"src":"60:0D89","backdrop":"SCHOOL\\T009BG.DAT","atlases":{"1":[0,"SCHOOL\\T009.DAT","SCHOOL\\T009M.DAT"]},"frames":[[[1,72,34,7],[1,128,34,10],[1,184,34,14],[1,8,34,0]],[[1,72,34,8],[1,128,34,11],[1,192,34,15],[1,8,34,1]],[[1,72,34,7],[1,128,34,10],[1,200,34,14],[1,8,34,0]],[[1,72,34,8],[1,128,34,11],[1,208,34,15],[1,8,34,1]],[[1,72,34,7],[1,128,34,10],[1,216,34,14],[1,8,34,0]]],"delays":[12,12,12,12,12]},"dance":{"src":"61:0E13","backdrop":"SCHOOL\\T010BG.DAT","atlases":{"1":[0,"SCHOOL\\T010.DAT","SCHOOL\\T010M.DAT"]},"frames":[[[1,184,35,8],[1,96,35,12],[1,16,35,16],[1,280,35,0]],[[1,184,35,9],[1,96,35,13],[1,16,35,17],[1,280,35,1]],[[1,184,35,8],[1,96,35,12],[1,16,35,16],[1,280,35,0]],[[1,184,35,9],[1,96,35,13],[1,16,35,17],[1,280,35,1]],[[1,184,35,8],[1,96,35,12],[1,16,35,16],[1,280,35,0]]],"delays":[12,12,12,12,12]}}},
 "./activity-variants-oracle.json":function(module){module.exports={"nursery":[{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,48,35,0],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,56,35,1],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,64,35,0],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,16,35,13],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,40,35,8],[1,0,35,27]],[[1,16,35,13],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,9],[1,0,35,28]],[[1,16,35,14],[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,40,35,8],[1,0,35,27]],[[1,16,35,13],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,40,35,9],[1,0,35,28]],[[1,16,35,13],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,40,35,10],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,4],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,32,35,5],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,32,35,4],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,32,35,5],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,32,35,4],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,40,35,8],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,16,35,13],[1,0,35,27]],[[1,40,35,9],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,16,35,13],[1,0,35,28]],[[1,40,35,8],[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,16,35,14],[1,0,35,27]],[[1,40,35,9],[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,16,35,13],[1,0,35,28]],[[1,40,35,10],[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,16,35,13],[1,0,35,27]]],"delays":[12,12,12,12,12]},{"src":"33:0D32","backdrop":"JOB\\J002BG.DAT","atlases":{"1":[0,"JOB\\J002.DAT","JOB\\J002M.DAT"]},"frames":[[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,72,35,18],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,72,35,19],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,25],[1,72,35,18],[1,0,35,27]],[[1,256,35,21],[1,168,35,23],[1,216,35,24],[1,72,35,19],[1,0,35,28]],[[1,256,35,20],[1,168,35,22],[1,216,35,24],[1,72,35,18],[1,0,35,27]]],"delays":[12,12,12,12,12]}],"farm":[{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,1],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,0],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,1],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,2],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,80,35,3],[1,136,35,38]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,240,35,19],[1,280,35,26],[1,0,35,33],[1,200,35,10],[1,136,35,34]],[[1,64,34,43],[1,112,34,47],[1,240,35,20],[1,280,35,26],[1,0,35,33],[1,200,35,10],[1,136,35,35]],[[1,64,34,44],[1,112,34,48],[1,240,35,21],[1,280,35,26],[1,0,35,33],[1,200,35,11],[1,136,35,36]],[[1,64,34,45],[1,112,34,49],[1,240,35,22],[1,280,35,26],[1,0,35,32],[1,200,35,11],[1,136,35,37]],[[1,64,34,42],[1,112,34,46],[1,240,35,23],[1,280,35,27],[1,0,35,33],[1,200,35,12],[1,136,35,34]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,5],[1,136,35,38]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,72,35,6],[1,136,35,39]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,72,35,7],[1,136,35,40]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,72,35,8],[1,136,35,41]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,72,35,9],[1,136,35,38]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,240,35,21],[1,280,35,26],[1,0,35,33],[1,200,35,12],[1,136,35,34]],[[1,64,34,43],[1,112,34,47],[1,240,35,24],[1,280,35,26],[1,0,35,33],[1,200,35,13],[1,136,35,35]],[[1,64,34,44],[1,112,34,48],[1,240,35,25],[1,280,35,26],[1,0,35,33],[1,200,35,14],[1,136,35,36]],[[1,64,34,45],[1,112,34,49],[1,240,35,25],[1,280,35,26],[1,0,35,32],[1,200,35,15],[1,136,35,37]],[[1,64,34,42],[1,112,34,46],[1,240,35,25],[1,280,35,27],[1,0,35,33],[1,200,35,16],[1,136,35,34]]],"delays":[12,12,12,12,12]},{"src":"35:0D19","backdrop":"JOB\\J004BG.DAT","atlases":{"1":[0,"JOB\\J004.DAT","JOB\\J004M.DAT"]},"frames":[[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,280,35,30]],[[1,64,34,43],[1,112,34,47],[1,0,35,33],[1,280,35,31]],[[1,64,34,44],[1,112,34,48],[1,0,35,33],[1,280,35,30]],[[1,64,34,45],[1,112,34,49],[1,0,35,32],[1,280,35,31]],[[1,64,34,42],[1,112,34,46],[1,0,35,33],[1,280,35,30]]],"delays":[12,12,12,12,12]}],"church":[{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,2]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,1]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,0]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,1]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,0]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,6]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,9]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,16,34,8]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,24,34,9]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,32,34,8]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,5]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,5]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,4]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,10]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,11]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,12]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,13]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,14]]],"delays":[12,12,12,12,12]},{"src":"36:0DF6","backdrop":"JOB\\J005BG.DAT","atlases":{"1":[0,"JOB\\J005.DAT","JOB\\J005M.DAT"]},"frames":[[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,25]],[[1,240,34,26],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]],[[1,240,34,27],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,25]],[[1,240,34,28],[1,200,34,33],[1,280,34,34],[1,240,34,35],[1,8,34,24]]],"delays":[12,12,12,12,12]}],"poetry":[{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,120,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,128,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,136,34,0]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,144,34,1]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,152,34,0]]],"delays":[12,12,12,12,12]},{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,112,34,5]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,112,34,5]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,112,34,4]]],"delays":[12,12,12,12,12]},{"src":"53:0F11","backdrop":"SCHOOL\\T002BG.DAT","atlases":{"1":[0,"SCHOOL\\T002.DAT","SCHOOL\\T002M.DAT"]},"frames":[[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]],[[1,136,34,10],[1,192,34,13],[1,48,23,14],[1,272,34,9]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]],[[1,136,34,10],[1,192,34,13],[1,48,23,15],[1,272,34,9]],[[1,136,34,10],[1,192,34,12],[1,48,23,14],[1,272,34,8]]],"delays":[12,12,12,12,12]}]}}},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),regionalDragonOpportunity:req("./east-dragons-study.cjs").regionalDragonOpportunity,...req("./south-encounters.cjs"),...req("./north-encounters.cjs"),...req("./west-encounters.cjs"),...req("./south-secondary.cjs"),...req("./regional-secondary-pools.cjs"),supportsSecondary:req("./secondary-registry.cjs").supportsSecondary,northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();
 'use strict'
@@ -3961,7 +4032,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
@@ -3976,6 +4047,7 @@ document.addEventListener('keydown',e=>{
  }
 })
 function render(s){
+ if(current!==s&&fatherVoiceURL){voice.pause();voice.removeAttribute('src');voice.load();URL.revokeObjectURL(fatherVoiceURL);fatherVoiceURL='';voiceSuspended=false}
  current=s;shortcut=false
  if(adventureLab)endAdventureLab(false)
  refreshAdventureAvailability()
@@ -4002,13 +4074,14 @@ function render(s){
   const normal=proportions.pose==='standing'
   const given=s.fatherAllowanceDate===Journey.dayKey(s),allowance=Journey.allowanceAmount(s.age)
   text=normal?'父女談話 · 最近情況'+(given?'。今天給過零用錢。':'，或給 '+allowance+'G 零用錢。'):'生病與不良狀態的對話還未接入。'
-  options=normal?['father-recent',...(!given?['father-allowance']:[]),'back']:['back'];break
+  options=normal?['father-recent','father-study','father-other',...(!given?['father-allowance']:[]),'father-reprimand','back']:['back'];break
  }
  case 'father-reply':{
-  const r=s.fatherReply,summary=r.kind==='allowance'?'零用錢 '+r.amount+'G，疲勞 −'+r.relief+'。':r.gain?'親子關係 +'+r.gain+'。':'這次沒有增加親子關係。'
+  const r=s.fatherReply,summary=r.kind==='allowance'?'零用錢 '+r.amount+'G，疲勞 −'+r.relief+'。':r.gain?'親子關係 '+(r.gain>0?'+':'')+r.gain+'。':'這次沒有改變親子關係。'
   text=summary;options=['back']
   const disc=outfitDisc
-  if(disc)void disc.fatherTalkLine(r).then(line=>{
+  if(disc&&Journey.voiceCue(r))options.unshift('father-voice')
+  if(disc&&r.text!=null)void disc.fatherTalkLine(r).then(line=>{
    if(current===s&&outfitDisc===disc)$('event').textContent=line+'\n'+summary
   }).catch(()=>{})
   break
@@ -4137,7 +4210,7 @@ function render(s){
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];
- b.onclick=()=>a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+ b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
   takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
@@ -4277,6 +4350,20 @@ $('read').onchange=async e=>{
 
 // Files remain in this tab and are never part of the replay.
 const music=new Audio(),voice=new Audio()
+let fatherVoiceURL=''
+async function playFatherVoice(snapshot){
+ const disc=outfitDisc
+ if(!disc||current!==snapshot)return
+ try{
+  const f=await disc.fatherTalkVoice(Journey.voiceCue(snapshot.fatherReply))
+  if(current!==snapshot||outfitDisc!==disc)return
+  if(!f)throw Error('光碟沒有這句語音檔')
+  if(fatherVoiceURL)URL.revokeObjectURL(fatherVoiceURL)
+  fatherVoiceURL=URL.createObjectURL(f)
+  voiceSuspended=false;music.pause();voice.src=fatherVoiceURL
+  await voice.play()
+ }catch(e){if(current===snapshot){warn(e);resume()}}
+}
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false
 function refreshSceneAudio(){

@@ -59,7 +59,21 @@ async function openGoldenISO(file){
   const r=await find(path)
   if(!r||r.flags&(2|128)||r.unit||r.gap)return null
   if(!r.size||r.size>cap||r.start+r.size>file.size)throw Error('光碟檔案無效：'+path)
-  return file.slice(r.start,r.start+r.size,mime)
+  let start=r.start
+  // The pressed Golden image has old extent numbers for all 349 voice files.
+  // Verified byte-for-byte with the user's installed copies; this is not a generic scan.
+  if(/^VOICE\/T[0-9]{3}\.WAV$/i.test(path)&&file.size===548349952&&exe.start===265707*SECTOR&&exe.size===1978368){
+   const valid=async at=>{
+    if(at<0||at+r.size>file.size||r.size<44)return false
+    const h=await read(file,at,12)
+    return ascii(h,0,4)==='RIFF'&&ascii(h,8,4)==='WAVE'&&h.getUint32(4,true)===r.size-8
+   }
+   if(!await valid(start)){
+    start+=288*SECTOR
+    if(!await valid(start))return null
+   }
+  }
+  return file.slice(start,start+r.size,mime)
  }
  // The executable is never run. For expeditions only, read bounded map resources by alias.
  let adventure,expeditionFile
@@ -182,7 +196,11 @@ async function openGoldenISO(file){
   if(end<=text||end-text>512)throw Error('Invalid home dialogue')
   return new TextDecoder('big5',{fatal:true}).decode(bytes.subarray(text,end))
  }
- return {...goldenMedia(asset),fatherTalkLine,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ async function fatherTalkVoice(id){
+  if(!Number.isInteger(id)||id<9||id>284)return null
+  return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
+ return {...goldenMedia(asset),fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){

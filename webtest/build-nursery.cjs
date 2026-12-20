@@ -12,7 +12,7 @@ const offline=['nursery-bundle.js','martial-ui.js'].reduce((doc,name)=>
 writeFileSync(path.join(__dirname,'PM2-Martial-Offline.html'),offline);
 const modules=[...names,'journey','town','visiting-merchant','father-talk','activities','monthly-rival-ratings','farm-day','science-day','career-ending','iso-media','physique','job-presentation','scene-music','castle','tavern-day','adventure-map','adventure-motion','adventure-clock','adventure-return','forest-events','forest-attack-study','forest-story-study','east-dragons-study','dragon-bounty','south-encounters','north-encounters','west-encounters','secondary-opening','secondary-settlement','south-secondary','secondary-registry','regional-secondary-pools']
 const units=modules.map(n=>JSON.stringify('./'+n+'.cjs')+':function(module,exports,require){\n'+readFileSync(path.join(__dirname,'../rng',n+'.cjs'),'utf8')+'\n}')
-for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-wages-static','wardrobe-catalog','wardrobe-portrait-oracle','martial-names','martial-portraits','activity-animation-oracle','activity-variants-oracle']){
+for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-wages-static','wardrobe-catalog','wardrobe-portrait-oracle','martial-names','martial-portraits','father-dialogue-catalog','activity-animation-oracle','activity-variants-oracle']){
  const data=JSON.parse(readFileSync(path.join(__dirname,'../rng',n+'.json'),'utf8').replace(/^\uFEFF/,''))
  units.push(JSON.stringify('./'+n+'.json')+':function(module){module.exports='+JSON.stringify(data)+'}')
 }
