@@ -108,3 +108,36 @@ assert events==[('wait',30),('wait',60),('hide',11),('load',0x390),('draw',0,40)
     ('dialogue',11,0x13b0),('hide',11),('wait',120),('wait',60),
     ('narration',0x1593,0x15be),('wait',240)],events
 print('Original style-1 guardian, O006 rendering calls, and uninterrupted G03 verified.')
+
+# 11:193B final title: capture the original data requests and GDI
+# arguments, leaving the variable-duration renderer behind the stub.
+v=c.Oracle(11)
+far={i-1:(m,n) for i,t,f,m,n in c.reloc(11) if t==3}
+events=[]
+def finale_hook(u,address,size,_):
+    ip=address-c.CODE
+    if ip not in far:return
+    target=far[ip]
+    sp=u.reg_read(UC_X86_REG_SP)
+    args=unpack('<8H',u.mem_read(c.STACK+sp,16))
+    if target==(29,0x128c):events.append(('wait',args[0]))
+    if target==(10,0x8b):events.append(('art',args[0]))
+    if target==(10,0xc89):events.append(('draw',*args[:2]))
+    if target==(10,0x2d66):events.append(('mask-draw',*args[:2]))
+    if target==(10,0x4fc):events.append(('effect',args[0]))
+    if target==(5,0x48):
+        events.append(('rect',*args[:4]))
+        u.reg_write(UC_X86_REG_SP,sp+12)
+    if target[0]==2:
+        per={0x15a:2,0x2:2,0x14:3,0x9:3,0x57:1,0x2d:2,0x21:6}[target[1]]
+        if target[1]==0x14:events.append(('cursor',args[1],args[0]))
+        if target[1]==0x21:events.append(('credit',args[1],args[0]))
+        u.reg_write(UC_X86_REG_SP,sp+per*2)
+    assert target not in ((12,0x1cca),(12,0x1dbd))
+    u.reg_write(UC_X86_REG_IP,ip+5)
+v.u.hook_add(UC_HOOK_CODE,finale_hook)
+v.call(0x193b)
+assert events==[('wait',60),('art',0x391),('draw',0,40),('wait',120),
+    ('rect',218,448,0,0),('art',0x393),('art',0x392),('mask-draw',0,0),('effect',1),
+    ('wait',60),('cursor',64,300),('credit',0x1912,24),('rect',320,320,280,60),('wait',180)],events
+print('Original O007/O008/M title, mask viewport, copyright and uninterrupted G03 verified.')

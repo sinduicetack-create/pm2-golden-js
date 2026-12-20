@@ -728,11 +728,18 @@ async function prepareScroll(disc){
     openingScene.guardian={image:new ImageData(art.rgba,640,400),face:new ImageData(face.rgba,96,140),lines}
    }
   }catch{/* The O005 sequence remains playable if these local assets are missing. */}
+  if(openingScene?.guardian)try{
+   const [art,credit]=await Promise.all([disc.openingFinale(),disc.fatherTalkLine({segment:11,text:0x1912})])
+   if(disc!==outfitDisc||current)return
+   if(art&&credit.length>=24)openingScene.finale={
+    image:new ImageData(art.background.rgba,640,400),layer:new ImageData(art.layer.rgba,640,400),credit:credit.slice(0,24)
+   }
+  }catch{/* Keep the complete O006 sequence on partial discs. */}
   $('openingScroll').textContent=openingLabel()
   $('openingScroll').hidden=false
  }catch{/* Manual still selection reports unreadable assets. */}
 }
-const openingLabel=()=>openingScene?.guardian?'播放開場至 O006（G02 → G03）':openingScene?.story?'播放開場至 O005（G02 → G03）':openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
+const openingLabel=()=>openingScene?.finale?'播放原版開場與片尾（G02 → G03）':openingScene?.guardian?'播放開場至 O006（G02 → G03）':openingScene?.story?'播放開場至 O005（G02 → G03）':openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
 // 11:038A and 1AB7. Default speed word 2. The next cue replaces the
 // previous caption only after the 30-tick wait on the backing surface.
 const royalCues=[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440]
@@ -841,7 +848,35 @@ function paintGuardianOpening(run,ticks){
  }
  $('openingCaption').textContent=line||(index>=5&&index<=12?'原版開場 · O006':'原版開場 · 守護星')
 }
+// 11:193B–1A77 requests O007, then the top-left 448x218 masked
+// O008/M surface. GDI transition style 1 is presented here as a cut.
+function paintOpeningFinale(run,ticks){
+ const index=ticks<60?0:ticks<180?1:ticks<240?2:3
+ if(run.page===58+index)return
+ if(run.silent||music.src!==scenePCM.G03){
+  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ }
+ run.page=58+index
+ const {image,layer,credit}=openingScene.finale
+ const ctx=$('openingCanvas').getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ if(index>=1)ctx.putImageData(image,0,40)
+ if(index>=2){
+  const view=ctx.getImageData(0,0,448,218),stride=448*4,source=640*4
+  for(let y=0;y<218;y++)for(let x=0;x<448;x++){
+   const j=y*source+x*4
+   if(layer.data[j+3])view.data.set(layer.data.subarray(j,j+4),y*stride+x*4)
+  }
+  ctx.putImageData(view,0,0)
+ }
+ if(index===3){
+  ctx.fillStyle='white';ctx.textAlign='left';ctx.textBaseline='alphabetic'
+  ctx.font='16px sans-serif';ctx.fillText(credit,64,300,572)
+ }
+ $('openingCaption').textContent='原版開場收尾 · '+(index>=2?'O008':index===1?'O007':'轉場')+(index===3?' · '+credit:'')
+}
 function paintOpeningScene(run,ticks){
+ if(ticks>=8620){paintOpeningFinale(run,ticks-8620);return}
  if(ticks>=6400){paintGuardianOpening(run,ticks-6400);return}
  if(ticks>=5730){paintStoryOpening(run,ticks-5730);return}
  if(ticks>=4530){paintStarOpening(run,ticks-4530);return}
@@ -899,7 +934,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.guardian?8620:openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.finale?9040:openingScene.guardian?8620:openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null

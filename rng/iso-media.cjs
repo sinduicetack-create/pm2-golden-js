@@ -319,6 +319,16 @@ function goldenMedia(asset){
   const cap=index===9?471094:index===0?308278:262144
   return indexedBMP(unpackDat(await file.arrayBuffer(),cap),index===9?1224:480)
  }
+ async function openingFinale(){
+  const [background,logo,mask]=await Promise.all([
+   openingArt(7),asset('MDATA/OPENING/O008.DAT','application/octet-stream',192*1024),
+   asset('MDATA/OPENING/O008M.DAT','application/octet-stream',192*1024)])
+  if(!background||!logo||!mask)return null
+  const layer=maskedLayer(await logo.arrayBuffer(),await mask.arrayBuffer())
+  if(background.width!==640||background.height!==400||layer.width!==640||layer.height!==400)
+   throw Error('Unexpected original ending-title dimensions')
+  return {background,layer}
+ }
  async function musicArchive(){
   const tracks=[]
   for(let i=1;i<=31;i++){
@@ -405,7 +415,7 @@ function goldenMedia(asset){
   }
   return scene
  }
- return {openingArt,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
