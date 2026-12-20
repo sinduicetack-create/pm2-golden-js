@@ -6,11 +6,11 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
 (async()=>{
  const b=await chromium.launch({channel:'msedge'});
  try{
-  for(const move of process.argv.includes('--fish')?['snake','fish']:process.argv.includes('--dragonhead')?['dragonhead']:process.argv.includes('--amoeba')?['amoeba']:['fight','hide','talk','win']){
+  for(const move of process.argv.includes('--final')?['mermaid','giant']:process.argv.includes('--fish')?['snake','fish']:process.argv.includes('--dragonhead')?['dragonhead']:process.argv.includes('--amoeba')?['amoeba']:['fight','hide','talk','win']){
    const p=await b.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}}),bad=[];
    p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
    await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
-   if(['talk','win','amoeba','dragonhead','snake','fish'].includes(move)){
+   if(['talk','win','amoeba','dragonhead','snake','fish','mermaid','giant'].includes(move)){
     const {state}=grown(false);a.ok(state.stamina>=200&&!state.lab);
     await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
     await p.waitForFunction(()=>current?.phase==='plan');
@@ -28,8 +28,11 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
      const [w,seq]=q[i],x=w.cameraX+w.column,y=w.cameraY+w.row+2;
      const key=[x,y,w.lastHorizontal,w.lastVertical].join();
      if(seen.has(key))continue;seen.add(key);
-     if(!exit&&y>=37&&map.attributes[y*map.width+x]===1&&map.attributes[y*map.width+x+1]===1&&
-       Expedition.southSecondaryPool(x,y).join()===({amoeba:'2,1',dragonhead:'13,1',snake:'22,1',fish:'23,1'}[kind]??'1')&&Expedition.southOpponent(x,y,0,()=>1)===0)return seq;
+     const areaFlag=Expedition.southWaterFlag(map,x,y);
+     const dry=map.attributes[y*map.width+x]===1&&map.attributes[y*map.width+x+1]===1;
+     if(!exit&&y>=37&&(kind==='mermaid'?areaFlag<0:dry&&areaFlag===0)&&
+       Expedition.southSecondaryPool(x,y,areaFlag).join()===({amoeba:'2,1',dragonhead:'13,1',snake:'22,1',fish:'23,1',mermaid:'24',giant:'25,1'}[kind]??'1')&&
+       Expedition.southOpponent(x,y,areaFlag,()=>1)===0)return seq;
      for(let d=0;d<4;d++){
       let r=Expedition.expeditionTerrainStep(w,dirs[d],map.attributes);
       for(let n=0;r.forcedDirection!==null&&n<256;n++)r=Expedition.expeditionTerrainStep(r.state,dirs[r.forcedDirection],map.attributes);
@@ -43,7 +46,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
     }
    },{exit,kind:move});
    const route=await trace(false);
-   a.ok(route,'No reachable dry-ground location with only native secondary event 1');
+   a.ok(route,'No reachable native terrain location for '+move);
    await p.locator('[data-walk=south]').focus();
    for(const d of route){await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][+d]);await p.waitForFunction(()=>!adventureLab.busy);}
    const before=await p.evaluate(()=>Journey.save(current));
@@ -59,14 +62,15 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    await p.tap('#southSpecial');await p.tap('#forestTalk');
    for(let attempt=0;attempt<12;attempt++){
     for(let i=0;i<300&&await p.isHidden('#forestDialog');i++)await p.clock.runFor(160);
-    const target={amoeba:'阿米巴',dragonhead:'龍頭蟲',snake:'蛇身女',fish:'魚人'}[move];
+    const target={amoeba:'阿米巴',dragonhead:'龍頭蟲',snake:'蛇身女',fish:'魚人',mermaid:'狂人魚',giant:'巨人'}[move];
     if(!target||await p.textContent('#forestPerson')===target||await p.isHidden('#forestDialog'))break;
     // Ordinary trained talk skips an intervening event 1 without changing the terrain or injecting a new draw.
     await p.tap('#forestGreet');a.ok(await p.isVisible('#forestBack'));await p.tap('#forestBack');
    }
    a.ok(await p.isVisible('#forestDialog'));
    a.equal(await p.evaluate(()=>adventureLab.encounter.secondary),true);
-   a.match(await p.textContent('#forestPerson'),({amoeba:/阿米巴/,dragonhead:/龍頭蟲/,snake:/蛇身女/,fish:/魚人/}[move]??/誘拐小孩的人/));
+   if(move==='mermaid')a.equal(await p.evaluate(()=>{const {map,walker:w}=adventureLab;return Expedition.southWaterFlag(map,w.cameraX+w.column,w.cameraY+w.row+2);}),-1);
+   a.match(await p.textContent('#forestPerson'),({amoeba:/阿米巴/,dragonhead:/龍頭蟲/,snake:/蛇身女/,fish:/魚人/,mermaid:/狂人魚/,giant:/巨人/}[move]??/誘拐小孩的人/));
    a.equal(await p.evaluate(()=>Journey.save(current)),before);
    if(move==='talk'){
     await p.tap('#forestGreet');
@@ -94,11 +98,11 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    await p.tap('#forestAttack');
    a.ok(await p.isVisible('#forestHit'),await p.textContent('#forestAttackHint'));
    while(await p.isVisible('#forestHit'))await p.tap('#forestHit');
-   if(['win','amoeba','dragonhead','snake','fish'].includes(move)){
+   if(['win','amoeba','dragonhead','snake','fish','mermaid','giant'].includes(move)){
     const {status,delta}=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle);
-    if(['dragonhead','snake','fish'].includes(move))a.ok([1,4].includes(status));else a.equal(status,1);
+    if(['dragonhead','snake','fish','mermaid','giant'].includes(move))a.ok([1,4].includes(status));else a.equal(status,1);
     if(status===4||['amoeba','dragonhead'].includes(move))a.equal(delta,0);
-    else a.ok(delta>=1&&delta<={win:150,snake:50,fish:80}[move]);
+    else a.ok(delta>=1&&delta<={win:150,snake:50,fish:80,mermaid:125,giant:200}[move]);
     a.equal(await p.evaluate(()=>Journey.save(current)),before);
     await p.tap('#forestContinue');await p.tap('#forestTalk');
     const back=await returnPath();

@@ -758,15 +758,15 @@ $('forestHide').onclick=()=>answerSouthSpecial(3)
 function observeSouthRegular(s,code){
  if(!s.probe||!s.readEncounter||s.encounter)return
  const {cameraX,cameraY,column,row}=s.walker
- const opponent=Expedition.southEncounter({x:cameraX+column,y:cameraY+row+2,
-  signal:code,phase:s.night?2:1},s.probe.draw)
+ const x=cameraX+column,y=cameraY+row+2,w=s.map.width
+ const areaFlag=Expedition.southWaterFlag(s.map,x,y)
+ const opponent=Expedition.southEncounter({x,y,areaFlag,signal:code,phase:s.night?2:1},s.probe.draw)
  if(opponent){showForestEncounter(s,opponent.id);return}
  if([1,2,3,4].includes(code)||!$('southSpecial').checked||!s.readSpecial||!s.departure||!Journey.forestGearAllowed(s.departure))return
- const x=cameraX+column,y=cameraY+row+2,w=s.map.width
- // Dry-ground slice only; skip water and special terrain until their flags are ported.
- if(x<0||x+1>=w||y<0||y>=s.map.height||![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
- const event=Expedition.southSecondary({x,y},s.probe.draw)
- if([1,2,13,22,23].includes(event)){
+ // Dry-land terrain plus the original paired CHIP water classification.
+ if(x<0||x+1>=w||y<0||y>=s.map.height||!areaFlag&&![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
+ const event=Expedition.southSecondary({x,y,areaFlag},s.probe.draw)
+ if([1,2,13,22,23,24,25].includes(event)){
   try{showSouthSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
  }
 }
@@ -885,7 +885,8 @@ function tryRegionalDragon(s,w,signal,afterMiss){
  const trip=s.departure
  if(!trip)return false
  const {area,cameraX,cameraY,column,row}=w,x=cameraX+column,y=cameraY+row+2
- const gate={area,x,y,signal,first:Number(!!trip.eastDragonWon),second:Number(!!trip.southDragonWon),third:Number(!!trip.northDragonWon)}
+ const areaFlag=area===3?Expedition.southWaterFlag(s.map,x,y):0
+ const gate={area,x,y,signal,areaFlag,first:Number(!!trip.eastDragonWon),second:Number(!!trip.southDragonWon),third:Number(!!trip.northDragonWon)}
  if(!Expedition.regionalDragonOpportunity(gate,()=>2))return false
  s.walker=w
  void openDragonGate(s,':'+x+':'+y+':'+signal,area===3?2:3,afterMiss)

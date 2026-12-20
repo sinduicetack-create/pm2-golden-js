@@ -45,6 +45,18 @@ function event23Opening(faith,draw){
   pointers:[0x3e29,0x3e2e,0x3e37,0x3e38,p,q,0x3eda,0x3ee9,0x3efe],
   eligible:i16(faith)>=300}
 }
+function event24Opening(faith,draw){
+ const skill=29+draw(11),attack=44+draw(6),ward=44+draw(16),hp=59+draw(61),mp=draw(20),reward=44+draw(81)
+ return {opponent:24,name:0x3f11,menu:0x37,opening:0x11,combat:[attack,ward,hp,reward],
+  stats:[45,skill,55,40,0,0,45,100,15,mp,4,26,500,4000,20],
+  pointers:[0x3f18,0x3f1d,0x3f28,0x3f2f,0x3f3a,0x3f4d,0x3f56,0x3f5f,0x3f6e],eligible:i16(faith)>=400}
+}
+function event25Opening(sense,draw){
+ const skill=39+draw(16),attack=59+draw(11),ward=29+draw(6),hp=89+draw(111),reward=119+draw(81)
+ return {opponent:25,name:0x3f81,menu:0x37,opening:0x11,combat:[attack,ward,hp,reward],
+  stats:[60,skill,50,40,0,0,50,90,50,0,4,0,0,0,0],
+  pointers:[0x3f86,0,1,0x3f91,0x3f9e,0x3fb1,0x3fc4,0x3fcd,0x3fda],eligible:i16(sense)>=200}
+}
 function secondaryChoice(opening,action,stamina,draw){
  stamina=i16(stamina)
  const [size,,,,,,,escape]=opening.stats;
@@ -62,4 +74,4 @@ function secondaryChoice(opening,action,stamina,draw){
 function event1Choice(action,stamina,draw){
  return secondaryChoice({eligible:i16(stamina)>=200,stats:[50,0,0,0,0,0,0,70]},action,stamina,draw)
 }
-module.exports={event1Opening,event2Opening,event13Opening,event22Opening,event23Opening,event1Choice,secondaryChoice};
+module.exports={event1Opening,event2Opening,event13Opening,event22Opening,event23Opening,event24Opening,event25Opening,event1Choice,secondaryChoice};

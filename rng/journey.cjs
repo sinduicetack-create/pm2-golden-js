@@ -17,7 +17,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
-const {event1Opening,event2Opening,event13Opening,event22Opening,event23Opening,secondaryChoice}=require('./secondary-opening.cjs')
+const {event1Opening,event2Opening,event13Opening,event22Opening,event23Opening,event24Opening,event25Opening,secondaryChoice}=require('./secondary-opening.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
 const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
@@ -298,8 +298,8 @@ function openSouthSpecial(s,day,event=1){
  check(v.hp>0)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const draw=forestDraw(s)
- const opening={1:event1Opening,2:event2Opening,13:event13Opening,22:event22Opening,23:event23Opening}[event]
- e.secondary={event,opening:opening(event===1?s.stamina:event===23?s.faith:s.sense,draw),retry:false}
+ const opening={1:event1Opening,2:event2Opening,13:event13Opening,22:event22Opening,23:event23Opening,24:event24Opening,25:event25Opening}[event]
+ e.secondary={event,opening:opening(event===1?s.stamina:[23,24].includes(event)?s.faith:s.sense,draw),retry:false}
  e.battleSeed=draw.seed()
  s.phase='expedition-secondary'
  return s
@@ -307,7 +307,7 @@ function openSouthSpecial(s,day,event=1){
 function chooseSouthSpecial(s,choice,presentation){
  const e=s.expedition,q=e.secondary
  const c=/^south-special-choice:([0-3])$/.exec(choice)
- check([1,2,13,22,23].includes(q?.event)&&c&&(!q.retry||c[1]!=='3'))
+ check([1,2,13,22,23,24,25].includes(q?.event)&&c&&(!q.retry||c[1]!=='3'))
  const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[1]),s.stamina,draw)
  e.battleSeed=draw.seed()
  if(Array.isArray(presentation))presentation.push({kind:'south-special-choice',hint:result.hint})
@@ -442,7 +442,7 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
-  const special=/^south-special-open:([1-9][0-9]?)(?::(2|13|22|23))?$/.exec(a)
+  const special=/^south-special-open:([1-9][0-9]?)(?::(2|13|22|23|24|25))?$/.exec(a)
   if(special)return openSouthSpecial(s,Number(special[1]),special[2]?Number(special[2]):1)
   const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){

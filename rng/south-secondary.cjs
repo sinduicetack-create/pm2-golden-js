@@ -21,4 +21,16 @@ function southSecondary({x,y,areaFlag=0,blocked=false},draw){
  const pool=southSecondaryPool(x,y,areaFlag);
  return pool.length?pool[draw(pool.length)-1]:0;
 }
-module.exports={southSecondaryPool,southSecondary};
+// Original South CHIP atlas, 31:1EA7 and 31:1F7F. Both feet must be wet.
+const water6=new Set([0,1,2,3,16,17,18,19,30,31,64,65,66,67,80,81,82,83,94,95]);
+function southWetTile(chip){
+ chip=i16(chip);
+ return chip===2*128+120||chip===2*128+125||
+  Math.trunc(chip/128)===6&&water6.has(chip%128);
+}
+function southWaterFlag(map,x,y){
+ if(map?.region!=='RPGS'||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+1>=map.width||y>=map.height)return 0;
+ const i=y*map.width+x;
+ return southWetTile(map.tiles[i])&&southWetTile(map.tiles[i+1])?-1:0;
+}
+module.exports={southSecondaryPool,southSecondary,southWetTile,southWaterFlag};
