@@ -816,6 +816,7 @@ const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
+const {danceCostume,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
 const {cookingContest,settleCooking}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
@@ -1661,13 +1662,29 @@ function act(old,a,presentation){
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
-  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||(a==='festival-art'&&s.artFestivalRules&&s.artwork)||a==='skip')
+  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||(a==='festival-dance'&&canDance(s))||(a==='festival-art'&&s.artFestivalRules&&s.artwork)||a==='skip')
   if(a==='skip'){s.phase='plan';break}
   s=advanceDate(s,nextDate(s.date));s.monthClosed=false
+  if(a==='festival-dance'){s.phase='festival-dance';return s}
   if(a==='festival-art'){s.phase='festival-art';return s}
   if(a==='festival-cooking'){s.phase='festival-cooking';return s}
   if(a==='festival-lobby'){s.phase='festival-lobby';return s}
   s.phase='battle';s.moves=[];return battle(s)
+ case 'festival-dance':{
+  const match=/^festival-dress:(4[6-9]|5[0-3])$/.exec(a)
+  check(match&&danceOutfits(s).includes(Number(match[1])))
+  const id=Number(match[1]),fitting=danceCostume(id,s.age,appearance(s).form==='heavy')
+  check(!fitting.tooYoung,'這件舞衣要滿 '+fitting.minAge+' 歲才能穿。')
+  check(!fitting.tooHeavy,'這件舞衣目前穿不下，請換一件。')
+  s.danceDress=id;s.phase='festival-dance-ready';return s
+ }
+ case 'festival-dance-ready':{
+  if(a==='festival-dance-back'){delete s.danceDress;s.phase='festival-dance';return s}
+  check(a==='festival-dance-perform')
+  const draw=clock(s.seed),result=danceContest(s,draw)
+  s=settleDance(s,result);s.seed=draw.seed()
+  s.festivalResult={kind:'dance',year:s.date.year,...result};s.phase='festival-contest-result';return s
+ }
  case 'festival-art':{
   check(a==='festival-show-art')
   const draw=clock(s.seed),result=artContest(s,draw)
@@ -1685,6 +1702,7 @@ function act(old,a,presentation){
   }
  case 'festival-contest-result':
   check(a==='festival-return-plan')
+  delete s.danceDress
   if(s.festivalResult.kind==='art'){s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))}
   s.queue=monthlyPeriods(nextDate(s.date));s.monthClosed=true;s.phase='plan';return s
  case 'festival-lobby':
@@ -1737,7 +1755,7 @@ function notices(s){
  }
  return events
 }
-module.exports={paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -2197,6 +2215,75 @@ function settleArt(s,r){
   bag:r.item?[...s.bag??[],r.item]:s.bag}
 }
 module.exports={paintings,readyPainting,artContest,settleArt}
+
+},
+"./dance-festival.cjs":function(module,exports,require){
+'use strict'
+const {i16,add16,sub16}=require('./win16-width.cjs')
+const {creditWallet}=require('./wallet.cjs')
+const {cookingVariation}=require('./cooking-festival.cjs')
+const {healthStatus}=require('./health.cjs')
+const {appearance}=require('./physique.cjs')
+const ages={47:13,48:14,49:13,50:15,52:14,53:15}
+const costumeIds=[46,47,48,49,50,51,52,53]
+function danceCostume(id,age,heavy){
+ const allowed=costumeIds.includes(id)
+ return {allowed,minAge:ages[id]??0,tooYoung:allowed&&age<(ages[id]??0),tooHeavy:allowed&&!!heavy&&[47,48,49,52,53].includes(id)}
+}
+function danceOutfits(s){
+ const heavy=appearance(s).form==='heavy'
+ return [...new Set(s.bag??[])].filter(id=>danceCostume(id,s.age,heavy).allowed)
+}
+function canDance(s){
+ const heavy=appearance(s).form==='heavy'
+ return danceOutfits(s).some(id=>{const f=danceCostume(id,s.age,heavy);return !f.tooYoung&&!f.tooHeavy})
+}
+function danceOrder(draw,noGuest=false){
+ const shuffle=(ids,n)=>{
+  for(let i=0;i<20;i++){
+   const a=draw(1,n)-1,b=draw(1,n)-1
+   ;[ids[a],ids[b]]=[ids[b],ids[a]]
+  }
+  return ids
+ }
+ const sideline=shuffle([6,7,8,9,11,10],noGuest?5:6)
+ const lineup=shuffle([...sideline.slice(0,3),2,3,4,5],7)
+ return [...lineup,1]
+}
+const contestants={2:[82,140],3:[75,120],4:[70,175],6:[50,108],7:[35,185],8:[28,152],9:[25,62],10:[68,42],11:[86,125]}
+function danceScores(s,order,draw){
+ const h=healthStatus(s)
+ return order.map(entry=>{
+  const [art,charm]=entry===1?[sub16(s.artHidden??s.art,h.illness),sub16(s.charm,h.trouble)]:
+   entry===5?[i16(s.rivals['8B13']),i16(s.rivals['8B11'])]:contestants[entry]
+  const artistry=cookingVariation(art,draw),grace=cookingVariation(charm,draw)
+  return {entry,artistry,grace,total:add16(add16(artistry,grace),entry===1?(s.dancePartnerBonus??0):0)}
+ })
+}
+function danceAwards(scores){
+ const pick=(field,exclude)=>{
+  let idx=0,value=0
+  for(let i=0;i<scores.length;i++){
+   if(!exclude.includes(i)&&scores[i][field]>value){idx=i;value=scores[i][field]}
+  }
+  return idx
+ }
+ const grand=pick('total',[]),artistic=pick('grace',[grand]),technical=pick('artistry',[grand,artistic])
+ return [technical,artistic,grand].map(i=>scores[i].entry)
+}
+function danceContest(s,draw){
+ const scores=danceScores(s,danceOrder(draw,!!s.danceGuestAbsent),draw)
+ const winners=danceAwards(scores)
+ const own=winners.map(x=>x===1)
+ return {scores,winners,prize:own.reduce((sum,v,i)=>sum+(v?[500,1000,3000][i]:0),0),
+  evaluation:own.reduce((sum,v,i)=>sum+(v?[20,20,40][i]:0),0),
+  item:own[2]&&(s.bag?.length??0)<50?33:null}
+}
+function settleDance(s,r){
+ return {...s,gold:creditWallet(s.gold,r.prize),socialFestivalBonus:add16(s.socialFestivalBonus??0,r.evaluation),
+  bag:r.item?[...s.bag??[],r.item]:s.bag}
+}
+module.exports={danceCostume,danceOutfits,canDance,danceOrder,danceScores,danceAwards,danceContest,settleDance}
 
 },
 "./work-catalog.cjs":function(module,exports,require){
@@ -4509,7 +4596,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-cook':'開始烹飪與評審','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -4691,11 +4778,23 @@ function render(s){
   text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
   options=Journey.mysteryClothing[s.phase].map(([id,cost])=>{labels['buy'+id]=outfits[id]+' '+cost+'G';return 'buy'+id}).concat('back');break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
- case 'choice':text='選擇十月行程';options=['enter',...(s.artwork?['festival-art']:[]),'festival-cooking','skip'];break
+ case 'choice':text='選擇十月行程';options=['enter',...(s.artwork?['festival-art']:[]),...(Journey.canDance(s)?['festival-dance']:[]),'festival-cooking','skip'];break
+ case 'festival-dance':
+  text='皇家舞會 · 請挑選舞衣。部分服裝有年齡與合身限制。'
+  options=Journey.danceOutfits(s).map(id=>{const key='festival-dress:'+id;labels[key]=outfits[id];return key});break
+ case 'festival-dance-ready':text='已選 '+outfits[s.danceDress]+'。技術、藝術與優勝由評審分別選出。';options=['festival-dance-perform','festival-dance-back'];break
  case 'festival-art':text='藝術大展 · 參賽作品：'+Journey.paintings[s.artwork.grade]+'。展覽期間會用掉十月其餘日期。';options=['festival-show-art'];break
  case 'festival-cooking':text='烹飪大賽 · 六位參賽者現場做菜，由評審選出前三名。';options=['festival-cook'];break
  case 'festival-contest-result':{
   const result=s.festivalResult
+  if(result.kind==='dance'){
+   const own=result.winners.flatMap((entry,i)=>entry===1?[['技術獎','藝術獎','總優勝'][i]]:[])
+   const dancer=result.scores.find(line=>line.entry===1)
+   labels['festival-return-plan']='回家安排十月行程'
+   text='皇家舞會 · 技術 '+dancer.artistry+'，優雅 '+dancer.grace+'，總分 '+dancer.total+'。'+
+    (own.length?' 得獎：'+own.join('、')+'。':' 本次未獲獎。')+' 獎金 '+result.prize+'G，社交評價 +'+result.evaluation+'。'
+   options=['festival-return-plan'];break
+  }
   const own=result.rankings.flatMap(({entry},i)=>entry===1?[i+1]:[])
   const art=result.kind==='art'
   labels['festival-return-plan']=art?'結束展覽，回家安排十一月':'回家安排十月行程'
