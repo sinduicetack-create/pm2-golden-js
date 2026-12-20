@@ -17,7 +17,8 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
-const {event1Opening,event2Opening,event13Opening,event22Opening,event23Opening,event24Opening,event25Opening,secondaryChoice}=require('./secondary-opening.cjs')
+const {secondaryChoice}=require('./secondary-opening.cjs')
+const {secondaryOpening,supportsSecondary}=require('./secondary-registry.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
 const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
@@ -285,29 +286,29 @@ function concludeEastDragon(s,status,choice,draw){
 }
 function secondaryOutcome(s,t,draw){
  const result=event1Settlement({status:t.status,reward:t.reward,gold:s.gold,sin:s.sin??0,
-  wins:s.secondaryWins??0,butler:s.butler,bag:s.bag?.length??0,event:t.specialEvent},draw)
+  wins:s.secondaryWins??0,butler:s.butler,bag:s.bag?.length??0,event:t.specialEvent,demonSwordClaimed:!!s.demonSwordClaimed},draw)
  if(t.status===1){s.sin=result.sin;s.secondaryWins=result.wins}
+ if(result.item===52)s.demonSwordClaimed=true
  return result
 }
 // Engine only. A browser caller still needs verified scheduling and original local dialogue.
 function openRegionalSpecial(s,day,region,event=1){
  const e=s.expedition
- check(e.region===region&&(region==='south'||[2,13].includes(event))&&!e.eastDragonPending&&day>=s.date.day&&day<=e.period.hi)
+ check(e.region===region&&supportsSecondary(region,event)&&!e.eastDragonPending&&day>=s.date.day&&day<=e.period.hi)
  check(forestGearAllowed(s))
  const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
  check(v.hp>0)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const draw=forestDraw(s)
- const opening={1:event1Opening,2:event2Opening,13:event13Opening,22:event22Opening,23:event23Opening,24:event24Opening,25:event25Opening}[event]
- e.secondary={event,opening:opening(event===1?s.stamina:[23,24].includes(event)?s.faith:s.sense,draw),retry:false}
+ e.secondary={event,opening:secondaryOpening(event,s,draw),retry:false}
  e.battleSeed=draw.seed()
  s.phase='expedition-secondary'
  return s
 }
 function chooseSouthSpecial(s,choice,presentation){
  const e=s.expedition,q=e.secondary
- const c=/^(east|south)-special-choice:([0-3])$/.exec(choice)
- check([1,2,13,22,23,24,25].includes(q?.event)&&c?.[1]===e.region&&(!q.retry||c[2]!=='3'))
+ const c=/^(east|south|west|north)-special-choice:([0-3])$/.exec(choice)
+ check(supportsSecondary(e.region,q?.event)&&c?.[1]===e.region&&(!q.retry||c[2]!=='3'))
  const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[2]),s.stamina,draw)
  e.battleSeed=draw.seed()
  if(Array.isArray(presentation))presentation.push({kind:'south-special-choice',hint:result.hint})
@@ -442,7 +443,7 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
-  const special=/^(east|south)-special-open:([1-9][0-9]?)(?::(2|13|22|23|24|25))?$/.exec(a)
+  const special=/^(east|south|west|north)-special-open:([1-9][0-9]?)(?::([1-9][0-9]?))?$/.exec(a)
   if(special)return openRegionalSpecial(s,Number(special[2]),special[1],special[3]?Number(special[3]):1)
   const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){

@@ -487,6 +487,11 @@ async function refreshFestivalArt(){
 }
 
 let adventureLab=null
+$('wideMapToggle').onclick=()=>{
+ const native=$('adventureStage').classList.toggle('map-native')
+ $('wideMapToggle').setAttribute('aria-pressed',String(!native))
+ $('wideMapToggle').textContent=native?'地圖：原尺寸':'地圖：大畫面'
+}
 function refreshAdventureAvailability(){
  const allowed=!!outfitDisc?.adventureView
  const east=allowed&&Journey.expeditionAvailable(current,'east')
@@ -506,7 +511,7 @@ function endAdventureLab(reveal=true){
  if($('westExit').open)$('westExit').close()
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
- adventureLab=null;$('adventureLab').hidden=true
+ adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
  if(reveal&&current)$('game').hidden=false
 }
 async function paintAdventureLab(session,message=''){
@@ -546,7 +551,7 @@ function showForestEncounter(s,id){
 function answerForest(key){
  const s=adventureLab,e=s?.encounter
  if(!e||$('forestActions').hidden)return
- if(e.secondary)return answerSouthSpecial(key==='talk'?1:2)
+ if(e.secondary)return answerRegionalSpecial(key==='talk'?1:2)
  const action=key==='talk'?0:1
  const roll=action===1&&e.id===2?1:s.probe.draw(3)
  const r=s.readEncounter(e.id,e.phase,action,roll)
@@ -625,7 +630,7 @@ function forestCombatAction(action){
  $('forestAttack').onclick=()=>{
   const s=adventureLab
   if(s?.encounter&&!$('forestActions').hidden&&!$('forestAttack').disabled){
-   if(s.encounter.secondary)answerSouthSpecial(0)
+   if(s.encounter.secondary)answerRegionalSpecial(0)
    else forestCombatAction(s.departure.expedition.region+'-attack:'+s.day+':'+s.encounter.id)
   }
  }
@@ -690,8 +695,8 @@ function observeForest(s){
  const interactive=$('forestTalk').checked
  if(kind==='enemy'&&s.readEncounter&&interactive)showForestEncounter(s,Number(id))
  if(kind==='pickup'&&s.departure&&interactive)awardExpeditionFind(s,'east',r)
- if(kind==='event'&&[2,13].includes(Number(id))&&interactive&&$('southSpecial').checked&&s.readSpecial&&s.departure&&Journey.forestGearAllowed(s.departure)){
-  try{showSouthSpecial(s,Number(id))}catch(e){$('adventureStatus').textContent=e.message}
+ if(kind==='event'&&Expedition.supportsSecondary('east',Number(id))&&interactive&&$('southSpecial').checked&&s.readSpecial&&s.departure&&Journey.forestGearAllowed(s.departure)){
+  try{showRegionalSpecial(s,Number(id))}catch(e){$('adventureStatus').textContent=e.message}
  }
  const route=id?Expedition.forestRoute(kind,Number(id)):null
  const suffix=route?' · 分派碼 0x'+route[0].toString(16).toUpperCase():''
@@ -715,7 +720,7 @@ function observeRegionalPickup(s,region){
  s.probe.steps=r.steps
  if(r.code===4)awardExpeditionFind(s,region,Expedition.southPickup(s.probe.draw))
 }
-function showSouthSpecial(s,event){
+function showRegionalSpecial(s,event){
  const read=s.readSpecial
  const candidate=Journey.act(s.departure,s.departure.expedition.region+'-special-open:'+s.day+(event===1?'':':'+event))
  const name=read(candidate.expedition.secondary.opening.name),intro=read(0x11,name),choices=read(0x37).split(',')
@@ -728,7 +733,7 @@ function showSouthSpecial(s,event){
  $('forestActions').hidden=false;$('forestAnswer').hidden=true;$('forestCombat').hidden=true
  $('forestDialog').showModal()
 }
-function answerSouthSpecial(choice){
+function answerRegionalSpecial(choice){
  const s=adventureLab,e=s?.encounter
  if(!e?.secondary||$('forestActions').hidden)return
  const before=s.departure
@@ -758,7 +763,7 @@ function answerSouthSpecial(choice){
   }
  }catch(e){$('forestAttackHint').textContent=e.message}
 }
-$('forestHide').onclick=()=>answerSouthSpecial(3)
+$('forestHide').onclick=()=>answerRegionalSpecial(3)
 function observeSouthRegular(s,code){
  if(!s.probe||!s.readEncounter||s.encounter)return
  const {cameraX,cameraY,column,row}=s.walker
@@ -770,8 +775,8 @@ function observeSouthRegular(s,code){
  // Dry-land terrain plus the original paired CHIP water classification.
  if(x<0||x+1>=w||y<0||y>=s.map.height||!areaFlag&&![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
  const event=Expedition.southSecondary({x,y,areaFlag},s.probe.draw)
- if([1,2,13,22,23,24,25].includes(event)){
-  try{showSouthSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
+ if(Expedition.supportsSecondary('south',event)){
+  try{showRegionalSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
  }
 }
 function runAdventureLight(session){
@@ -807,6 +812,13 @@ function runAdventureLight(session){
    const selector=session.west?Expedition.westEncounter:Expedition.northEncounter
    const r=selector({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
    if(r&&session.readEncounter)showForestEncounter(session,r.id)
+   else if(![1,2,3,4].includes(code)&&$('southSpecial').checked&&session.readSpecial&&session.departure&&Journey.forestGearAllowed(session.departure)){
+    const region=session.west?'west':'north'
+    const event=Expedition.regionalSecondary(region,{area,x:cameraX+column,y:cameraY+row+2},session.probe.draw)
+    if(Expedition.supportsSecondary(region,event)){
+     try{showRegionalSpecial(session,event)}catch(e){$('adventureStatus').textContent=e.message}
+    }
+   }
   }else if((session.west||session.walker.area>=4)&&!signal)observeRegionalPickup(session,session.west?'west':'north')
   if(signal==='light-ended'){
    if(session.departure){
@@ -854,14 +866,14 @@ async function openAdventureLab(planned,area='east',queued=false){
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
  $('forestTalk').closest('p').hidden=false
  $('forestObserve').closest('label').hidden=!east
- $('southSpecialOption').hidden=!east&&area!=='south';$('southSpecial').checked=false;$('southSpecial').disabled=true
- $('southSpecialLabel').textContent=east?'東部特殊遭遇（試作：兩種）':'南部特殊遭遇（試作：七種）'
+ $('southSpecialOption').hidden=false;$('southSpecial').checked=false;$('southSpecial').disabled=true
+ $('southSpecialLabel').textContent=title+'特殊遭遇（試作）'
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
  const canvas=$('adventureCanvas')
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
- $('game').hidden=true;$('adventureLab').hidden=false
+ $('game').hidden=true;$('adventureLab').hidden=false;document.body.classList.add('expedition-layout')
  $('adventureStatus').textContent='讀取原版'+title
  $('adventureDate').hidden=!departure
  $('adventureDate').textContent=departure?departure.date.month+' 月 '+session.day+' 日':''
@@ -874,7 +886,7 @@ async function openAdventureLab(planned,area='east',queued=false){
    if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
    try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
-   if(east||area==='south')try{session.readSpecial=await disc.southSpecialReader()}catch{}
+   try{session.readSpecial=await disc.southSpecialReader()}catch{}
    if(adventureLab!==session)return
    $('southSpecial').disabled=!session.readSpecial
    $('forestTalk').disabled=!session.readEncounter

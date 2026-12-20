@@ -13,6 +13,14 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 #forestDialog::backdrop{background:#10261e85}
 #forestDialog button{margin:3px 0}
 #forestDialog button:disabled{opacity:.55;cursor:default}
+#adventureCanvas{display:block;width:min(100%,448px);height:auto;image-rendering:pixelated}
+#wideMapToggle{display:none}
+@media (min-width:1200px) and (min-height:760px){
+ body.expedition-layout{max-width:min(1480px,96vw)}
+ #adventureStage:not(.map-native){display:grid;grid-template-columns:minmax(0,896px) minmax(240px,1fr);gap:clamp(18px,3vw,48px);align-items:start}
+ #adventureStage:not(.map-native) #adventureCanvas{width:min(100%,896px,max(448px,calc(116.666vh - 210px)))}
+ #wideMapToggle{display:inline-block}
+}
 </style>
 <header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
 <main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
@@ -21,11 +29,11 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・移動驗證</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
-<canvas id="adventureCanvas" width="448" height="384" aria-label="東部森林地圖" style="width:min(100%,448px);height:auto;image-rendering:pixelated"></canvas>
+<div id="adventureStage"><canvas id="adventureCanvas" width="448" height="384" aria-label="武者修行地圖"></canvas><aside aria-label="武者修行操作"><button id="wideMapToggle" type="button" aria-pressed="true">地圖：大畫面</button>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
 <p><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物（試作）</label></p>
-<p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled><span id="southSpecialLabel">南部特殊遭遇（試作：七種）</span></label> <small>需同時啟用途中遭遇。</small></p>
+<p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled><span id="southSpecialLabel">南部特殊遭遇（試作：七種）</span></label> <small>需同時啟用途中遭遇。</small></p></aside></div>
 <dialog id="forestDialog" aria-labelledby="forestPerson">
 <h2 id="forestPerson"></h2><p id="forestIntro"></p>
 <div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button> <button id="forestHide" hidden></button><p><small id="forestAttackHint"></small></p></div>
