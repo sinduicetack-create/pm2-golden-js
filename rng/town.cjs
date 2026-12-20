@@ -63,14 +63,21 @@ const modifiers={
  11:[0,0,8],12:[-3,0,14],13:[-15,0,18],14:[0,0,22,15],15:[0,0,2,0,50]
 }
 function gear(s){
+ if(s.regionalGearHistory){const [pSkill,pAtk,pDef,pMDef,charm]=regionalGearTotals(s);return {pSkill,pAtk,pDef,pMDef,charm}}
  const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
  const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
  const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((base,i)=>Math.max(0,base+(w[i]||0)+(a[i]||0)))
  return {pSkill,pAtk,pDef,pMDef,charm}
 }
 function equip(s,id){
+ if(id===4&&(s.regionalAccessory4Count??0)>0&&s.bag?.filter(item=>item===4).length<=s.regionalAccessory4Count)
+  throw Error('Only the regional armor copy is in the bag')
  if(!s.bag?.includes(id)||!modifiers[id])throw Error('行囊沒有這件裝備')
  const slot=id<10?'weapon':'armor'
+ if(s.regionalAccessory4Equipped){
+  if(slot==='armor'&&[11,14,15].includes(id))return equipRegionalAccessory(s,id)
+  if(slot==='armor'||![1,2,3,6,7].includes(id))throw Error('請先卸下這件區域防具')
+ }
  return {...s,[slot]:s[slot]===id?null:id}
 }
 module.exports.gear=gear
@@ -78,13 +85,13 @@ module.exports.equip=equip
 // Pending the original equip/remove clamp history, use only nonnegative
 // shop modifiers in the forest. Keep the previous festival interface separate.
 function forestGearAllowed(s){
- return [null,1,2,3,6,7].includes(s.weapon??null)&&[null,11,14,15].includes(s.armor??null)
+ return [null,1,2,3,6,7].includes(s.weapon??null)&&([null,11,14,15].includes(s.armor??null)||(s.armor===4&&s.regionalAccessory4Equipped===true))
 }
 function forestGear(s){
  if(!forestGearAllowed(s))throw Error('此裝備尚未完成武者修行對照。')
+ if(s.regionalGearHistory){const [pSkill,pAtk,pDef,pMDef,charm]=regionalGearTotals(s);return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}}
  const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
  const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
- const {add16}=require('./win16-width.cjs')
  // 13:0811 clamps at each separate equipment application.
  const signedFloor=(v,delta)=>Math.max(0,add16(v,delta))
  const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((v,i)=>{
@@ -94,4 +101,27 @@ function forestGear(s){
  })
  return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}
 }
-Object.assign(module.exports,{forestGearAllowed,forestGear})
+const regionalStatFields=['fightHidden','swordHidden','defenseHidden','magicDefenseHidden','charm']
+function regionalGearTotals(s){
+ const w=modifiers[s.weapon]??[],a=modifiers[s.armor]??[]
+ return regionalStatFields.map((key,i)=>Math.max(0,add16(add16(s[key]??0,w[i]??0),a[i]??0)))
+}
+// 12:0F92 removes the old armor, then applies the new one; 13:0811
+// floors each step independently. Retain the difference if either step clamps.
+function equipRegionalAccessory(s,id=4){
+ if(id===4?(!s.regionalAccessory4Count||!s.bag?.includes(4)):
+    (![11,14,15].includes(id)||!s.regionalAccessory4Equipped||!s.bag?.includes(id)))
+  throw Error('Regional armor receipt not available')
+ if(!forestGearAllowed(s))throw Error('Unverified equipment combination')
+ const current=forestGear(s), values=[current.pSkill,current.pAtk,current.pDef,current.pMDef,current.charm]
+ const slot=id===4&&s.regionalAccessory4Equipped?null:id
+ const old=modifiers[s.armor]??[], fresh=modifiers[slot]??[], weapon=modifiers[s.weapon]??[]
+ const next={...s,armor:slot,regionalAccessory4Equipped:slot===4,regionalGearHistory:true}
+ regionalStatFields.forEach((key,i)=>{
+  const removed=Math.max(0,sub16(values[i],old[i]??0))
+  const applied=Math.max(0,add16(removed,fresh[i]??0))
+  next[key]=sub16(sub16(applied,fresh[i]??0),weapon[i]??0)
+ })
+ return next
+}
+Object.assign(module.exports,{forestGearAllowed,forestGear,equipRegionalAccessory})

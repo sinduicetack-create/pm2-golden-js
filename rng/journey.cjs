@@ -1,6 +1,6 @@
 'use strict'
 const martialNames=require('./martial-names.json')
-const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -549,7 +549,7 @@ function concludeForestRound(s,draw){
   const delta=r.gold-s.gold
   if(delta)e.loot=(e.loot??0)+delta
   s.gold=r.gold;s.butler=r.butler
-  if(r.item)forestCarry(s,r.item,t.secondary?secondaryDropEffect(t.specialEvent):0)
+  if(r.item)forestCarry(s,r.item,t.secondary?secondaryDropEffect(t.specialEvent):0,!!s.regionalExpeditionRules)
   Object.assign(e.vitals,{hp:t.hero.hp,mp:t.hero.mp,resolve:t.hero.resolve})
   e.lastBattle={status:t.status,delta,item:r.item,turn:t.turn}
   delete e.battle
@@ -600,6 +600,9 @@ function act(old,a,presentation){
   if(a==='west-fixed-events-enable'){check(!s.westFixedRules);s.westFixedRules=true;s.westHouseRules=true;s.westSpringRules=true;return s}
   if(a==='west-spring-enable'){check(!s.westSpringRules);s.westSpringRules=true;return s}
   if(a==='west-house-enable'){check(!s.westHouseRules);s.westHouseRules=true;return s}
+  if(a==='regional-expedition-enable'){
+   check(!s.regionalExpeditionRules);s.regionalExpeditionRules=true;s.trailCarryRules=true;return s
+  }
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
   if(a==='recipe-enable'){check(s.workRules&&!s.recipeRules);s.recipeRules=true;return s}
   if(a==='egg-enable'){check(!s.eggRules);s.eggRules=true;return s}
@@ -623,6 +626,7 @@ function act(old,a,presentation){
    const result=occupation(s)
    s.phase='ending';s.ending=result;return s
   }
+  if(a==='gear-region-accessory4')return equipRegionalAccessory(s,4)
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='home-items'){s.phase='home-items';return s}

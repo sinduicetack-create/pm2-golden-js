@@ -8,10 +8,12 @@ const carryValues=Object.freeze({
  36:[['stamina',10],['stress',-10]],42:[['charm',10]]
 })
 const floorFields=new Set(['defenseHidden','forestCrystalCount','warrior','coastalCharmCount','magicDefenseHidden','stress','charm'])
-function forestCarry(s,item,kind){
+function forestCarry(s,item,kind,typedRegionalLoot=false){
  const bag=s.bag??[]
  if(bag.length>=50)return false
  s.bag=[...bag,item]
+ // Same ID as a shop weapon, but this drop record is type 2000 (armor slot).
+ if(typedRegionalLoot&&item===4&&kind===2000)s.regionalAccessory4Count=(s.regionalAccessory4Count??0)+1
  if(!s.trailCarryRules||kind!==4000||!Object.hasOwn(carryValues,item))return true
  for(const [key,delta] of carryValues[item]){
   const result=add16(s[key]??0,delta)

@@ -5,6 +5,7 @@ const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵�
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
+ 'regional-expedition-enable':'啟用四區遠征進階規則（試作）',
  'daily-events-enable':'啟用期末事件與決鬥',
  'daily-priority-enable':'啟用月底強制事件（含失蹤與評價降低）','daily-wait':'等候一個月',
  'duel-accept':'接受挑戰','duel-refuse':'拒絕（評價降低）','duel-hit':'物理攻擊','duel-magic':'魔法攻擊（10 MP）',
@@ -42,7 +43,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.regionalExpeditionRules?['regional-expedition-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
@@ -501,10 +502,19 @@ function render(s){
   line.textContent='裝備試算 · 技巧 '+g.pSkill+'　攻擊 '+g.pAtk+'　防禦 '+g.pDef+'　魔防 '+g.pMDef+'　魅力 '+g.charm
   const box=document.createElement('article')
   box.append(line)
-  for(const id of new Set(s.bag.filter(id=>items[id]))){
+  const fieldCopies=s.regionalAccessory4Count??0
+  const shopSword4=s.bag.filter(id=>id===4).length>fieldCopies
+  for(const id of new Set(s.bag.filter(id=>items[id]&&(id!==4||shopSword4)))){
    const button=document.createElement('button')
    button.id='gear'+id
-   button.textContent=([s.weapon,s.armor].includes(id)?'卸下':'裝備')+items[id]
+   button.textContent=((s.weapon===id||s.armor===id&&!s.regionalAccessory4Equipped)?'卸下':'裝備')+items[id]
+   button.onclick=()=>run(()=>Journey.act(s,button.id))
+   box.append(button)
+  }
+  if(fieldCopies){
+   const button=document.createElement('button')
+   button.id='gear-region-accessory4'
+   button.textContent=(s.regionalAccessory4Equipped?'卸下':'裝備')+items[4]+'（遠征戰利品・防具位置）'
    button.onclick=()=>run(()=>Journey.act(s,button.id))
    box.append(button)
   }
@@ -742,6 +752,7 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+let northernAudio
 function refreshSceneAudio(){
  const button=$('sceneAudio')
  button.setAttribute('aria-pressed',String(sceneEnabled))
@@ -749,11 +760,11 @@ function refreshSceneAudio(){
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
  const live=current?.phase==='festival-contest-result'&&festivalLive?.result===current.festivalResult?festivalLive:null
- const track=live?.mode==='contest'?Journey.festivalStageTrack[live.result.kind]:
+ const track=northernAudio!==undefined?northernAudio:live?.mode==='contest'?Journey.festivalStageTrack[live.result.kind]:
   live?.mode==='interlude'?null:Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G14:'北部探索',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
@@ -1574,6 +1585,7 @@ function endAdventureLab(reveal=true){
  if($('eastDragon').open)$('eastDragon').close()
  if($('sacredTree').open)$('sacredTree').close()
  if($('northGuardian').open)$('northGuardian').close()
+ if($('northScene').open)$('northScene').close()
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
  if($('westElder').open)$('westElder').close()
@@ -1583,6 +1595,7 @@ function endAdventureLab(reveal=true){
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
+ if(northernAudio!==undefined){northernAudio=undefined;refreshSceneAudio()}
  if(reveal&&current)$('game').hidden=false
 }
 async function paintAdventureLab(session,message=''){
@@ -1595,11 +1608,93 @@ async function paintAdventureLab(session,message=''){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
   canvas.dataset.position=x+','+y;canvas.dataset.light=session.night?'night':'day'
+  canvas.dataset.water=String(walker.region==='RPGS'&&Expedition.southWaterFlag(session.map,x,y+2)===-1)
   $('adventureLight').textContent=session.night?'夜間':'白天'
   $('adventureCamp').hidden=!canCampForBanquet(session,x,y+2)
   $('adventureStatus').textContent=message||'角色位置 '+x+'，'+y
  }catch{if(adventureLab===session)$('adventureStatus').textContent='無法顯示原盤地形。'}
  finally{session.busy=false}
+}
+async function northernPresentation(s,kind,walker,landing){
+ const stairs=kind==='stairs',canvas=$('adventureCanvas'),dialog=$('northScene'),next=$('northSceneNext')
+ const after=stairs?'武神道別後，通往天界的階梯消失了。':'回望來路，冰橋已消失，不能再往上走。'
+ const live=()=>adventureLab===s
+ s.walker=stairs?{...walker,...landing}:{...walker,cameraY:walker.cameraY+1}
+ await paintAdventureLab(s)
+ if(!live())return
+ s.busy=true
+ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ const ctx=canvas.getContext('2d')
+ const place=(img,x,y)=>{
+  if(!img)return
+  const tile=document.createElement('canvas');tile.width=img.width;tile.height=img.height
+  tile.getContext('2d').putImageData(new ImageData(img.rgba,img.width,img.height),0,0)
+  ctx.drawImage(tile,x-64,y-48)
+ }
+ const finish=async()=>{
+  if(!live())return
+  s.departure=Journey.act(s.departure,stairs?'north-stairs':'north-bridge-close')
+  s.map=Expedition.northTerrain(s.map,s.departure)
+  await paintAdventureLab(s,after)
+  if(stairs&&live()){northernAudio='G14';refreshSceneAudio()}
+ }
+ try{
+  const art=await s.disc.northernSequence(kind)
+  if(!live())return
+  dialog.dataset.kind=kind
+  const show=async i=>{
+   const portrait=$('northSceneFace'),slot=art.scene.captions[i].slot
+   const pic=slot===1?null:slot===2?art.other:art.daughter
+   portrait.hidden=!pic
+   if(pic){
+    portrait.width=pic.width;portrait.height=pic.height
+    portrait.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+    portrait.dataset.asset=(slot===2?art.scene.openingPortrait:art.scene.daughter??art.scene.portrait).asset
+   }
+   dialog.dataset.cue=String(i)
+   $('northSceneLine').textContent=art.lines[i]
+   if(!dialog.open)dialog.showModal()
+   return new Promise(resolve=>{
+    next.onclick=resolve
+    dialog.onclose=resolve
+    dialog.oncancel=e=>{e.preventDefault();resolve()}
+   })
+  }
+  const sweep=async()=>{
+   const p=art.scene.paint
+   canvas.dataset.northSweep=kind
+   ctx.fillStyle='#000'
+   if(reduce())ctx.fillRect(p.x0-64,p.firstY-48,p.x1-p.x0,p.frames*2)
+   else for(let i=0;i<p.frames&&live();i++){
+    await delay(p.ticks*16)
+    if(live())ctx.fillRect(p.x0-64,p.firstY-48+i*2,p.x1-p.x0,2)
+   }
+   delete canvas.dataset.northSweep
+  }
+  if(stairs){
+   if(!reduce())await delay(30*16)
+   if(!live())return
+   place(art.spirit,art.scene.spirit.x,art.scene.spirit.y)
+   if(!reduce())await delay(30*16)
+   for(let i=0;i<4&&live();i++){
+    if(i===1)place(art.restore,art.scene.restore.x,art.scene.restore.y)
+    await show(i)
+   }
+   if(dialog.open)dialog.close()
+  }
+  await sweep()
+  if(!live())return
+  // The original writes the new CHIP/ATTR table before the last line.
+  s.map=Expedition.northTerrain(s.map,{...s.departure,...(stairs?{northStairsSeen:true}:{northBridgeGone:true})})
+  await paintAdventureLab(s)
+  if(!live())return
+  s.busy=true
+  if(stairs){northernAudio=null;refreshSceneAudio()}
+  await show(stairs?4:0)
+  if(dialog.open)dialog.close()
+ }catch{if(dialog.open)dialog.close()}
+ finally{if(live())await finish()}
 }
 function showForestEncounter(s,id){
  const phase=s.night?2:1
@@ -1757,8 +1852,11 @@ function observeForest(s){
  if(!p||s.clock.light<0||(s.clock.encounter>=0&&p.steps<80))return
  const w=s.walker,x=w.cameraX+w.column,y=w.cameraY+w.row+2
  const areaFlag=$('southSpecial').checked?Expedition.eastWaterFlag(s.map,x,y):0
- const r=Expedition.forestDispatch({...s.clock,steps:p.steps,sense:s.origin.sense,x,y,
-  areaFlag,phase:s.night?2:1,blocked:false,secondaryBlocked:false},p.draw)
+ const signal=Expedition.forestSignal(s.clock.light,s.clock.encounter,p.steps,s.origin.sense,p.draw)
+ const {kind:priority,id:entry}=Expedition.regionalEncounterPriority('east',{signal:signal.code,x,y,areaFlag,phase:s.night?2:1},p.draw,
+  {ordinary:(c,draw)=>Expedition.forestOpponent(c.x,c.y,c.areaFlag,draw)})
+ const r={...signal,branch:priority==='secondary'?'event:'+entry:priority==='enemy'?'enemy:'+entry:priority==='clock'?'light':priority,
+  ...(priority==='pickup'?Expedition.forestPickupResult(p.draw):{})}
  p.steps=r.steps
  if(r.timer)s.clock.encounter=r.delay
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
@@ -1873,14 +1971,24 @@ function observeSouthRegular(s,code){
  const {cameraX,cameraY,column,row}=s.walker
  const x=cameraX+column,y=cameraY+row+2,w=s.map.width
  const areaFlag=Expedition.southWaterFlag(s.map,x,y)
- const opponent=Expedition.southEncounter({x,y,areaFlag,signal:code,phase:s.night?2:1},s.probe.draw)
- if(opponent){showForestEncounter(s,opponent.id);return}
- if([1,2,3,4].includes(code)||!$('southSpecial').checked||!s.readSpecial||!s.departure||!Journey.forestGearAllowed(s.departure))return
  // Dry-land terrain plus the original paired CHIP water classification.
- if(x<0||x+1>=w||y<0||y>=s.map.height||!areaFlag&&![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
- const event=Expedition.southSecondary({x,y,areaFlag},s.probe.draw)
- if(Expedition.supportsSecondary('south',event)){
-  try{showRegionalSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
+ const badFoot=x<0||x+1>=w||y<0||y>=s.map.height||
+  !areaFlag&&![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1)
+ observeRegionalEncounter(s,'south',{x,y,areaFlag,signal:code,secondaryBlocked:badFoot})
+}
+// Clock and fixed map transitions retain the region-specific RNG stream.
+function observeRegionalEncounter(s,region,ctx){
+ const allowSpecial=$('southSpecial').checked&&s.readSpecial&&s.departure&&Journey.forestGearAllowed(s.departure)
+ const lookup={
+  south:(c,draw)=>Expedition.southOpponent(c.x,c.y,c.areaFlag,draw),
+  west:(c,draw)=>Expedition.westOpponent(c.x,c.y,draw),
+  north:(c,draw)=>Expedition.northOpponent(c.area,c.x,c.y,draw)
+ }
+ const selected=Expedition.regionalEncounterPriority(region,{...ctx,phase:s.night?2:1,
+  secondaryBlocked:ctx.secondaryBlocked||!allowSpecial},s.probe.draw,{ordinary:lookup[region]})
+ if(selected.kind==='enemy'&&s.readEncounter)showForestEncounter(s,selected.id)
+ if(selected.kind==='secondary'&&Expedition.supportsSecondary(region,selected.id)){
+  try{showRegionalSpecial(s,selected.id)}catch(e){$('adventureStatus').textContent=e.message}
  }
 }
 function canCampForBanquet(s,x,y){
@@ -1965,17 +2073,9 @@ function runAdventureLight(session){
    const code=session.probe.draw(1080)
    session.clock.encounter=Expedition.expeditionEncounterTicks(code)
    const {area,cameraX,cameraY,column,row}=session.walker
-   const selector=session.west?Expedition.westEncounter:Expedition.northEncounter
-   if(code===4&&session.departure)awardExpeditionFind(session,session.west?'west':'north',Expedition.southPickup(session.probe.draw))
-   const r=selector({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
-   if(r&&session.readEncounter)showForestEncounter(session,r.id)
-   else if(![1,2,3,4].includes(code)&&$('southSpecial').checked&&session.readSpecial&&session.departure&&Journey.forestGearAllowed(session.departure)){
-    const region=session.west?'west':'north'
-    const event=Expedition.regionalSecondary(region,{area,x:cameraX+column,y:cameraY+row+2},session.probe.draw)
-    if(Expedition.supportsSecondary(region,event)){
-     try{showRegionalSpecial(session,event)}catch(e){$('adventureStatus').textContent=e.message}
-    }
-   }
+   const region=session.west?'west':'north'
+   if(code===4&&session.departure)awardExpeditionFind(session,region,Expedition.southPickup(session.probe.draw))
+   else observeRegionalEncounter(session,region,{area,x:cameraX+column,y:cameraY+row+2,signal:code})
   }else if((session.west||session.walker.area>=4)&&!signal)observeRegionalPickup(session,session.west?'west':'north')
   if(signal==='light-ended'){
    if(session.departure){
@@ -2561,17 +2661,11 @@ async function walkAdventure(direction){
      }
      const landing=Expedition.northStairs(w.area,x,y,session.departure.northBlessing,session.departure.northStairsSeen)
      if(landing){
-      session.departure=Journey.act(session.departure,'north-stairs')
-      session.map=Expedition.northTerrain(session.map,session.departure)
-      session.walker={...w,...landing}
-      return paintAdventureLab(session,'武神道別後，通往天界的階梯消失了。')
+      return northernPresentation(session,'stairs',w,landing)
      }
     }
     if(w.area===6&&[16,17].includes(x)&&y===94&&session.departure.northStairsSeen&&!session.departure.northBridgeGone){
-     session.departure=Journey.act(session.departure,'north-bridge-close')
-     session.map=Expedition.northTerrain(session.map,session.departure)
-     session.walker={...w,cameraY:w.cameraY+1}
-     return paintAdventureLab(session,'回望來路，冰橋已消失，不能再往上走。')
+     return northernPresentation(session,'bridge',w)
     }
     const event=Expedition.northApproach(w.area,x,y)
     if(event==='path'||(event==='guardian'&&session.departure.guardianCleared)){

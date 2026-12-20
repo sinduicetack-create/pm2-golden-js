@@ -96,6 +96,7 @@ async function openGoldenISO(file){
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
+ const northWaterArt=require('./north-swim-presentation.cjs')
  const adventureView=async(name,x,y,walker,night=false,viewMap)=>{
   const map=viewMap?.region===name?viewMap:await adventureMap(name)
   if(!map)return null
@@ -131,15 +132,16 @@ async function openGoldenISO(file){
    const {column,row,facing,stride=0}=walker
    if(!Number.isInteger(column)||!Number.isInteger(row)||!Number.isInteger(facing)||facing<0||facing>3||
       !Number.isInteger(stride)||stride<0)throw Error('Invalid expedition figure position')
-   const tile=[0x284,0x280,0x288,0x28c][facing]+2*(stride%2)
-   const sx=tile%16*16,sy=Math.floor(tile/16)*16
-   if(sx+32>256||sy+48>atlas.height)throw Error('Expedition figure outside its atlas')
-   for(let yy=0;yy<48;yy++)for(let xx=0;xx<32;xx++){
-    const px=column*16+xx,py=row*16+yy
-    if(px<0||py<0||px>=width||py>=height)continue
-    const i=((sy+yy)*256+sx+xx)*4
-    if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])continue
-    rgba.set(atlas.rgba.subarray(i,i+4),(py*width+px)*4)
+   const wet=name==='RPGS'&&require('./south-secondary.cjs').southWaterFlag(map,x+column,y+row+2)===-1
+   for(const {source:[sx,sy,w,h],position:[dx,dy]} of northWaterArt.southSwimLayers(name==='RPGS'?3:0,wet,column,row,facing,stride,walker.waterFrame??stride)){
+    if(sx+w>256||sy+h>atlas.height)throw Error('Expedition figure outside its atlas')
+    for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+     const px=dx+xx,py=dy+yy
+     if(px<0||py<0||px>=width||py>=height)continue
+     const i=((sy+yy)*256+sx+xx)*4
+     if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])continue
+     rgba.set(atlas.rgba.subarray(i,i+4),(py*width+px)*4)
+    }
    }
   }
   return {width,height,rgba}
@@ -225,7 +227,7 @@ async function openGoldenISO(file){
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
+  }[segment]??northWaterArt.northernSceneText[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
    if(!adventure)await adventureMap('RPGE')
@@ -245,6 +247,29 @@ async function openGoldenISO(file){
  async function fatherTalkVoice(id){
   if(!Number.isInteger(id)||id<1||id>284)return null
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
+ async function northernSequence(kind){
+  const scene=kind==='stairs'?northWaterArt.northStairsScene:kind==='bridge'?northWaterArt.northBridgeScene:null
+  if(!scene)throw Error('Unknown northern presentation')
+  const readArt=async(stem)=>{
+   const f=await asset('DATA/'+stem,'application/octet-stream',131072)
+   if(!f)throw Error('Missing northern scene art')
+   return indexedBMP(unpackDat(await f.arrayBuffer()),stem.startsWith('RPG/')?896:undefined)
+  }
+  const [lines,daughter,other,spirit,mask,restore]=await Promise.all([
+   Promise.all(scene.captions.map(p=>fatherTalkLine(p))),
+   readArt((scene.daughter??scene.portrait).asset),
+   scene.openingPortrait?readArt(scene.openingPortrait.asset):null,
+   scene.spirit?readArt(scene.spirit.asset):null,
+   scene.spirit?readArt(scene.spirit.mask):null,
+   scene.restore?readArt(scene.restore.asset):null
+  ])
+  if(spirit){
+   if(spirit.width!==mask.width||spirit.height!==mask.height)throw Error('Invalid northern sprite mask')
+   for(let i=0;i<spirit.rgba.length;i+=4)
+    if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])spirit.rgba[i+3]=0
+  }
+  return {scene,lines,daughter,other,spirit,restore}
  }
  // Event dispatch F7 → 113:0B06; FD is the separate Western-dragon marriage.
  async function specialCareerArt(s){
@@ -421,7 +446,7 @@ async function openGoldenISO(file){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.

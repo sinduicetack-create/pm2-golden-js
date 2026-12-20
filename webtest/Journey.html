@@ -58,6 +58,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
+ <dialog id="northScene" aria-labelledby="northSceneLine"><canvas id="northSceneFace" hidden aria-label="原版角色立繪"></canvas><p id="northSceneLine"></p><button id="northSceneNext" type="button">繼續</button></dialog>
 <dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
 <dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
@@ -828,7 +829,7 @@ module.exports={initializeHarvestOpponent}
 "./journey.cjs":function(module,exports,require){
 'use strict'
 const martialNames=require('./martial-names.json')
-const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -1377,7 +1378,7 @@ function concludeForestRound(s,draw){
   const delta=r.gold-s.gold
   if(delta)e.loot=(e.loot??0)+delta
   s.gold=r.gold;s.butler=r.butler
-  if(r.item)forestCarry(s,r.item,t.secondary?secondaryDropEffect(t.specialEvent):0)
+  if(r.item)forestCarry(s,r.item,t.secondary?secondaryDropEffect(t.specialEvent):0,!!s.regionalExpeditionRules)
   Object.assign(e.vitals,{hp:t.hero.hp,mp:t.hero.mp,resolve:t.hero.resolve})
   e.lastBattle={status:t.status,delta,item:r.item,turn:t.turn}
   delete e.battle
@@ -1428,6 +1429,9 @@ function act(old,a,presentation){
   if(a==='west-fixed-events-enable'){check(!s.westFixedRules);s.westFixedRules=true;s.westHouseRules=true;s.westSpringRules=true;return s}
   if(a==='west-spring-enable'){check(!s.westSpringRules);s.westSpringRules=true;return s}
   if(a==='west-house-enable'){check(!s.westHouseRules);s.westHouseRules=true;return s}
+  if(a==='regional-expedition-enable'){
+   check(!s.regionalExpeditionRules);s.regionalExpeditionRules=true;s.trailCarryRules=true;return s
+  }
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
   if(a==='recipe-enable'){check(s.workRules&&!s.recipeRules);s.recipeRules=true;return s}
   if(a==='egg-enable'){check(!s.eggRules);s.eggRules=true;return s}
@@ -1451,6 +1455,7 @@ function act(old,a,presentation){
    const result=occupation(s)
    s.phase='ending';s.ending=result;return s
   }
+  if(a==='gear-region-accessory4')return equipRegionalAccessory(s,4)
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='home-items'){s.phase='home-items';return s}
@@ -2318,14 +2323,21 @@ const modifiers={
  11:[0,0,8],12:[-3,0,14],13:[-15,0,18],14:[0,0,22,15],15:[0,0,2,0,50]
 }
 function gear(s){
+ if(s.regionalGearHistory){const [pSkill,pAtk,pDef,pMDef,charm]=regionalGearTotals(s);return {pSkill,pAtk,pDef,pMDef,charm}}
  const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
  const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
  const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((base,i)=>Math.max(0,base+(w[i]||0)+(a[i]||0)))
  return {pSkill,pAtk,pDef,pMDef,charm}
 }
 function equip(s,id){
+ if(id===4&&(s.regionalAccessory4Count??0)>0&&s.bag?.filter(item=>item===4).length<=s.regionalAccessory4Count)
+  throw Error('Only the regional armor copy is in the bag')
  if(!s.bag?.includes(id)||!modifiers[id])throw Error('行囊沒有這件裝備')
  const slot=id<10?'weapon':'armor'
+ if(s.regionalAccessory4Equipped){
+  if(slot==='armor'&&[11,14,15].includes(id))return equipRegionalAccessory(s,id)
+  if(slot==='armor'||![1,2,3,6,7].includes(id))throw Error('請先卸下這件區域防具')
+ }
  return {...s,[slot]:s[slot]===id?null:id}
 }
 module.exports.gear=gear
@@ -2333,13 +2345,13 @@ module.exports.equip=equip
 // Pending the original equip/remove clamp history, use only nonnegative
 // shop modifiers in the forest. Keep the previous festival interface separate.
 function forestGearAllowed(s){
- return [null,1,2,3,6,7].includes(s.weapon??null)&&[null,11,14,15].includes(s.armor??null)
+ return [null,1,2,3,6,7].includes(s.weapon??null)&&([null,11,14,15].includes(s.armor??null)||(s.armor===4&&s.regionalAccessory4Equipped===true))
 }
 function forestGear(s){
  if(!forestGearAllowed(s))throw Error('此裝備尚未完成武者修行對照。')
+ if(s.regionalGearHistory){const [pSkill,pAtk,pDef,pMDef,charm]=regionalGearTotals(s);return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}}
  const w=modifiers[s.weapon]||[],a=modifiers[s.armor]||[]
  const totals=[s.fightHidden,s.swordHidden,s.defenseHidden??0,s.magicDefenseHidden,s.charm]
- const {add16}=require('./win16-width.cjs')
  // 13:0811 clamps at each separate equipment application.
  const signedFloor=(v,delta)=>Math.max(0,add16(v,delta))
  const [pSkill,pAtk,pDef,pMDef,charm]=totals.map((v,i)=>{
@@ -2349,7 +2361,30 @@ function forestGear(s){
  })
  return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}
 }
-Object.assign(module.exports,{forestGearAllowed,forestGear})
+const regionalStatFields=['fightHidden','swordHidden','defenseHidden','magicDefenseHidden','charm']
+function regionalGearTotals(s){
+ const w=modifiers[s.weapon]??[],a=modifiers[s.armor]??[]
+ return regionalStatFields.map((key,i)=>Math.max(0,add16(add16(s[key]??0,w[i]??0),a[i]??0)))
+}
+// 12:0F92 removes the old armor, then applies the new one; 13:0811
+// floors each step independently. Retain the difference if either step clamps.
+function equipRegionalAccessory(s,id=4){
+ if(id===4?(!s.regionalAccessory4Count||!s.bag?.includes(4)):
+    (![11,14,15].includes(id)||!s.regionalAccessory4Equipped||!s.bag?.includes(id)))
+  throw Error('Regional armor receipt not available')
+ if(!forestGearAllowed(s))throw Error('Unverified equipment combination')
+ const current=forestGear(s), values=[current.pSkill,current.pAtk,current.pDef,current.pMDef,current.charm]
+ const slot=id===4&&s.regionalAccessory4Equipped?null:id
+ const old=modifiers[s.armor]??[], fresh=modifiers[slot]??[], weapon=modifiers[s.weapon]??[]
+ const next={...s,armor:slot,regionalAccessory4Equipped:slot===4,regionalGearHistory:true}
+ regionalStatFields.forEach((key,i)=>{
+  const removed=Math.max(0,sub16(values[i],old[i]??0))
+  const applied=Math.max(0,add16(removed,fresh[i]??0))
+  next[key]=sub16(sub16(applied,fresh[i]??0),weapon[i]??0)
+ })
+ return next
+}
+Object.assign(module.exports,{forestGearAllowed,forestGear,equipRegionalAccessory})
 
 },
 "./restaurant.cjs":function(module,exports,require){
@@ -3706,6 +3741,7 @@ async function openGoldenISO(file){
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
+ const northWaterArt=require('./north-swim-presentation.cjs')
  const adventureView=async(name,x,y,walker,night=false,viewMap)=>{
   const map=viewMap?.region===name?viewMap:await adventureMap(name)
   if(!map)return null
@@ -3741,15 +3777,16 @@ async function openGoldenISO(file){
    const {column,row,facing,stride=0}=walker
    if(!Number.isInteger(column)||!Number.isInteger(row)||!Number.isInteger(facing)||facing<0||facing>3||
       !Number.isInteger(stride)||stride<0)throw Error('Invalid expedition figure position')
-   const tile=[0x284,0x280,0x288,0x28c][facing]+2*(stride%2)
-   const sx=tile%16*16,sy=Math.floor(tile/16)*16
-   if(sx+32>256||sy+48>atlas.height)throw Error('Expedition figure outside its atlas')
-   for(let yy=0;yy<48;yy++)for(let xx=0;xx<32;xx++){
-    const px=column*16+xx,py=row*16+yy
-    if(px<0||py<0||px>=width||py>=height)continue
-    const i=((sy+yy)*256+sx+xx)*4
-    if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])continue
-    rgba.set(atlas.rgba.subarray(i,i+4),(py*width+px)*4)
+   const wet=name==='RPGS'&&require('./south-secondary.cjs').southWaterFlag(map,x+column,y+row+2)===-1
+   for(const {source:[sx,sy,w,h],position:[dx,dy]} of northWaterArt.southSwimLayers(name==='RPGS'?3:0,wet,column,row,facing,stride,walker.waterFrame??stride)){
+    if(sx+w>256||sy+h>atlas.height)throw Error('Expedition figure outside its atlas')
+    for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+     const px=dx+xx,py=dy+yy
+     if(px<0||py<0||px>=width||py>=height)continue
+     const i=((sy+yy)*256+sx+xx)*4
+     if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])continue
+     rgba.set(atlas.rgba.subarray(i,i+4),(py*width+px)*4)
+    }
    }
   }
   return {width,height,rgba}
@@ -3835,7 +3872,7 @@ async function openGoldenISO(file){
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
+  }[segment]??northWaterArt.northernSceneText[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
    if(!adventure)await adventureMap('RPGE')
@@ -3855,6 +3892,29 @@ async function openGoldenISO(file){
  async function fatherTalkVoice(id){
   if(!Number.isInteger(id)||id<1||id>284)return null
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
+ async function northernSequence(kind){
+  const scene=kind==='stairs'?northWaterArt.northStairsScene:kind==='bridge'?northWaterArt.northBridgeScene:null
+  if(!scene)throw Error('Unknown northern presentation')
+  const readArt=async(stem)=>{
+   const f=await asset('DATA/'+stem,'application/octet-stream',131072)
+   if(!f)throw Error('Missing northern scene art')
+   return indexedBMP(unpackDat(await f.arrayBuffer()),stem.startsWith('RPG/')?896:undefined)
+  }
+  const [lines,daughter,other,spirit,mask,restore]=await Promise.all([
+   Promise.all(scene.captions.map(p=>fatherTalkLine(p))),
+   readArt((scene.daughter??scene.portrait).asset),
+   scene.openingPortrait?readArt(scene.openingPortrait.asset):null,
+   scene.spirit?readArt(scene.spirit.asset):null,
+   scene.spirit?readArt(scene.spirit.mask):null,
+   scene.restore?readArt(scene.restore.asset):null
+  ])
+  if(spirit){
+   if(spirit.width!==mask.width||spirit.height!==mask.height)throw Error('Invalid northern sprite mask')
+   for(let i=0;i<spirit.rgba.length;i+=4)
+    if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])spirit.rgba[i+3]=0
+  }
+  return {scene,lines,daughter,other,spirit,restore}
  }
  // Event dispatch F7 → 113:0B06; FD is the separate Western-dragon marriage.
  async function specialCareerArt(s){
@@ -4031,7 +4091,7 @@ async function openGoldenISO(file){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -5549,10 +5609,12 @@ const carryValues=Object.freeze({
  36:[['stamina',10],['stress',-10]],42:[['charm',10]]
 })
 const floorFields=new Set(['defenseHidden','forestCrystalCount','warrior','coastalCharmCount','magicDefenseHidden','stress','charm'])
-function forestCarry(s,item,kind){
+function forestCarry(s,item,kind,typedRegionalLoot=false){
  const bag=s.bag??[]
  if(bag.length>=50)return false
  s.bag=[...bag,item]
+ // Same ID as a shop weapon, but this drop record is type 2000 (armor slot).
+ if(typedRegionalLoot&&item===4&&kind===2000)s.regionalAccessory4Count=(s.regionalAccessory4Count??0)+1
  if(!s.trailCarryRules||kind!==4000||!Object.hasOwn(carryValues,item))return true
  for(const [key,delta] of carryValues[item]){
   const result=add16(s[key]??0,delta)
@@ -6222,6 +6284,80 @@ function regionalSecondary(region,ctx,draw){
 }
 module.exports={regionalSecondaryPool,regionalSecondary};
 
+// Original region dispatcher after the clock/movement signal has been produced.
+// Do not use this helper to generate/reseed the clock signal itself. The fixed
+// callback enters the native prepass; ordinary is the raw opponent lookup,
+// not the public *Encounter wrapper, which already draws the 1..2 gate.
+// Both may draw from the caller's stream; a falsey ID means that route missed.
+function regionalEncounterPriority(region,ctx,draw,{fixed=()=>0,ordinary=()=>0,pool=regionalSecondaryPool}={}){
+ const signal=i16(ctx.signal),phase=i16(ctx.phase)
+ if(signal===0)return {kind:'none',id:0}
+ if(signal===1)return {kind:'terrain',id:0}
+ if(signal===3)return {kind:'menu',id:0}
+ if(signal===4)return {kind:'pickup',id:0}
+ const forced=fixed(ctx,draw)
+ if(forced)return {kind:'fixed',id:forced}
+ if(signal===2||phase===3||phase===4)return {kind:'clock',id:0}
+ if(i16(ctx.blocked??0)===0&&draw(2)===1){
+  const enemy=ordinary(ctx,draw)
+  if(enemy)return {kind:'enemy',id:enemy}
+ }
+ if(i16(ctx.secondaryBlocked??0)===0){
+  const ids=pool(region,ctx)
+  if(ids.length)return {kind:'secondary',id:ids[draw(ids.length)-1]}
+ }
+ return {kind:'clock',id:0}
+}
+
+module.exports.regionalEncounterPriority=regionalEncounterPriority
+
+},
+"./north-swim-presentation.cjs":function(module,exports,require){
+'use strict'
+
+// Frame-level Golden evidence, separate from campaign state and the terrain mutation.
+const northernSceneText=Object.freeze({
+ 49:[449024,10563,'c316d849a488b1545f6415fbdf304cac73fa4b8734aae493284a0e41637da6cc'],
+ 81:[751104,6861,'3b6f29c239b1b3e23baa8c09a3f9bc3add3e56fa97c1498f5f1eabc0fa7d5e6d']
+})
+const northBridgeScene=Object.freeze({
+ // 49:1983. Native coordinates are on the 640?480 stage; the map view starts at (64,48).
+ camera:[0,1,0,0],paint:{firstY:48,x0:272,x1:304,frames:72,ticks:3},
+ terrainPatch:4,portrait:{asset:'FACE/F029.DAT',slot:3},
+ captions:[{segment:49,text:0x195c,slot:3}],
+ done:{bridgeGone:true,suppressRemainingEncounterChecks:true}
+})
+const northStairsScene=Object.freeze({
+ // 81:16FB. Background, masked spirit, and restored spirit patch are separate assets.
+ landing:{cameraX:3,cameraY:54,column:13,row:12,facing:0},
+ spirit:{asset:'RPG/CIPBSN.DAT',mask:'RPG/CIPBSNM.DAT',x:280,y:176},
+ restore:{asset:'RPG/CIPBAK.DAT',x:272,y:176},
+ openingPortrait:{asset:'FACE/F167.DAT',slot:2},daughter:{asset:'FACE/F029.DAT',slot:3},
+ captions:[{segment:81,text:0x15d8,slot:2},{segment:81,text:0x1623,slot:1},
+  {segment:81,text:0x1694,slot:3},{segment:81,text:0x16a5,slot:1},
+  {segment:81,text:0x16dc,slot:3}],
+ beforePaintWait:[30,30],paint:{firstY:48,x0:288,x1:320,frames:80,ticks:3},
+ terrainPatch:3,returnTrack:14
+})
+function northPaintRows(scene,frames){
+ const {firstY,x0,x1,frames:max}=scene.paint
+ if(!Number.isInteger(frames)||frames<0||frames>max)throw RangeError('invalid north scene frame')
+ // Convert original screen coordinates to the web renderer's map-view coordinates.
+ return {x:x0-64,y:firstY-48,width:x1-x0,height:frames*2}
+}
+function southSwimLayers(area,wet,column,row,facing,stride,frame){
+ if(!Number.isInteger(facing)||facing<0||facing>3||!Number.isInteger(stride)||stride<0||
+    !Number.isInteger(frame)||frame<0||!Number.isInteger(column)||!Number.isInteger(row))throw RangeError('invalid swim frame')
+ const body=[0x284,0x280,0x288,0x28c][facing]+2*(stride%2)
+ const src=[16*(body%16),16*Math.floor(body/16)]
+ const water=area===3&&wet
+ const layers=[{source:[...src,32,48],position:[column*16,(row+Number(water))*16]}]
+ // 31:0519 uses signed -1 depth; 31:0641 clips and overlays the splash from the same masked atlas.
+ if(water)layers.push({source:[128+32*(frame%4),736,32,16],position:[column*16,(row+3)*16]})
+ return layers
+}
+module.exports={northernSceneText,northBridgeScene,northStairsScene,northPaintRows,southSwimLayers}
+
 },
 "./startup-zodiac.json":function(module){module.exports={"evidence":"original startup instructions in isolation; two native app checkpoints","scope":"classification and 19 table outputs, not other startup events or later growth","nativeConfirmed":[{"birth":[1,2],"sign":9,"planet":6,"traits":{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28}},{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}}],"bands":[{"starts":[1,1],"sign":9,"planet":6},{"starts":[1,20],"sign":10,"planet":7},{"starts":[2,19],"sign":11,"planet":8},{"starts":[3,21],"sign":0,"planet":2},{"starts":[4,20],"sign":1,"planet":5},{"starts":[5,21],"sign":2,"planet":3},{"starts":[6,22],"sign":3,"planet":1},{"starts":[7,23],"sign":4,"planet":0},{"starts":[8,23],"sign":5,"planet":3},{"starts":[9,23],"sign":6,"planet":5},{"starts":[10,24],"sign":7,"planet":9},{"starts":[11,23],"sign":8,"planet":4},{"starts":[12,22],"sign":9,"planet":6}],"profiles":[{"stamina":45,"strength":45,"intelligence":13,"temperament":10,"charm":7,"moral":14,"faith":21,"sense":6,"fightHidden":38,"swordHidden":5,"magicHidden":8,"magicPowerHidden":14,"magicDefenseHidden":10,"mannerHidden":10,"art":15,"conversationHidden":10,"cookingHidden":18,"cleaningHidden":18,"serviceHidden":4},{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23},{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11},{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17},{"stamina":50,"strength":50,"intelligence":7,"temperament":42,"charm":18,"moral":23,"faith":10,"sense":9,"fightHidden":32,"swordHidden":5,"magicHidden":2,"magicPowerHidden":6,"magicDefenseHidden":8,"mannerHidden":15,"art":8,"conversationHidden":15,"cookingHidden":7,"cleaningHidden":9,"serviceHidden":2},{"stamina":14,"strength":5,"intelligence":28,"temperament":45,"charm":30,"moral":32,"faith":35,"sense":31,"fightHidden":7,"swordHidden":1,"magicHidden":15,"magicPowerHidden":18,"magicDefenseHidden":32,"mannerHidden":25,"art":18,"conversationHidden":15,"cookingHidden":29,"cleaningHidden":30,"serviceHidden":30},{"stamina":25,"strength":22,"intelligence":30,"temperament":24,"charm":20,"moral":20,"faith":21,"sense":26,"fightHidden":14,"swordHidden":2,"magicHidden":13,"magicPowerHidden":14,"magicDefenseHidden":15,"mannerHidden":18,"art":18,"conversationHidden":28,"cookingHidden":16,"cleaningHidden":15,"serviceHidden":15},{"stamina":28,"strength":20,"intelligence":22,"temperament":9,"charm":42,"moral":10,"faith":27,"sense":39,"fightHidden":10,"swordHidden":2,"magicHidden":30,"magicPowerHidden":30,"magicDefenseHidden":20,"mannerHidden":14,"art":21,"conversationHidden":4,"cookingHidden":12,"cleaningHidden":11,"serviceHidden":8},{"stamina":38,"strength":35,"intelligence":24,"temperament":23,"charm":11,"moral":10,"faith":12,"sense":20,"fightHidden":19,"swordHidden":4,"magicHidden":19,"magicPowerHidden":12,"magicDefenseHidden":12,"mannerHidden":8,"art":16,"conversationHidden":13,"cookingHidden":21,"cleaningHidden":13,"serviceHidden":10},{"stamina":25,"strength":20,"intelligence":17,"temperament":15,"charm":10,"moral":38,"faith":20,"sense":13,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":8,"magicDefenseHidden":5,"mannerHidden":20,"art":10,"conversationHidden":11,"cookingHidden":19,"cleaningHidden":22,"serviceHidden":28},{"stamina":17,"strength":18,"intelligence":42,"temperament":12,"charm":10,"moral":13,"faith":8,"sense":28,"fightHidden":15,"swordHidden":2,"magicHidden":15,"magicPowerHidden":12,"magicDefenseHidden":23,"mannerHidden":11,"art":22,"conversationHidden":22,"cookingHidden":15,"cleaningHidden":23,"serviceHidden":6},{"stamina":16,"strength":15,"intelligence":15,"temperament":32,"charm":31,"moral":24,"faith":30,"sense":45,"fightHidden":10,"swordHidden":2,"magicHidden":18,"magicPowerHidden":20,"magicDefenseHidden":18,"mannerHidden":24,"art":20,"conversationHidden":15,"cookingHidden":16,"cleaningHidden":14,"serviceHidden":18}],"cases":{"base":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"same-sign-5-22":{"birth":[5,22],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"before-boundary-5-20":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}},"same-sign-6-21":{"birth":[6,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"after-boundary-6-22":{"birth":[6,22],"sign":3,"planet":1,"traits":{"stamina":18,"strength":18,"intelligence":24,"temperament":29,"charm":33,"moral":25,"faith":30,"sense":33,"fightHidden":15,"swordHidden":2,"magicHidden":24,"magicPowerHidden":28,"magicDefenseHidden":23,"mannerHidden":17,"art":20,"conversationHidden":20,"cookingHidden":17,"cleaningHidden":20,"serviceHidden":17}},"parent-age-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"blood-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"names-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"parent-birthday-only":{"birth":[5,21],"sign":2,"planet":3,"traits":{"stamina":19,"strength":18,"intelligence":36,"temperament":14,"charm":14,"moral":7,"faith":10,"sense":35,"fightHidden":14,"swordHidden":2,"magicHidden":18,"magicPowerHidden":19,"magicDefenseHidden":15,"mannerHidden":10,"art":25,"conversationHidden":30,"cookingHidden":8,"cleaningHidden":10,"serviceHidden":11}},"birthday-blood":{"birth":[5,20],"sign":1,"planet":5,"traits":{"stamina":33,"strength":28,"intelligence":23,"temperament":25,"charm":24,"moral":32,"faith":20,"sense":19,"fightHidden":10,"swordHidden":3,"magicHidden":17,"magicPowerHidden":18,"magicDefenseHidden":25,"mannerHidden":21,"art":20,"conversationHidden":8,"cookingHidden":19,"cleaningHidden":16,"serviceHidden":23}}},"birthdayDays":366}},
 "./harvest-fixed-fighters.json":function(module){module.exports={"2":[245,0,230,67,58,41,0,0,0,10,9999],"3":[611,0,280,48,80,30,10,0,0,0,9999],"4":[225,0,200,85,45,28,30,40,0,18,9999],"5":[185,0,150,67,45,24,20,0,0,24,9999],"6":[300,150,250,55,60,70,0,45,70,29,9999],"7":[118,0,60,50,45,55,20,0,0,30,9999],"8":[480,0,400,65,75,25,15,0,0,15,9999],"9":[148,80,128,78,35,18,45,60,25,22,9999],"10":[180,0,170,82,45,23,35,0,0,40,9999],"11":[395,0,380,88,70,45,0,0,0,3,9999],"12":[298,355,240,70,70,38,0,77,80,32,9999],"13":[298,0,250,80,60,5,15,70,0,5,9999],"14":[222,0,185,45,38,20,20,0,0,0,9999],"15":[820,0,780,75,89,60,0,0,0,0,9999],"16":[328,0,300,90,75,46,30,0,0,25,9999]}},
@@ -6245,6 +6381,7 @@ const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵�
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
+ 'regional-expedition-enable':'啟用四區遠征進階規則（試作）',
  'daily-events-enable':'啟用期末事件與決鬥',
  'daily-priority-enable':'啟用月底強制事件（含失蹤與評價降低）','daily-wait':'等候一個月',
  'duel-accept':'接受挑戰','duel-refuse':'拒絕（評價降低）','duel-hit':'物理攻擊','duel-magic':'魔法攻擊（10 MP）',
@@ -6282,7 +6419,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.regionalExpeditionRules?['regional-expedition-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
@@ -6741,10 +6878,19 @@ function render(s){
   line.textContent='裝備試算 · 技巧 '+g.pSkill+'　攻擊 '+g.pAtk+'　防禦 '+g.pDef+'　魔防 '+g.pMDef+'　魅力 '+g.charm
   const box=document.createElement('article')
   box.append(line)
-  for(const id of new Set(s.bag.filter(id=>items[id]))){
+  const fieldCopies=s.regionalAccessory4Count??0
+  const shopSword4=s.bag.filter(id=>id===4).length>fieldCopies
+  for(const id of new Set(s.bag.filter(id=>items[id]&&(id!==4||shopSword4)))){
    const button=document.createElement('button')
    button.id='gear'+id
-   button.textContent=([s.weapon,s.armor].includes(id)?'卸下':'裝備')+items[id]
+   button.textContent=((s.weapon===id||s.armor===id&&!s.regionalAccessory4Equipped)?'卸下':'裝備')+items[id]
+   button.onclick=()=>run(()=>Journey.act(s,button.id))
+   box.append(button)
+  }
+  if(fieldCopies){
+   const button=document.createElement('button')
+   button.id='gear-region-accessory4'
+   button.textContent=(s.regionalAccessory4Equipped?'卸下':'裝備')+items[4]+'（遠征戰利品・防具位置）'
    button.onclick=()=>run(()=>Journey.act(s,button.id))
    box.append(button)
   }
@@ -6982,6 +7128,7 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+let northernAudio
 function refreshSceneAudio(){
  const button=$('sceneAudio')
  button.setAttribute('aria-pressed',String(sceneEnabled))
@@ -6989,11 +7136,11 @@ function refreshSceneAudio(){
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
  const live=current?.phase==='festival-contest-result'&&festivalLive?.result===current.festivalResult?festivalLive:null
- const track=live?.mode==='contest'?Journey.festivalStageTrack[live.result.kind]:
+ const track=northernAudio!==undefined?northernAudio:live?.mode==='contest'?Journey.festivalStageTrack[live.result.kind]:
   live?.mode==='interlude'?null:Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G14:'北部探索',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
@@ -7814,6 +7961,7 @@ function endAdventureLab(reveal=true){
  if($('eastDragon').open)$('eastDragon').close()
  if($('sacredTree').open)$('sacredTree').close()
  if($('northGuardian').open)$('northGuardian').close()
+ if($('northScene').open)$('northScene').close()
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
  if($('westElder').open)$('westElder').close()
@@ -7823,6 +7971,7 @@ function endAdventureLab(reveal=true){
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
+ if(northernAudio!==undefined){northernAudio=undefined;refreshSceneAudio()}
  if(reveal&&current)$('game').hidden=false
 }
 async function paintAdventureLab(session,message=''){
@@ -7835,11 +7984,93 @@ async function paintAdventureLab(session,message=''){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   const x=walker.cameraX+walker.column,y=walker.cameraY+walker.row
   canvas.dataset.position=x+','+y;canvas.dataset.light=session.night?'night':'day'
+  canvas.dataset.water=String(walker.region==='RPGS'&&Expedition.southWaterFlag(session.map,x,y+2)===-1)
   $('adventureLight').textContent=session.night?'夜間':'白天'
   $('adventureCamp').hidden=!canCampForBanquet(session,x,y+2)
   $('adventureStatus').textContent=message||'角色位置 '+x+'，'+y
  }catch{if(adventureLab===session)$('adventureStatus').textContent='無法顯示原盤地形。'}
  finally{session.busy=false}
+}
+async function northernPresentation(s,kind,walker,landing){
+ const stairs=kind==='stairs',canvas=$('adventureCanvas'),dialog=$('northScene'),next=$('northSceneNext')
+ const after=stairs?'武神道別後，通往天界的階梯消失了。':'回望來路，冰橋已消失，不能再往上走。'
+ const live=()=>adventureLab===s
+ s.walker=stairs?{...walker,...landing}:{...walker,cameraY:walker.cameraY+1}
+ await paintAdventureLab(s)
+ if(!live())return
+ s.busy=true
+ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ const ctx=canvas.getContext('2d')
+ const place=(img,x,y)=>{
+  if(!img)return
+  const tile=document.createElement('canvas');tile.width=img.width;tile.height=img.height
+  tile.getContext('2d').putImageData(new ImageData(img.rgba,img.width,img.height),0,0)
+  ctx.drawImage(tile,x-64,y-48)
+ }
+ const finish=async()=>{
+  if(!live())return
+  s.departure=Journey.act(s.departure,stairs?'north-stairs':'north-bridge-close')
+  s.map=Expedition.northTerrain(s.map,s.departure)
+  await paintAdventureLab(s,after)
+  if(stairs&&live()){northernAudio='G14';refreshSceneAudio()}
+ }
+ try{
+  const art=await s.disc.northernSequence(kind)
+  if(!live())return
+  dialog.dataset.kind=kind
+  const show=async i=>{
+   const portrait=$('northSceneFace'),slot=art.scene.captions[i].slot
+   const pic=slot===1?null:slot===2?art.other:art.daughter
+   portrait.hidden=!pic
+   if(pic){
+    portrait.width=pic.width;portrait.height=pic.height
+    portrait.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+    portrait.dataset.asset=(slot===2?art.scene.openingPortrait:art.scene.daughter??art.scene.portrait).asset
+   }
+   dialog.dataset.cue=String(i)
+   $('northSceneLine').textContent=art.lines[i]
+   if(!dialog.open)dialog.showModal()
+   return new Promise(resolve=>{
+    next.onclick=resolve
+    dialog.onclose=resolve
+    dialog.oncancel=e=>{e.preventDefault();resolve()}
+   })
+  }
+  const sweep=async()=>{
+   const p=art.scene.paint
+   canvas.dataset.northSweep=kind
+   ctx.fillStyle='#000'
+   if(reduce())ctx.fillRect(p.x0-64,p.firstY-48,p.x1-p.x0,p.frames*2)
+   else for(let i=0;i<p.frames&&live();i++){
+    await delay(p.ticks*16)
+    if(live())ctx.fillRect(p.x0-64,p.firstY-48+i*2,p.x1-p.x0,2)
+   }
+   delete canvas.dataset.northSweep
+  }
+  if(stairs){
+   if(!reduce())await delay(30*16)
+   if(!live())return
+   place(art.spirit,art.scene.spirit.x,art.scene.spirit.y)
+   if(!reduce())await delay(30*16)
+   for(let i=0;i<4&&live();i++){
+    if(i===1)place(art.restore,art.scene.restore.x,art.scene.restore.y)
+    await show(i)
+   }
+   if(dialog.open)dialog.close()
+  }
+  await sweep()
+  if(!live())return
+  // The original writes the new CHIP/ATTR table before the last line.
+  s.map=Expedition.northTerrain(s.map,{...s.departure,...(stairs?{northStairsSeen:true}:{northBridgeGone:true})})
+  await paintAdventureLab(s)
+  if(!live())return
+  s.busy=true
+  if(stairs){northernAudio=null;refreshSceneAudio()}
+  await show(stairs?4:0)
+  if(dialog.open)dialog.close()
+ }catch{if(dialog.open)dialog.close()}
+ finally{if(live())await finish()}
 }
 function showForestEncounter(s,id){
  const phase=s.night?2:1
@@ -7997,8 +8228,11 @@ function observeForest(s){
  if(!p||s.clock.light<0||(s.clock.encounter>=0&&p.steps<80))return
  const w=s.walker,x=w.cameraX+w.column,y=w.cameraY+w.row+2
  const areaFlag=$('southSpecial').checked?Expedition.eastWaterFlag(s.map,x,y):0
- const r=Expedition.forestDispatch({...s.clock,steps:p.steps,sense:s.origin.sense,x,y,
-  areaFlag,phase:s.night?2:1,blocked:false,secondaryBlocked:false},p.draw)
+ const signal=Expedition.forestSignal(s.clock.light,s.clock.encounter,p.steps,s.origin.sense,p.draw)
+ const {kind:priority,id:entry}=Expedition.regionalEncounterPriority('east',{signal:signal.code,x,y,areaFlag,phase:s.night?2:1},p.draw,
+  {ordinary:(c,draw)=>Expedition.forestOpponent(c.x,c.y,c.areaFlag,draw)})
+ const r={...signal,branch:priority==='secondary'?'event:'+entry:priority==='enemy'?'enemy:'+entry:priority==='clock'?'light':priority,
+  ...(priority==='pickup'?Expedition.forestPickupResult(p.draw):{})}
  p.steps=r.steps
  if(r.timer)s.clock.encounter=r.delay
  const label={light:'檢查光照',terrain:'座標入口 '+Expedition.forestTerrain(x,y),menu:'選單',
@@ -8113,14 +8347,24 @@ function observeSouthRegular(s,code){
  const {cameraX,cameraY,column,row}=s.walker
  const x=cameraX+column,y=cameraY+row+2,w=s.map.width
  const areaFlag=Expedition.southWaterFlag(s.map,x,y)
- const opponent=Expedition.southEncounter({x,y,areaFlag,signal:code,phase:s.night?2:1},s.probe.draw)
- if(opponent){showForestEncounter(s,opponent.id);return}
- if([1,2,3,4].includes(code)||!$('southSpecial').checked||!s.readSpecial||!s.departure||!Journey.forestGearAllowed(s.departure))return
  // Dry-land terrain plus the original paired CHIP water classification.
- if(x<0||x+1>=w||y<0||y>=s.map.height||!areaFlag&&![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
- const event=Expedition.southSecondary({x,y,areaFlag},s.probe.draw)
- if(Expedition.supportsSecondary('south',event)){
-  try{showRegionalSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
+ const badFoot=x<0||x+1>=w||y<0||y>=s.map.height||
+  !areaFlag&&![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1)
+ observeRegionalEncounter(s,'south',{x,y,areaFlag,signal:code,secondaryBlocked:badFoot})
+}
+// Clock and fixed map transitions retain the region-specific RNG stream.
+function observeRegionalEncounter(s,region,ctx){
+ const allowSpecial=$('southSpecial').checked&&s.readSpecial&&s.departure&&Journey.forestGearAllowed(s.departure)
+ const lookup={
+  south:(c,draw)=>Expedition.southOpponent(c.x,c.y,c.areaFlag,draw),
+  west:(c,draw)=>Expedition.westOpponent(c.x,c.y,draw),
+  north:(c,draw)=>Expedition.northOpponent(c.area,c.x,c.y,draw)
+ }
+ const selected=Expedition.regionalEncounterPriority(region,{...ctx,phase:s.night?2:1,
+  secondaryBlocked:ctx.secondaryBlocked||!allowSpecial},s.probe.draw,{ordinary:lookup[region]})
+ if(selected.kind==='enemy'&&s.readEncounter)showForestEncounter(s,selected.id)
+ if(selected.kind==='secondary'&&Expedition.supportsSecondary(region,selected.id)){
+  try{showRegionalSpecial(s,selected.id)}catch(e){$('adventureStatus').textContent=e.message}
  }
 }
 function canCampForBanquet(s,x,y){
@@ -8205,17 +8449,9 @@ function runAdventureLight(session){
    const code=session.probe.draw(1080)
    session.clock.encounter=Expedition.expeditionEncounterTicks(code)
    const {area,cameraX,cameraY,column,row}=session.walker
-   const selector=session.west?Expedition.westEncounter:Expedition.northEncounter
-   if(code===4&&session.departure)awardExpeditionFind(session,session.west?'west':'north',Expedition.southPickup(session.probe.draw))
-   const r=selector({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
-   if(r&&session.readEncounter)showForestEncounter(session,r.id)
-   else if(![1,2,3,4].includes(code)&&$('southSpecial').checked&&session.readSpecial&&session.departure&&Journey.forestGearAllowed(session.departure)){
-    const region=session.west?'west':'north'
-    const event=Expedition.regionalSecondary(region,{area,x:cameraX+column,y:cameraY+row+2},session.probe.draw)
-    if(Expedition.supportsSecondary(region,event)){
-     try{showRegionalSpecial(session,event)}catch(e){$('adventureStatus').textContent=e.message}
-    }
-   }
+   const region=session.west?'west':'north'
+   if(code===4&&session.departure)awardExpeditionFind(session,region,Expedition.southPickup(session.probe.draw))
+   else observeRegionalEncounter(session,region,{area,x:cameraX+column,y:cameraY+row+2,signal:code})
   }else if((session.west||session.walker.area>=4)&&!signal)observeRegionalPickup(session,session.west?'west':'north')
   if(signal==='light-ended'){
    if(session.departure){
@@ -8801,17 +9037,11 @@ async function walkAdventure(direction){
      }
      const landing=Expedition.northStairs(w.area,x,y,session.departure.northBlessing,session.departure.northStairsSeen)
      if(landing){
-      session.departure=Journey.act(session.departure,'north-stairs')
-      session.map=Expedition.northTerrain(session.map,session.departure)
-      session.walker={...w,...landing}
-      return paintAdventureLab(session,'武神道別後，通往天界的階梯消失了。')
+      return northernPresentation(session,'stairs',w,landing)
      }
     }
     if(w.area===6&&[16,17].includes(x)&&y===94&&session.departure.northStairsSeen&&!session.departure.northBridgeGone){
-     session.departure=Journey.act(session.departure,'north-bridge-close')
-     session.map=Expedition.northTerrain(session.map,session.departure)
-     session.walker={...w,cameraY:w.cameraY+1}
-     return paintAdventureLab(session,'回望來路，冰橋已消失，不能再往上走。')
+     return northernPresentation(session,'bridge',w)
     }
     const event=Expedition.northApproach(w.area,x,y)
     if(event==='path'||(event==='guardian'&&session.departure.guardianCleared)){

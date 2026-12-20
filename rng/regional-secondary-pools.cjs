@@ -41,3 +41,30 @@ function regionalSecondary(region,ctx,draw){
  return pool.length?pool[draw(pool.length)-1]:0
 }
 module.exports={regionalSecondaryPool,regionalSecondary};
+
+// Original region dispatcher after the clock/movement signal has been produced.
+// Do not use this helper to generate/reseed the clock signal itself. The fixed
+// callback enters the native prepass; ordinary is the raw opponent lookup,
+// not the public *Encounter wrapper, which already draws the 1..2 gate.
+// Both may draw from the caller's stream; a falsey ID means that route missed.
+function regionalEncounterPriority(region,ctx,draw,{fixed=()=>0,ordinary=()=>0,pool=regionalSecondaryPool}={}){
+ const signal=i16(ctx.signal),phase=i16(ctx.phase)
+ if(signal===0)return {kind:'none',id:0}
+ if(signal===1)return {kind:'terrain',id:0}
+ if(signal===3)return {kind:'menu',id:0}
+ if(signal===4)return {kind:'pickup',id:0}
+ const forced=fixed(ctx,draw)
+ if(forced)return {kind:'fixed',id:forced}
+ if(signal===2||phase===3||phase===4)return {kind:'clock',id:0}
+ if(i16(ctx.blocked??0)===0&&draw(2)===1){
+  const enemy=ordinary(ctx,draw)
+  if(enemy)return {kind:'enemy',id:enemy}
+ }
+ if(i16(ctx.secondaryBlocked??0)===0){
+  const ids=pool(region,ctx)
+  if(ids.length)return {kind:'secondary',id:ids[draw(ids.length)-1]}
+ }
+ return {kind:'clock',id:0}
+}
+
+module.exports.regionalEncounterPriority=regionalEncounterPriority

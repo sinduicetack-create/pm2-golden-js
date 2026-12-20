@@ -2,21 +2,26 @@
 const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const J=require('../rng/journey.cjs'),grown=require('../rng/guardian-trained-route.cjs');
+const visible=process.argv.includes('--visible');
 if(!process.argv[2])throw Error('Pass Golden ISO');
 (async()=>{
- const b=await chromium.launch({channel:'msedge'});
+ const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]});
  try{
   for(const move of ['amoeba','dragonhead']){
-   const p=await b.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}}),bad=[];
+   const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}}),bad=[];
    p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
    await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+   const hit=selector=>p.locator(selector)[visible?'click':'tap']();
+   const dims=await p.evaluate(()=>[screen.width,devicePixelRatio,innerWidth]);
+   if(visible)a.ok(dims[0]*dims[1]>=3000&&dims[2]>=1200);
+   else a.equal(dims[2],390);
    const {state}=grown(false);a.ok(!state.lab);
    await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
    await p.waitForFunction(()=>current?.phase==='plan');
    await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
    await p.waitForFunction(()=>!!outfitDisc);
    await p.clock.install();
-   await p.tap('#adventurePlan');
+   await hit('#adventurePlan');
    await p.waitForFunction(()=>!adventureLab?.busy&&!!adventureLab?.readSpecial);
    await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
    const trace=exit=>p.evaluate(({exit,kind})=>{
@@ -52,29 +57,29 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
     await p.locator('[data-walk=south]').focus();
     for(const d of replyRoute){await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][+d]);await p.waitForFunction(()=>!adventureLab.busy);}
     a.ok(await p.isVisible('#westExit'));
-    await p.tap('#westReturn');await p.tap('#resume');
+    await hit('#westReturn');await hit('#resume');
     return replyRoute.length;
    };
-   await p.tap('#southSpecial');await p.tap('#forestTalk');
+   await hit('#southSpecial');await hit('#forestTalk');
    for(let attempt=0;attempt<12;attempt++){
     for(let i=0;i<300&&await p.isHidden('#forestDialog');i++)await p.clock.runFor(160);
     const target=move==='amoeba'?'阿米巴':'龍頭蟲';
     if(!target||await p.textContent('#forestPerson')===target||await p.isHidden('#forestDialog'))break;
     // Ordinary trained talk skips an intervening event 1 without changing the terrain or injecting a new draw.
-    await p.tap('#forestGreet');a.ok(await p.isVisible('#forestBack'));await p.tap('#forestBack');
+    await hit('#forestGreet');a.ok(await p.isVisible('#forestBack'));await hit('#forestBack');
    }
    a.ok(await p.isVisible('#forestDialog'));
    a.equal(await p.evaluate(()=>adventureLab.encounter.secondary),true);
    a.match(await p.textContent('#forestPerson'),move==='amoeba'?/阿米巴/:/龍頭蟲/);
    a.equal(await p.evaluate(()=>Journey.save(current)),before);
-   await p.tap('#forestAttack');
+   await hit('#forestAttack');
    a.ok(await p.isVisible('#forestHit'),await p.textContent('#forestAttackHint'));
-   while(await p.isVisible('#forestHit'))await p.tap('#forestHit');
+   while(await p.isVisible('#forestHit'))await hit('#forestHit');
    const {status,delta}=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle);
    if(move==='dragonhead')a.ok([1,4].includes(status));else a.equal(status,1);
    a.equal(delta,0);
    a.equal(await p.evaluate(()=>Journey.save(current)),before);
-   await p.tap('#forestContinue');await p.tap('#forestTalk');
+   await hit('#forestContinue');await hit('#forestTalk');
    const back=await returnPath();
    a.deepEqual(await p.evaluate(()=>{
     const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
