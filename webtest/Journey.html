@@ -798,7 +798,7 @@ const {farmDay}=require('./farm-day.cjs')
 const {workCatalog,byKey:workByKey,jobMenu,jobRate,closePaidPeriod}=require('./work-catalog.cjs')
 const {ordinaryWorkDay,ordinaryWorkIds}=require('./ordinary-work-day.cjs')
 const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
-const {scienceDay}=require('./science-day.cjs')
+const {scienceDayWithClock}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {westGold,ruinsResult}=require('./adventure-motion.cjs')
@@ -1007,10 +1007,8 @@ function schedule(s,job,presentation,paidTrip=null){
   }
   if(job==='science'){
    check(s.gold>=tier.fee,'學費不足，整期未套用')
-   const half=Math.trunc(s.stamina/2),a=draw(0,s.stress),b=draw(0,half)
-   const rolls=[a,b,...Array.from({length:5},()=>draw(1,3))]
-   if(half+b>=a)for(const x of tier.statChangeInputs)rolls.push(draw(1,x.max-x.min+1))
-   const r=scienceDay(s,rolls,tier,s.week)
+   // Keep RNG, condition override and animations on the same decision tape.
+   const r=scienceDayWithClock(s,draw,tier,s.week)
    if(show)pushScene({kind:'science',variant:sceneHealth?courseClip(r.passed,sceneHealth.illness,sceneHealth.trouble):r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
@@ -2645,21 +2643,30 @@ const {i16,add16}=require('./win16-width.cjs')
 // Science, confirmed ordinary course path. Inputs are the raw returns written
 // by original wrapper 12, not values inferred from success or final attributes.
 function scienceDay(st,draws,tier,week){
- if(!Array.isArray(draws)||!tier||!Number.isInteger(week))throw Error('science input')
+ if(!Array.isArray(draws))throw Error('science input')
+ const result=runScience(st,(_site,_lo,_hi,index)=>draws[index],tier,week,!!st.a)
+ if(result.calls.length!==draws.length)throw RangeError(week?'unused science draws':'Sunday: no science draws')
+ return result
+}
+function scienceDayWithClock(st,draw,tier,week,conditions){
+ return runScience(st,(_site,lo,hi)=>draw(lo,hi),tier,week,!!conditions?.scandal)
+}
+function runScience(st,read,tier,week,scandal){
+ if(!tier||!Number.isInteger(week))throw Error('science input')
  const s={...st},calls=[]
  const draw=(site,lo,hi,type)=>{
-  const v=draws[calls.length]
+  const v=read(site,lo,hi,calls.length)
   if(!Number.isInteger(v)||v<lo||v>hi)throw RangeError('science draw '+site)
   calls.push({ordinal:calls.length+1,site,lo,hi,value:v,type})
   return v
  }
- if(!week){if(draws.length)throw RangeError('Sunday: no science draws');return {state:s,calls,passed:null,tuition:0}}
+ if(!week)return {state:s,calls,passed:null,tuition:0}
  if(s.gold<tier.fee)throw Error('unverified course funds-abort branch')
  const bad=draw('52:0EB3',0,s.stress,'decision')
  const half=Math.trunc(s.stamina/2)
  const good=draw('52:0ECE',0,half,'decision')
  let passed=half+good>=bad
- if(s.a){if(draw('52:12C9',1,100,'decision')<=20)passed=false}
+ if(scandal){if(draw('52:12C9',1,100,'decision')<=20)passed=false}
  // Five original classroom animation loops use the shared generator.
  // A 1 skips the optional counter increment; even then the draw is spent.
  for(let i=0;i<5;i++)draw('52:10E7',1,3,'presentation')
@@ -2674,10 +2681,9 @@ function scienceDay(st,draws,tier,week){
   }
  }
  s.gold=debitWalletFloor(s.gold,tier.fee);s.stress=add16(s.stress,1)
- if(calls.length!==draws.length)throw RangeError('unused science draws')
  return {state:s,calls,passed,tuition:tier.fee}
 }
-module.exports={scienceDay}
+module.exports={scienceDay,scienceDayWithClock}
 
 },
 "./career-ending.cjs":function(module,exports,require){

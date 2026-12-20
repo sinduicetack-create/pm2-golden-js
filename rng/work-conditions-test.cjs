@@ -26,3 +26,15 @@ a.equal(J.healthStatus(s).trouble,33)
 s=J.act(s,month)
 a.deepEqual(s.log.slice(-3).map(x=>[x.workTrouble,x.wins,x.delta]),[[33,0,0],[33,1,10],[33,1,10]])
 a.deepEqual(J.load(J.save(s)),s)
+
+const {scandalOutcome}=require('./scandal-outcome.cjs')
+for(const [moral,faith,charm,roll,threshold,setsFlag] of [
+ [20,10,60,50,50,false],[20,10,60,51,50,true],
+ [0,0,100,1,0,true],[0,0,0,100,100,false],
+ [32767,1,200,1,-16384,true],
+]){
+ let count=0
+ const outcome=scandalOutcome({moral,faith,charm},(lo,hi)=>{a.deepEqual([lo,hi],[1,100]);count++;return roll})
+ a.deepEqual(outcome,{threshold,roll,setsFlag})
+ a.equal(count,1)
+}

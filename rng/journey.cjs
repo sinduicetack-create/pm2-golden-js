@@ -8,7 +8,7 @@ const {farmDay}=require('./farm-day.cjs')
 const {workCatalog,byKey:workByKey,jobMenu,jobRate,closePaidPeriod}=require('./work-catalog.cjs')
 const {ordinaryWorkDay,ordinaryWorkIds}=require('./ordinary-work-day.cjs')
 const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
-const {scienceDay}=require('./science-day.cjs')
+const {scienceDayWithClock}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {westGold,ruinsResult}=require('./adventure-motion.cjs')
@@ -217,10 +217,8 @@ function schedule(s,job,presentation,paidTrip=null){
   }
   if(job==='science'){
    check(s.gold>=tier.fee,'學費不足，整期未套用')
-   const half=Math.trunc(s.stamina/2),a=draw(0,s.stress),b=draw(0,half)
-   const rolls=[a,b,...Array.from({length:5},()=>draw(1,3))]
-   if(half+b>=a)for(const x of tier.statChangeInputs)rolls.push(draw(1,x.max-x.min+1))
-   const r=scienceDay(s,rolls,tier,s.week)
+   // Keep RNG, condition override and animations on the same decision tape.
+   const r=scienceDayWithClock(s,draw,tier,s.week)
    if(show)pushScene({kind:'science',variant:sceneHealth?courseClip(r.passed,sceneHealth.illness,sceneHealth.trouble):r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
