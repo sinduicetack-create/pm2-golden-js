@@ -831,7 +831,9 @@ $('new-default').onclick=()=>{
 for(const id of ['new','lab'])if($(id))$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
 $('save').onclick=()=>{
- const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ const raw=Journey.save(current)
+ if(document.getElementById('privateGoldenFolder')&&window.AndroidSave){window.AndroidSave.exportSave(raw);return}
+ const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
@@ -3093,7 +3095,7 @@ async function loadGolden(open){
  try{
   if(adventureLab?.departure)throw Error('請先結束本次武者修行再更換光碟。')
   const disc=await open()
-  const [portrait,tracks,line]=await Promise.all([disc.portrait(),disc.musicArchive(),disc.voice()])
+  const [portrait,tracks,line]=await Promise.all([disc.portrait(),disc.streamMusic?disc.streamMusic():disc.musicArchive(),disc.voice()])
   const [pic,hasVoice]=await Promise.all([portrait.arrayBuffer().then(DiscMedia.indexedBMP),DiscMedia.waveOK(line)])
   const hasMusic=tracks.some(t=>t.id==='G07')
   if(ticket!==discLoad)return
@@ -3126,15 +3128,14 @@ async function loadGolden(open){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
   }
-  for(const {id,blob} of tracks){
-   const url=add('tracks','光碟 PCM · '+id,blob)
-   scenePCM[id]=url
+  for(const {id,blob,url} of tracks){
+   scenePCM[id]=url??add('tracks','光碟 PCM · '+id,blob)
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
   void showOpeningArt(0);void prepareScroll(disc)
   refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
-  if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
+  if((document.getElementById('privateGoldenPack')||document.getElementById('privateGoldenFolder'))&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
    +(hasVoice?' T001 語音可試播。':' T001 語音不是可播放 WAV；可在素材檢查區選擇已備份的語音。')
  }catch(err){if(ticket===discLoad)status.textContent=err.message||'無法讀取光碟映像'}
@@ -3145,6 +3146,8 @@ if(qaMode){
  $('bodyPreview').hidden=false
  document.querySelector('label[for=bodyPreview]').hidden=false
 }
+const privateFolder=document.getElementById('privateGoldenFolder')
+if(privateFolder)void loadGolden(()=>DiscMedia.openGoldenFolder(privateFolder.dataset.root))
 const privateMedia=document.getElementById('privateGoldenPack')
 function embeddedGoldenPack(node){
  if(!node.content)return JSON.parse(node.textContent)

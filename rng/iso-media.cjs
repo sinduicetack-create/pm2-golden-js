@@ -1151,5 +1151,43 @@ function openGoldenPack(pack){
  return completeGoldenMedia(asset,async()=>program)
 }
 
-module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+// Local Android assets share the ISO decoders, but never create a base64 heap copy.
+async function openGoldenFolder(base){
+ const root=new URL(base,location.href)
+ if(root.origin!==location.origin||!root.pathname.endsWith('/'))throw Error('Invalid local media origin')
+ const load=async(key,mime,cap)=>{
+  const url=new URL(key,root),response=await fetch(url,{cache:'no-store',redirect:'error'})
+  if(!response.ok)throw Error('Missing local media')
+  const blob=await response.blob()
+  if(!blob.size||blob.size>cap)throw Error('Invalid local media size')
+  return blob.type===mime?blob:blob.slice(0,blob.size,mime)
+ }
+ const index=JSON.parse(await (await load('index.json','application/json',256*1024)).text())
+ if(index?.format!=='pm2-personal-folder-1'||!index.files||Array.isArray(index.files))throw Error('Unknown local media package')
+ let size=0
+ for(const [key,n] of Object.entries(index.files)){
+  const spec=personalSpec(key)
+  if(!spec||!Number.isSafeInteger(n)||n<1||n>spec[1])throw Error('Invalid local asset index')
+  size+=n
+ }
+ if(size>personalByteLimit||!Object.hasOwn(index.files,'MDATA/RES/F001.BMP'))throw Error('Incomplete local media package')
+ const asset=async(key,mime,cap)=>{
+  if(!Object.hasOwn(index.files,key))return null
+  const blob=await load(key,mime,Math.min(cap,index.files[key]))
+  if(blob.size!==index.files[key])throw Error('Truncated local media')
+  return blob
+ }
+ const program={size:personalProgramSize,slice(start,end){
+  const key='@NE/'+start+'-'+end
+  return {arrayBuffer:async()=>{
+   if(index.files[key]!==end-start)throw Error('Missing local original program range')
+   return (await asset(key,'application/octet-stream',end-start)).arrayBuffer()
+  }}
+ }}
+ const media=completeGoldenMedia(asset,async()=>program)
+ return {...media,streamMusic:()=>Object.keys(index.files).filter(p=>p.startsWith('BGM/')).sort()
+  .map(p=>({id:p.slice(4,7),url:new URL(p,root).href}))}
+}
+
+module.exports={openGoldenISO,openGoldenPack,openGoldenFolder,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
 module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')
