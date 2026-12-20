@@ -44,6 +44,34 @@ if(!process.argv[2])throw Error('Pass original Golden ISO')
   a.deepEqual(await p.evaluate(()=>seen),[0,0,0,2,0,0,2,0,0])
   await p.reload();await hit('resume');a.deepEqual(await snap(),s)
   await plan(['free','free','free']);a.equal((await snap()).date.month,3)
+  // Revisit the entry point with a new save and earn tuition through farm work.
+  await p.reload();await hit('new');await hit('work-enable')
+  await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
+  await p.waitForFunction(()=>!!outfitDisc)
+  for(const id of Object.keys(await p.evaluate(()=>Journey.courseNames))){
+   for(let attempts=0;;attempts++){
+    a.ok(attempts<24,'unable to earn tuition for '+id)
+    if(await p.locator('#continue').count()){await hit('continue');await hit('skip')}
+    if((await snap()).gold>=900)break
+    await plan(['farm','farm','free'])
+   }
+   const before=await snap(),tier=await p.evaluate(id=>Journey.course(id,current.log),id)
+   await plan([id,'farm','free'])
+   await p.waitForFunction(id=>document.querySelector('#activityAnimation').dataset.activity===id,id)
+   if(await p.locator('#activitySkip').isVisible())await hit('activitySkip')
+   const after=await snap(),term=after.log[before.log.length]
+   a.equal(term.job,id)
+   a.ok(term.work>0&&term.wins>=0&&term.wins<=term.work)
+   a.equal(term.delta,-tier.fee*term.work)
+   const detail='課程 Lv '+tier.level+'，每堂 '+tier.fee+'G，成功 '+term.wins+'/'+term.work+' 堂。'
+   a.ok((await p.textContent('#notes')).includes(detail))
+   await p.reload();await hit('resume');a.deepEqual(await snap(),after)
+   a.ok((await p.textContent('#notes')).includes(detail))
+   // ISO selection is not silently persisted across files/pages.
+   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
+   await p.waitForFunction(()=>!!outfitDisc)
+  }
+  console.log('Edge: all ten courses entered from a farm-funded new game; animation, tuition, month progression and replay.')
   a.deepEqual(bad,[])
   console.log('Edge: decoded 30 original clips; rendered 9 theology days, including 2 delinquency clips, and reloaded across calendar months.')
  }finally{await b.close()}
