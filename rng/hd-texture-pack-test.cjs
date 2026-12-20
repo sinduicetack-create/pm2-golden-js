@@ -39,4 +39,27 @@ const missing=pack.resolvePortrait({enabled:true,age:11,bodyForm:'heavy',outfitI
 assert.equal(missing.source,'original')
 assert.equal(missing.key,'11_heavy_45.webp')
 
+const settings=require('../webtest/display-settings.cjs')
+const compare=settings.memoryStorage()
+settings.writeHdEnabled(true,compare)
+settings.writeHdBaseUrl('https://cdn.example/hd',compare)
+const loaded=['10_medium_43.webp']
+settings.writeScaling('pixel',compare)
+const native1997=pack.resolvePortrait({
+ enabled:settings.hdOverridesActive(compare),
+ age:10,bodyForm:'medium',outfitId:43,
+ localKeys:loaded,baseUrl:settings.readHdBaseUrl(compare)
+})
+assert.equal(native1997.source,'original')
+assert.deepEqual(loaded,['10_medium_43.webp'])
+assert.equal(settings.readHdEnabled(compare),true)
+settings.writeScaling('smooth',compare)
+const modern2026=pack.resolvePortrait({
+ enabled:settings.hdOverridesActive(compare),
+ age:10,bodyForm:'medium',outfitId:43,
+ localKeys:loaded,baseUrl:settings.readHdBaseUrl(compare)
+})
+assert.equal(modern2026.source,'indexeddb')
+assert.equal(modern2026.key,'10_medium_43.webp')
+
 console.log('HD texture pack key resolution and fallback passed')

@@ -150,7 +150,7 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
  <span class="hud-chip" id="hudStress">—</span>
  <span class="hud-chip" id="hudHealth">—</span>
  <span class="hud-spacer"></span>
- <button type="button" id="hudScaleToggle" aria-pressed="false">像素原味</button>
+ <button type="button" id="hudScaleToggle" aria-pressed="false" title="切換到現代畫質 (2026)">像素原味 (1997)</button>
  <button type="button" id="hudSettings">設定</button>
 </div>
 <div id="pm2Stage">
@@ -243,9 +243,10 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
 </div>
 <div id="pm2SettingsPanel" class="classic-only" hidden>
  <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案設定</strong><button type="button" id="settingsClose">關閉</button></header>
- <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味</button></p>
+ <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味 (1997)</button></p>
  <fieldset><legend>HD 素材包</legend>
   <label><input type="checkbox" id="hdPackToggle"> HD 素材包 ON/OFF</label>
+  <p><small>「像素原味 (1997)」一律預覽原版點陣立繪，方便即時對照；已載入的 HD 素材與 Base URL 會保留，切回「現代畫質 (2026)」後立即恢復。</small></p>
   <p id="hdPackCount">已載入 0 張 HD 立繪</p>
   <p><label class="file-btn">選擇本機資料夾<input id="hdPackFolder" type="file" webkitdirectory multiple accept=".webp,.png,image/webp,image/png"></label></p>
   <p><label class="file-btn">選擇多個圖檔<input id="hdPackFiles" type="file" multiple accept=".webp,.png,image/webp,image/png"></label>

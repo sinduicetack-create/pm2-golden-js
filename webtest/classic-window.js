@@ -16,6 +16,7 @@ function classicWeekday(date){
  return WEEKDAYS[week]||''
 }
 function applySpriteScaling(mode){
+ const previous=document.body.dataset.scaling
  const scaling=classicSettings.writeScaling(mode)
  document.body.dataset.scaling=scaling
  document.body.classList.toggle('scale-pixel',scaling==='pixel')
@@ -24,10 +25,22 @@ function applySpriteScaling(mode){
  for(const canvas of document.querySelectorAll('canvas')){
   try{classicSettings.applyCanvasScaling(canvas.getContext('2d'),scaling)}catch{}
  }
- const label=pixel?'像素原味':'平滑放大'
+ const label=classicSettings.displayModeLabel(scaling)
  const hud=$('hudScaleToggle'),setting=$('settingScaleToggle')
- if(hud){hud.textContent=label;hud.setAttribute('aria-pressed',String(!pixel))}
- if(setting){setting.textContent=label;setting.setAttribute('aria-pressed',String(!pixel))}
+ if(hud){
+  hud.textContent=label
+  hud.setAttribute('aria-pressed',String(!pixel))
+  hud.title=pixel?'切換到現代畫質 (2026)':'切換到像素原味 (1997)'
+ }
+ if(setting){
+  setting.textContent=label
+  setting.setAttribute('aria-pressed',String(!pixel))
+ }
+ if(previous&&previous!==scaling){
+  if(typeof outfitKey!=='undefined')outfitKey=null
+  if(typeof current!=='undefined'&&current&&typeof refreshOutfitArt==='function')void refreshOutfitArt()
+  else void applyHdPortrait()
+ }
  return scaling
 }
 function applyAudioSettings(){
@@ -200,7 +213,7 @@ async function localHdBlob(key){
  })
 }
 async function resolveHdPortrait(age,bodyForm,outfitId){
- const enabled=classicSettings.readHdEnabled()
+ const enabled=classicSettings.hdOverridesActive()
  const resolved=classicPack.resolvePortrait({
   enabled,age,bodyForm,outfitId,
   localKeys:hdState.keys,
@@ -232,7 +245,7 @@ async function applyHdPortrait(){
  img.hidden=true
  img.removeAttribute('src')
  if(canvas)canvas.hidden=false
- if(!classicSettings.readHdEnabled()||!current)return false
+ if(!classicSettings.hdOverridesActive()||!current)return false
  const app=Journey.appearance(current)
  const selected=$('bodyPreview')?.value
  const form=selected&&selected!=='auto'?selected:(app.form||'medium')

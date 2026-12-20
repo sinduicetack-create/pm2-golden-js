@@ -91,5 +91,11 @@
   if(smooth)ctx.imageSmoothingQuality='high'
   return ctx
  }
- return {KEYS,memoryStorage,normalizeScaling,readScaling,writeScaling,readHdEnabled,writeHdEnabled,normalizeBaseUrl,readHdBaseUrl,writeHdBaseUrl,clampVolume,readVolume,writeVolume,readMuted,writeMuted,applyCanvasScaling}
+ function hdOverridesActive(storage){
+  return readScaling(storage)==='smooth'&&readHdEnabled(storage)
+ }
+ function displayModeLabel(scaling){
+  return normalizeScaling(scaling)==='smooth'?'現代畫質 (2026)':'像素原味 (1997)'
+ }
+ return {KEYS,memoryStorage,normalizeScaling,readScaling,writeScaling,readHdEnabled,writeHdEnabled,normalizeBaseUrl,readHdBaseUrl,writeHdBaseUrl,clampVolume,readVolume,writeVolume,readMuted,writeMuted,applyCanvasScaling,hdOverridesActive,displayModeLabel}
 })

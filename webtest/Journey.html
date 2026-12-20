@@ -150,7 +150,7 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
  <span class="hud-chip" id="hudStress">—</span>
  <span class="hud-chip" id="hudHealth">—</span>
  <span class="hud-spacer"></span>
- <button type="button" id="hudScaleToggle" aria-pressed="false">像素原味</button>
+ <button type="button" id="hudScaleToggle" aria-pressed="false" title="切換到現代畫質 (2026)">像素原味 (1997)</button>
  <button type="button" id="hudSettings">設定</button>
 </div>
 <div id="pm2Stage">
@@ -243,9 +243,10 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
 </div>
 <div id="pm2SettingsPanel" class="classic-only" hidden>
  <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案設定</strong><button type="button" id="settingsClose">關閉</button></header>
- <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味</button></p>
+ <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味 (1997)</button></p>
  <fieldset><legend>HD 素材包</legend>
   <label><input type="checkbox" id="hdPackToggle"> HD 素材包 ON/OFF</label>
+  <p><small>「像素原味 (1997)」一律預覽原版點陣立繪，方便即時對照；已載入的 HD 素材與 Base URL 會保留，切回「現代畫質 (2026)」後立即恢復。</small></p>
   <p id="hdPackCount">已載入 0 張 HD 立繪</p>
   <p><label class="file-btn">選擇本機資料夾<input id="hdPackFolder" type="file" webkitdirectory multiple accept=".webp,.png,image/webp,image/png"></label></p>
   <p><label class="file-btn">選擇多個圖檔<input id="hdPackFiles" type="file" multiple accept=".webp,.png,image/webp,image/png"></label>
@@ -7416,7 +7417,13 @@ module.exports={source,creditRows,creditPan,recapValues,scoreCaption,scoreRank,o
   if(smooth)ctx.imageSmoothingQuality='high'
   return ctx
  }
- return {KEYS,memoryStorage,normalizeScaling,readScaling,writeScaling,readHdEnabled,writeHdEnabled,normalizeBaseUrl,readHdBaseUrl,writeHdBaseUrl,clampVolume,readVolume,writeVolume,readMuted,writeMuted,applyCanvasScaling}
+ function hdOverridesActive(storage){
+  return readScaling(storage)==='smooth'&&readHdEnabled(storage)
+ }
+ function displayModeLabel(scaling){
+  return normalizeScaling(scaling)==='smooth'?'現代畫質 (2026)':'像素原味 (1997)'
+ }
+ return {KEYS,memoryStorage,normalizeScaling,readScaling,writeScaling,readHdEnabled,writeHdEnabled,normalizeBaseUrl,readHdBaseUrl,writeHdBaseUrl,clampVolume,readVolume,writeVolume,readMuted,writeMuted,applyCanvasScaling,hdOverridesActive,displayModeLabel}
 })
 
 'use strict'
@@ -10893,6 +10900,7 @@ function classicWeekday(date){
  return WEEKDAYS[week]||''
 }
 function applySpriteScaling(mode){
+ const previous=document.body.dataset.scaling
  const scaling=classicSettings.writeScaling(mode)
  document.body.dataset.scaling=scaling
  document.body.classList.toggle('scale-pixel',scaling==='pixel')
@@ -10901,10 +10909,22 @@ function applySpriteScaling(mode){
  for(const canvas of document.querySelectorAll('canvas')){
   try{classicSettings.applyCanvasScaling(canvas.getContext('2d'),scaling)}catch{}
  }
- const label=pixel?'像素原味':'平滑放大'
+ const label=classicSettings.displayModeLabel(scaling)
  const hud=$('hudScaleToggle'),setting=$('settingScaleToggle')
- if(hud){hud.textContent=label;hud.setAttribute('aria-pressed',String(!pixel))}
- if(setting){setting.textContent=label;setting.setAttribute('aria-pressed',String(!pixel))}
+ if(hud){
+  hud.textContent=label
+  hud.setAttribute('aria-pressed',String(!pixel))
+  hud.title=pixel?'切換到現代畫質 (2026)':'切換到像素原味 (1997)'
+ }
+ if(setting){
+  setting.textContent=label
+  setting.setAttribute('aria-pressed',String(!pixel))
+ }
+ if(previous&&previous!==scaling){
+  if(typeof outfitKey!=='undefined')outfitKey=null
+  if(typeof current!=='undefined'&&current&&typeof refreshOutfitArt==='function')void refreshOutfitArt()
+  else void applyHdPortrait()
+ }
  return scaling
 }
 function applyAudioSettings(){
@@ -11077,7 +11097,7 @@ async function localHdBlob(key){
  })
 }
 async function resolveHdPortrait(age,bodyForm,outfitId){
- const enabled=classicSettings.readHdEnabled()
+ const enabled=classicSettings.hdOverridesActive()
  const resolved=classicPack.resolvePortrait({
   enabled,age,bodyForm,outfitId,
   localKeys:hdState.keys,
@@ -11109,7 +11129,7 @@ async function applyHdPortrait(){
  img.hidden=true
  img.removeAttribute('src')
  if(canvas)canvas.hidden=false
- if(!classicSettings.readHdEnabled()||!current)return false
+ if(!classicSettings.hdOverridesActive()||!current)return false
  const app=Journey.appearance(current)
  const selected=$('bodyPreview')?.value
  const form=selected&&selected!=='auto'?selected:(app.form||'medium')
