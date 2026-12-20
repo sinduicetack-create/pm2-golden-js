@@ -589,6 +589,7 @@ function render(s){
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.restOuting?'　休息後外出，實付 '+x.restOuting.paid+'G。':'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
+ if(typeof syncClassicWindow==='function')syncClassicWindow(s)
 }
 // 118:13A2. Replaying this settled scene never runs the event again.
 const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]
@@ -1581,7 +1582,7 @@ async function refreshOutfitArt(){
  const form=selected==='auto'?(app?.form??'medium'):selected
  const pose=app?.pose??'standing'
  const key=id+':'+(current?.age??10)+':'+form+':'+pose
- const visible=outfitDisc&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
+ const visible=!!current&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
  if(visible&&outfitKey===key)return
  const token=++outfitToken
  const frame=$('wardrobeArt')
@@ -1590,19 +1591,27 @@ async function refreshOutfitArt(){
  $('discPortrait').hidden=!outfitDisc
  if(!visible)return
  try{
-  if(!wardrobePictures.has(key))wardrobePictures.set(key,pose==='standing'?outfitDisc.portraitArt(id,current.age,form):outfitDisc.specialPortrait(pose,current.age))
-  const pic=await wardrobePictures.get(key)
-  if(token!==outfitToken)return
-  if(!pic){frame.hidden=true;return}
   const canvas=$('outfitCanvas')
-  canvas.width=pic.width;canvas.height=pic.height
-  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
-  canvas.dataset.outfit=String(id)
-  canvas.dataset.body=form
-  canvas.dataset.pose=pose
+  let drew=false
+  if(outfitDisc){
+   if(!wardrobePictures.has(key))wardrobePictures.set(key,pose==='standing'?outfitDisc.portraitArt(id,current.age,form):outfitDisc.specialPortrait(pose,current.age))
+   const pic=await wardrobePictures.get(key)
+   if(token!==outfitToken)return
+   if(pic){
+    canvas.width=pic.width;canvas.height=pic.height
+    canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+    canvas.dataset.outfit=String(id)
+    canvas.dataset.body=form
+    canvas.dataset.pose=pose
+    canvas.hidden=false
+    drew=true
+   }
+  }
   $('outfitCaption').textContent=current.age+' 歲・'+(pose==='sick'?'生病':pose==='delinquent'?'不良':outfits[id])
   $('discPortrait').hidden=true
-  frame.hidden=false
+  frame.hidden=!drew
+  if(typeof applyHdPortrait==='function'&&await applyHdPortrait())frame.hidden=false
+  else if(!drew)frame.hidden=true
  }catch(e){
   if(token===outfitToken){frame.hidden=true;wardrobePictures.delete(key);outfitKey=null}
  }
@@ -1949,6 +1958,7 @@ function endAdventureLab(reveal=true){
  if(northernAudio!==undefined){northernAudio=undefined;refreshSceneAudio()}
  if(reveal&&current)$('game').hidden=false
  refreshSceneAudio()
+ if(typeof syncClassicWindow==='function')syncClassicWindow(current)
 }
 async function paintAdventureLab(session,message=''){
  const {walker,disc}=session
@@ -2502,6 +2512,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false;document.body.classList.add('expedition-layout')
+ if(typeof syncClassicWindow==='function')syncClassicWindow(current)
  $('adventureStatus').textContent='讀取原版'+title
  $('adventureBag').hidden=!departure
  $('adventureDate').hidden=!departure
