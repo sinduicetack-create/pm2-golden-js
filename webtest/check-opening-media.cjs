@@ -48,16 +48,19 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
     if(scrollRun.page===pages.length){
      const ctx=document.querySelector('#openingCanvas').getContext('2d')
      // Dialogue box covers y=304..415. Compare the unobscured rows and the face separately.
-     const page=scrollRun.page,royal=page>=16
+     const page=scrollRun.page,royal=page>=16&&page<29,star=page>=30
      const dialogue=royal?page>=17&&page<=25:page>=8&&page<=12
      const data=ctx.getImageData(0,40,640,dialogue?264:300).data
-     const asset=royal?openingScene.royal:page>=4?openingScene.next:openingScene
+     const asset=star?openingScene.star:royal?openingScene.royal:page>=4?openingScene.next:openingScene
      const face=royal?(page===22||page===23?asset.minister:asset.king):asset.face
-     const ok=(page>=27?data.every((v,i)=>v===(i%4===3?255:0)):data.every((v,i)=>v===asset.image.data[i]))&&
+     const digits=openingScene.date.image.data
+     const digit=(x,n)=>ctx.getImageData(x,210,64,50).data.every((v,i)=>v===digits[((50+Math.floor(i/256))*640+n*64)*4+(i%256)])
+     const ok=page===29?digit(368,1)&&digit(476,2):
+       (page>=27&&!star?data.every((v,i)=>v===(i%4===3?255:0)):data.every((v,i)=>v===asset.image.data[i]))&&
        (!dialogue||ctx.getImageData(40,308,96,104).data.every((v,i)=>v===face.data[i]))
      const cap=document.querySelector('#openingCaption').textContent
      pages.push([scrollRun.page,Math.floor((scrollRun.elapsed-45024)/16),ok,
-      music.src===scenePCM.G02&&!music.paused,cap.length,cap.includes('�')||cap.includes('%s')])
+      page===29?music.paused:star?music.src===scenePCM.G03&&(page===30||!music.paused):music.src===scenePCM.G02&&!music.paused,cap.length,cap.includes('�')||cap.includes('%s')])
     }
     const y=scrollRun.y
     if(y>=(seen.length===0?0:seen.length===1?468:936)&&seen.length<3){
@@ -76,11 +79,11 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
    assert.equal(y%2,0);assert.deepEqual(actual,[true,640,480,true])
   }
   assert.equal(samples[0][2][0],936)
-  assert(samples[1]>=114624&&samples[1]<123000)
-  assert.equal(samples[2].length,29)
+  assert(samples[1]>=136704&&samples[1]<148000)
+  assert.equal(samples[2].length,38)
   for(const [page,tick,ok,sound,len,broken] of samples[2]){
    assert(ok&&sound&&len>5&&!broken)
-   assert(Math.abs(tick-[0,60,270,540,780,840,1110,1350,1380,1560,1590,1770,1800,2040,2100,2370,...[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440].map(x=>2670+x)][page])<10)
+   assert(Math.abs(tick-[0,60,270,540,780,840,1110,1350,1380,1560,1590,1770,1800,2040,2100,2370,...[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440].map(x=>2670+x),4410,...[0,60,300,360,600,660,900,960].map(x=>4530+x)][page])<10)
   }
   await p.waitForFunction(()=>openingIndex===0&&music.paused&&!document.querySelector('#openingNext').disabled)
   assert.equal((await image()).hash,title.hash)
@@ -89,8 +92,23 @@ if(!process.argv[2])throw Error('Pass Golden ISO')
   await p.waitForFunction(()=>scrollRun?.page===19)
   await hit('openingScroll')
   await p.waitForFunction(()=>!scrollRun&&music.paused)
+  // A denial at the automatic source switch leaves a trusted tap to recover.
+  await p.evaluate(()=>{
+   const play=music.play.bind(music);let once=true
+   music.play=()=>{if(once&&music.src===scenePCM.G03){once=false;return Promise.reject(new DOMException('Gesture required','NotAllowedError'))}return play()}
+  })
+  await hit('openingScroll')
+  await p.evaluate(()=>{scrollRun.elapsed=115590;scrollRun.y=936})
+  await p.waitForFunction(()=>scrollRun?.silent&&music.paused)
+  await p.evaluate(()=>{scrollRun.elapsed=117510})
+  await p.waitForFunction(()=>scrollRun?.needsGesture)
+  await p.locator('#openingSkipBlocked').waitFor()
+  await hit('openingScroll')
+  await p.waitForFunction(()=>!scrollRun?.needsGesture&&!music.paused&&music.src===scenePCM.G03&&music.currentTime>0.05)
+  await hit('openingScroll')
+  await p.waitForFunction(()=>!scrollRun&&music.paused)
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
-  await p.waitForFunction(()=>!!openingScene&&!document.querySelector('#openingScroll').hidden)
+  await p.waitForFunction(()=>!!openingScene?.star&&!document.querySelector('#openingScroll').hidden)
   await hit('openingScroll')
   await hit('new');assert(await p.evaluate(()=>music.paused&&current.phase==='plan'))
   await hit('sceneAudio')

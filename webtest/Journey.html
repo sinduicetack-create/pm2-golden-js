@@ -27,7 +27,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <canvas id="openingCanvas" aria-label="黃金合輯原版標題與開場素材" style="display:block;max-width:100%;height:auto;max-height:60vh;object-fit:contain;image-rendering:pixelated"></canvas>
 <figcaption id="openingCaption" role="status"></figcaption>
 <button id="openingPrev" type="button">上一張</button> <button id="openingNext" type="button">下一張</button>
-<button id="openingScroll" type="button" hidden>播放開場第一段（G02）</button>
+<button id="openingScroll" type="button" hidden>播放開場第一段（G02）</button> <button type="button" id="openingSkipBlocked" hidden>略過開場</button>
 <button id="openingMusic" type="button" hidden>試聽 G01</button></figure>
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
@@ -5395,12 +5395,19 @@ function stop(){
 }
 function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
 function resume(){
- if(wanted&&!document.hidden&&voice.paused&&!voiceSuspended&&music.paused){
+ if(wanted&&!(wanted==='scroll'&&scrollRun?.silent)&&!document.hidden&&voice.paused&&!voiceSuspended&&music.paused){
   const source=music.getAttribute('src')
   music.play().then(()=>{if(wanted==='scene'&&source===music.getAttribute('src'))refreshSceneAudio()}).catch(err=>{
    if(!wanted||source!==music.getAttribute('src')||err.name==='AbortError')return
    warn(err)
-   if(wanted==='scroll'){finishScroll(true);return}
+   if(wanted==='scroll'){
+    if(err.name==='NotAllowedError'&&scrollRun){
+     $('openingScroll').textContent='點按恢復開場配樂'
+     $('openingSkipBlocked').hidden=false
+     scrollRun.needsGesture=true
+    }else finishScroll(true)
+    return
+   }
    if(wanted==='scene'){
     $('sceneAudio').textContent='點按播放／恢復配樂'
     $('sceneAudioStatus').textContent='瀏覽器需要點按才能播放配樂'
@@ -5495,12 +5502,23 @@ async function prepareScroll(disc){
      lines:lines.map(line=>line.replace(/%s/g,'家長'))}
    }
   }catch{/* Keep earlier scenes available on a partial disc. */}
+  if(openingScene?.royal&&scenePCM.G03)try{
+   const [digits,art,...lines]=await Promise.all([disc.openingArt(10),disc.openingArt(4),
+    ...[0xcbf,0xd05,0xd1b,0xd41].map(text=>disc.fatherTalkLine({segment:11,text}))])
+   if(disc!==outfitDisc||current)return
+   if(digits?.width===640&&digits.height>=150&&art?.width===640&&art.height===400){
+    const birth=Journey.create('開場預覽').birth
+    openingScene.date={image:new ImageData(digits.rgba,digits.width,digits.height),month:birth.month,day:birth.day}
+    openingScene.star={image:new ImageData(art.rgba,640,400),
+     pages:[[],...lines.slice(0,3).flatMap(line=>[[line.replace(/%s/g,'家長')],[]]),lines.slice(3)]}
+   }
+  }catch{/* Earlier cues remain usable if a later asset is missing. */}
   if(disc!==outfitDisc||current)return
   $('openingScroll').textContent=openingLabel()
   $('openingScroll').hidden=false
  }catch{/* Manual still selection reports unreadable assets. */}
 }
-const openingLabel=()=>openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
+const openingLabel=()=>openingScene?.star?'播放開場至星神（G02 → G03）':openingScene?.royal?'播放開場前四段（G02）':openingScene?.next?'播放開場前三段（G02）':openingScene?'播放開場前兩段（G02）':'播放開場第一段（G02）'
 // 11:038A and 1AB7. Default speed word 2. The next cue replaces the
 // previous caption only after the 30-tick wait on the backing surface.
 const royalCues=[0,60,240,270,570,600,630,930,960,1260,1380,1410,1440]
@@ -5526,7 +5544,44 @@ function paintRoyalOpening(run,ticks){
  }
  $('openingCaption').textContent=line||'原版開場第四段 · O003'
 }
+function paintOpeningDate(run){
+ if(run.page===29)return
+ run.page=29;run.silent=true;music.pause()
+ const {image,month,day}=openingScene.date,ctx=$('openingCanvas').getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ const strip=(x,y,sx,sy,w)=>ctx.putImageData(image,x-sx,y-sy,sx,sy,w,50)
+ strip(0,210,0,0,640)
+ function number(n,x){
+  if(n<10){strip(x,210,n*64,50,64);return}
+  strip(x,210,Math.trunc(n/10)*32,100,32)
+  strip(x+32,210,n%10*32,100,32)
+ }
+ number(month,368);number(day,476)
+ $('openingCaption').textContent='原版開場日期 · '+month+' 月 '+day+' 日'
+}
+const starCues=[0,60,300,360,600,660,900,960]
+function paintStarOpening(run,ticks){
+ const index=starCues.filter(t=>t<=ticks).length-1
+ if(run.page===30+index)return
+ if(run.silent||music.src!==scenePCM.G03){
+  run.silent=false;run.last=null
+  music.src=scenePCM.G03
+  resume()
+ }
+ run.page=30+index
+ const {image,pages}=openingScene.star,ctx=$('openingCanvas').getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
+ ctx.putImageData(image,0,40)
+ ctx.font='bold 16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+ ctx.textAlign='center';ctx.textBaseline='top'
+ ctx.lineWidth=3;ctx.strokeStyle='black';ctx.fillStyle='white'
+ pages[index].forEach((line,i)=>{ctx.strokeText(line,320,353+24*i,624);ctx.fillText(line,320,353+24*i,624)})
+ $('openingCaption').textContent=pages[index].join(' ')||'原版開場第五段 · O004'
+}
 function paintOpeningScene(run,ticks){
+ if(ticks>=4530){paintStarOpening(run,ticks-4530);return}
+ if(ticks>=4410){paintOpeningDate(run);return}
+ if(ticks>=4350)return // The original waits 60 ticks before drawing the date.
  if(ticks>=2670){paintRoyalOpening(run,ticks-2670);return}
  const next=ticks>=780
  const scene=next?openingScene.next:openingScene
@@ -5564,12 +5619,13 @@ function finishScroll(title){
  music.loop=true
  $('openingScroll').textContent=openingLabel()
  $('openingMusic').disabled=false
+ $('openingSkipBlocked').hidden=true
  if(title)void showOpeningArt(0)
 }
 function paintScroll(run){
  if(scrollRun!==run)return
  const now=performance.now()
- if(!document.hidden&&!music.paused&&!music.seeking&&music.readyState>=2){
+ if(!document.hidden&&(run.silent||!music.paused&&!music.seeking&&music.readyState>=2)){
   if(run.last!==null)run.elapsed+=now-run.last
   run.last=now
   const y=Math.min(936,2*Math.floor(run.elapsed/96))
@@ -5578,14 +5634,21 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
  run.frame=requestAnimationFrame(()=>paintScroll(run))
 }
 document.addEventListener('visibilitychange',()=>{if(scrollRun)scrollRun.last=null})
+$('openingSkipBlocked').onclick=()=>finishScroll(true)
 $('openingScroll').onclick=()=>{
+ if(scrollRun?.needsGesture){
+  scrollRun.needsGesture=false
+  $('openingSkipBlocked').hidden=true
+  $('openingScroll').textContent='略過並返回標題'
+  resume();return
+ }
  if(scrollRun){finishScroll(true);return}
  if(!scrollPicture||current||!scenePCM.G02)return
  ++openingSerial

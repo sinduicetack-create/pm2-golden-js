@@ -11,7 +11,7 @@ far={i-1:(m,n) for i,t,f,m,n in c.reloc(11) if t==3}
 events=[]
 def hook(u,address,size,_):
     ip=address-c.CODE
-    if ip==0xe26:
+    if ip==0xf07:
         v.stop(u,address,size,_)
         return
     # Same-segment platform setup not part of the cue audit.
@@ -25,6 +25,7 @@ def hook(u,address,size,_):
     if target==(11,0xbcc):events.append(('date',*args[:3]))
     if target==(10,0x8b):events.append(('asset',args[0]))
     if target==(10,0xc89):events.append(('xy',*args[:2]))
+    if target==(11,0x1ab7):events.append(('caption',args[0],args[2]))
     if target==(29,0x128c):events.append(('wait',args[0]))
     if target==(12,0x1cca):events.append(('track',args[0]))
     if target==(12,0x1dbd):events.append(('stop',))
@@ -40,5 +41,9 @@ for month,day in [(1,2),(5,21),(12,31)]:
     assert events==[('wait',60),('surface',50,640,0,0),('asset',0x395),
     ('date',368,210,month),('date',476,210,day),('stop',),('wait',120)],events
 events.clear();v.call(0xde9)
-assert events[:4]==[('asset',0x38e),('xy',0,40),('track',3),('wait',60)],events
+assert events==[('asset',0x38e),('xy',0,40),('track',3),('wait',60),
+    ('caption',0x95bb,0xd04),('wait',240),('wait',60),
+    ('caption',0x95bb,0xd1a),('wait',240),('wait',60),
+    ('caption',0x95bb,0xd40),('wait',240),('wait',60),
+    ('caption',0xd41,0xd80),('wait',240)],events
 print('Original O010 date insert and O004 first G03 request verified.')
