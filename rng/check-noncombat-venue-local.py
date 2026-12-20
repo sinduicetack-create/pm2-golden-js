@@ -1,4 +1,4 @@
-"""Verify three native noncombat venue/mask and viewport IDs and placement (not sprite timing)."""
+"""Verify three native noncombat venue/mask and viewport IDs and placement and first displayed sprite passes (not timing)."""
 from pathlib import Path
 import importlib,os,sys
 from struct import unpack
@@ -11,7 +11,7 @@ from unicorn.x86_const import UC_X86_REG_IP,UC_X86_REG_SP
 u002=c.b.index(b'FESTIVAL'+bytes([92])+b'U002.DAT')-1
 first_block=u002&~511
 names={}
-for start in range(0x150,0x191,16):
+for start in range(0x140,0x191,16):
     base=first_block+(start-0x180)//16*512
     for i in range(start,start+16):
         size=c.b[base]
@@ -44,3 +44,37 @@ for index,segment,entry,stageEntry,stage in [
     v.call(stageEntry)
     assert calls==[(104,94,432,180)]*2+[stage],calls
 print('Original venue masks and original 432x180 presentation backgrounds matched for all three contests.')
+
+
+# The two static browser compositions use the original first on-stage draw.
+# Record native source atlas IDs, blit slots, x octets, y pixels and source indices.
+for seg,load,setup,draw,loads,blits in [
+    (23,0x2364,[0x20fc,0x21e2],0x203a,['C003B.DAT','C003AM.DAT','C003A.DAT'],
+     [(1,17,73,0),(1,5,77,2),(1,3,81,4),(1,28,79,6),(1,35,73,8),
+      (1,49,82,10),(1,40,79,11),(1,9,89,12),(1,21,74,13)]),
+    (25,0x2009,[0x1803],0x1d4d,['C001B1.DAT','C001B2M.DAT','C001B2.DAT','C001A1M.DAT','C001A1.DAT'],
+     [(2,29,89,5),(2,40,89,11),(2,23,89,24),(2,14,89,19),(2,44,89,29),(2,1,89,15),(1,0,0,0)]),
+]:
+    v=c.Oracle(seg)
+    far={i-1:(m,n) for i,t,f,m,n in c.reloc(seg) if (t,f)==(3,0) and m!=seg}
+    found=[]
+    slots=[]
+    drawn=[]
+    def observe(u,address,size,_):
+        ip=address-c.CODE
+        t=far.get(ip)
+        if not t:return
+        args=unpack('<6H',u.mem_read(c.STACK+u.reg_read(UC_X86_REG_SP),12))
+        if t==(10,0x8b):found.append(names[args[0]])
+        if t==(30,0x11a4):slots.append((1,args[0]))
+        if t==(30,0x1362):slots.append((args[5],args[0]))
+        if t==(30,0x11cb):drawn.append((1,*args[:3]))
+        if t==(30,0x14d4):drawn.append(args[:4])
+        u.reg_write(UC_X86_REG_IP,ip+5)
+    v.u.hook_add(UC_HOOK_CODE,observe)
+    v.call(load)
+    assert found==loads and slots==([(1,0)] if seg==23 else [(1,2),(2,1)]),(found,slots)
+    for entry in setup:v.call(entry)
+    v.call(draw)
+    assert drawn==blits,drawn
+print('Original art roster (9 poses) and cooking roster (6 poses and foreground) matched, without animation timing.')

@@ -3305,6 +3305,36 @@ function goldenMedia(asset){
    if(viewport.width!==432||viewport.height!==180)throw Error('Unexpected original festival viewport dimensions')
    overlayAt(viewport,104,94)
   }
+  if(floor&&(phase==='art'||phase==='cooking')){
+   // 23:20FC / 21E2 / 203A and 25:1803 / 1D4D. These are the
+   // original entry poses, not a replacement animation or scoring step.
+   const cooking=phase==='cooking'
+   const name=cooking?'C001A1':'C003A'
+   const [atlasData,atlasMask,foreground,foregroundMask]=await Promise.all(
+    [name,name+'M',...(cooking?['C001B2','C001B2M']:[])].map(readDat))
+   if(atlasData&&atlasMask&&(!cooking||foreground&&foregroundMask)){
+    const atlas=maskedLayer(atlasData,atlasMask)
+    const width=cooking?80:40,columns=cooking?8:13
+    const sprites=cooking?[[29,89,5],[40,89,11],[23,89,24],[14,89,19],[44,89,29],[1,89,15]]:
+     [[17,73,0],[5,77,2],[3,81,4],[28,79,6],[35,73,8],[49,82,10],[40,79,11],[9,89,12],[21,74,13]]
+    if(atlas.width!==width*columns||atlas.height!==(cooking?320:160))
+     throw Error('Unexpected original festival contestant atlas dimensions')
+    for(const [x,y,frame] of sprites){
+     const sx=frame%columns*width,sy=Math.floor(frame/columns)*80
+     const tile=new Uint8ClampedArray(width*80*4)
+     for(let j=0;j<80;j++){
+      const from=((sy+j)*atlas.width+sx)*4
+      tile.set(atlas.rgba.subarray(from,from+width*4),j*width*4)
+     }
+     overlayAt({width,height:80,rgba:tile},104+8*x,94+y)
+    }
+    if(cooking){
+     const counter=maskedLayer(foreground,foregroundMask)
+     if(counter.width!==432||counter.height!==180)throw Error('Unexpected original cooking foreground dimensions')
+     overlayAt(counter,104,94)
+    }
+   }
+  }
   const face=phase==='battle'&&require('./martial-portraits.json')[opponent]
   if(face){
    const readFace=id=>asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
@@ -3523,7 +3553,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C003B','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
  pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)

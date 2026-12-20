@@ -56,9 +56,8 @@ const {pathToFileURL}=require('node:url')
     }
     return [c.width,c.height,opaque,stage,hash]
    })
-   // Viewport digests are from the separately decoded original files.
-   a.deepEqual(pixels.slice(0,4),[640,480,640*480,({cooking:566201141,art:935414946,dance:-1180726181})[kind]])
-   a.equal(pixels[4],({cooking:1251818889,art:-1729097652,dance:1389480408})[kind])
+   const hashes={cooking:[948146190,1835388258],art:[-1110921761,-13131639],dance:[-1180726181,1389480408]}
+   a.deepEqual(pixels,[640,480,640*480,...hashes[kind]])
   }
   const kinds=['cooking','art','dance']
   for(const [i,kind] of kinds.entries()){
