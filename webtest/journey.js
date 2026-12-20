@@ -448,7 +448,7 @@ function refreshSceneAudio(){
  const track=Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G22:'中央競技場',G23:'武鬥大會'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G22:'中央競技場',G23:'武鬥大會',G26:'祭典評分'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}

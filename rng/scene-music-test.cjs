@@ -19,3 +19,9 @@ assert.equal(J.act(town,'donate').gold,400) // Legacy one-click save replays sti
 assert.equal(sceneTrack({...start,preparedBodyBurdenWord:89}), 'G07')
 assert.equal(sceneTrack({...start,preparedBodyBurdenWord:90}), 'G08')
 assert.equal(sceneTrack({...start,flag90:true}), 'G07')
+
+for(const kind of ['art','cooking','dance']){
+ assert.equal(sceneTrack({phase:'festival-contest-result',festivalResult:{kind}}),'G26')
+ assert.equal(sceneTrack({phase:'festival-'+kind}),null)
+}
+assert.equal(sceneTrack({phase:'festival-contest-result'}),null)

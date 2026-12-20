@@ -122,3 +122,6 @@ node webtest/check-media.cjs "<自備 PM2WIN 資料夾>"
 
 ### 遭遇視窗回歸
 建置和 Node 94/94 通過。node webtest/check-expedition-campaign.cjs <合輯 ISO> --carry 搭配 --visible 或 --mobile，離線 Edge 桌面及 390px 觸控模擬各跑一局。遭遇視窗保持 640ms，計時、步數、錢包、背包及次級事件編號不變。東南西北依序事件 8/1/15/2，戰鬥結果碼 1/1/4/1，返家讀回一致。拾金和稀有道具分支使用指定抽樣。只驗網頁回歸，未執行原版視窗。
+
+### 三項祭典結果配樂
+原指令 23:09F2、25:064B、26:09E1 傳入 0x1A 至 12:1CCA，PCM 路徑 12:1D61–1D97 對應 G26。網頁評分同步完成，在結果頁播放，未推定選衣或賽前音樂。node webtest/check-three-festival-years.cjs <合輯 ISO> --visible 或 --mobile，離線 Edge 桌面和 390px 各跑一局，使用遊戲內神秘商店補款。1210 料理、1211 藝術、1212 舞蹈，結果皆播 G26，重載重選 ISO 並啟用後仍是 G26，返回皆 G06。檢查來源、播放時間前進、循環屬性和存檔至 1213 一月底。建置成功，Node 94/94。未實測完整音軌循環、實體喇叭或 iPad。

@@ -9,6 +9,18 @@ const {pathToFileURL}=require('node:url')
   p.setDefaultTimeout(6500)
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   const hit=id=>{const l=p.locator('[id="'+id+'"]');return mobile?l.tap():l.click()}
+  const iso=process.argv.slice(2).find(x=>!x.startsWith('--'))
+  const enable=async()=>{
+   if(!iso)return
+   await p.locator('#discFile').setInputFiles(path.resolve(iso))
+   await p.waitForFunction(()=>!!scenePCM.G26&&!!scenePCM.G06)
+   await hit('sceneAudio')
+  }
+  const track=async id=>{
+   if(!iso)return
+   await p.waitForFunction(id=>wanted==='scene'&&music.src===scenePCM[id]&&!music.paused&&music.currentTime>0.1&&music.loop&&!music.error&&voice.paused,id)
+   console.log((await snap()).date.year,id)
+  }
   const snap=()=>p.evaluate(()=>current)
   const reload=async()=>{
    const before=await snap()
@@ -30,13 +42,16 @@ const {pathToFileURL}=require('node:url')
   for(const [i,kind] of kinds.entries()){
    const sept=await reload()
    a.deepEqual([sept.phase,sept.date.year,sept.date.month,sept.date.day],['announcement',1210+i,9,30])
+   await enable()
    await hit('continue');await hit('festival-'+kind)
    if(kind==='dance')await hit('festival-dress:46')
    const pre=await snap()
    await hit({cooking:'festival-cook',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
+   await track('G26')
    const post=await reload(),r=post.festivalResult
    a.deepEqual([r.kind,post.date.day,post.gold], [kind,1,Math.min(99999,pre.gold+r.prize)])
-   await hit('festival-return-plan')
+   await enable();await track('G26')
+   await hit('festival-return-plan');await track('G06')
    a.deepEqual([(await snap()).queue[0].month,(await snap()).queue[0].lo],kind==='art'?[11,1]:[10,2])
    while((await snap()).phase==='plan'){
     await plan([])

@@ -6,6 +6,8 @@ const homeTracks=Object.freeze(['','G04','G05','G06','G07'])
 function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
 const townPhases=new Set(['town','arms','clothes','market','market-offer','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
+ // NE 23:09F2, 25:064B, 26:09E1 -> 12:1CCA. Scoring is synchronous here.
+ if(state?.phase==='festival-contest-result'&&['art','cooking','dance'].includes(state.festivalResult?.kind))return 'G26'
  if(state?.phase==='festival-lobby')return 'G06'
  if(state?.phase==='festival-arena')return 'G22'
  if(state?.phase==='battle')return 'G23'
