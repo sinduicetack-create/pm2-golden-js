@@ -317,6 +317,12 @@ function departExpedition(s,region){
  s.phase='expedition'
  s.monthClosed=false
  s.expedition={region,period}
+ if(region==='west'&&s.westHouseRules){
+  // Like other expedition draws, keep this on the trip tape.
+  const draw=forestDraw(s)
+  s.expedition.westHouseResident=draw(2)===2
+  s.expedition.battleSeed=draw.seed()
+ }
  delete s.lastSeason
  return s
 }
@@ -502,6 +508,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='west-house-enable'){check(!s.westHouseRules);s.westHouseRules=true;return s}
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
   if(a==='recipe-enable'){check(s.workRules&&!s.recipeRules);s.recipeRules=true;return s}
   if(a==='egg-enable'){check(!s.eggRules);s.eggRules=true;return s}
@@ -668,6 +675,12 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.eastDragonPending)
+  if(a==='west-house'){
+   const e=s.expedition
+   check(e.region==='west'&&s.westHouseRules&&!s.bag?.includes(27))
+   if(e.westHouseResident)e.westHouseVisits=add16(e.westHouseVisits??0,1)
+   return s
+  }
   const elder=/^west-elder:([1-9][0-9]?)$/.exec(a)
   if(elder){
    const e=s.expedition,day=Number(elder[1])

@@ -112,3 +112,26 @@ for(let x=116;x<=120;x++)for(let y=85;y<=88;y++)for(const won of [false,true]){
  const expected=!won&&x>=117&&x<=119&&y>=86&&y<=87?{dx:118-x,dy:87-y}:null
  assert.deepEqual(westFixed16(x,y,won),expected)
 }
+
+// Fresh, opt-in trips consume the exact single resident draw. Older journeys
+// (and all other regions) are not changed by the new rule.
+const {westHouseGate,westHouseVisit}=require('./adventure-motion.cjs')
+const J=require('./journey.cjs')
+for(let x=18;x<=22;x++)for(let y=44;y<=46;y++)assert.equal(westHouseGate(x,y),x>=19&&x<=21&&y===45)
+for(const [steps,present] of [[0,false],[6,true]]){
+ let s=J.act(J.create('QA'),'west-house-enable')
+ for(let i=0;i<steps;i++)s=['town','restaurant','back','back'].reduce(J.act,s)
+ let trip=J.act(s,'expedition-west')
+ assert.equal(trip.expedition.westHouseResident,present)
+ assert.equal(trip.seed,s.seed)
+ const roll=trip.expedition.battleSeed
+ for(let i=0;i<2;i++){
+  assert.deepEqual(westHouseVisit(present,trip.expedition.westHouseVisits),{text:present?(i?0x1132:0x1107):0x10f6,dy:2,facing:1})
+  const past=trip;trip=J.act(trip,'west-house')
+  assert.deepEqual([trip.gold,trip.date,trip.expedition.battleSeed],[past.gold,past.date,roll])
+ }
+ assert.equal(trip.expedition.westHouseVisits??0,present?2:0)
+ trip=J.act(trip,'expedition-return:'+trip.date.day)
+ assert.deepEqual(J.load(J.save(trip)),trip)
+}
+assert.equal(J.act(J.create('QA'),'expedition-west').expedition.westHouseResident,undefined)

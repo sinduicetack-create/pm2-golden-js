@@ -187,3 +187,9 @@ function westElderVisit(visits,age,charm){
   [0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,...(age<15?[0x236]:[0x27b,0x2ac,0x2c9])]:[0x2f4,0x30b]}
 }
 Object.assign(module.exports,{westElderGate,westElderVisit})
+// 47:1201–1273. The resident roll is made once on departure (15:0278).
+function westHouseGate(x,y){return x>=19&&x<=21&&y===45}
+function westHouseVisit(resident,visits){
+ return {text:!resident?0x10f6:visits?0x1132:0x1107,dy:2,facing:1}
+}
+Object.assign(module.exports,{westHouseGate,westHouseVisit})
