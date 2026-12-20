@@ -324,14 +324,17 @@ function goldenMedia(asset){
   return tracks
  }
  async function festivalArt(phase,opponent,age,weapon=null){
-  if(!['lobby','arena','battle'].includes(phase))return null
+  if(!['lobby','arena','battle','cooking','art','dance'].includes(phase))return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
   // 27:0523 (registration), 27:069A (arena), 120:305F (start of the bout).
   const [art,maskName,x0,y0,w,h]={
    lobby:['E19SYU',null,184,166,280,128],
    arena:['E19BATL','E19M',184,80,280,90],
-   battle:['WSS1','WSS1M',48,30,544,282]
+   battle:['WSS1','WSS1M',48,30,544,282],
+   dance:['WSS2','WSS2M',48,30,544,282],
+   art:['WSS3','WSS3M',48,30,544,282],
+   cooking:['WSS4','WSS4M',48,30,544,282]
   }[phase]
   const [base,picture,mask]=await Promise.all([readDat('U002'),readDat(art),maskName?readDat(maskName):null])
   if(!base||!picture||(maskName&&!mask))return null
@@ -572,7 +575,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','SSFACE','SSFACEM','G001B'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B'])add('DATA/FESTIVAL/'+stem+'.DAT')
  pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)

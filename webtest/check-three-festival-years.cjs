@@ -43,16 +43,28 @@ const {pathToFileURL}=require('node:url')
   const board=(id='contestTables')=>p.evaluate(id=>[...document.querySelectorAll('#'+id+' table')].map(t=>
    [...t.tBodies[0].rows].map(row=>[Number(row.dataset.entry),...[...row.cells].map(x=>x.textContent)])),id)
   for(let i=0;i<9;i++)await nextPlan()
+  const venue=async kind=>{
+   if(!iso)return
+   await p.waitForFunction(k=>{const c=document.querySelector('#festivalArt');return !c.hidden&&c.dataset.scene===k},kind)
+   const pixels=await p.locator('#festivalArt').evaluate(c=>{
+    const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+    let hash=1,opaque=0
+    for(let i=0;i<d.length;i+=4){opaque+=d[i+3]===255;hash=(31*hash+d[i]+3*d[i+1]+5*d[i+2])|0}
+    return [c.width,c.height,opaque,hash]
+   })
+   a.deepEqual(pixels,[640,480,640*480,({cooking:490333045,art:-1295855157,dance:-9326946})[kind]])
+  }
   const kinds=['cooking','art','dance']
   for(const [i,kind] of kinds.entries()){
    const sept=await reload()
    a.deepEqual([sept.phase,sept.date.year,sept.date.month,sept.date.day],['announcement',1210+i,9,30])
    await enable()
    await hit('continue');await hit('festival-'+kind)
-   if(kind==='dance')await hit('festival-dress:46')
+   await venue(kind)
+   if(kind==='dance'){await hit('festival-dress:46');await venue(kind)}
    const pre=await snap()
    await hit({cooking:'festival-cook',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
-   await track('G26')
+   await track('G26');await venue(kind)
    const beforeBoard=await board()
    const post=await reload(),r=post.festivalResult
    const name=entry=>entry===1?'女兒':'參賽者 '+entry
@@ -68,9 +80,10 @@ const {pathToFileURL}=require('node:url')
    const metric=kind==='cooking'?'householdFestivalBonus':'socialFestivalBonus'
    a.equal(post[metric]??0,(pre[metric]??0)+r.evaluation)
    a.deepEqual(post.bag??[],[...(pre.bag??[]),...(r.item==null?[]:[r.item])])
-   await enable();await track('G26')
+   await enable();await track('G26');await venue(kind)
    await hit('festival-return-plan');await track('G06')
    a.ok(await p.locator('#contestBoard').isHidden())
+   a.ok(await p.locator('#festivalArt').isHidden())
    const returned=await snap()
    a.deepEqual([returned.gold,returned.festivalResult],[post.gold,r])
    a.match(await p.locator('#festivalRecapTitle').textContent(),new RegExp(String(1210+i)))

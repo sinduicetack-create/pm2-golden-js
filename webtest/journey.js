@@ -1005,7 +1005,9 @@ async function refreshOutfitArt(){
 let festivalEpoch=0,festivalCurrent=null,festivalMotion=null
 const festivalCache=new Map()
 async function refreshFestivalArt(){
- const phase={ 'festival-lobby':'lobby','festival-arena':'arena','battle':'battle' }[current?.phase]
+ const phase=current?.phase==='festival-contest-result'?current.festivalResult?.kind:
+  {'festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
+   'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[current?.phase]
  const canvas=$('festivalArt'),disc=outfitDisc
  const opponent=phase==='battle'?current?.prompt?.opponent:null
  const age=current?.age,weapon=current?.weapon??null
