@@ -606,7 +606,11 @@ $('sceneA').onchange=async e=>{
  }catch(err){if(n===sceneSerial)status.textContent=err.message}
 }
 music.addEventListener('error',()=>{
- if(wanted==='scroll'){finishScroll(true);warn(Error('開場配樂無法播放'));return}
+ if(wanted==='scroll'){
+  offerOpeningFallback(false)
+  warn(Error('開場配樂無法播放，可繼續靜音觀看'))
+  return
+ }
  if(wanted==='scene'&&sceneA&&music.getAttribute('src')===sceneA){
   const failed=sceneA;sceneA='';URL.revokeObjectURL(failed)
   $('sceneAStatus').textContent='A 音色檔無法播放；若已載入光碟配樂，改用 PCM。'
@@ -617,6 +621,12 @@ function stop(){
  wanted=false;voiceSuspended=false;music.pause();voice.pause()
 }
 function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
+function offerOpeningFallback(retry){
+ if(!scrollRun||scrollRun.mutedPlayback)return
+ $('openingScroll').textContent=retry?'點一下恢復開場配樂':'略過並返回標題'
+ $('openingSilent').hidden=$('openingSkipBlocked').hidden=false
+ scrollRun.needsGesture=retry
+}
 function resume(){
  if(wanted&&!(wanted==='scroll'&&scrollRun?.silent)&&!document.hidden&&!pageAway&&voice.paused&&!voiceSuspended&&music.paused){
   const source=music.getAttribute('src')
@@ -624,11 +634,7 @@ function resume(){
    if(!wanted||source!==music.getAttribute('src')||err.name==='AbortError')return
    warn(err)
    if(wanted==='scroll'){
-    if(err.name==='NotAllowedError'&&scrollRun){
-     $('openingScroll').textContent='點按恢復開場配樂'
-     $('openingSkipBlocked').hidden=false
-     scrollRun.needsGesture=true
-    }else finishScroll(true)
+    offerOpeningFallback(err.name==='NotAllowedError')
     return
    }
    if(wanted==='scene'){
@@ -843,7 +849,7 @@ const starCues=[0,60,300,360,600,660,900,960]
 function paintStarOpening(run,ticks){
  const index=starCues.filter(t=>t<=ticks).length-1
  if(run.page===30+index)return
- if(run.silent||music.src!==scenePCM.G03){
+ if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null
   music.src=scenePCM.G03
   resume()
@@ -865,7 +871,7 @@ function paintStoryOpening(run,ticks){
  const index=storyCues.filter(t=>t<=ticks).length-1
  if(run.page===38+index)return
  // Seeking or resuming directly into this section must use the same track.
- if(run.silent||music.src!==scenePCM.G03){
+ if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
  }
  run.page=38+index
@@ -885,7 +891,7 @@ const guardianCues=[0,30,270,300,600,690,930,960,1200,1230,1470,1500,1800,1920,1
 function paintGuardianOpening(run,ticks){
  const index=guardianCues.filter(t=>t<=ticks).length-1
  if(run.page===43+index)return
- if(run.silent||music.src!==scenePCM.G03){
+ if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
  }
  run.page=43+index
@@ -912,7 +918,7 @@ function paintGuardianOpening(run,ticks){
 function paintOpeningFinale(run,ticks){
  const index=ticks<60?0:ticks<180?1:ticks<240?2:3
  if(run.page===58+index)return
- if(run.silent||music.src!==scenePCM.G03){
+ if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
  }
  run.page=58+index
@@ -979,7 +985,7 @@ function finishScroll(title){
  $('openingScroll').textContent=openingLabel()
  $('openingMusic').disabled=false
  $('openingMonth').disabled=$('openingDay').disabled=$('name').disabled=false
- $('openingSkipBlocked').hidden=true
+ $('openingSilent').hidden=$('openingSkipBlocked').hidden=true
  if(title)void showOpeningArt(0)
 }
 function paintScroll(run){
@@ -1001,10 +1007,19 @@ function paintScroll(run){
  run.frame=requestAnimationFrame(()=>paintScroll(run))
 }
 $('openingSkipBlocked').onclick=()=>finishScroll(true)
+$('openingSilent').onclick=()=>{
+ const run=scrollRun
+ if(!run||$('openingSilent').hidden)return
+ run.mutedPlayback=run.silent=true
+ run.needsGesture=false;run.last=null
+ music.pause()
+ $('openingSilent').hidden=$('openingSkipBlocked').hidden=true
+ $('openingScroll').textContent='略過並返回標題'
+}
 $('openingScroll').onclick=()=>{
  if(scrollRun?.needsGesture){
   scrollRun.needsGesture=false
-  $('openingSkipBlocked').hidden=true
+  $('openingSilent').hidden=$('openingSkipBlocked').hidden=true
   $('openingScroll').textContent='略過並返回標題'
   resume();return
  }
