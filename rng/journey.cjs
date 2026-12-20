@@ -33,6 +33,7 @@ const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
+const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness}=require('./care.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -103,6 +104,14 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false){
   s.previousMonthHealth=h
   s.lastHealthNotice=id?{id,date:{...s.date}}:null
   delete s.parentalAllowanceRebel
+  if(s.careRules&&s.months>0){
+   const illness=chronicIllness(s.severeIllnessMonths??0,h.illness)
+   s.severeIllnessMonths=illness.months
+   if(illness.terminal){
+    s.seed=draw.seed();s.months++;s.phase='illness-ending';s.queue=[]
+    return s
+   }
+  }
  }
  const words={'7D3F':s.fightHidden,'7D41':s.swordHidden,'7D43':0,'7D45':s.magicHidden,'7D47':s.magicPowerHidden,'7D23':s.stamina,'7D4D':s.art,'7D33':s.sense}
  s.rivals=updateRivalDate(s.date,words,s.rivals,draw)
@@ -124,10 +133,11 @@ function jobAllowed(s,key){
 }
 function schedule(s,job,presentation){
  const tier=course(job,s.log)
- check(tier||job==='free'||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
+ check(tier||job==='free'||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
+ const care=s.careRules&&Object.hasOwn(careKinds,job)?careStart(s,job,p.hi-p.lo+1):null
  const catalogJob=s.workRules?workByKey[job]:null
  const experienceBefore=catalogJob?(s[catalogJob.experienceKey]??0):null
  const rate=catalogJob?jobRate(job,experienceBefore):job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
@@ -139,6 +149,7 @@ function schedule(s,job,presentation){
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
+  if(care){careDay(s,care);continue}
   if(job==='free'){
    const rest=freeActionDay(s.stress,s.familyRelation??0)
    s.stress=rest.stress
@@ -194,12 +205,16 @@ function schedule(s,job,presentation){
   else if(job==='job43')s.tavernExp=(s.tavernExp??0)+Number(s.wins>0)
   else if(s.wins)s[job==='farm'?'farmExp':'experience']++
  }
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{})})
+ s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(care?{care}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
+function checkRestMenu(s,job){
+ if(s.careRules&&[...Object.keys(careKinds),'free'].includes(job))
+  check(restOptions(s).includes(job),'請改選符合目前健康狀況的休養方式')
+}
 function expeditionAvailable(s,region){
  return s?.phase==='plan'&&s.queue.length>0&&!(s.age>=18&&s.monthClosed)&&
   ['east','west','south','north'].includes(region)
@@ -410,6 +425,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
@@ -432,15 +448,17 @@ function act(old,a,presentation){
    const agenda=a.slice(10).split(',')
    check(agenda.length===s.queue.length&&agenda.some(expeditionRegion))
    for(const job of agenda){
+    checkRestMenu(s,job)
     const to=expeditionRegion(job)
-    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||jobAllowed(s,job))
+    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
    }
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
   }
-  if(!a.startsWith('month:'))return schedule(s,a,presentation)
+  if(!a.startsWith('month:')){checkRestMenu(s,a);return schedule(s,a,presentation)}
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
+  for(const job of jobs)checkRestMenu(s,job)
   return jobs.reduce((state,job,i)=>{
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
@@ -448,7 +466,7 @@ function act(old,a,presentation){
  case 'itinerary':
   check(a==='itinerary-next'||a==='itinerary-free')
   s.phase='plan'
-  if(a==='itinerary-free')s.itinerary=s.itinerary.map(()=> 'free')
+  if(a==='itinerary-free')s.itinerary=s.itinerary.map(()=>s.careRules&&healthStatus(s).sick?'care-steward':'free')
   return runItinerarySlot(s,presentation)
  case 'expedition-queued':{
   check(a==='scheduled-expedition')
@@ -668,6 +686,7 @@ function act(old,a,presentation){
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
   if(a==='clothes'){s.phase='clothes';delete s.special;return s}
+  if(a==='hospital'){check(s.careRules);s.phase='hospital';delete s.special;return s}
   if(a==='church-visit'){s.phase='church-visit';return s}
   if(a==='market'){delete s.special;s.phase='market';s.seed=next(s.seed);return s}
   if(a==='donate'){
@@ -747,6 +766,12 @@ function act(old,a,presentation){
  case 'castle-guard':
   check(a==='back')
   delete s.castleVisit;s.phase='plan';return s
+ case 'hospital':
+  if(a==='back'){s.phase='town';return s}
+  check(a==='hospital-treat'&&hospitalQuote(s).sick)
+  {const r=hospitalTreatment(s);s={...r.state,phase:'hospital-result',hospitalReceipt:r.receipt};return s}
+ case 'hospital-result':
+  check(a==='back');delete s.hospitalReceipt;s.phase='town';return s
  case 'church-visit':
   if(a==='back'){s.phase='town';return s}
   check(a==='donate'&&s.gold>=100,'捐獻金額不足')
@@ -822,6 +847,7 @@ function act(old,a,presentation){
  case 'post':
   check(a==='return')
   s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))
+ case 'illness-ending':throw Error('已進入久病結局')
  case 'ending':throw Error('已達成年結算')
  default:throw Error('未知階段')
  }
@@ -861,4 +887,4 @@ function notices(s){
  }
  return events
 }
-module.exports={workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
