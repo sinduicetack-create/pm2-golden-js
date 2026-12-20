@@ -72,6 +72,29 @@ for(const [id,base,fatigue,weight,stamina] of [[39,80,50,100,0],[40,120,30,30,0]
   assert.deepEqual(r.receipt,{id,cost,relief:Math.min(stress,fatigue),weight,stamina})
   assert.deepEqual([r.state.gold,r.state.stress,r.state.mealWeightDelta,r.state.stamina],[0,Math.max(0,stress-fatigue),weight,30+stamina])
   assert.throws(()=>mealPurchase(r.state,id))
-  assert.throws(()=>mealPurchase({...state,gold:cost-1},id))
+  const unpaid=mealPurchase({...state,gold:cost-1,unpaidMeals:4},id)
+  assert.deepEqual(unpaid.receipt,{...r.receipt,unpaid:true})
+  assert.deepEqual([unpaid.state.gold,unpaid.state.restaurantDebt,unpaid.state.unpaidMeals,
+   unpaid.state.stress,unpaid.state.stamina,unpaid.state.mealWeightDelta],
+   [cost-1,true,5,r.state.stress,r.state.stamina,r.state.mealWeightDelta])
+  assert.throws(()=>mealPurchase(unpaid.state,id))
+  assert.equal(mealPurchase({...state,gold:0,unpaidMeals:65535},id).state.unpaidMeals,0)
  }
 }
+
+const eat=['town','restaurant','restaurant-order:41','restaurant-confirm']
+const leave=['back','back']
+const debt=['free',...eat,...leave,'free',...eat,...leave,'free',...eat,...leave].reduce(act,create('QA'))
+assert.equal(debt.gold,70)
+assert.equal(debt.restaurantDebt,true)
+assert.deepEqual(load(save(debt)),debt)
+for(const action of ['free','month:free,free,free','expedition-east','itinerary:expedition-east,free,free']){
+ assert.throws(()=>act(debt,action),/打工抵餐費/)
+}
+const repaid=act(debt,'job37')
+assert.equal(repaid.restaurantDebt,undefined)
+assert.equal(repaid.unpaidMeals,1)
+assert.equal(repaid.gold,40)
+assert.equal(repaid.wage,0)
+assert.equal(repaid.log.at(-1).restaurantRepayment,true)
+assert.deepEqual(load(save(repaid)),repaid)

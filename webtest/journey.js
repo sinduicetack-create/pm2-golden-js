@@ -148,8 +148,8 @@ function render(s){
  }
  case 'illness-ending':text='久病結局：女兒因病離世。';options=[];break
  case 'restaurant':
-  text=s.lastMeal===Journey.mealDate(s)?'餐廳 · 今天已經用過餐。':'餐廳 · 選擇餐點'
-  options=(s.lastMeal===Journey.mealDate(s)?[]:Journey.meals.map(row=>{
+  text=s.restaurantDebt?'餐廳 · 請先打工抵餐費。':s.lastMeal===Journey.mealDate(s)?'餐廳 · 今天已經用過餐。':'餐廳 · 選擇餐點'
+  options=(s.restaurantDebt||s.lastMeal===Journey.mealDate(s)?[]:Journey.meals.map(row=>{
    const key='restaurant-order:'+row[0]
    labels[key]=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G';return key
   })).concat('back');break
@@ -160,7 +160,7 @@ function render(s){
  }
  case 'restaurant-result':{
   const r=s.mealReceipt,row=Journey.meals.find(row=>row[0]===r.id)
-  text=row[2]+'，支付 '+r.cost+'G。疲勞 −'+r.relief+'，體重 +'+(r.weight/100).toFixed(2)+' kg，體力 +'+r.stamina+'。'
+  text=row[2]+(r.unpaid?'，餐費 '+r.cost+'G 不足，未扣款。下一期須到餐廳無薪打工抵餐費。':'，支付 '+r.cost+'G。')+'疲勞 −'+r.relief+'，體重 +'+(r.weight/100).toFixed(2)+' kg，體力 +'+r.stamina+'。'
   options=['back'];break
  }
  case 'market':
@@ -322,7 +322,9 @@ function render(s){
    select.id='period'+i
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
-   for(const id of [...restIds,...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   const repayment=!!s.restaurantDebt&&i===0
+   for(const id of repayment?['job37']:[...restIds,...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   if(repayment){select.disabled=true;select.options[0].textContent+='（無薪抵餐費）'}
    panel.append(span,select)
    select.onchange=preview
    return select
@@ -334,7 +336,7 @@ function render(s){
     const job=f.value,t=Journey.course(job,log)
     log.push({job})
     const w=s.workRules&&Journey.workByKey[job]
-    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':Object.hasOwn(Journey.travelKinds,job)?' 旅費 '+Journey.vacationFee(s.age)+'G':w&&w.paid?' 目前日薪 '+Journey.jobRate(job,s[w.experienceKey]??0)+'G':'')
+    return labels[job]+(s.restaurantDebt&&f===fields[0]?'（無薪抵餐費）':t?' L'+t.level+' 每堂 '+t.fee+'G':Object.hasOwn(Journey.travelKinds,job)?' 旅費 '+Journey.vacationFee(s.age)+'G':w&&w.paid?' 目前日薪 '+Journey.jobRate(job,s[w.experienceKey]??0)+'G':'')
    }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
    const warning=s.careRules?Journey.scheduleCareWarning(s,fields.map(f=>f.value)):0
    if(warning)cost.textContent+=warning===2?'　病情嚴重，這份行程沒有安排休養。':'　她身體不適，可以安排休養。'
@@ -388,8 +390,8 @@ function render(s){
  }
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
-  '　'+(Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
-  (Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
+  '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
+  (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
 }
 // 118:13A2. This is a read-only replay of the settled story, not another encounter.
 const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]

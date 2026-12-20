@@ -39,7 +39,48 @@ const {pathToFileURL}=require('node:url')
    await rest()
    await reload(await snap())
   }
+  // A separate ordinary campaign, no edited money, attributes, or save data.
+  await p.reload();await hit('new')
+  const plan=async()=>{
+   const fields=await p.locator('#planner select:not(:disabled)').all()
+   for(const field of fields)await field.selectOption('free')
+   await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
+  }
+  const eatChicken=async()=>{
+   await hit('town');await hit('restaurant')
+   const before=await snap()
+   await hit('restaurant-order:41');await hit('restaurant-confirm')
+   return before
+  }
+  await plan()
+  for(let i=0;i<2;i++){
+   const before=await eatChicken();a.equal((await snap()).gold,before.gold-200)
+   await hit('back');await hit('back');await plan()
+  }
+  const before=await eatChicken(),unpaid=await snap()
+  a.ok(before.gold>0&&before.gold<200)
+  a.deepEqual([unpaid.gold,unpaid.stamina,unpaid.restaurantDebt,unpaid.unpaidMeals],
+   [before.gold,before.stamina+15,true,1])
+  a.match(await p.locator('#event').textContent(),/未扣款/)
+  await reload(unpaid)
+  await hit('back');await hit('restaurant')
+  a.equal(await p.locator('[id^=restaurant-order]').count(),0)
+  a.match(await p.locator('#event').textContent(),/先打工抵餐費/)
+  await hit('back');await hit('back')
+  const lock=p.locator('#period0')
+  a.ok(await lock.isDisabled());a.equal(await lock.inputValue(),'job37')
+  await plan()
+  const done=await snap(),periods=done.log.slice(-3)
+  a.equal(done.date.month,before.date.month+1)
+  a.equal(done.gold,before.gold-30) // ordinary monthly living charge only
+  a.deepEqual([done.restaurantDebt,done.unpaidMeals],[undefined,1])
+  a.deepEqual(periods.map(x=>[x.job,x.restaurantRepayment??false]),[['job37',true],['free',false],['free',false]])
+  a.equal(periods[0].experienceAfter,periods[0].experienceBefore+Number(periods[0].wins>0))
+  a.match(await p.locator('#notes').textContent(),/無薪抵餐費/)
+  await reload(done)
+  await hit('town');await hit('restaurant')
+  a.equal(await p.locator('[id^=restaurant-order]').count(),3)
   a.deepEqual(errors,[])
-  console.log('Three original meals across months: confirmation, cancel, price, weight/stamina, repeat gate, save and reload.')
+  console.log('Three paid meals and naturally earned debt across months: 70G stays untouched, one unpaid restaurant term, gate clears, save/reload.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

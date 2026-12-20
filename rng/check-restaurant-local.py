@@ -70,16 +70,42 @@ def meal_hook(u,at,size,_):
     if t in [(119,0x1040),(119,0xff0)]:compare(meal,t[1],args(meal)[0])
     u.reg_write(UC_X86_REG_IP,ip+5)
 meal.u.hook_add(UC_HOOK_CODE,meal_hook)
-for idx,stress,discount in product(range(3),[0,18,30,49,50,95],[0,5,25,50]):
+for idx,stress,discount,under in product(range(3),[0,18,30,49,50,95],[0,5,25,50],[0,1]):
     base,relief,weight,stamina=[(80,50,100,0),(120,30,30,0),(200,0,120,15)][idx]
     cost=base-base*discount//100
-    for a,value in {0x7d35:stress,0x7dab:3000,0x7d23:40,0x7d59:cost,
-                    0x7d5b:0,0x98f1:1,0x7dd5:0,0x8aad:0,0x991d:discount,
+    gold=cost-under
+    for a,value in {0x7d35:stress,0x7dab:3000,0x7d23:40,0x7d59:gold,
+                    0x7d5b:0,0x98f1:1,0x7dd5:0,0x8aad:0,0x8a37:4,0x991d:discount,
                     0x991f:cost,0x9943:base,0x9925:relief,0x992f:weight,0x9939:stamina,0x9945:idx}.items():
         meal.set(a,value)
     meal.call(0x379)
-    assert [meal.get(a) for a in (0x7d35,0x7dab,0x7d23,0x7d59,0x8aad)]==[max(0,stress-relief),3000+weight,40+stamina,0,0]
-print('72 original paid restaurant cases: floor, weight, stamina, discount charge, exact balance.')
+    assert [meal.get(a) for a in (0x7d35,0x7dab,0x7d23,0x7d59,0x8aad,0x8a37)]==[
+        max(0,stress-relief),3000+weight,40+stamina,gold if under else 0,under,4+under]
+print('144 original restaurant cases: fatigue, weight, stamina, exact balance, and alternate unpaid state.')
+
+# After the final worked date, debt clears after the experience increment
+# and jumps over both positive-pay branches regardless of the outcome count.
+work=c.Oracle(37)
+far_work={i-1:(m,n) for i,t,f,m,n in c.reloc(37) if (t,f)==(3,0) and m!=37}
+paid=[]
+def work_hook(u,at,size,_):
+    ip=at-c.CODE
+    if ip==0x7f5:  # closing the work status window
+        u.reg_write(UC_X86_REG_IP,ip+3)
+    if ip in far_work:
+        if far_work[ip]==(119,0xfb9):
+            paid.append(args(work)[0])
+        u.reg_write(UC_X86_REG_IP,ip+5)
+work.u.hook_add(UC_HOOK_CODE,work_hook)
+for wins,debt in product([0,1,7],[0,1]):
+    paid.clear()
+    for a,value in {0x894d:5,0x8959:9,0x8aad:debt,0x9ad1:7,0x9ad3:wins,0x9ae1:wins*4}.items():
+        work.set(a,value)
+    work.call(0x7f3)
+    assert work.get(0x8aad)==0 and work.get(0x894d)==6
+    assert work.get(0x8959)==9+int(wins>0)
+    assert bool(paid)==(wins>0 and not debt)
+print('Six original restaurant closes: experience increment, no wages if pending meal, flag clear.')
 
 
 # Full event-52 branch through 83:3F08. UI and string rendering are stubbed;

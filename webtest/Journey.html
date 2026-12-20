@@ -955,9 +955,11 @@ function jobAllowed(s,key){
 }
 function canWatch(s,job){return s.careRules&&job==='surveillance'&&restOptions(s).includes(job)}
 function schedule(s,job,presentation,paidTrip=null){
+ const debtWork=!!s.restaurantDebt
+ if(debtWork)check(job==='job37','第一期須在餐廳打工抵餐費。')
  const tier=course(job,s.log)
  const traveling=s.vacationRules&&Object.hasOwn(travelKinds,job)
- check(tier||job==='free'||traveling||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
+ check(tier||job==='free'||traveling||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job)||debtWork,'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  // Narrow opt-in slice: job/course dispatch under age 14 and below the
@@ -978,7 +980,7 @@ function schedule(s,job,presentation,paidTrip=null){
   s.paidTrip=vacation
   return s
  }
- const catalogJob=s.workRules?workByKey[job]:null
+ const catalogJob=s.workRules||debtWork?workByKey[job]:null
  const experienceBefore=catalogJob?(s[catalogJob.experienceKey]??0):null
  const rate=catalogJob?jobRate(job,experienceBefore):job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
  s={...s,queue,monthClosed:false,rate,work:0,wins:0,wage:0,a:0,b:0}
@@ -1038,8 +1040,14 @@ function schedule(s,job,presentation,paidTrip=null){
  if(catalogJob){
   if(catalogJob.paid){
    const close=closePaidPeriod(job,{experience:experienceBefore,work:s.work,wins:s.wins,subtotal:s.wage})
-   if(close.allSuccess||s.wins>0)s.gold=creditWallet(s.gold,close.wage)
-   Object.assign(s,{base:close.base,bonus:close.bonus,wage:close.wage})
+   if(debtWork){
+    // 37:07F8 updates work experience before 37:0826 bypasses all pay.
+    delete s.restaurantDebt
+    Object.assign(s,{base:0,bonus:0,wage:0})
+   }else{
+    if(close.allSuccess||s.wins>0)s.gold=creditWallet(s.gold,close.wage)
+    Object.assign(s,{base:close.base,bonus:close.bonus,wage:close.wage})
+   }
    s[catalogJob.experienceKey]=close.experience
   }else s[catalogJob.experienceKey]=add16(experienceBefore,Number(s.wins>0))
  }else if(['nursery','farm','church','job43'].includes(job)){
@@ -1056,7 +1064,7 @@ function schedule(s,job,presentation,paidTrip=null){
  if(vacation)vacationClose(s,vacation)
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
  if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
- s.log.push({...p,job,delta:s.gold-opening,wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
+ s.log.push({...p,job,delta:s.gold-opening,...(debtWork?{restaurantRepayment:true}:{}),wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return queue.length?s:finish(s,draw)
 }
@@ -1078,6 +1086,7 @@ function expeditionRegion(a){
 function runItinerarySlot(s,presentation){
  check(s.phase==='plan'&&s.itinerary?.length&&s.itinerary.length===s.queue.length)
  const [first,...rest]=s.itinerary
+ if(s.restaurantDebt)check(first==='job37','第一期須在餐廳打工抵餐費。')
  if(expeditionRegion(first)){
   check(expeditionAvailable(s,expeditionRegion(first)))
   s.phase='expedition-queued'
@@ -1319,14 +1328,15 @@ function act(old,a,presentation){
    s.phase='town';s.special=a==='town-z';return s
   }
   const region=expeditionRegion(a)
-  if(region)return departExpedition(s,region)
+  if(region){check(!s.restaurantDebt,'第一期須在餐廳打工抵餐費。');return departExpedition(s,region)}
   if(a.startsWith('itinerary:')){
    const agenda=a.slice(10).split(',')
    check(agenda.length===s.queue.length&&agenda.some(expeditionRegion))
-   for(const job of agenda){
+   if(s.restaurantDebt)check(agenda[0]==='job37','第一期須在餐廳打工抵餐費。')
+   for(const [index,job] of agenda.entries()){
     checkRestMenu(s,job)
     const to=expeditionRegion(job)
-    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||canWatch(s,job)||(s.vacationRules&&Object.hasOwn(travelKinds,job))||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job))
+    check(to?expeditionAvailable(s,to):course(job,s.log)||job==='free'||canWatch(s,job)||(s.vacationRules&&Object.hasOwn(travelKinds,job))||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job)||(index===0&&s.restaurantDebt&&job==='job37'))
    }
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
@@ -1636,7 +1646,7 @@ function act(old,a,presentation){
   if(a==='restaurant'){
    delete s.special
    s.phase='restaurant'
-   if(s.lastMeal!==mealDate(s))s.seed=next(s.seed)
+   if(!s.restaurantDebt&&s.lastMeal!==mealDate(s))s.seed=next(s.seed)
    return s
   }
   if(a==='donate'){
@@ -1728,6 +1738,7 @@ function act(old,a,presentation){
   s.gold-=100;s.sin=Math.max(0,(s.sin??0)-10);s.donations=(s.donations??0)+1;return s
  case 'restaurant':{
   if(a==='back'){s.phase='town';return s}
+  check(!s.restaurantDebt,'請先到餐廳打工抵餐費')
   check(s.lastMeal!==mealDate(s),'今天已經用過餐')
   const id=Number(/^restaurant-order:(39|40|41)$/.exec(a)?.[1])
   check(meals.some(row=>row[0]===id))
@@ -2033,7 +2044,7 @@ Object.assign(module.exports,{forestGearAllowed,forestGear})
 },
 "./restaurant.cjs":function(module,exports,require){
 'use strict'
-const {add16,sub16}=require('./win16-width.cjs')
+const {add16,sub16,u16}=require('./win16-width.cjs')
 const {debitWalletFloor}=require('./wallet.cjs')
 // Original 83:205D menu. Weight units are hundredths of a kilogram.
 const meals=Object.freeze([
@@ -2046,13 +2057,16 @@ function mealDate(s){const {year,month,day}=s.date;return year+'/'+month+'/'+day
 function mealPurchase(s,id){
  const row=meals.find(x=>x[0]===id)
  if(!row)throw Error('沒有這道餐點')
+ if(s.restaurantDebt)throw Error('請先到餐廳打工抵餐費')
  if(s.lastMeal===mealDate(s))throw Error('今天已經用過餐')
  const cost=mealCost(row,s.discountWord??0)
- if(s.gold<cost)throw Error('持有金額不足')
+ // 84:078D/0888: the meal has already taken effect; there is no partial debit.
+ const unpaid=s.gold<cost
  const stress=Math.max(0,sub16(s.stress,row[3]))
- return {state:{...s,lastMeal:mealDate(s),gold:debitWalletFloor(s.gold,cost),stress,
+ return {state:{...s,lastMeal:mealDate(s),gold:unpaid?s.gold:debitWalletFloor(s.gold,cost),stress,
+  ...(unpaid?{restaurantDebt:true,unpaidMeals:u16((s.unpaidMeals??0)+1)}:{}),
   stamina:add16(s.stamina,row[5]),mealWeightDelta:add16(s.mealWeightDelta??0,row[4])},
-  receipt:{id,cost,relief:s.stress-stress,weight:row[4],stamina:row[5]}}
+  receipt:{id,cost,...(unpaid?{unpaid:true}:{}),relief:s.stress-stress,weight:row[4],stamina:row[5]}}
 }
 module.exports={meals,mealCost,mealDate,mealPurchase}
 
@@ -5291,8 +5305,8 @@ function render(s){
  }
  case 'illness-ending':text='久病結局：女兒因病離世。';options=[];break
  case 'restaurant':
-  text=s.lastMeal===Journey.mealDate(s)?'餐廳 · 今天已經用過餐。':'餐廳 · 選擇餐點'
-  options=(s.lastMeal===Journey.mealDate(s)?[]:Journey.meals.map(row=>{
+  text=s.restaurantDebt?'餐廳 · 請先打工抵餐費。':s.lastMeal===Journey.mealDate(s)?'餐廳 · 今天已經用過餐。':'餐廳 · 選擇餐點'
+  options=(s.restaurantDebt||s.lastMeal===Journey.mealDate(s)?[]:Journey.meals.map(row=>{
    const key='restaurant-order:'+row[0]
    labels[key]=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G';return key
   })).concat('back');break
@@ -5303,7 +5317,7 @@ function render(s){
  }
  case 'restaurant-result':{
   const r=s.mealReceipt,row=Journey.meals.find(row=>row[0]===r.id)
-  text=row[2]+'，支付 '+r.cost+'G。疲勞 −'+r.relief+'，體重 +'+(r.weight/100).toFixed(2)+' kg，體力 +'+r.stamina+'。'
+  text=row[2]+(r.unpaid?'，餐費 '+r.cost+'G 不足，未扣款。下一期須到餐廳無薪打工抵餐費。':'，支付 '+r.cost+'G。')+'疲勞 −'+r.relief+'，體重 +'+(r.weight/100).toFixed(2)+' kg，體力 +'+r.stamina+'。'
   options=['back'];break
  }
  case 'market':
@@ -5465,7 +5479,9 @@ function render(s){
    select.id='period'+i
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
-   for(const id of [...restIds,...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   const repayment=!!s.restaurantDebt&&i===0
+   for(const id of repayment?['job37']:[...restIds,...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   if(repayment){select.disabled=true;select.options[0].textContent+='（無薪抵餐費）'}
    panel.append(span,select)
    select.onchange=preview
    return select
@@ -5477,7 +5493,7 @@ function render(s){
     const job=f.value,t=Journey.course(job,log)
     log.push({job})
     const w=s.workRules&&Journey.workByKey[job]
-    return labels[job]+(t?' L'+t.level+' 每堂 '+t.fee+'G':Object.hasOwn(Journey.travelKinds,job)?' 旅費 '+Journey.vacationFee(s.age)+'G':w&&w.paid?' 目前日薪 '+Journey.jobRate(job,s[w.experienceKey]??0)+'G':'')
+    return labels[job]+(s.restaurantDebt&&f===fields[0]?'（無薪抵餐費）':t?' L'+t.level+' 每堂 '+t.fee+'G':Object.hasOwn(Journey.travelKinds,job)?' 旅費 '+Journey.vacationFee(s.age)+'G':w&&w.paid?' 目前日薪 '+Journey.jobRate(job,s[w.experienceKey]??0)+'G':'')
    }).join(' → ')+(s.monthClosed||!s.log.length?'　生活費 30G':'')
    const warning=s.careRules?Journey.scheduleCareWarning(s,fields.map(f=>f.value)):0
    if(warning)cost.textContent+=warning===2?'　病情嚴重，這份行程沒有安排休養。':'　她身體不適，可以安排休養。'
@@ -5531,8 +5547,8 @@ function render(s){
  }
  refreshSceneAudio()
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
-  '　'+(Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
-  (Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
+  '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
+  (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
 }
 // 118:13A2. This is a read-only replay of the settled story, not another encounter.
 const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]
