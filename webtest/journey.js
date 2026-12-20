@@ -766,7 +766,7 @@ function observeSouthRegular(s,code){
  // Dry-ground slice only; skip water and special terrain until their flags are ported.
  if(x<0||x+1>=w||y<0||y>=s.map.height||![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
  const event=Expedition.southSecondary({x,y},s.probe.draw)
- if([1,2,13].includes(event)){
+ if([1,2,13,22,23].includes(event)){
   try{showSouthSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
  }
 }

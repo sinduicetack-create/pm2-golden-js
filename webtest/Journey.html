@@ -25,7 +25,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
 <div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
 <p><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物（試作）</label></p>
-<p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled>南部特殊遭遇（試作：三種）</label> <small>需同時啟用途中遭遇。</small></p>
+<p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled>南部特殊遭遇（試作：五種）</label> <small>需同時啟用途中遭遇。</small></p>
 <dialog id="forestDialog" aria-labelledby="forestPerson">
 <h2 id="forestPerson"></h2><p id="forestIntro"></p>
 <div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button> <button id="forestHide" hidden></button><p><small id="forestAttackHint"></small></p></div>
@@ -791,7 +791,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,career63}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
-const {event1Opening,event2Opening,event13Opening,secondaryChoice}=require('./secondary-opening.cjs')
+const {event1Opening,event2Opening,event13Opening,event22Opening,event23Opening,secondaryChoice}=require('./secondary-opening.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
 const {forestTreeVisit,forestStoryTrigger}=require('./forest-story-study.cjs')
 const {eastDragonSettlement,eastDragonTrial,regionalDragonOpportunity}=require('./east-dragons-study.cjs')
@@ -1072,7 +1072,8 @@ function openSouthSpecial(s,day,event=1){
  check(v.hp>0)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
  const draw=forestDraw(s)
- e.secondary={event,opening:event===1?event1Opening(s.stamina,draw):event===2?event2Opening(s.sense,draw):event13Opening(s.sense,draw),retry:false}
+ const opening={1:event1Opening,2:event2Opening,13:event13Opening,22:event22Opening,23:event23Opening}[event]
+ e.secondary={event,opening:opening(event===1?s.stamina:event===23?s.faith:s.sense,draw),retry:false}
  e.battleSeed=draw.seed()
  s.phase='expedition-secondary'
  return s
@@ -1080,7 +1081,7 @@ function openSouthSpecial(s,day,event=1){
 function chooseSouthSpecial(s,choice,presentation){
  const e=s.expedition,q=e.secondary
  const c=/^south-special-choice:([0-3])$/.exec(choice)
- check([1,2,13].includes(q?.event)&&c&&(!q.retry||c[1]!=='3'))
+ check([1,2,13,22,23].includes(q?.event)&&c&&(!q.retry||c[1]!=='3'))
  const draw=forestDraw(s),result=secondaryChoice(q.opening,Number(c[1]),s.stamina,draw)
  e.battleSeed=draw.seed()
  if(Array.isArray(presentation))presentation.push({kind:'south-special-choice',hint:result.hint})
@@ -1215,7 +1216,7 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.lastBattle)
-  const special=/^south-special-open:([1-9][0-9]?)(?::(2|13))?$/.exec(a)
+  const special=/^south-special-open:([1-9][0-9]?)(?::(2|13|22|23))?$/.exec(a)
   if(special)return openSouthSpecial(s,Number(special[1]),special[2]?Number(special[2]):1)
   const east=/^east-dragon-(gate|spare|fight):([1-9][0-9]?)(?::(\d{1,3}):(\d{1,3}):(\d{1,4}))?$/.exec(a)
   if(east){
@@ -2757,7 +2758,8 @@ async function southSpecialReader(exe){
   '3f72f84728fabd06cf881115adf5ccc5e38d26ab3fab496953172e4e5cc2449f')throw Error('Unsupported original special encounter segment')
  const buf=new Uint8Array(part.buffer),dec=new TextDecoder('big5',{fatal:true}),
   allowed=new Set([0x11,0x37,0x76,0x96,0xad,0xb4,0xc2,0xdd,0xe8,0x107,0x13f,0x158,0x163,0x17a,
-   0x1af,0x1be,0x1d7,0x24eb,0x2542,0x255b,0x2580,0x25a1,0x25be,0x25e7,0x26a7,0x26ce,0x26e1,0x31b0,0x31e4,0x3203,0x3220,0x3233,0x3246,0x3263])
+   0x1af,0x1be,0x1d7,0x24eb,0x2542,0x255b,0x2580,0x25a1,0x25be,0x25e7,0x26a7,0x26ce,0x26e1,0x31b0,0x31e4,0x3203,0x3220,0x3233,0x3246,0x3263,0x3d2e,0x3d41,0x3d56,0x3d77,0x3d94,0x3db9,0x3dd6,
+   0x3e24,0x3e47,0x3e62,0x3e7b,0x3ea2,0x3ebb])
  return (offset,...args)=>{
   if(!allowed.has(offset))throw Error('Unsupported original special encounter line')
   const end=buf.indexOf(0,offset)
@@ -3271,7 +3273,7 @@ function runTrialRound(state,action,draw){
  const choice=draw(100)
  // Unlike ordinary forest encounters and the guardian, the ruins dragon
  // starts with MP and chooses magic from its current MP/(HP+MP) ratio.
- const enemySpell=!!t.dragon&&t.foe.mp>=10&&choice<=Math.trunc(100*t.foe.mp/(t.foe.hp+t.foe.mp))
+ const enemySpell=!!(t.dragon||t.secondary)&&t.foe.mp>=10&&choice<=Math.trunc(100*t.foe.mp/(t.foe.hp+t.foe.mp))
  if(enemySpell)t.foe.mp-=10
  const result=strike(t.foe,t.hero,enemySpell,draw)
  t.log.push({side:'player',...result})
@@ -3574,6 +3576,22 @@ function event13Opening(sense,draw){
   pointers:[0x31b7,0x31c2,0x31cb,0x31d3,p,q,0x327a,0x3285,0x3292],
   eligible:i16(sense)>=600}
 }
+function event22Opening(sense,draw){
+ const skill=39+draw(11),magic=29+draw(6),hp=94+draw(56),mp=34+draw(6),reward=draw(50)
+ const p=[0x3d41,0x3d56,0x3d77][draw(3)-1],q=[0x3d94,0x3db9,0x3dd6][draw(3)-1]
+ return {opponent:22,name:0x3d2e,menu:0x37,opening:0x11,combat:[45,25,hp,reward],
+  stats:[60,skill,20,15,magic,40,30,70,30,mp,4,0,0,0,0],
+  pointers:[0x3d35,0,1,0x3d3a,p,q,0x3dff,0x3e08,0x3e17],
+  eligible:i16(sense)>=200}
+}
+function event23Opening(faith,draw){
+ const attack=44+draw(6),hp=149+draw(71),reward=9+draw(71)
+ const p=[0x3e47,0x3e62,0x3e7b][draw(3)-1],q=[0x3ea2,0x3ebb][draw(2)-1]
+ return {opponent:23,name:0x3e24,menu:0x37,opening:0x11,combat:[attack,0,hp,reward],
+  stats:[75,60,35,25,0,0,100,25,10,0,4,29,950,4000,20],
+  pointers:[0x3e29,0x3e2e,0x3e37,0x3e38,p,q,0x3eda,0x3ee9,0x3efe],
+  eligible:i16(faith)>=300}
+}
 function secondaryChoice(opening,action,stamina,draw){
  stamina=i16(stamina)
  const [size,,,,,,,escape]=opening.stats;
@@ -3591,7 +3609,7 @@ function secondaryChoice(opening,action,stamina,draw){
 function event1Choice(action,stamina,draw){
  return secondaryChoice({eligible:i16(stamina)>=200,stats:[50,0,0,0,0,0,0,70]},action,stamina,draw)
 }
-module.exports={event1Opening,event2Opening,event13Opening,event1Choice,secondaryChoice};
+module.exports={event1Opening,event2Opening,event13Opening,event22Opening,event23Opening,event1Choice,secondaryChoice};
 
 },
 "./secondary-settlement.cjs":function(module,exports,require){
@@ -3601,12 +3619,12 @@ const {creditWallet}=require('./wallet.cjs');
 const {guardianTrial,runTrialRound}=require('./forest-attack-study.cjs');
 // Segment 51 event 1. This is settlement for a known result, not a turn simulator.
 function event1Settlement({status,reward,gold,sin,wins,butler,bag,event=1},draw){
- if(![1,2,3,4].includes(status)||![1,2,13].includes(event))throw RangeError('secondary result');
+ if(![1,2,3,4].includes(status)||![1,2,13,22,23].includes(event))throw RangeError('secondary result');
  let item=0;
  if(status===1){
   if(i16(reward)>0)gold=creditWallet(gold,reward);
   sin=add16(sin,3);wins=add16(wins,1);
-  const drop={1:[16,15],13:[42,10]}[event];
+  const drop={1:[16,15],13:[42,10],23:[29,20]}[event];
   if(drop&&draw(100)<=drop[1]&&bag<50)item=drop[0];
  }else if(status===2){
   butler=Math.min(100,add16(butler,2));
@@ -4434,7 +4452,7 @@ function observeSouthRegular(s,code){
  // Dry-ground slice only; skip water and special terrain until their flags are ported.
  if(x<0||x+1>=w||y<0||y>=s.map.height||![s.map.attributes[y*w+x],s.map.attributes[y*w+x+1]].every(a=>a===1))return
  const event=Expedition.southSecondary({x,y},s.probe.draw)
- if([1,2,13].includes(event)){
+ if([1,2,13,22,23].includes(event)){
   try{showSouthSpecial(s,event)}catch(e){$('adventureStatus').textContent=e.message}
  }
 }

@@ -1,0 +1,16 @@
+'use strict';
+const a=require('node:assert/strict');
+const {event22Opening:s,event23Opening:f,secondaryChoice:c}=require('./secondary-opening.cjs');
+const {event1Trial:i,event1Turn:t,event1Settlement:l}=require('./secondary-settlement.cjs');
+const snake=s(200,n=>1),fish=f(299,n=>n);
+a.deepEqual(snake.combat,[45,25,95,1]);a.equal(snake.eligible,true);
+a.deepEqual(fish.combat,[50,0,220,80]);a.equal(fish.eligible,false);
+a.equal(f(300,n=>n).eligible,true);
+a.equal(c(fish,2,50,()=>25).path,'leave');a.equal(c(fish,2,50,()=>26).path,'fight');
+const trial=i({hp:200,maxHp:200,mp:20,resolve:100},{pSkill:0,pAtk:0,pDef:0,pMDef:0,critical:0},0,0,snake);
+a.equal(t(trial,'attack',()=>1).foe.mp,25);
+a.equal(t(trial,'attack',n=>n).foe.mp,35);
+const q={event:23,status:1,reward:80,gold:500,sin:0,wins:0,butler:0,bag:49};
+a.deepEqual(l(q,()=>20),{gold:580,sin:3,wins:1,butler:0,item:29,returnHome:false});
+a.equal(l(q,()=>21).item,0);
+a.equal(l({...q,event:22,reward:1},()=>a.fail('no drop roll for Snakewoman')).gold,501);
