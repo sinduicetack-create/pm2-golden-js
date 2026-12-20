@@ -34,6 +34,7 @@ const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
+const {cookingContest,settleCooking}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
@@ -871,11 +872,23 @@ function act(old,a,presentation){
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
-  check(a==='enter'||a==='festival-lobby'||a==='skip')
+  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||a==='skip')
   if(a==='skip'){s.phase='plan';break}
   s=advanceDate(s,nextDate(s.date));s.monthClosed=false
+  if(a==='festival-cooking'){s.phase='festival-cooking';return s}
   if(a==='festival-lobby'){s.phase='festival-lobby';return s}
   s.phase='battle';s.moves=[];return battle(s)
+ case 'festival-cooking':
+  {
+   check(a==='festival-cook')
+   const draw=clock(s.seed),result=cookingContest(s,draw)
+   s=settleCooking(s,result);s.seed=draw.seed()
+   s.festivalResult={kind:'cooking',year:s.date.year,...result};s.phase='festival-contest-result'
+   return s
+  }
+ case 'festival-contest-result':
+  check(a==='festival-return-plan')
+  s.queue=monthlyPeriods(nextDate(s.date));s.monthClosed=true;s.phase='plan';return s
  case 'festival-lobby':
   check(a==='festival-arena');s.phase='festival-arena';return s
  case 'festival-arena':

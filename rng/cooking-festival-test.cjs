@@ -1,0 +1,16 @@
+'use strict'
+const a=require('node:assert/strict'),C=require('./cooking-festival.cjs'),J=require('./journey.cjs')
+const r=C.cookingContest({sense:420,cookingHidden:100,rivals:{'8B27':100,'8B25':60}},(lo,hi)=>Math.trunc(hi/2))
+a.equal(r.scores[0],420)
+a.deepEqual([r.rankings[0].entry,r.prize,r.evaluation,r.item],[1,3000,40,34])
+a.equal(C.settleCooking({gold:99000,bag:[]},r).gold,99999)
+a.equal(C.cookingContest({sense:420,cookingHidden:100,rivals:{'8B27':100,'8B25':60},bag:Array(50)},(lo,hi)=>Math.trunc(hi/2)).item,null)
+let s=J.create('Cook')
+for(let i=0;i<9;i++)s=J.act(s,'month:free,free,free')
+for(const x of ['continue','festival-cooking','festival-cook','festival-return-plan'])s=J.act(s,x)
+a.deepEqual(s.date,{year:1210,month:10,day:1})
+a.equal(s.queue[0].lo,2)
+const gold=s.gold
+s=J.act(s,'month:free,free,free')
+a.equal(s.gold,gold-30)
+a.deepEqual(J.load(J.save(s)),s)
