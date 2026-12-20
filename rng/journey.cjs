@@ -33,6 +33,7 @@ const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knigh
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
+const {finishAllowanceOuting}=require('./allowance-outing.cjs')
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
@@ -163,6 +164,14 @@ function schedule(s,job,presentation,paidTrip=null){
  check(tier||job==='free'||traveling||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
+ // Narrow opt-in slice: job/course dispatch under age 14 and below the
+ // earlier evaluation gates. Rest, age-14+ events, and expedition keep their existing paths.
+ const allowanceScope=s.allowanceOutingRules&&s.parentalAllowanceRebel&&s.age<14&&
+  (tier||jobAllowed(s,job))&&Math.max(...careerInput(s).ratings.slice(0,3))<150
+ if(allowanceScope){
+  delete s.parentalAllowanceRebel
+  if(healthStatus(s).illness<90&&s.gold>=200)finishAllowanceOuting(s,draw)
+ }
  snapshotWorkConditions(s,p)
  if(!paidTrip&&(s.monthClosed||!s.log.length))s.gold=debitWalletRaw(s.gold,30)
  const care=s.careRules&&Object.hasOwn(careKinds,job)?careStart(s,job,p.hi-p.lo+1):null
@@ -493,6 +502,7 @@ function act(old,a,presentation){
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
   if(a==='work-enable'){check(!s.workRules);s.workRules=true;return s}
   if(a==='health-enable'){check(!s.healthRules);s.healthRules=true;s.previousMonthHealth=healthStatus(s);return s}
+  if(a==='allowance-outing-enable'){check(s.healthRules&&!s.allowanceOutingRules);s.allowanceOutingRules=true;return s}
   if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
