@@ -48,6 +48,13 @@ music_call(83,0x3544,11)
 music_call(83,0x3679,10)
 assert (0x5bc,3,0,12,0x50) in reloc(83)
 print('Street/Church calls: G10 -> G11 -> G10 -> seasonal Home')
+# Street slot 5 calls the hospital in the same segment. Neither the
+# quote nor the treatment branches issue a music switch or stop.
+assert unpack('<H',b[street+0xbf9:street+0xbfb])[0]==0xb9e
+assert b[street+0xb9e:street+0xba5]==bytes.fromhex('90 0e e8 65 2c eb 30')
+assert not any(0x3808<=i-1<=0x3a29 and (t,f,m)==(3,0,12) and n in (0x50,0x1cca,0x1dbd)
+               for i,t,f,m,n in reloc(83))
+print('Hospital quote and treatment retain the Street G10 track.')
 
 assert b[base+0x76e:base+0x77b]==bytes.fromhex('83 3e bd 7d 5a 7c 06 c7 06 e3 7d 01 00')
 print('Home G08 override is the original prepared physical burden >= 90')
