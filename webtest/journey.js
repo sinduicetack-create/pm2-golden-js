@@ -854,6 +854,12 @@ async function walkAdventure(direction){
       session.walker=currentLanding
       return paintAdventureLab(session,'順著水流漂到下游。')
      }
+     const notice=Expedition.southSign(w)
+     if(notice){
+      session.walker=notice.state
+      const labels=['','警備隊告示：淺灘水流急，別勉強涉水。','水鄉警備隊正在招募。','警備隊告示：南方是濕地，當心瀑布。','通緝血薔薇女盜賊，懸賞 1,500G。']
+      return paintAdventureLab(session,labels[notice.sign])
+     }
      const id=Expedition.southChest(x,y,w.facing,move.dx,move.dy)
      if(id){
       if(session.departure.southChests?.includes(id))return paintAdventureLab(session,'已領過這個寶箱。')

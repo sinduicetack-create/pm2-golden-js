@@ -28,9 +28,15 @@ const {pathToFileURL}=require('node:url')
       for(let n=0;r.forcedDirection!==null&&n<256;n++)
        r=Expedition.expeditionTerrainStep(r.state,dirs[r.forcedDirection],map.attributes)
       const v=r.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2
-      if(r.code===7&&Expedition.southChest(x,y,v.facing,r.dx,r.dy)===id)return path+d
+      if(r.code===7){
+       if(id==='remote'&&x>=96&&x<=99&&y===8&&Expedition.regionalExit(3,x,y))return path+d
+       if(typeof id==='number'&&Expedition.southChest(x,y,v.facing,r.dx,r.dy)===id)return path+d
+       if(typeof id==='string'&&id.startsWith('sign')&&Expedition.southSign(v)?.sign===Number(id.at(-1)))return path+d
+      }
       const current=r.code===7?Expedition.southCurrent(v):null
+      const sign=r.code===7?Expedition.southSign(v):null
       if(current)q.push([current,path+d])
+      else if(sign)q.push([sign.state,path+d])
       else if(r.code===null)q.push([v,path+d])
      }
     }
@@ -45,6 +51,27 @@ const {pathToFileURL}=require('node:url')
    console.log('South chest '+id+': '+route.length+' directional inputs')
    return true
   }
+  if(process.argv.includes('--signs')){
+   // Sign 1 is covered by the isolated instruction matrix, not this walk.
+   for(const [target,text] of [[3,/瀑布/],[2,/招募/],[4,/1,500G/]]){
+    assert(await walk('sign'+target),'No route to sign '+target)
+    assert.match(await p.textContent('#adventureStatus'),text)
+   }
+   assert(await walk('remote'))
+   assert(await p.isVisible('#westExit'))
+   await p.tap('#westStay')
+   await p.waitForFunction(()=>!adventureLab.encounter&&!adventureLab.busy)
+   assert.equal(await p.evaluate(()=>Journey.save(current)),initial)
+   assert(await walk('remote'))
+   await p.tap('#westReturn');await p.tap('#resume')
+   assert(await p.evaluate(()=>{
+    const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
+    return s.log.at(-1).region==='south'&&s.log.at(-1).returnedDay===3&&Journey.save(s)===Journey.save(current)
+   }))
+   assert.deepEqual(bad,[])
+   console.log('South sign and far exit cancel/return verified via original terrain')
+   return
+  }
   const ids=[]
   for(const id of [1,2,3]){
    if(!await walk(id)){console.log('No route without unsupported terrain event:',id);continue}
@@ -52,7 +79,11 @@ const {pathToFileURL}=require('node:url')
   }
   assert.deepEqual(ids,[1,2,3])
   assert.equal(await p.evaluate(()=>Journey.save(current)),initial)
-  await p.tap('#adventureClose');await p.tap('#resume')
+  if(process.argv.includes('--full-return')){
+   assert(await walk('remote'),'No route back to the far South exit')
+   await p.tap('#westReturn')
+  }else await p.tap('#adventureClose')
+  await p.tap('#resume')
   assert.deepEqual(await p.evaluate(()=>{
    const s=Journey.load(localStorage.getItem('pm2-journey-v1'))
    return [s.gold,s.bag,s.southChests,s.log.at(-1).delta,Journey.save(s)===Journey.save(current)]

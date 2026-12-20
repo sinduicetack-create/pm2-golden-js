@@ -138,3 +138,19 @@ function southCurrent(w){
  return distance?{...w,cameraY:w.cameraY+distance,facing:1}:null
 }
 module.exports.southCurrent=southCurrent
+
+// South noticeboard dispatch 48:1273; the native reading animation nudges
+// the character away from the sign, not to a different world region.
+function southSign(w){
+ if(w.area!==3)return null
+ const x=w.cameraX+w.column,y=w.cameraY+w.row+2,f=w.facing
+ let sign
+ if(x>=76&&x<=77&&y>=58&&y<=59&&f===3)sign=1
+ else if(x>=46&&x<=47&&y===140&&[0,1,3].includes(f))sign=2
+ else if(x>=58&&x<=59&&y===16)sign=3
+ else if(x>=104&&x<=105&&y===150&&f===0)sign=4
+ else return null
+ const west=sign<=2
+ return {sign,state:{...w,column:w.column-Number(west),row:w.row+Number(!west),facing:west?3:0}}
+}
+module.exports.southSign=southSign

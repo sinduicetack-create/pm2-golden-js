@@ -117,3 +117,36 @@ for(const [w,dy,facing] of JSON.parse(require('fs').readFileSync(0,'utf8'))){
 console.log('South current isolation matched 28 coordinate/facing cases')
 """
 subprocess.run(['node','-e',drift_js],cwd=root,input=json.dumps(flows),text=True,check=True)
+
+
+# The four signs use distinct localized strings and two pushback directions.
+signs=n.Oracle(48)
+offsets={0x1199:1,0x11c0:2,0x1203:3,0x123e:4}
+def sign_hook(vm,a,size,_):
+ ip=a-n.CODE
+ if size!=5 or vm.mem_read(a,1)[0]!=0x9a:return
+ sp=vm.reg_read(UC_X86_REG_SP)
+ if ip==0x136f:sign_case['sign']=offsets[unpack('<H',vm.mem_read(n.STACK+sp+2,2))[0]]
+ if ip in (0x1398,0x13b1):
+  v=unpack('<5h',vm.mem_read(n.STACK+sp,10))
+  assert v[0]==v[1]==0 and v[4]==1
+  sign_case['dx'],sign_case['dy']=v[2:4]
+ vm.reg_write(UC_X86_REG_IP,ip+5)
+signs.u.hook_add(UC_HOOK_CODE,sign_hook)
+checks=[]
+for ox,oy in ((76,58),(46,140),(58,16),(104,150)):
+ for x in range(ox-1,ox+3):
+  for y in range(oy-1,oy+3):
+   for facing in range(4):
+    for off,v in ((0x9f27,x),(0x9f29,y),(0x9f2b,facing)):signs.set(off,v)
+    sign_case={'sign':0,'dx':0,'dy':0}
+    signs.call(0x1273)
+    checks.append([dict(area=3,cameraX=x-4,cameraY=y-12,column=4,row=10,facing=facing),sign_case,signs.get(0x9f2b)])
+sign_js="""const a=require('node:assert/strict'),e=require('./rng/adventure-motion.cjs')
+for(const [w,r,f] of JSON.parse(require('fs').readFileSync(0,'utf8'))){
+ const v=e.southSign(w)
+ a.deepEqual(v,r.sign?{sign:r.sign,state:{...w,column:w.column+r.dx,row:w.row+r.dy,facing:f}}:null)
+}
+console.log('South signs: original triggers, four messages and pushback match across 256 cases')
+"""
+subprocess.run(['node','-e',sign_js],cwd=root,input=json.dumps(checks),text=True,check=True)
