@@ -28,11 +28,12 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  let studying=false
  const newWork=salon||construction
  const hunter=process.argv.includes('--hunter'),grave=process.argv.includes('--grave'),fieldWork=hunter||grave
- const code=hunter?32:grave?33:inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
- if(lumber||newWork||hospitality||fieldWork)await p.click('#work-enable')
+ const tutor=process.argv.includes('--tutor')
+ const code=tutor?34:hunter?32:grave?33:inn?25:restaurant?28:salon?30:construction?31:lumber?29:farm?26:church?27:nursery?24:38
+ if(lumber||newWork||hospitality||fieldWork||tutor)await p.click('#work-enable')
  const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
- const variant=hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
- const face=hunter?'F030':grave?'F038':lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
+ const variant=tutor?3:hunter?1:grave?2:inn?(innHigh?1:2):restaurant?3:salon?3:construction?1:lumber?(lumberLimit===10?2:1):farm?({10:3,30:2,50:1})[farmLimit]:church?1:3
+ const face=tutor?'F023':hunter?'F030':grave?'F038':lumber&&variant===1?'F030':['','F021','F020','F031'][variant]
  const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
@@ -57,6 +58,13 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
     Math.max(...r)-r[low]>=46&&(s.gold>630||low===3)?['sword','magic','etiquette','housework'][low]:'free'
    for(const [n,id] of [k,k==='farm'?k:'free','free'].entries())await p.selectOption('#period'+n,id)
   }
+  if(tutor){
+   const s=await p.evaluate(()=>current),r=careerInput(s).ratings,low=[0,1,2,3].sort((a,b)=>r[a]-r[b])[0]
+   const k=s.farmExp<14?'farm':s.intelligence<165&&s.gold>=500?'science':
+    s.age>=14&&((s.tutorExp??0)*2<=s.farmExp||s.gold<1150)?'job42':
+    Math.max(...r)-r[low]>=46&&(s.gold>630||low===3)?['sword','magic','etiquette','housework'][low]:'free'
+   for(const [n,id] of [k,k==='farm'?k:'free','free'].entries())await p.selectOption('#period'+n,id)
+  }
   const preLumber=lumber?await p.evaluate(()=>current):null
   const worker=newWork?await p.evaluate(({salon})=>{
    if(current.farmExp<(salon?18:14))return 'farm'
@@ -65,7 +73,7 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
    return current.age>=(salon?11:12)&&(xp??0)<20?(salon?'hairdresser':'job39'):'free'
   },{salon}):null
   const working=farm?await p.evaluate(limit=>current.farmExp<limit,farmLimit):church?await p.evaluate(()=>(current.churchExp??0)<10):nursery&&await p.evaluate(()=>current.experience<10)
-  if(!hospitality&&!fieldWork)for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
+  if(!hospitality&&!fieldWork&&!tutor)for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':newWork?(i>1&&(k===0||k===1&&worker!=='painting')?worker:'free'):lumber?(preLumber.farmExp<2&&k===0?'farm':preLumber.age>=11&&(preLumber.lumberExp??0)<lumberLimit&&k<2?'job38':'free'):working&&k<2?(church?'church':nursery?'nursery':'farm'):'free')
   await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
   if(i%12===0){
@@ -116,6 +124,12 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
   assert.deepEqual([s.farmExp,salon?s.hairdresserExp:s.constructionExp,salon?s.artHidden:s.stamina,s.ending],
    salon?[19,21,42,{code:30,variant:3,occupationScore:50}]:[15,20,605,{code:31,variant:1,occupationScore:50}])
   assert.match(scene,salon?/美髮師.*職業分 50/:/水泥匠.*職業分 50/)
+ }
+ if(tutor){
+  const s=JSON.parse(saved).state
+  assert.deepEqual([s.tutorExp,s.intelligence,s.conversationHidden,s.gold,careerInput(s).ratings],[21,178,11,1366,[26,27,41,69]])
+  assert.deepEqual(s.ending,{code:34,variant:3,occupationScore:50})
+  assert.match(scene,/家庭教師.*職業分 50/)
  }
  if(fieldWork){
   const s=JSON.parse(saved).state

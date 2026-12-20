@@ -87,6 +87,10 @@ function occupation(s){
     const stamina=i16(s.stamina)
     return {code:33,variant:stamina>=200?1:stamina>=80?2:3,occupationScore:50}
    }
+   if(job===10){
+    const conversation=i16(s.conversationHidden)
+    return {code:34,variant:conversation>=80?1:conversation>=50?2:3,occupationScore:50}
+   }
    if(job!==2)return {code:null}
    const stamina=i16(s.stamina)
    return {code:26,variant:stamina>=400?1:stamina>=150?2:3,occupationScore:50}

@@ -253,7 +253,7 @@ function render(s){
   if(r.item)lines.push('獲得 '+r.item.name)
   text=lines.join('\n');options=['return'];break
  }
- case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===25?'成年結局 · 經營旅館的（職業代碼 25）　職業分 '+s.ending.occupationScore:s.ending.code===28?'成年結局 · 餐廳的店員（職業代碼 28）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===30?'成年結算 · 美髮師（職業代碼 30）　職業分 '+s.ending.occupationScore:s.ending.code===31?'成年結算 · 水泥匠（職業代碼 31）　職業分 '+s.ending.occupationScore:s.ending.code===32?'成年結算 · 獵人（職業代碼 32）　職業分 '+s.ending.occupationScore:s.ending.code===33?'成年結算 · 守墓者（職業代碼 33）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
+ case 'ending':text=s.ending.code===24?'成年結算 · 保姆（職業代碼 24）　職業分 '+s.ending.occupationScore:s.ending.code===25?'成年結局 · 經營旅館的（職業代碼 25）　職業分 '+s.ending.occupationScore:s.ending.code===28?'成年結局 · 餐廳的店員（職業代碼 28）　職業分 '+s.ending.occupationScore:s.ending.code===26?'成年結算 · 農場（職業代碼 26）　職業分 '+s.ending.occupationScore:s.ending.code===27?'成年結算 · 教會中的工作（職業代碼 27）　職業分 '+s.ending.occupationScore:s.ending.code===29?'成年結算 · 和樹木為伍的（職業代碼 29）　職業分 '+s.ending.occupationScore:s.ending.code===30?'成年結算 · 美髮師（職業代碼 30）　職業分 '+s.ending.occupationScore:s.ending.code===31?'成年結算 · 水泥匠（職業代碼 31）　職業分 '+s.ending.occupationScore:s.ending.code===32?'成年結算 · 獵人（職業代碼 32）　職業分 '+s.ending.occupationScore:s.ending.code===33?'成年結算 · 守墓者（職業代碼 33）　職業分 '+s.ending.occupationScore:s.ending.code===34?'成年結算 · 家庭教師（職業代碼 34）　職業分 '+s.ending.occupationScore:s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  const notices=Journey.notices(s)
  if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
@@ -271,7 +271,7 @@ function render(s){
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
  face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
- if(s.phase==='ending'&&[24,25,26,27,28,29,30,31,32,33,38].includes(s.ending.code)){
+ if(s.phase==='ending'&&[24,25,26,27,28,29,30,31,32,33,34,38].includes(s.ending.code)){
   const disc=outfitDisc
   $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
   if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id,title:opening,backdrop:background})=>{

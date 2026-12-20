@@ -65,3 +65,8 @@ for(const [code,field,gate,low,high] of [[32,'huntingExp',10,200,400],[33,'grave
 }
 assert.equal(occupation({...f,huntingExp:10,graveyardExp:7}).code,26,'earlier farm ties hunter and weighted gravekeeper')
 assert.equal(occupation({...f,farmExp:0,huntingExp:10,graveyardExp:7}).code,32,'hunter retains an exact tie')
+
+for(const [conversationHidden,variant] of [[49,3],[50,2],[79,2],[80,1],[32768,3]]){
+ const result=occupation({...f,farmExp:0,tutorExp:5,conversationHidden,mannerHidden:f.mannerHidden+11-conversationHidden})
+ assert.deepEqual(result,{code:34,variant,occupationScore:50})
+}
