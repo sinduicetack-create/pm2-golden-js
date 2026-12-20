@@ -35,4 +35,20 @@ function challenge(){
  }
  throw Error('challenge route changed')
 }
-module.exports={route,tail,challenge}
+function fight(s){
+ s=J.act(s,'duel-accept')
+ while(s.duel)s=J.act(s,s.duel.panel.mp>=10?'duel-magic':'duel-hit')
+ return s
+}
+function rematch(){
+ let s=J.act(fight(challenge()),'daily-continue')
+ for(let i=0;i<70;i++){
+  if(s.phase==='daily-event'&&s.log.at(-1).dailyEvent.id===21)return s
+  const action=s.phase==='daily-event'?'daily-continue':s.phase==='announcement'?'continue':
+   s.phase!=='plan'?'skip':J.healthStatus(s).sick?'care-sanatorium':
+   s.stress>80?'free':s.gold>1000?'science':'job34'
+  s=J.act(s,action)
+ }
+ throw Error('second challenge route changed')
+}
+module.exports={route,tail,challenge,rematch,fight}

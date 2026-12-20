@@ -65,9 +65,30 @@ function bountyPreview(s){
  return {...q,ids:[1,2,3].filter(i=>flags[i-1]===1),amount:q.gold-s.gold,bonus:q.count*30}
 }
 function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
- // 7:00D0 changes the map after the keep choice; 7:0159 is
- // ahead of the deferred egg, dragon bonus and seasonal/merchant gates.
- if(!resumed&&s.westFixedRules){
+ // Preserve the old priority and draw count unless the new action was recorded.
+ const ordered=s.daily?.monthly
+ if(!resumed&&ordered&&s.months>0){
+  const health=healthStatus(s),ageEvent=dateInfo(s.date,s.birth).ageEvent
+  if(s.westFixedRules&&s.westSpringKeptMonth)s.westSpringDry=true
+  if(s.seasonalWardrobe)Object.assign(s,weatherEligibility(s.date.month,s).flags)
+  if(priorEggGate(s,health,draw)){
+   s.daily.missing=true
+   resumed=modeledSlotResolved=eggSlot=true
+  }else if(s.eggRules&&(s.eggAward||s.eggDeferred&&s.bag?.includes(34))){
+   s.seed=draw.seed();s.phase=s.eggAward?'egg-choice':'egg-hatch'
+   if(!s.eggAward)delete s.eggDeferred
+   return s
+  }else{
+   if(s.eggRules)delete s.eggDeferred
+   if([2,3].includes(ageEvent))resumed=modeledSlotResolved=eggSlot=true
+   else if(!health.sick&&health.trouble===100){
+    s.daily.loss=Daily.reduceRatings(s,careerInput(s).ratings,false)
+    s.seed=draw.seed();s.phase='daily-intervention'
+    return s
+   }
+  }
+ }
+ if(!resumed&&s.westFixedRules&&(!ordered||s.months>0)){
   if(s.westSpringKeptMonth)s.westSpringDry=true
   if(westSpringAnniversary(s.date,s.westSpringReturnedOn)){
    s.seed=draw.seed();s.phase='west-spring-anniversary';return s
@@ -75,7 +96,7 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
  }
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
- if(!resumed&&s.eggRules&&(s.eggAward||s.eggDeferred)){
+ if(!ordered&&!resumed&&s.eggRules&&(s.eggAward||s.eggDeferred)){
   if(s.seasonalWardrobe)Object.assign(s,weatherEligibility(s.date.month,s).flags)
   if(priorEggGate(s,healthStatus(s),draw)){
    // Earlier event occupies this slot. Its own story is not modeled.
@@ -177,6 +198,7 @@ function settleMonth(s,draw){
  if(s.date.month===10)s.annual++
  s.phase=s.date.month===9?'announcement':'plan'
  s.queue=monthlyPeriods(nextDate(s.date))
+ if(s.daily?.missing)s.phase='daily-missing'
  return s
 }
 function clock(seed){
@@ -565,6 +587,10 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='daily-priority-enable'){
+   check(s.daily&&!s.daily.monthly)
+   s.daily.monthly=true;return s
+  }
   if(a==='daily-events-enable'){
    check(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily)
    s.daily={age:s.age,parentYear:s.date.year}
@@ -633,8 +659,32 @@ function act(old,a,presentation){
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
+ case 'daily-intervention':
+  check(a==='daily-continue')
+  delete s.daily.loss
+  return finish(s,clock(s.seed),true,true,true)
+ case 'daily-missing':{
+  check(a==='daily-wait')
+  const p=s.queue[0],days=monthLength(p.year,p.month)
+  for(let i=0;i<days;i++)s=advanceDate(s,nextDate(s.date))
+  const loss=Daily.reduceRatings(s,careerInput(s).ratings,true)
+  s.log.push({...p,hi:days,job:'daily-wait',loss,delta:0,work:0,wins:0})
+  s.daily.age=s.age;s.daily.parentYear=s.date.year
+  delete s.daily.missing
+  s.monthClosed=false
+  Daily.refresh(s,true)
+  return finish(s,clock(s.seed),true,true,true)
+ }
+ case 'daily-duel':
+  check(a==='duel-hit'||a==='duel-magic')
+  return require('./daily-duel.cjs').play(s,player(s),careerInput(s).ratings,healthStatus(s).illness,a)
+ case 'duel-result':
  case 'daily-event':
-  check(a==='daily-continue'&&s.log.at(-1).dailyEvent.id!==21)
+  if(s.phase==='daily-event'&&s.log.at(-1).dailyEvent.id===21){
+   check(a==='duel-accept'||a==='duel-refuse')
+   return require('./daily-duel.cjs').play(s,player(s),careerInput(s).ratings,healthStatus(s).illness,a)
+  }
+  check(a==='daily-continue')
   s.phase=s.itinerary?.length?'itinerary':'plan'
   return s.queue.length?s:finish(s,clock(s.seed))
  case 'daily-offer':{
@@ -1353,4 +1403,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

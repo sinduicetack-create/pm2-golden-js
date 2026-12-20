@@ -5,7 +5,9 @@ const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵�
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
- 'daily-events-enable':'啟用期末事件試作（決鬥將暫停，請先匯出存檔）',
+ 'daily-events-enable':'啟用期末事件與決鬥',
+ 'daily-priority-enable':'啟用月底強制事件（含失蹤與評價降低）','daily-wait':'等候一個月',
+ 'duel-accept':'接受挑戰','duel-refuse':'拒絕（評價降低）','duel-hit':'物理攻擊','duel-magic':'魔法攻擊（10 MP）',
  'daily-continue':'確認並繼續','daily-discourage':'勸她放棄','daily-allow':'不干涉','festival-art-original':'開始原版藝術展','festival-dance-original':'開始原版舞會','marriage-routes-enable':'啟用魔王與龍族婚姻事件','dragon-proposal-accept':'答應提親','dragon-proposal-decline':'婉拒提親','festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'快速結算（相容舊存檔）','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'快速結算（相容舊存檔）','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
@@ -40,17 +42,34 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
+ case 'daily-intervention':
+  text='不良事件。罪孽與疲勞歸零，四項評價各剩一成。\n戰士、魔法、社交、家庭評價減少 '+s.daily.loss.join('、')
+  options=['daily-continue'];break
+ case 'daily-missing':
+  text='女兒不知去向。等候一個月後，四項評價各扣除一成。'
+  options=['daily-wait'];break
+ case 'daily-duel':{
+  const e=s.log.at(-1).dailyEvent,r=s.duel.panel
+  text='第 '+(r.turn+1)+'／10 回合\n'+s.daughter+'　HP '+r.hp+'　MP '+r.mp+'　意志 '+r.will+
+   '\n'+entrant(e.opponent)+'　HP '+r.opponentHp+'　MP '+r.opponentMp+'　意志 '+r.opponentWill
+  options=r.mp>=10?['duel-hit','duel-magic']:['duel-hit'];break
+ }
+ case 'duel-result':{
+  const r=s.log.at(-1).dailyEvent.duel
+  text=['拒絕挑戰','決鬥獲勝','決鬥落敗'][r.winner]+(r.field?'　'+(r.field==='warrior'?'戰士':'魔法')+'評價 '+(r.delta>0?'+':'')+r.delta:'')
+  options=['daily-continue'];break
+ }
  case 'daily-offer':
   text='這次提議的報酬是 '+s.daily.amount+'G。勸阻會提高親子關係，但她未必聽從。接受會降低氣質與道德。'
   options=['daily-discourage','daily-allow'];break
  case 'daily-event':{
   const e=s.log.at(-1).dailyEvent
-  options=e.id===21?[]:['daily-continue']
-  if(e.id===21)text='遇上決鬥挑戰（分派 '+e.target+'）。此戰尚未接入。請保留存檔，或匯入先前進度。'
+  options=e.id===21?['duel-accept','duel-refuse']:['daily-continue']
+  if(e.id===21)text=entrant(e.opponent)+' 前來挑戰。拒絕會降低較高的評價，最多 15 點。'
   else if(e.id===52)text='零用錢外出，支出 '+e.receipt.paid+'G。'
   else if(e.id===24)text='收到'+['戰士','魔法','社交','家庭'][e.rival-1]+'對手的挑戰。疲勞由 '+e.stress+' 降至 0。'
   else if(e.id===20)text='報酬提議 '+e.offer+'G。'+(e.accepted?'她有意接受，月底再商量。':'她拒絕了。')
@@ -324,7 +343,8 @@ function render(s){
  $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
- if(s.phase==='daily-event'||s.phase==='daily-offer')void renderDailyLines(s,text)
+ $('duelFace')?.remove()
+ if(['daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention'].includes(s.phase))void renderDailyLines(s,text)
  delete $('event').dataset.occupation
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
@@ -733,7 +753,7 @@ function refreshSceneAudio(){
   live?.mode==='interlude'?null:Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G21:'藝術展',G22:'中央競技場',G23:'武鬥大會',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
@@ -2686,7 +2706,7 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
-  if(['father-reply','ending','daily-event','daily-offer','west-spring-anniversary','dragon-proposal','dragon-proposal-result'].includes(current?.phase))render(current)
+  if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result'].includes(current?.phase))render(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
@@ -2715,8 +2735,27 @@ if(privateMedia){
 async function renderDailyLines(s,summary){
  const e=s.log.at(-1).dailyEvent,disc=outfitDisc,box=$('event')
  let segment,offsets,word
- if(s.phase==='daily-offer'){
+ if(s.phase==='daily-missing'){
+  segment=6;offsets=[0x1065,0x1086,0x10a9]
+ }else if(s.phase==='daily-intervention'){
+  segment=77;offsets=[0xb2d,0xb6e,0xb9f,0xbb6,0xbd3,0xbf8,0xc2b,0xc7e]
+ }else if(s.phase==='daily-offer'){
   segment=6;offsets=[0x1190,0x1209]
+ }else if(e.id===21){
+  segment=120
+  const r=e.duel,ratings=Journey.duelRatings(s)
+  const physical=ratings[0]-(r?.field==='warrior'?r.delta:0)>=ratings[1]-(r?.field==='magic'?r.delta:0)
+  if(!r)offsets=s.duel?[physical?0x63b:0x652,0xa4b]:[physical?0x463:0x4a0,0x4dd,0x504]
+  else if(!r.winner)offsets=physical?[0x549,0x576,0x5f9]:[0x597,0x5c0,0x61a]
+  else if(r.winner===1)offsets=[r.result===4?0x1639:0x1a47,physical?0x210f:0x2130,r.field==='warrior'?0x21a4:0x21c3]
+  else offsets=[r.result===3?0x13e4:0x1e8e,physical?0x23bd:0x23de]
+  if(disc)void disc.duelFace(e.opponent).then(pic=>{
+   if(!pic||current!==s||disc!==outfitDisc)return
+   const canvas=document.createElement('canvas')
+   canvas.id='duelFace';canvas.width=pic.width;canvas.height=pic.height
+   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+   box.before(canvas)
+  }).catch(()=>{})
  }else if(e.id===20){
   segment=67
   offsets=[0x15a5,0x15c8,0x15df,0x15f6,0x1621,0x1634,0x1675,0x168a,...(e.accepted?[0x16e9,0x1702]:[0x16a1,0x16c4])]
@@ -2744,6 +2783,16 @@ async function renderDailyLines(s,summary){
   const stat=word&&await read(word)
   const lines=await Promise.all(offsets.map(async offset=>{
    const value=await read(offset)
+   if(segment===77){
+    const args=offset===0xb6e?[s.daughter,s.parent]:[s.parent,s.daughter]
+    return value.replace(/%s/g,()=>args.shift()??'')
+   }
+   if(segment===120){
+    const name=Journey.martialNames[e.opponent]
+    const args=[0x463,0x4a0,0x1639].includes(offset)?[name]:
+     [0x5f9,0x61a,0x21a4,0x21c3].includes(offset)?[s.daughter,Math.abs(e.duel.delta)]:[s.daughter,name]
+    return value.replace(/%s/g,()=>args.shift()??'')
+   }
    const arg=segment===67&&offset===0x1634?e.offer:
     segment===69&&[0x272,0xbdb,0x1269,0x1c70].includes(offset)?stat:
     segment===69&&[0x9c4,0x119c].includes(offset)?s.parent:s.daughter

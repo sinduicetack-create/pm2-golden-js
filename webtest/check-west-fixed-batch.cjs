@@ -42,6 +42,11 @@ if(!iso)throw Error('Pass the original local Golden ISO')
    await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+700)))
    const enter=async()=>{
     if(await p.locator('#continue').isVisible()){await hit('#continue');await hit('#skip')}
+    if((await state()).phase==='daily-event'){
+     a.equal((await state()).log.at(-1).dailyEvent.id,56)
+     await hit('#daily-continue')
+    }
+    a.equal((await state()).phase,'plan')
     await hit('#adventureWest')
     await p.waitForFunction(()=>adventureLab?.map&&!adventureLab.busy)
    }
@@ -125,9 +130,16 @@ if(!iso)throw Error('Pass the original local Golden ISO')
   if(option==='return'){
    for(let k=0;k<15&&(await c.state()).phase!=='west-spring-anniversary';k++){
     if((await c.state()).phase==='visiting-merchant')await c.hit('#merchant-leave')
+    const prior=await c.state()
+    // Enable the new dispatch only on the anniversary month of this existing replay.
+    if(prior.date.year*12+prior.date.month-stamp.year*12-stamp.month===11){
+     for(const id of ['work-enable','health-enable','care-enable','vacation-enable','work-conditions-enable','daily-events-enable','daily-priority-enable'])await c.hit('#'+id)
+    }
     await c.month()
+    while((await c.state()).phase==='itinerary')await c.hit('#itinerary-next')
    }
    const before=await c.state()
+   a.equal(before.daily.monthly,true)
    a.equal(before.phase,'west-spring-anniversary')
    a.equal(before.date.year*12+before.date.month-stamp.year*12-stamp.month,12)
    await c.reload()

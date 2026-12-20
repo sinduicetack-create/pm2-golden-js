@@ -179,6 +179,14 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
+ async function duelFace(opponent){
+  const id=require('./martial-portraits.json')[opponent]
+  if(!id)return null
+  const f=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+  if(!f)return null
+  const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
+  return pic.width===96&&pic.height===104?pic:null
+ }
  async function openingFace(id=198){
   if(!Number.isInteger(id)||![85,86,198].includes(id)&&!(id>=187&&id<=196))return null
   const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
@@ -193,6 +201,8 @@ async function openGoldenISO(file){
    6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
    67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
    69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
+   77:[720896,7435,'33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d'],
+   120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
    68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
    113:f7.source.slice(1),
    62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
@@ -411,7 +421,7 @@ async function openGoldenISO(file){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.

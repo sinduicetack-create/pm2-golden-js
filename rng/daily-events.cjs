@@ -55,14 +55,24 @@ function follow(s,discourage,draw){
  s.moral=Math.max(0,add16(s.moral,-draw(5,20)))
  s.gold=creditWallet(s.gold,d.amount)
 }
-function refresh(s){
+function refresh(s,extra=false){
  const d=s.daily
- if(!d.since||d.refresh===month(s.date))return
- d.refresh=month(s.date)
- if(d.refresh-month(d.since)>=3&&(first(values(s))===4||s.familyRelation>=60)){
+ if(!d.since||(!extra&&d.refresh===month(s.date)))return
+ if(!extra)d.refresh=month(s.date)
+ if(month(s.date)-month(d.since)>=3&&(first(values(s))===4||s.familyRelation>=60)){
   delete d.since
   return
  }
  for(const k of ['officerRelation','familyRelation','butler'])s[k]=Math.max(0,(s[k]??0)-2)
 }
-module.exports={dispatch,follow,refresh}
+// The native ratings are totals. Apply only the difference to the web projection.
+function reduceRatings(s,ratings,missing){
+ const loss=ratings.map(x=>missing?Math.trunc(x/10):x-Math.trunc(x/10))
+ s.warrior-=loss[0]
+ s.magic-=loss[1]
+ s.socialRatingPenalty=(s.socialRatingPenalty??0)+loss[2]
+ s.householdFestivalBonus=(s.householdFestivalBonus??0)-loss[3]
+ if(!missing){s.sin=0;s.stress=0}
+ return loss
+}
+module.exports={dispatch,follow,refresh,reduceRatings}

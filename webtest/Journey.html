@@ -893,9 +893,30 @@ function bountyPreview(s){
  return {...q,ids:[1,2,3].filter(i=>flags[i-1]===1),amount:q.gold-s.gold,bonus:q.count*30}
 }
 function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
- // 7:00D0 changes the map after the keep choice; 7:0159 is
- // ahead of the deferred egg, dragon bonus and seasonal/merchant gates.
- if(!resumed&&s.westFixedRules){
+ // Preserve the old priority and draw count unless the new action was recorded.
+ const ordered=s.daily?.monthly
+ if(!resumed&&ordered&&s.months>0){
+  const health=healthStatus(s),ageEvent=dateInfo(s.date,s.birth).ageEvent
+  if(s.westFixedRules&&s.westSpringKeptMonth)s.westSpringDry=true
+  if(s.seasonalWardrobe)Object.assign(s,weatherEligibility(s.date.month,s).flags)
+  if(priorEggGate(s,health,draw)){
+   s.daily.missing=true
+   resumed=modeledSlotResolved=eggSlot=true
+  }else if(s.eggRules&&(s.eggAward||s.eggDeferred&&s.bag?.includes(34))){
+   s.seed=draw.seed();s.phase=s.eggAward?'egg-choice':'egg-hatch'
+   if(!s.eggAward)delete s.eggDeferred
+   return s
+  }else{
+   if(s.eggRules)delete s.eggDeferred
+   if([2,3].includes(ageEvent))resumed=modeledSlotResolved=eggSlot=true
+   else if(!health.sick&&health.trouble===100){
+    s.daily.loss=Daily.reduceRatings(s,careerInput(s).ratings,false)
+    s.seed=draw.seed();s.phase='daily-intervention'
+    return s
+   }
+  }
+ }
+ if(!resumed&&s.westFixedRules&&(!ordered||s.months>0)){
   if(s.westSpringKeptMonth)s.westSpringDry=true
   if(westSpringAnniversary(s.date,s.westSpringReturnedOn)){
    s.seed=draw.seed();s.phase='west-spring-anniversary';return s
@@ -903,7 +924,7 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
  }
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
- if(!resumed&&s.eggRules&&(s.eggAward||s.eggDeferred)){
+ if(!ordered&&!resumed&&s.eggRules&&(s.eggAward||s.eggDeferred)){
   if(s.seasonalWardrobe)Object.assign(s,weatherEligibility(s.date.month,s).flags)
   if(priorEggGate(s,healthStatus(s),draw)){
    // Earlier event occupies this slot. Its own story is not modeled.
@@ -1005,6 +1026,7 @@ function settleMonth(s,draw){
  if(s.date.month===10)s.annual++
  s.phase=s.date.month===9?'announcement':'plan'
  s.queue=monthlyPeriods(nextDate(s.date))
+ if(s.daily?.missing)s.phase='daily-missing'
  return s
 }
 function clock(seed){
@@ -1393,6 +1415,10 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='daily-priority-enable'){
+   check(s.daily&&!s.daily.monthly)
+   s.daily.monthly=true;return s
+  }
   if(a==='daily-events-enable'){
    check(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily)
    s.daily={age:s.age,parentYear:s.date.year}
@@ -1461,8 +1487,32 @@ function act(old,a,presentation){
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
+ case 'daily-intervention':
+  check(a==='daily-continue')
+  delete s.daily.loss
+  return finish(s,clock(s.seed),true,true,true)
+ case 'daily-missing':{
+  check(a==='daily-wait')
+  const p=s.queue[0],days=monthLength(p.year,p.month)
+  for(let i=0;i<days;i++)s=advanceDate(s,nextDate(s.date))
+  const loss=Daily.reduceRatings(s,careerInput(s).ratings,true)
+  s.log.push({...p,hi:days,job:'daily-wait',loss,delta:0,work:0,wins:0})
+  s.daily.age=s.age;s.daily.parentYear=s.date.year
+  delete s.daily.missing
+  s.monthClosed=false
+  Daily.refresh(s,true)
+  return finish(s,clock(s.seed),true,true,true)
+ }
+ case 'daily-duel':
+  check(a==='duel-hit'||a==='duel-magic')
+  return require('./daily-duel.cjs').play(s,player(s),careerInput(s).ratings,healthStatus(s).illness,a)
+ case 'duel-result':
  case 'daily-event':
-  check(a==='daily-continue'&&s.log.at(-1).dailyEvent.id!==21)
+  if(s.phase==='daily-event'&&s.log.at(-1).dailyEvent.id===21){
+   check(a==='duel-accept'||a==='duel-refuse')
+   return require('./daily-duel.cjs').play(s,player(s),careerInput(s).ratings,healthStatus(s).illness,a)
+  }
+  check(a==='daily-continue')
   s.phase=s.itinerary?.length?'itinerary':'plan'
   return s.queue.length?s:finish(s,clock(s.seed))
  case 'daily-offer':{
@@ -2181,7 +2231,7 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
 
 },
 "./opening-profile.cjs":function(module,exports,require){
@@ -2588,17 +2638,85 @@ function follow(s,discourage,draw){
  s.moral=Math.max(0,add16(s.moral,-draw(5,20)))
  s.gold=creditWallet(s.gold,d.amount)
 }
-function refresh(s){
+function refresh(s,extra=false){
  const d=s.daily
- if(!d.since||d.refresh===month(s.date))return
- d.refresh=month(s.date)
- if(d.refresh-month(d.since)>=3&&(first(values(s))===4||s.familyRelation>=60)){
+ if(!d.since||(!extra&&d.refresh===month(s.date)))return
+ if(!extra)d.refresh=month(s.date)
+ if(month(s.date)-month(d.since)>=3&&(first(values(s))===4||s.familyRelation>=60)){
   delete d.since
   return
  }
  for(const k of ['officerRelation','familyRelation','butler'])s[k]=Math.max(0,(s[k]??0)-2)
 }
-module.exports={dispatch,follow,refresh}
+// The native ratings are totals. Apply only the difference to the web projection.
+function reduceRatings(s,ratings,missing){
+ const loss=ratings.map(x=>missing?Math.trunc(x/10):x-Math.trunc(x/10))
+ s.warrior-=loss[0]
+ s.magic-=loss[1]
+ s.socialRatingPenalty=(s.socialRatingPenalty??0)+loss[2]
+ s.householdFestivalBonus=(s.householdFestivalBonus??0)-loss[3]
+ if(!missing){s.sin=0;s.stress=0}
+ return loss
+}
+module.exports={dispatch,follow,refresh,reduceRatings}
+
+},
+"./daily-duel.cjs":function(module,exports,require){
+'use strict'
+const {simulateMartialBattle}=require('./martial-battle.cjs')
+const {fighterForNpc}=require('./martial-npc-battle.cjs')
+const {next}=require('./core.cjs')
+const {add16}=require('./win16-width.cjs')
+// 120:2A04 and 116:0A06. Only fixed opponents are eligible for event 21.
+function input(s,p,ratings,illness,opponent){
+ const o=fighterForNpc(opponent,s.rivals)
+ return {hp:Math.max(0,s.stamina-illness),mp:s.intelligence,will:Math.max(...ratings.slice(0,2)),
+  pSkill:p.pSkill,pAtk:p.pAtk,pDef:p.pDef,pMSkill:p.pMSkill,pMAtk:p.pMAtk,pMDef:p.pMDef,
+  pCritFlag:p.pCritFlag,freePlayerMagic:p.freePlayerMagic,physicalTotal:0,magicTotal:0,
+  eHp:o.hp,eMp:o.mp,eWill:o.will,eSkill:o.skill,eAtk:o.attack,eDef:o.defense,
+  eMSkill:o.magicSkill,eMAtk:o.magicAttack,eMDef:o.magicDefense,eCrit:o.crit}
+}
+// 120:0866, 21E2, 2486. Ratings are totals, while Journey stores their adjustments separately.
+function ratingChange(ratings,q){
+ const dominant=ratings[0]>=ratings[1]?'warrior':'magic'
+ if(!q)return {field:dominant,delta:-Math.min(15,Math.max(ratings[0],ratings[1]))}
+ if(q.winner!==1)return {field:null,delta:0}
+ return {field:q.physicalTotal===q.magicTotal?dominant:q.physicalTotal>q.magicTotal?'warrior':'magic',delta:10}
+}
+function settle(s,ratings,q){
+ const change=ratingChange(ratings,q)
+ if(change.field)s[change.field]=add16(s[change.field],change.delta)
+ const e=s.log.at(-1).dailyEvent
+ e.duel={...change,winner:q?.winner??0,result:q?.result??null,moves:s.duel?.moves??[]}
+ delete s.duel
+ s.phase='duel-result'
+ return s
+}
+function play(s,p,ratings,illness,move){
+ const e=s.log.at(-1).dailyEvent
+ if(move==='duel-refuse')return settle(s,ratings,null)
+ if(move==='duel-accept')s.duel={moves:[]}
+ else{
+  if(!['duel-hit','duel-magic'].includes(move)||move==='duel-magic'&&s.duel.panel.mp<10)throw Error('無法使用這個招式')
+  s.duel.moves.push(Number(move==='duel-magic'))
+ }
+ // Replay from the unchanged pre-fight seed to the next player decision.
+ let seed=s.seed,i=0
+ const pause={}
+ try{
+  const {output}=simulateMartialBattle(input(s,p,ratings,illness,e.opponent),(turn,panel)=>{
+   if(i===s.duel.moves.length){
+    s.phase='daily-duel'
+    s.duel.panel={turn,...panel}
+    throw pause
+   }
+   return s.duel.moves[i++]
+  },()=>((seed=next(seed))>>>16)&32767)
+  s.seed=seed
+  return settle(s,ratings,output)
+ }catch(err){if(err!==pause)throw err;return s}
+}
+module.exports={input,ratingChange,play}
 
 },
 "./scandal-outcome.cjs":function(module,exports,require){
@@ -3671,6 +3789,14 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
+ async function duelFace(opponent){
+  const id=require('./martial-portraits.json')[opponent]
+  if(!id)return null
+  const f=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+  if(!f)return null
+  const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
+  return pic.width===96&&pic.height===104?pic:null
+ }
  async function openingFace(id=198){
   if(!Number.isInteger(id)||![85,86,198].includes(id)&&!(id>=187&&id<=196))return null
   const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
@@ -3685,6 +3811,8 @@ async function openGoldenISO(file){
    6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
    67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
    69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
+   77:[720896,7435,'33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d'],
+   120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
    68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
    113:f7.source.slice(1),
    62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
@@ -3903,7 +4031,7 @@ async function openGoldenISO(file){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -4580,6 +4708,8 @@ function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
 const festivalStageTrack=Object.freeze({art:'G21',dance:'G24',cooking:'G25'})
 const townPhases=new Set(['town','hospital','hospital-result','arms','clothes','market','market-offer','restaurant','restaurant-offer','restaurant-result','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
+ if(state?.phase==='daily-event'&&state.log.at(-1)?.dailyEvent?.id===21)return 'G29'
+ if(state?.phase==='daily-duel')return 'G23'
  if(state?.phase==='ending'&&state.ending&&require('./career-ending.cjs').careerPresentationCode(state)===74)return 'G02'
  // NE 23:09F2, 25:064B, 26:09E1 -> 12:1CCA. Scoring is synchronous here.
  if(state?.phase==='festival-contest-result'&&['art','cooking','dance'].includes(state.festivalResult?.kind))return 'G26'
@@ -6115,7 +6245,9 @@ const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵�
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
- 'daily-events-enable':'啟用期末事件試作（決鬥將暫停，請先匯出存檔）',
+ 'daily-events-enable':'啟用期末事件與決鬥',
+ 'daily-priority-enable':'啟用月底強制事件（含失蹤與評價降低）','daily-wait':'等候一個月',
+ 'duel-accept':'接受挑戰','duel-refuse':'拒絕（評價降低）','duel-hit':'物理攻擊','duel-magic':'魔法攻擊（10 MP）',
  'daily-continue':'確認並繼續','daily-discourage':'勸她放棄','daily-allow':'不干涉','festival-art-original':'開始原版藝術展','festival-dance-original':'開始原版舞會','marriage-routes-enable':'啟用魔王與龍族婚姻事件','dragon-proposal-accept':'答應提親','dragon-proposal-decline':'婉拒提親','festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'快速結算（相容舊存檔）','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'快速結算（相容舊存檔）','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
@@ -6150,17 +6282,34 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.daily&&!s.daily.monthly?['daily-priority-enable']:[]),...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
+ case 'daily-intervention':
+  text='不良事件。罪孽與疲勞歸零，四項評價各剩一成。\n戰士、魔法、社交、家庭評價減少 '+s.daily.loss.join('、')
+  options=['daily-continue'];break
+ case 'daily-missing':
+  text='女兒不知去向。等候一個月後，四項評價各扣除一成。'
+  options=['daily-wait'];break
+ case 'daily-duel':{
+  const e=s.log.at(-1).dailyEvent,r=s.duel.panel
+  text='第 '+(r.turn+1)+'／10 回合\n'+s.daughter+'　HP '+r.hp+'　MP '+r.mp+'　意志 '+r.will+
+   '\n'+entrant(e.opponent)+'　HP '+r.opponentHp+'　MP '+r.opponentMp+'　意志 '+r.opponentWill
+  options=r.mp>=10?['duel-hit','duel-magic']:['duel-hit'];break
+ }
+ case 'duel-result':{
+  const r=s.log.at(-1).dailyEvent.duel
+  text=['拒絕挑戰','決鬥獲勝','決鬥落敗'][r.winner]+(r.field?'　'+(r.field==='warrior'?'戰士':'魔法')+'評價 '+(r.delta>0?'+':'')+r.delta:'')
+  options=['daily-continue'];break
+ }
  case 'daily-offer':
   text='這次提議的報酬是 '+s.daily.amount+'G。勸阻會提高親子關係，但她未必聽從。接受會降低氣質與道德。'
   options=['daily-discourage','daily-allow'];break
  case 'daily-event':{
   const e=s.log.at(-1).dailyEvent
-  options=e.id===21?[]:['daily-continue']
-  if(e.id===21)text='遇上決鬥挑戰（分派 '+e.target+'）。此戰尚未接入。請保留存檔，或匯入先前進度。'
+  options=e.id===21?['duel-accept','duel-refuse']:['daily-continue']
+  if(e.id===21)text=entrant(e.opponent)+' 前來挑戰。拒絕會降低較高的評價，最多 15 點。'
   else if(e.id===52)text='零用錢外出，支出 '+e.receipt.paid+'G。'
   else if(e.id===24)text='收到'+['戰士','魔法','社交','家庭'][e.rival-1]+'對手的挑戰。疲勞由 '+e.stress+' 降至 0。'
   else if(e.id===20)text='報酬提議 '+e.offer+'G。'+(e.accepted?'她有意接受，月底再商量。':'她拒絕了。')
@@ -6434,7 +6583,8 @@ function render(s){
  $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
- if(s.phase==='daily-event'||s.phase==='daily-offer')void renderDailyLines(s,text)
+ $('duelFace')?.remove()
+ if(['daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention'].includes(s.phase))void renderDailyLines(s,text)
  delete $('event').dataset.occupation
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
@@ -6843,7 +6993,7 @@ function refreshSceneAudio(){
   live?.mode==='interlude'?null:Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G21:'藝術展',G22:'中央競技場',G23:'武鬥大會',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G21:'藝術展',G22:'中央競技場',G29:'決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
@@ -8796,7 +8946,7 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
-  if(['father-reply','ending','daily-event','daily-offer','west-spring-anniversary','dragon-proposal','dragon-proposal-result'].includes(current?.phase))render(current)
+  if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result'].includes(current?.phase))render(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
@@ -8825,8 +8975,27 @@ if(privateMedia){
 async function renderDailyLines(s,summary){
  const e=s.log.at(-1).dailyEvent,disc=outfitDisc,box=$('event')
  let segment,offsets,word
- if(s.phase==='daily-offer'){
+ if(s.phase==='daily-missing'){
+  segment=6;offsets=[0x1065,0x1086,0x10a9]
+ }else if(s.phase==='daily-intervention'){
+  segment=77;offsets=[0xb2d,0xb6e,0xb9f,0xbb6,0xbd3,0xbf8,0xc2b,0xc7e]
+ }else if(s.phase==='daily-offer'){
   segment=6;offsets=[0x1190,0x1209]
+ }else if(e.id===21){
+  segment=120
+  const r=e.duel,ratings=Journey.duelRatings(s)
+  const physical=ratings[0]-(r?.field==='warrior'?r.delta:0)>=ratings[1]-(r?.field==='magic'?r.delta:0)
+  if(!r)offsets=s.duel?[physical?0x63b:0x652,0xa4b]:[physical?0x463:0x4a0,0x4dd,0x504]
+  else if(!r.winner)offsets=physical?[0x549,0x576,0x5f9]:[0x597,0x5c0,0x61a]
+  else if(r.winner===1)offsets=[r.result===4?0x1639:0x1a47,physical?0x210f:0x2130,r.field==='warrior'?0x21a4:0x21c3]
+  else offsets=[r.result===3?0x13e4:0x1e8e,physical?0x23bd:0x23de]
+  if(disc)void disc.duelFace(e.opponent).then(pic=>{
+   if(!pic||current!==s||disc!==outfitDisc)return
+   const canvas=document.createElement('canvas')
+   canvas.id='duelFace';canvas.width=pic.width;canvas.height=pic.height
+   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+   box.before(canvas)
+  }).catch(()=>{})
  }else if(e.id===20){
   segment=67
   offsets=[0x15a5,0x15c8,0x15df,0x15f6,0x1621,0x1634,0x1675,0x168a,...(e.accepted?[0x16e9,0x1702]:[0x16a1,0x16c4])]
@@ -8854,6 +9023,16 @@ async function renderDailyLines(s,summary){
   const stat=word&&await read(word)
   const lines=await Promise.all(offsets.map(async offset=>{
    const value=await read(offset)
+   if(segment===77){
+    const args=offset===0xb6e?[s.daughter,s.parent]:[s.parent,s.daughter]
+    return value.replace(/%s/g,()=>args.shift()??'')
+   }
+   if(segment===120){
+    const name=Journey.martialNames[e.opponent]
+    const args=[0x463,0x4a0,0x1639].includes(offset)?[name]:
+     [0x5f9,0x61a,0x21a4,0x21c3].includes(offset)?[s.daughter,Math.abs(e.duel.delta)]:[s.daughter,name]
+    return value.replace(/%s/g,()=>args.shift()??'')
+   }
    const arg=segment===67&&offset===0x1634?e.offer:
     segment===69&&[0x272,0xbdb,0x1269,0x1c70].includes(offset)?stat:
     segment===69&&[0x9c4,0x119c].includes(offset)?s.parent:s.daughter
