@@ -82,11 +82,15 @@ const {pathToFileURL}=require('node:url')
    await hit({cooking:'festival-cook',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
    await track('G26')
    if(iso&&kind!=='dance'){
-    const settled=await snap(),count=kind==='cooking'?41:20
+    const settled=await snap(),count=kind==='cooking'?51:20
     await p.waitForFunction(n=>window.judgingFrames?.length===n,count,{timeout:15000})
     const trace=await p.evaluate(()=>judgingFrames)
     a.deepEqual(trace.map(t=>t[0]),Array.from({length:count},(_,i)=>i+1))
     a.ok(new Set(trace.map(t=>t[1])).size>=6)
+    if(kind==='cooking'){
+     a.ok(new Set(trace.slice(41).map(t=>t[1])).size>=4)
+     a.ok(trace.slice(41).every(t=>t[1]!==trace[40][1]))
+    }
     a.deepEqual(await snap(),settled)
     await p.emulateMedia({reducedMotion:'reduce'})
    }else await venue(kind)
@@ -108,7 +112,7 @@ const {pathToFileURL}=require('node:url')
    await enable();await track('G26');await venue(kind)
    if(iso&&kind!=='dance'){
     a.equal(await p.locator('#festivalArt').getAttribute('data-judging-frame'),null)
-    console.log(kind==='art'?'Original art: 20 judging passes.':'Original cooking: 40 warmup passes and the next counter.')
+    console.log(kind==='art'?'Original art: 20 judging passes.':'Original cooking: 40 warmup passes, counter change and 10 formal passes before serving.')
     console.log('Reduced-motion reload and unchanged settlement.')
     await p.emulateMedia({reducedMotion:'no-preference'})
    }
