@@ -70,7 +70,9 @@ for stage,entry in enumerate((0x1e78,0x2042,0x2221),1):
   max_hp=hp+r.choice([0,10,100]);previous=r.choice([0,12,70])
   dragon.set(0x7db3,max_hp);dragon.set(0x9c97,previous)
   stream=[];progress=[]
+  dragon.set(0x8b5f,8);dragon.set(0x8b61,3)
   dragon.call(0xf47)
+  assert (dragon.get(0x8b5f),dragon.get(0x8b61))==(8,3)
   rows.append([[stage,hp,mp,skill,atk,defence,will,turn,foe_hp,foe_mp,foe_will,action,free_magic,max_hp,previous],stream,
     [dragon.get(o) for o in (0x7db7,0x7db9,0x7dbb,0x9cab,0x9cad,0x9cd5,0x9ca7,0x9c93)]])
 js='''

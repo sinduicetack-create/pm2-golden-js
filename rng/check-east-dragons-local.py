@@ -76,7 +76,9 @@ for stage,region,case,bag,butler,wallet_gold,direction in itertools.product(
     wallet.set(0x7d59,wallet_gold&65535)
     wallet.set(0x7d5b,wallet_gold>>16)
     draws,items,sidestep=[],[],[]
+    guest.set(0x8b5f,8);guest.set(0x8b61,3)
     route=guest.call(0xab)
+    assert (guest.get(0x8b5f),guest.get(0x8b61))==(8,3)
     newly=[i+1 for i,o in enumerate(offices) if not flags[i] and guest.get(o)]
     assert len(newly)<=1 and len(items)<=1 and len(sidestep)<=1
     args=dict(choice=choice,status=status,region=region,gold=wallet_gold,bag=bag,butler=butler,encounters=1,direction=direction)
