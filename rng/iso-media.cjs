@@ -160,7 +160,29 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
- return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ const fatherTextParts=new Map()
+ async function fatherTalkLine({segment,text}){
+  const spec={
+   18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
+   19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
+  }[segment]
+  if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
+  if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
+   if(!adventure)await adventureMap('RPGE')
+   await adventure
+   if(spec[0]+spec[1]>expeditionFile.size)throw Error('Truncated home dialogue segment')
+   const buf=await expeditionFile.slice(spec[0],spec[0]+spec[1]).arrayBuffer()
+   const bytes=new Uint8Array(buf)
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('')
+   if(sha!==spec[2])throw Error('Unrecognized home dialogue segment')
+   return bytes
+  })())
+  const bytes=await fatherTextParts.get(segment)
+  const end=bytes.indexOf(0,text)
+  if(end<=text||end-text>512)throw Error('Invalid home dialogue')
+  return new TextDecoder('big5',{fatal:true}).decode(bytes.subarray(text,end))
+ }
+ return {...goldenMedia(asset),fatherTalkLine,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){

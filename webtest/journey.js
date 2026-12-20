@@ -4,7 +4,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
@@ -34,13 +34,28 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
  case 'expedition-queued':
   text='本期安排了'+labels[s.itinerary[0]]+'。'+(!outfitDisc?'請先載入自備的黃金合輯 ISO。':'')
   options=['scheduled-expedition'];break
+ case 'father-talk':{
+  const normal=proportions.pose==='standing'
+  const given=s.fatherAllowanceDate===Journey.dayKey(s),allowance=Journey.allowanceAmount(s.age)
+  text=normal?'父女談話 · 最近情況'+(given?'。今天給過零用錢。':'，或給 '+allowance+'G 零用錢。'):'生病與不良狀態的對話還未接入。'
+  options=normal?['father-recent',...(!given?['father-allowance']:[]),'back']:['back'];break
+ }
+ case 'father-reply':{
+  const r=s.fatherReply,summary=r.kind==='allowance'?'零用錢 '+r.amount+'G，疲勞 −'+r.relief+'。':r.gain?'親子關係 +'+r.gain+'。':'這次沒有增加親子關係。'
+  text=summary;options=['back']
+  const disc=outfitDisc
+  if(disc)void disc.fatherTalkLine(r).then(line=>{
+   if(current===s&&outfitDisc===disc)$('event').textContent=line+'\n'+summary
+  }).catch(()=>{})
+  break
+ }
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','church-visit',...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
@@ -61,6 +76,18 @@ function render(s){
     (r.amount!==r.pay?'\n因持有金額上限，實際入帳 '+r.amount+'G。':'')
   }).catch(()=>{})
   break
+ }
+ case 'visiting-merchant':
+  text='月底・來訪商人。可購買一件，或結束會面。部分物品的使用效果尚未接入。'
+  options=Journey.merchantStock.map(([id,cost,name])=>{
+   const key='merchant-offer:'+id
+   labels[key]=name+' '+cost+'G'
+   return key
+  }).concat('merchant-leave');break
+ case 'visiting-merchant-offer':{
+  const [,cost,name]=Journey.merchantStock.find(([id])=>id===s.merchantOffer)
+  text=name+' '+cost+'G。要購買嗎？'
+  options=['merchant-confirm','merchant-cancel'];break
  }
  case 'jester-home':
   if(s.jesterHomeVisits===1)text='宮廷小丑來訪，留下一個線索：有位青年每年一月才會回到王城。'
@@ -419,7 +446,7 @@ async function refreshOutfitArt(){
  const form=selected==='auto'?(app?.form??'medium'):selected
  const pose=app?.pose??'standing'
  const key=id+':'+(current?.age??10)+':'+form+':'+pose
- const visible=outfitDisc&&['plan','wardrobe','seasonal'].includes(current?.phase)
+ const visible=outfitDisc&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
  if(visible&&outfitKey===key)return
  const token=++outfitToken
  const frame=$('wardrobeArt')

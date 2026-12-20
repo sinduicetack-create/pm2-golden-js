@@ -82,3 +82,7 @@ node webtest/check-media.cjs "<自備 PM2WIN 資料夾>"
 - 每局狀態與回放：`rng/journey.cjs`。工作／課程：`rng/activities.cjs`；成年分派：`rng/career-ending.cjs`。素材切片與 BMP 解碼：`rng/iso-media.cjs`。畫面和音訊：`webtest/journey-template.html`、`webtest/journey.js`；重新打包 `webtest/Journey.html` 後驗收差異。
 - 參考 [ROADMAP.md](ROADMAP.md) 的階段和原版證據，不把受控測試值冒充一般遊戲狀態。
 - 原始 ISO、遊戲執行檔、附帶素材、轉製影音、測試截圖、正式或測試存檔都不要提交。若下個人沒有本機研究環境，可以繼續跑已有 JS／Edge 回歸，不先聲稱已比對原版。公開庫只放原創程式、測試和文件；自用打包成果留本機，不要推送到原 Windows 隨身版或發佈網站。
+
+### 日常事件整合批（本機）
+
+父女近期談話、給零用錢與月底商人已接入。4K Edge 在同一存檔驗收王城守衛、休息、買衣換裝、寒流、跨年和重開續玩。原版隔離證據、未驗收項目與重跑方式見 [日常與跨系統事件](DAILY-CROSS-SYSTEM.md)。下一批補父女其他話題／語音與尚未接入的日常事件順位，不把六種商品已能購買等同物品效果完成。

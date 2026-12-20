@@ -810,6 +810,8 @@ const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
+const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
+const {dayKey,allowanceAmount,recentTalk,allowance}=require('./father-talk.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -829,7 +831,7 @@ function bountyPreview(s){
  const q=dragonBounty({flags,warrior:s.warrior,magic:s.magic,gold:s.gold,visits:s.dragonBountyVisits??0})
  return {...q,ids:[1,2,3].filter(i=>flags[i-1]===1),amount:q.gold-s.gold,bonus:q.count*30}
 }
-function finish(s,draw,resumed=false){
+function finish(s,draw,resumed=false,modeledSlotResolved=false){
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
  if(s.dragonBounties&&bountyPreview(s)){
@@ -855,10 +857,17 @@ function finish(s,draw,resumed=false){
   }
  }
 
+ // 7:021A: visiting merchant follows weather and takes the modeled event slot.
+ if(s.dailyVisitors&&!resumed&&merchantGate(s)){
+  s.merchantVisits=(s.merchantVisits??0)+1
+  s.seed=draw.seed()
+  s.phase='visiting-merchant'
+  return s
+ }
  // The full upstream event queue remains incomplete; apply this known lower-
  // priority gate on the currently modeled month-end route, after weather.
  const beforeBirthday=(s.birth.month+10)%12+1
- if(!s.jesterPendingDone&&s.months>0&&s.age<18&&!(s.age===17&&s.date.month===beforeBirthday)&&
+ if(!modeledSlotResolved&&!s.jesterPendingDone&&s.months>0&&s.age<18&&!(s.age===17&&s.date.month===beforeBirthday)&&
     jesterHomeGate(s.knightAudiences??0,s.jesterHomeVisits??0)){
   s.jesterHomeVisits=add16(s.jesterHomeVisits??0,1)
   s.jesterPendingDone=true
@@ -897,7 +906,12 @@ function schedule(s,job,presentation){
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
-  if(job==='free'){s.stress=freeActionDay(s.stress,0).stress;continue}
+  if(job==='free'){
+   const rest=freeActionDay(s.stress,s.familyRelation??0)
+   s.stress=rest.stress
+   if(s.familyRelation!==undefined)s.familyRelation=rest.word8a65
+   continue
+  }
   if(info.holiday)continue
   s.week=info.week
   const show=Array.isArray(presentation)&&(!presentation.length||presentationDays)
@@ -1155,6 +1169,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
    check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
@@ -1162,6 +1177,7 @@ function act(old,a,presentation){
    s.phase='ending';s.ending=result;return s
   }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
+  if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
   if(a==='castle'){s.phase='castle';return s}
   if(a==='town'||a==='town-z'){
@@ -1384,6 +1400,19 @@ function act(old,a,presentation){
   check(/^expedition-return:[1-9][0-9]?$/.test(a))
   return finishExpedition(s,Number(a.split(':')[1]))
  }
+ case 'father-talk':{
+  if(a==='back'){s.phase='plan';return s}
+  check(appearance(s).pose==='standing','生病與不良狀態的談話分支尚未接入')
+  if(a==='father-allowance')s=allowance(s)
+  else{
+   check(a==='father-recent')
+   const draw=clock(s.seed)
+   s=recentTalk(s,draw(1,7));s.seed=draw.seed()
+  }
+  s.phase='father-reply';return s
+ }
+ case 'father-reply':
+  check(a==='back');delete s.fatherReply;s.phase='father-talk';return s
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
@@ -1439,6 +1468,20 @@ function act(old,a,presentation){
    lastDragonBounty:{date:{...s.date},kind:r.kind,bonus:r.bonus,pay:r.pay,amount:r.amount}})
   return finish(s,clock(s.seed))
  }
+ case 'visiting-merchant':{
+  if(a==='merchant-leave')return finish(s,clock(s.seed),true,true)
+  const id=/^merchant-offer:([0-9]+)$/.exec(a)
+  check(id&&merchantStock.some(([item])=>item===Number(id[1])))
+  s.merchantOffer=Number(id[1]);s.phase='visiting-merchant-offer';return s
+ }
+ case 'visiting-merchant-offer':{
+  check(a==='merchant-confirm'||a==='merchant-cancel')
+  const id=s.merchantOffer
+  if(a==='merchant-confirm')s=merchantBuy(s,id)
+  delete s.merchantOffer
+  if(a==='merchant-confirm')return finish(s,clock(s.seed),true,true)
+  s.phase='visiting-merchant';return s
+ }
  case 'jester-home':
   check(a==='jester-continue')
   if(s.jesterHomeVisits===2&&(s.bag?.length??0)<50)s.bag=[...s.bag??[],38]
@@ -1491,7 +1534,8 @@ function act(old,a,presentation){
   }
   s.lastSeason={kind:p.kind,loss,relief}
   delete s.pendingSeason
-  return finish(s,clock(s.seed),true)
+  // With the opt-in dispatcher, a selected weather branch owns this month's modeled slot.
+  return finish(s,clock(s.seed),true,!!s.dailyVisitors)
  }
  case 'wardrobe':
   if(a==='season-enable'){check(!s.seasonalWardrobe);s.seasonalWardrobe=true;return s}
@@ -1566,7 +1610,7 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={dayKey,allowanceAmount,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./town.cjs":function(module,exports,require){
@@ -1650,6 +1694,69 @@ function forestGear(s){
  return {pSkill,pAtk,pDef,pMDef,charm,critical:s.weapon===7?6:3}
 }
 Object.assign(module.exports,{forestGearAllowed,forestGear})
+
+},
+"./visiting-merchant.cjs":function(module,exports,require){
+'use strict'
+const {debitWalletFloor}=require('./wallet.cjs')
+const {dateInfo}=require('./calendar.cjs')
+// 7:021A–026D, 119:1040: compare the 32-bit purse strictly above this threshold.
+const thresholds=Object.freeze([1000,2000,5000])
+// 62:13F2. These prices are fixed, unlike the regular town shelves.
+const merchantStock=Object.freeze([
+ [22,1000,'精靈的戒指'],[23,1000,'獨角獸之笛'],[24,1200,'惡魔的首飾'],
+ [105,1200,'豐乳丸'],[25,1500,'維納斯的首飾'],[50,4000,'傾國的衣服']
+].map(Object.freeze))
+function merchantGate(s){
+ const limit=thresholds[s.merchantVisits??0]
+ return s.months>0&&s.age<18&&dateInfo(s.date,s.birth).ageEvent!==3&&limit!==undefined&&s.gold>limit
+}
+function merchantBuy(s,id){
+ const item=merchantStock.find(r=>r[0]===id)
+ if(!item)throw Error('來訪商人沒有這件商品')
+ if(s.gold<item[1])throw Error('持有金額不足')
+ if((s.bag?.length??0)>=50)throw Error('行囊已滿')
+ return {...s,bag:[...s.bag??[],id],gold:debitWalletFloor(s.gold,item[1])}
+}
+module.exports={merchantStock,merchantGate,merchantBuy}
+
+},
+"./father-talk.cjs":function(module,exports,require){
+'use strict'
+const {debitWalletFloor}=require('./wallet.cjs')
+const {i16,add16}=require('./win16-width.cjs')
+// Segment 18 (through age 14), segment 19 (from 15), normal recent-life topic.
+const replies=[
+ ['familyRelation',[20,50,80],[0x42f,0x45e,0x481,0x4ac],[0x44d,0x480,0x4c1,0x4de]],
+ ['butler',[20,50,80],[0x56c,0x59f,0x5d2,0x5f1],[0x5a0,0x5b9,0x5e0,0x62d]],
+ ['familyWord8a69',[20,50,80],[0x6c7,0x6e6,0x71b,0x746],[0x707,0x72c,0x775,0x7b0]],
+ ['familyWord8a6b',[1,10,50],[0x821,0x85c,0x895,0x8ce],[0x883,0x8a4,0x8d3,0x90a]],
+ ['moral',[30,80,200],[0x9b6,0x9d1,0x9fa,0xa2f],[0x9ea,0xa0d,0xa38,0xa5b]],
+ ['sense',[30,80,200],[0xb14,0xb53,0xb80,0xbb1],[0xb26,0xb53,0xb76,0xbb5]],
+ ['stress',[30,60,100],[0xc8b,0xcae,0xcd9,0xd0c],[0xc89,0xca2,0xcc5,0xcea]]
+]
+const dayKey=s=>s.date.year*10000+s.date.month*100+s.date.day
+const allowanceAmount=age=>20+(age-10)*10
+function recentTalk(s,roll){
+ if(!Number.isInteger(roll)||roll<1||roll>7)throw RangeError('father talk roll')
+ const date=dayKey(s),repeat=s.fatherTalkDate===date
+ const rel=i16(s.familyRelation??0)
+ const n={...s,familyRelation:repeat?rel:Math.min(100,add16(rel,1)),fatherTalkDate:date,
+  fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherRecentCount:add16(s.fatherRecentCount??0,1)}
+ const [key,limits,young,older]=replies[roll-1],value=i16(n[key]??0)
+ const pos=limits.filter(x=>value>=x).length, text=(s.age<=14?young:older)[pos]
+ return {...n,fatherReply:{kind:'recent',text,segment:s.age<=14?18:19,gain:n.familyRelation-rel}}
+}
+function allowance(s){
+ const date=dayKey(s),amount=allowanceAmount(s.age)
+ if(s.fatherAllowanceDate===date)throw Error('今天已經給過零用錢')
+ if(s.gold<amount)throw Error('持有金額不足')
+ const stress=Math.max(0,s.stress-20)
+ return {...s,gold:debitWalletFloor(s.gold,amount),stress,fatherAllowanceDate:date,fatherTalkDate:date,
+  fatherTalkCount:add16(s.fatherTalkCount??0,1),fatherAllowanceCount:add16(s.fatherAllowanceCount??0,1),
+  fatherReply:{kind:'allowance',amount,relief:s.stress-stress,text:s.age<=14?0x2e2f:0x2f2f,segment:s.age<=14?18:19}}
+}
+module.exports={dayKey,allowanceAmount,recentTalk,allowance}
 
 },
 "./activities.cjs":function(module,exports,require){
@@ -2028,7 +2135,29 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').southSpecialReader(expeditionFile)
  }
- return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ const fatherTextParts=new Map()
+ async function fatherTalkLine({segment,text}){
+  const spec={
+   18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
+   19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
+  }[segment]
+  if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
+  if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
+   if(!adventure)await adventureMap('RPGE')
+   await adventure
+   if(spec[0]+spec[1]>expeditionFile.size)throw Error('Truncated home dialogue segment')
+   const buf=await expeditionFile.slice(spec[0],spec[0]+spec[1]).arrayBuffer()
+   const bytes=new Uint8Array(buf)
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('')
+   if(sha!==spec[2])throw Error('Unrecognized home dialogue segment')
+   return bytes
+  })())
+  const bytes=await fatherTextParts.get(segment)
+  const end=bytes.indexOf(0,text)
+  if(end<=text||end-text>512)throw Error('Invalid home dialogue')
+  return new TextDecoder('big5',{fatal:true}).decode(bytes.subarray(text,end))
+ }
+ return {...goldenMedia(asset),fatherTalkLine,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -3832,7 +3961,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
@@ -3862,13 +3991,28 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
  case 'expedition-queued':
   text='本期安排了'+labels[s.itinerary[0]]+'。'+(!outfitDisc?'請先載入自備的黃金合輯 ISO。':'')
   options=['scheduled-expedition'];break
+ case 'father-talk':{
+  const normal=proportions.pose==='standing'
+  const given=s.fatherAllowanceDate===Journey.dayKey(s),allowance=Journey.allowanceAmount(s.age)
+  text=normal?'父女談話 · 最近情況'+(given?'。今天給過零用錢。':'，或給 '+allowance+'G 零用錢。'):'生病與不良狀態的對話還未接入。'
+  options=normal?['father-recent',...(!given?['father-allowance']:[]),'back']:['back'];break
+ }
+ case 'father-reply':{
+  const r=s.fatherReply,summary=r.kind==='allowance'?'零用錢 '+r.amount+'G，疲勞 −'+r.relief+'。':r.gain?'親子關係 +'+r.gain+'。':'這次沒有增加親子關係。'
+  text=summary;options=['back']
+  const disc=outfitDisc
+  if(disc)void disc.fatherTalkLine(r).then(line=>{
+   if(current===s&&outfitDisc===disc)$('event').textContent=line+'\n'+summary
+  }).catch(()=>{})
+  break
+ }
  case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','church-visit',...(s.special?['mystery']:[]),'back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
@@ -3889,6 +4033,18 @@ function render(s){
     (r.amount!==r.pay?'\n因持有金額上限，實際入帳 '+r.amount+'G。':'')
   }).catch(()=>{})
   break
+ }
+ case 'visiting-merchant':
+  text='月底・來訪商人。可購買一件，或結束會面。部分物品的使用效果尚未接入。'
+  options=Journey.merchantStock.map(([id,cost,name])=>{
+   const key='merchant-offer:'+id
+   labels[key]=name+' '+cost+'G'
+   return key
+  }).concat('merchant-leave');break
+ case 'visiting-merchant-offer':{
+  const [,cost,name]=Journey.merchantStock.find(([id])=>id===s.merchantOffer)
+  text=name+' '+cost+'G。要購買嗎？'
+  options=['merchant-confirm','merchant-cancel'];break
  }
  case 'jester-home':
   if(s.jesterHomeVisits===1)text='宮廷小丑來訪，留下一個線索：有位青年每年一月才會回到王城。'
@@ -4247,7 +4403,7 @@ async function refreshOutfitArt(){
  const form=selected==='auto'?(app?.form??'medium'):selected
  const pose=app?.pose??'standing'
  const key=id+':'+(current?.age??10)+':'+form+':'+pose
- const visible=outfitDisc&&['plan','wardrobe','seasonal'].includes(current?.phase)
+ const visible=outfitDisc&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
  if(visible&&outfitKey===key)return
  const token=++outfitToken
  const frame=$('wardrobeArt')

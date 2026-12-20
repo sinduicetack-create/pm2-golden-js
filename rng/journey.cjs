@@ -28,6 +28,8 @@ const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
+const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
+const {dayKey,allowanceAmount,recentTalk,allowance}=require('./father-talk.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
@@ -47,7 +49,7 @@ function bountyPreview(s){
  const q=dragonBounty({flags,warrior:s.warrior,magic:s.magic,gold:s.gold,visits:s.dragonBountyVisits??0})
  return {...q,ids:[1,2,3].filter(i=>flags[i-1]===1),amount:q.gold-s.gold,bonus:q.count*30}
 }
-function finish(s,draw,resumed=false){
+function finish(s,draw,resumed=false,modeledSlotResolved=false){
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
  if(s.dragonBounties&&bountyPreview(s)){
@@ -73,10 +75,17 @@ function finish(s,draw,resumed=false){
   }
  }
 
+ // 7:021A: visiting merchant follows weather and takes the modeled event slot.
+ if(s.dailyVisitors&&!resumed&&merchantGate(s)){
+  s.merchantVisits=(s.merchantVisits??0)+1
+  s.seed=draw.seed()
+  s.phase='visiting-merchant'
+  return s
+ }
  // The full upstream event queue remains incomplete; apply this known lower-
  // priority gate on the currently modeled month-end route, after weather.
  const beforeBirthday=(s.birth.month+10)%12+1
- if(!s.jesterPendingDone&&s.months>0&&s.age<18&&!(s.age===17&&s.date.month===beforeBirthday)&&
+ if(!modeledSlotResolved&&!s.jesterPendingDone&&s.months>0&&s.age<18&&!(s.age===17&&s.date.month===beforeBirthday)&&
     jesterHomeGate(s.knightAudiences??0,s.jesterHomeVisits??0)){
   s.jesterHomeVisits=add16(s.jesterHomeVisits??0,1)
   s.jesterPendingDone=true
@@ -115,7 +124,12 @@ function schedule(s,job,presentation){
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
   const info=dateInfo(s.date,s.birth)
-  if(job==='free'){s.stress=freeActionDay(s.stress,0).stress;continue}
+  if(job==='free'){
+   const rest=freeActionDay(s.stress,s.familyRelation??0)
+   s.stress=rest.stress
+   if(s.familyRelation!==undefined)s.familyRelation=rest.word8a65
+   continue
+  }
   if(info.holiday)continue
   s.week=info.week
   const show=Array.isArray(presentation)&&(!presentation.length||presentationDays)
@@ -373,6 +387,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='daily-visitors-enable'){check(!s.dailyVisitors);s.dailyVisitors=true;return s}
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
    check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
@@ -380,6 +395,7 @@ function act(old,a,presentation){
    s.phase='ending';s.ending=result;return s
   }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
+  if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
   if(a==='castle'){s.phase='castle';return s}
   if(a==='town'||a==='town-z'){
@@ -602,6 +618,19 @@ function act(old,a,presentation){
   check(/^expedition-return:[1-9][0-9]?$/.test(a))
   return finishExpedition(s,Number(a.split(':')[1]))
  }
+ case 'father-talk':{
+  if(a==='back'){s.phase='plan';return s}
+  check(appearance(s).pose==='standing','生病與不良狀態的談話分支尚未接入')
+  if(a==='father-allowance')s=allowance(s)
+  else{
+   check(a==='father-recent')
+   const draw=clock(s.seed)
+   s=recentTalk(s,draw(1,7));s.seed=draw.seed()
+  }
+  s.phase='father-reply';return s
+ }
+ case 'father-reply':
+  check(a==='back');delete s.fatherReply;s.phase='father-talk';return s
  case 'town':
   if(a==='back'){s.phase='plan';delete s.special;return s}
   if(a==='arms'){s.phase='arms';s.seed=next(s.seed);return s}
@@ -657,6 +686,20 @@ function act(old,a,presentation){
    lastDragonBounty:{date:{...s.date},kind:r.kind,bonus:r.bonus,pay:r.pay,amount:r.amount}})
   return finish(s,clock(s.seed))
  }
+ case 'visiting-merchant':{
+  if(a==='merchant-leave')return finish(s,clock(s.seed),true,true)
+  const id=/^merchant-offer:([0-9]+)$/.exec(a)
+  check(id&&merchantStock.some(([item])=>item===Number(id[1])))
+  s.merchantOffer=Number(id[1]);s.phase='visiting-merchant-offer';return s
+ }
+ case 'visiting-merchant-offer':{
+  check(a==='merchant-confirm'||a==='merchant-cancel')
+  const id=s.merchantOffer
+  if(a==='merchant-confirm')s=merchantBuy(s,id)
+  delete s.merchantOffer
+  if(a==='merchant-confirm')return finish(s,clock(s.seed),true,true)
+  s.phase='visiting-merchant';return s
+ }
  case 'jester-home':
   check(a==='jester-continue')
   if(s.jesterHomeVisits===2&&(s.bag?.length??0)<50)s.bag=[...s.bag??[],38]
@@ -709,7 +752,8 @@ function act(old,a,presentation){
   }
   s.lastSeason={kind:p.kind,loss,relief}
   delete s.pendingSeason
-  return finish(s,clock(s.seed),true)
+  // With the opt-in dispatcher, a selected weather branch owns this month's modeled slot.
+  return finish(s,clock(s.seed),true,!!s.dailyVisitors)
  }
  case 'wardrobe':
   if(a==='season-enable'){check(!s.seasonalWardrobe);s.seasonalWardrobe=true;return s}
@@ -784,4 +828,4 @@ function notices(s){
  }
  return events
 }
-module.exports={martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={dayKey,allowanceAmount,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
