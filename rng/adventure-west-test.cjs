@@ -151,3 +151,22 @@ for(let x=7;x<=17;x++)for(let y=3;y<=5;y++)assert.equal(westSpringGate(x,y),8<=x
  s=J.act(s,'expedition-return:'+s.date.day)
  assert.deepEqual(J.load(J.save(s)),s)
 }
+
+const {westSpringRingLoss}=require('./adventure-motion.cjs')
+for(const [sense,loss] of [[0,0],[1,1],[2,1],[13,6],[999,499]])assert.equal(westSpringRingLoss(sense),loss)
+{
+ const home=J.act(J.create('QA'),'west-spring-enable'),plain=J.act(home,'expedition-west')
+ const trip={...plain,bag:[22,16,22]}
+ const play=choice=>J.act(trip,'west-spring-ring:'+choice+':'+trip.date.day)
+ assert.throws(()=>J.act(plain,'west-spring-ring:return:'+plain.date.day))
+ assert.throws(()=>play('other'))
+ for(const choice of ['return','keep']){
+  const got=play(choice)
+  assert.deepEqual([got.gold,got.seed,got.expedition.battleSeed],[trip.gold,trip.seed,trip.expedition.battleSeed])
+  assert.deepEqual(got.bag,choice==='return'?[16,22]:[22,16,22])
+  assert.equal(got.sense,trip.sense-(choice==='keep'?westSpringRingLoss(trip.sense):0))
+  assert.equal(got.temperament,trip.temperament+(choice==='return'?50:0))
+  assert.equal(got.westSpringRingDecision.choice,choice)
+  assert.throws(()=>J.act(got,'west-spring-ring:'+choice+':'+got.date.day))
+ }
+}

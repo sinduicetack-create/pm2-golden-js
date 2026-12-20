@@ -197,3 +197,11 @@ Object.assign(module.exports,{westHouseGate,westHouseVisit})
 // First visit without the branch-specific item or previous special-event marker.
 function westSpringGate(x,y){return x>=8&&x<=16&&y===4}
 module.exports.westSpringGate=westSpringGate
+
+const westSpringRingLines=Object.freeze({
+ intro:[0x149,0x178,0x185,0x1b8,0x1c9,0x1e4,0x1ef,0x244,0x253,0x29a,0x2e1,0x2f4,0x345,0x360],
+ return:[0x3af,0x3d2,0x3f5,0x414,0x447,0x47b],
+ keep:[0x490,0x4cb,0x506,0x521,0x53a,0x583,0x5ad]
+})
+function westSpringRingLoss(sense){return sense===1?1:Math.trunc(sense/2)}
+Object.assign(module.exports,{westSpringRingLines,westSpringRingLoss})

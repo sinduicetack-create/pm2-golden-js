@@ -61,7 +61,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
 <dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
-<dialog id="westElder" aria-label="西部石室"><p id="westElderLine" role="status"></p><button id="westElderNext">繼續</button></dialog>
+<dialog id="westElder" aria-label="西部石室"><p id="westElderLine" role="status"></p><button id="westElderNext">繼續</button><button id="westSpringReturn" hidden>歸還精靈戒指</button><button id="westSpringKeep" hidden>保留戒指</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">回到驗證前的行程</button>
 </section>
@@ -816,7 +816,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation}=require('./career-ending.cjs')
-const {add16}=require('./win16-width.cjs')
+const {add16,sub16}=require('./win16-width.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
 const {secondaryOpening,supportsSecondary,secondaryDropEffect}=require('./secondary-registry.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
@@ -1477,6 +1477,19 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.eastDragonPending)
+  const springRing=/^west-spring-ring:(return|keep):([1-9][0-9]?)$/.exec(a)
+  if(springRing){
+   const [,choice,when]=springRing,day=Number(when),e=s.expedition,index=s.bag?.indexOf(22)??-1
+   check(e.region==='west'&&s.westSpringRules&&!s.westSpringSeen&&index>=0&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   s.westSpringSeen=true
+   s.westSpringRingDecision={choice,date:{...s.date}}
+   if(choice==='return'){
+    s.bag.splice(index,1)
+    s.temperament=add16(s.temperament,50)
+   }else s.sense=sub16(s.sense,require('./adventure-motion.cjs').westSpringRingLoss(s.sense))
+   return s
+  }
   const spring=/^west-spring:([1-9][0-9]?)$/.exec(a)
   if(spring){
    const day=Number(spring[1]),e=s.expedition
@@ -4471,6 +4484,14 @@ Object.assign(module.exports,{westHouseGate,westHouseVisit})
 function westSpringGate(x,y){return x>=8&&x<=16&&y===4}
 module.exports.westSpringGate=westSpringGate
 
+const westSpringRingLines=Object.freeze({
+ intro:[0x149,0x178,0x185,0x1b8,0x1c9,0x1e4,0x1ef,0x244,0x253,0x29a,0x2e1,0x2f4,0x345,0x360],
+ return:[0x3af,0x3d2,0x3f5,0x414,0x447,0x47b],
+ keep:[0x490,0x4cb,0x506,0x521,0x53a,0x583,0x5ad]
+})
+function westSpringRingLoss(sense){return sense===1?1:Math.trunc(sense/2)}
+Object.assign(module.exports,{westSpringRingLines,westSpringRingLoss})
+
 },
 "./adventure-clock.cjs":function(module,exports,require){
 'use strict'
@@ -6666,6 +6687,8 @@ function endAdventureLab(reveal=true){
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
  if($('westElder').open)$('westElder').close()
+ $('westSpringReturn').hidden=$('westSpringKeep').hidden=true
+ $('westElderNext').hidden=false
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
@@ -7236,10 +7259,37 @@ $('westElderNext').onclick=()=>{
  const s=adventureLab,e=s?.encounter
  if(!e?.elder)return
  if(++e.index<e.lines.length){$('westElderLine').textContent=e.lines[e.index];return}
+ if(e.ring&&!e.ring.result){
+  $('westElderNext').hidden=true
+  $('westSpringReturn').hidden=$('westSpringKeep').hidden=false
+  $('westSpringReturn').focus()
+  return
+ }
  s.encounter=null;$('westElder').close()
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,e.spring?'已回到沙漠。':e.house?'已退回小屋外。':'已離開老龍的石室。')
 }
+function decideWestSpringRing(choice){
+ const session=adventureLab,e=session?.encounter
+ if(!e?.ring||e.ring.result||!$('westElderNext').hidden)return
+ const trip=session.departure
+ try{
+  const loss=Expedition.westSpringRingLoss(trip.sense)
+  session.departure=Journey.act(trip,'west-spring-ring:'+choice+':'+session.day)
+  e.ring.result=choice
+  e.lines=e.ring[choice].filter((_,i)=>choice!=='keep'||i<5||loss!==0).map(line=>{
+   const args=[trip.daughter,String(loss)]
+   return line.replace(/%s/g,()=>args.shift())
+  })
+  e.index=0
+  $('westElderLine').textContent=e.lines[0]
+  $('westSpringReturn').hidden=$('westSpringKeep').hidden=true
+  $('westElderNext').hidden=false
+  $('westElderNext').focus()
+ }catch(err){$('westElderLine').textContent=err.message}
+}
+$('westSpringReturn').onclick=()=>decideWestSpringRing('return')
+$('westSpringKeep').onclick=()=>decideWestSpringRing('keep')
 $('westElder').oncancel=e=>e.preventDefault()
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
@@ -7378,21 +7428,30 @@ async function walkAdventure(direction){
    const trip=session.departure
    if(trip.westSpringRules&&Expedition.westSpringGate(x,y)){
     if(trip.westSpringSeen){session.walker=w;return paintAdventureLab(session)}
-    if(!trip.bag?.includes(22)){
-     session.busy=true
-     try{
-      const original=await Promise.all([0xc46,0xc76].map(text=>session.disc.fatherTalkLine({segment:70,text})))
+    session.busy=true
+    try{
+     const read=text=>session.disc.fatherTalkLine({segment:70,text})
+     const name=line=>line.replace('%s',()=>trip.daughter)
+     let encounter
+     if(trip.bag?.includes(22)){
+      const cues=Expedition.westSpringRingLines
+      const [intro,returned,kept]=await Promise.all(Object.values(cues).map(rows=>Promise.all(rows.map(read))))
       if(adventureLab!==session)return
-      const lines=[original[0],original[1].replace('%s',()=>trip.daughter)]
+      encounter={elder:true,spring:true,index:0,lines:intro.map(name),ring:{return:returned,keep:kept}}
+     }else{
+      const lines=(await Promise.all([0xc46,0xc76].map(read))).map(name)
+      if(adventureLab!==session)return
       session.departure=Journey.act(trip,'west-spring:'+session.day)
-      session.walker=w
-      session.encounter={elder:true,spring:true,index:0,lines}
-      $('westElderLine').textContent=lines[0]
-      $('westElder').setAttribute('aria-label','西部泉水')
-      $('westElder').showModal();session.busy=false
-     }catch{if(adventureLab===session)void paintAdventureLab(session,'無法讀取原版泉水對話。')}
-     return
-    }
+      encounter={elder:true,spring:true,index:0,lines}
+     }
+     session.walker=w;session.encounter=encounter
+     $('westElderNext').hidden=false
+     $('westSpringReturn').hidden=$('westSpringKeep').hidden=true
+     $('westElderLine').textContent=encounter.lines[0]
+     $('westElder').setAttribute('aria-label','西部泉水')
+     $('westElder').showModal();session.busy=false
+    }catch{if(adventureLab===session)void paintAdventureLab(session,'無法讀取原版泉水對話。')}
+    return
    }
    if(session.departure.westHouseRules&&Expedition.westHouseGate(x,y)&&!session.departure.bag?.includes(27)){
     const e=session.departure.expedition,visit=Expedition.westHouseVisit(e.westHouseResident,e.westHouseVisits)

@@ -1276,6 +1276,8 @@ function endAdventureLab(reveal=true){
  if($('ruins').open)$('ruins').close()
  if($('westExit').open)$('westExit').close()
  if($('westElder').open)$('westElder').close()
+ $('westSpringReturn').hidden=$('westSpringKeep').hidden=true
+ $('westElderNext').hidden=false
  if($('forestDialog').open)$('forestDialog').close()
  if(adventureLab)clearTimeout(adventureLab.timer)
  adventureLab=null;$('adventureLab').hidden=true;document.body.classList.remove('expedition-layout')
@@ -1846,10 +1848,37 @@ $('westElderNext').onclick=()=>{
  const s=adventureLab,e=s?.encounter
  if(!e?.elder)return
  if(++e.index<e.lines.length){$('westElderLine').textContent=e.lines[e.index];return}
+ if(e.ring&&!e.ring.result){
+  $('westElderNext').hidden=true
+  $('westSpringReturn').hidden=$('westSpringKeep').hidden=false
+  $('westSpringReturn').focus()
+  return
+ }
  s.encounter=null;$('westElder').close()
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,e.spring?'已回到沙漠。':e.house?'已退回小屋外。':'已離開老龍的石室。')
 }
+function decideWestSpringRing(choice){
+ const session=adventureLab,e=session?.encounter
+ if(!e?.ring||e.ring.result||!$('westElderNext').hidden)return
+ const trip=session.departure
+ try{
+  const loss=Expedition.westSpringRingLoss(trip.sense)
+  session.departure=Journey.act(trip,'west-spring-ring:'+choice+':'+session.day)
+  e.ring.result=choice
+  e.lines=e.ring[choice].filter((_,i)=>choice!=='keep'||i<5||loss!==0).map(line=>{
+   const args=[trip.daughter,String(loss)]
+   return line.replace(/%s/g,()=>args.shift())
+  })
+  e.index=0
+  $('westElderLine').textContent=e.lines[0]
+  $('westSpringReturn').hidden=$('westSpringKeep').hidden=true
+  $('westElderNext').hidden=false
+  $('westElderNext').focus()
+ }catch(err){$('westElderLine').textContent=err.message}
+}
+$('westSpringReturn').onclick=()=>decideWestSpringRing('return')
+$('westSpringKeep').onclick=()=>decideWestSpringRing('keep')
 $('westElder').oncancel=e=>e.preventDefault()
 $('westStay').onclick=()=>$('westExit').close()
 $('westExit').onclose=()=>{
@@ -1988,21 +2017,30 @@ async function walkAdventure(direction){
    const trip=session.departure
    if(trip.westSpringRules&&Expedition.westSpringGate(x,y)){
     if(trip.westSpringSeen){session.walker=w;return paintAdventureLab(session)}
-    if(!trip.bag?.includes(22)){
-     session.busy=true
-     try{
-      const original=await Promise.all([0xc46,0xc76].map(text=>session.disc.fatherTalkLine({segment:70,text})))
+    session.busy=true
+    try{
+     const read=text=>session.disc.fatherTalkLine({segment:70,text})
+     const name=line=>line.replace('%s',()=>trip.daughter)
+     let encounter
+     if(trip.bag?.includes(22)){
+      const cues=Expedition.westSpringRingLines
+      const [intro,returned,kept]=await Promise.all(Object.values(cues).map(rows=>Promise.all(rows.map(read))))
       if(adventureLab!==session)return
-      const lines=[original[0],original[1].replace('%s',()=>trip.daughter)]
+      encounter={elder:true,spring:true,index:0,lines:intro.map(name),ring:{return:returned,keep:kept}}
+     }else{
+      const lines=(await Promise.all([0xc46,0xc76].map(read))).map(name)
+      if(adventureLab!==session)return
       session.departure=Journey.act(trip,'west-spring:'+session.day)
-      session.walker=w
-      session.encounter={elder:true,spring:true,index:0,lines}
-      $('westElderLine').textContent=lines[0]
-      $('westElder').setAttribute('aria-label','西部泉水')
-      $('westElder').showModal();session.busy=false
-     }catch{if(adventureLab===session)void paintAdventureLab(session,'無法讀取原版泉水對話。')}
-     return
-    }
+      encounter={elder:true,spring:true,index:0,lines}
+     }
+     session.walker=w;session.encounter=encounter
+     $('westElderNext').hidden=false
+     $('westSpringReturn').hidden=$('westSpringKeep').hidden=true
+     $('westElderLine').textContent=encounter.lines[0]
+     $('westElder').setAttribute('aria-label','西部泉水')
+     $('westElder').showModal();session.busy=false
+    }catch{if(adventureLab===session)void paintAdventureLab(session,'無法讀取原版泉水對話。')}
+    return
    }
    if(session.departure.westHouseRules&&Expedition.westHouseGate(x,y)&&!session.departure.bag?.includes(27)){
     const e=session.departure.expedition,visit=Expedition.westHouseVisit(e.westHouseResident,e.westHouseVisits)

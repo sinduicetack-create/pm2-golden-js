@@ -2,10 +2,10 @@
 const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
 ;(async()=>{
- const visible=process.argv.includes('--visible'),spring=process.argv.includes('--spring')
+ const visible=process.argv.includes('--visible'),ring=process.argv.includes('--ring'),spring=ring||process.argv.includes('--spring')
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
  try{
- for(const occupied of spring?[false]:[false,true]){
+ for(const occupied of ring?[false,true]:spring?[false]:[false,true]){
   const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}})
   const hit=sel=>p.locator(sel)[visible?'click':'tap']()
   p.setDefaultTimeout(8000)
@@ -13,13 +13,26 @@ const {pathToFileURL}=require('node:url')
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
   await hit('#new');await hit(spring?'#west-spring-enable':'#west-house-enable')
-  if(occupied)for(let i=0;i<6;i++)for(const id of ['#town','#restaurant','#back','#back'])await hit(id)
+  if(occupied&&!ring)for(let i=0;i<6;i++)for(const id of ['#town','#restaurant','#back','#back'])await hit(id)
+  if(ring){
+   await hit('#daily-visitors-enable')
+   for(let i=0;i<11;i++){
+    for(const l of await p.locator('#planner select').all())await l.selectOption('farm')
+    await hit('#confirm')
+    if(await p.locator('[id="merchant-offer:22"]').isVisible()){
+     await hit('[id="merchant-offer:22"]');await hit('#merchant-confirm')
+    }
+    if(await p.locator('#continue').isVisible()){await hit('#continue');await hit('#skip')}
+   }
+   a.deepEqual(await p.evaluate(()=>[current.gold,current.bag]),[262,[22]])
+  }
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.waitForFunction(()=>!!outfitDisc)
   await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+700)))
   await hit('#adventureWest');await p.waitForFunction(()=>adventureLab?.map&&!adventureLab.busy)
   if(!spring)a.equal(await p.evaluate(()=>adventureLab.departure.expedition.westHouseResident),occupied)
-  const initialSense=await p.evaluate(()=>adventureLab.departure.sense)
+  const initial=await p.evaluate(()=>({sense:adventureLab.departure.sense,temperament:adventureLab.departure.temperament}))
+  const initialSense=initial.sense
   for(let visit=0;visit<2;visit++){
    const route=await p.evaluate(spring=>{
     const {map,walker,departure}=adventureLab,dirs=['north','south','west','east']
@@ -43,6 +56,23 @@ const {pathToFileURL}=require('node:url')
     if(d==='P')await hit('#ruinsPay')
     else await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][Number(d)])
     await p.waitForFunction(()=>!adventureLab.busy)
+   }
+   if(ring){
+    if(visit){a.ok(await p.locator('#westElder').isHidden());continue}
+    await p.locator('#westElder[aria-label="西部泉水"]').waitFor()
+    const read=()=>p.locator('#westElderLine').textContent()
+    a.match(await read(),/泉水/)
+    const clock=await p.evaluate(()=>adventureLab.clock)
+    for(let i=0;i<14;i++)await hit('#westElderNext')
+    await p.clock.runFor(2500);a.deepEqual(await p.evaluate(()=>adventureLab.clock),clock)
+    await hit(occupied?'#westSpringKeep':'#westSpringReturn')
+    const lines=[]
+    for(let i=0;i<(occupied?7:6);i++){lines.push(await read());await hit('#westElderNext')}
+    a.match(lines.at(-1),occupied?/感受下降了6點/:/氣質上昇５０點/)
+    const phase=await p.evaluate(()=>adventureLab.departure)
+    a.deepEqual([phase.westSpringRingDecision.choice,phase.bag.includes(22),phase.sense,phase.temperament],
+     occupied?['keep',true,initialSense-6,initial.temperament]:['return',false,initialSense,initial.temperament+50])
+    continue
    }
    if(spring){
     a.equal(await p.evaluate(()=>adventureLab.departure.sense),initialSense+2)
@@ -71,8 +101,10 @@ const {pathToFileURL}=require('node:url')
   const state=JSON.parse(saved).state
   a.equal(state.expedition,undefined);a.equal(state.log.at(-1).region,'west')
   a.deepEqual(errors,[])
-  if(spring){a.equal(state.westSpringSeen,true);a.equal(state.sense,initialSense+2)}
-  if(spring)console.log('West spring: original two lines, paused clock, one earned +2, no duplicate on foot and exact replay.')
+  if(ring){a.equal(state.westSpringRingDecision.choice,occupied?'keep':'return');a.equal(state.bag.includes(22),occupied)}
+  else if(spring){a.equal(state.westSpringSeen,true);a.equal(state.sense,initialSense+2)}
+  if(ring)console.log('West spring ring: farm-funded purchase, original choice '+(occupied?'keep':'return')+', repeat guard and exact replay.')
+  else if(spring)console.log('West spring: original two lines, paused clock, one earned +2, no duplicate on foot and exact replay.')
   else console.log('West hut '+(occupied?'resident first and repeat':'empty twice')+': normal entry, original lines, y47 retreat, paused clock and exact replay.')
   await p.close()
  }

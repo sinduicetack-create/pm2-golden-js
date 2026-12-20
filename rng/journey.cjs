@@ -20,7 +20,7 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation}=require('./career-ending.cjs')
-const {add16}=require('./win16-width.cjs')
+const {add16,sub16}=require('./win16-width.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
 const {secondaryOpening,supportsSecondary,secondaryDropEffect}=require('./secondary-registry.cjs')
 const {event1Trial,event1Turn,event1Settlement}=require('./secondary-settlement.cjs')
@@ -681,6 +681,19 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.eastDragonPending)
+  const springRing=/^west-spring-ring:(return|keep):([1-9][0-9]?)$/.exec(a)
+  if(springRing){
+   const [,choice,when]=springRing,day=Number(when),e=s.expedition,index=s.bag?.indexOf(22)??-1
+   check(e.region==='west'&&s.westSpringRules&&!s.westSpringSeen&&index>=0&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   s.westSpringSeen=true
+   s.westSpringRingDecision={choice,date:{...s.date}}
+   if(choice==='return'){
+    s.bag.splice(index,1)
+    s.temperament=add16(s.temperament,50)
+   }else s.sense=sub16(s.sense,require('./adventure-motion.cjs').westSpringRingLoss(s.sense))
+   return s
+  }
   const spring=/^west-spring:([1-9][0-9]?)$/.exec(a)
   if(spring){
    const day=Number(spring[1]),e=s.expedition
