@@ -30,7 +30,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <button id="openingMusic" type="button" hidden>播放開場配樂</button></figure>
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・移動驗證</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
@@ -807,7 +807,7 @@ const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
-const {careerInput,career63}=require('./career-ending.cjs')
+const {careerInput,occupation}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
 const {secondaryOpening,supportsSecondary,secondaryDropEffect}=require('./secondary-registry.cjs')
@@ -1259,7 +1259,7 @@ function act(old,a,presentation){
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
    check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
-   const result=career63(careerInput(s))
+   const result=occupation(s)
    s.phase='ending';s.ending=result;return s
   }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
@@ -1762,6 +1762,8 @@ function load(raw){
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
+ // A v1 replay made before occupation 38 could only show an unresolved result.
+ if(s.phase==='ending'&&s.ending.code===38&&doc.state.ending?.code===null)compatible.ending={code:null}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
   if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]
@@ -2630,6 +2632,27 @@ function careerInput(s){
 }
 module.exports={career63,careerInput}
 
+// 86:0B9D. Paid job counters 8951..896B. Only the maximum is needed here.
+function workPeak(s){
+ const keys=['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp']
+ const xp=keys.map((key,i)=>{
+  const n=i16(s[key]??0)
+  return i16(i<9?n:i===9?n+Math.trunc(n/2):i<12?n*2:i===12?2*n+Math.trunc(n/2):n*4)
+ })
+ return Math.max(0,...xp)
+}
+function occupation(s){
+ const input=careerInput(s),{ratings,skills,sin,moral,art}=input
+ const peak=Math.max(...ratings)
+ if(sin<0||(moral===0&&sin>=100)||(moral<30&&sin>=250)||(firstMax(skills)===7&&art>=80))return {code:null}
+ if(peak<211&&peak-Math.min(...ratings)<50&&workPeak(s)<10){
+  const relation=i16(s.familyRelation??0)
+  return {code:38,variant:relation>=80?1:relation>=30?2:3}
+ }
+ return career63(input)
+}
+Object.assign(module.exports,{occupation,workPeak})
+
 },
 "./iso-media.cjs":function(module,exports,require){
 'use strict'
@@ -2811,6 +2834,7 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
   }[segment]
@@ -2834,7 +2858,17 @@ async function openGoldenISO(file){
   if(!Number.isInteger(id)||id<1||id>284)return null
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
  }
- return {...goldenMedia(asset),fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ async function occupationArt(s){
+  const v=s.ending?.variant
+  if(s.ending?.code!==38||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  const offsets=[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
+  const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
+  const face=[null,'F021','F020','F031'][v]
+  const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
+  const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
+  return {pic,face,lines}
+ }
+ return {...goldenMedia(asset),occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -4902,7 +4936,7 @@ function render(s){
   if(r.item)lines.push('獲得 '+r.item.name)
   text=lines.join('\n');options=['return'];break
  }
- case 'ending':text=s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
+ case 'ending':text=s.ending.code===38?'成年結算 · 在家幫忙（職業代碼 38）':s.ending.code===63?'成年結算 · 家庭生活\n職業代碼 63，已與控制條件下的原版畫面對照。這局的完整養成決策與婚姻、演出尚未驗收。':'成年結算 · 此組能力不在已驗證的職業範圍。未硬套其他結局。';options=[];break
  }
  const notices=Journey.notices(s)
  if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
@@ -4917,6 +4951,20 @@ function render(s){
  $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
+ const face=$('careerFace')
+ face.hidden=true
+ if(s.phase==='ending'&&s.ending.code===38){
+  const disc=outfitDisc
+  $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
+  if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id})=>{
+   if(current!==s||disc!==outfitDisc)return
+   $('event').textContent=text+'\n'+lines.join('\n')
+   if(!pic)return
+   face.width=pic.width;face.height=pic.height
+   face.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+   face.dataset.asset=id;face.hidden=false
+  }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這份映像的結局素材。'})
+ }
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
@@ -6232,7 +6280,7 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
-  if(current?.phase==='father-reply')render(current)
+  if(current?.phase==='father-reply'||current?.phase==='ending')render(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)

@@ -177,6 +177,7 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
   }[segment]
@@ -200,7 +201,17 @@ async function openGoldenISO(file){
   if(!Number.isInteger(id)||id<1||id>284)return null
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
  }
- return {...goldenMedia(asset),fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
+ async function occupationArt(s){
+  const v=s.ending?.variant
+  if(s.ending?.code!==38||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  const offsets=[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
+  const lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
+  const face=[null,'F021','F020','F031'][v]
+  const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
+  const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
+  return {pic,face,lines}
+ }
+ return {...goldenMedia(asset),occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){

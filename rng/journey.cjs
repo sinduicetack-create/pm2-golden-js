@@ -18,7 +18,7 @@ const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
-const {careerInput,career63}=require('./career-ending.cjs')
+const {careerInput,occupation}=require('./career-ending.cjs')
 const {add16}=require('./win16-width.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
 const {secondaryOpening,supportsSecondary,secondaryDropEffect}=require('./secondary-registry.cjs')
@@ -470,7 +470,7 @@ function act(old,a,presentation){
   if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
    check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
-   const result=career63(careerInput(s))
+   const result=occupation(s)
    s.phase='ending';s.ending=result;return s
   }
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
@@ -973,6 +973,8 @@ function load(raw){
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
+ // A v1 replay made before occupation 38 could only show an unresolved result.
+ if(s.phase==='ending'&&s.ending.code===38&&doc.state.ending?.code===null)compatible.ending={code:null}
  for(const [i,award] of compatible.awards.entries()){
   const old=doc.state.awards?.[i]
   if(old&&awardDetail.every(key=>!Object.hasOwn(old,key)))for(const key of awardDetail)delete award[key]

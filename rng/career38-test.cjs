@@ -1,0 +1,20 @@
+'use strict'
+const a=require('node:assert/strict'),j=require('./journey.cjs'),{occupation,careerInput,workPeak}=require('./career-ending.cjs')
+let s=j.create('QA')
+for(let i=0;i<97;i++){
+ if(s.phase==='announcement')s=j.act(j.act(s,'continue'),'skip')
+ s=j.act(s,i?'month:free,free,free':'month:combat,free,free')
+}
+a.deepEqual(careerInput(s).ratings,[25,28,41,69])
+a.deepEqual(s.date,{year:1218,month:1,day:31})
+const done=j.act(s,'adulthood')
+a.deepEqual(done.ending,{code:38,variant:3})
+a.deepEqual(j.load(j.save(done)),done)
+a.deepEqual(j.load(j.save({...done,ending:{code:null}})),done)
+for(const [familyRelation,variant] of [[29,3],[30,2],[79,2],[80,1]])a.deepEqual(occupation({...s,familyRelation}),{code:38,variant})
+for(const [field,xp] of [['experience',10],['graveyardExp',7],['tutorExp',5],['tavernExp',5],['cabaretExp',4],['nightclubExp',3]]){
+ a.ok(workPeak({[field]:xp})>=10)
+ a.equal(occupation({...s,[field]:xp}).code,null)
+ a.equal(occupation({...s,[field]:xp-1}).code,38)
+}
+a.equal(occupation({...s,sin:250,moral:10}).code,null)
