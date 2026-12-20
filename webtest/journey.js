@@ -20,7 +20,7 @@ document.addEventListener('keydown',e=>{
  }
 })
 function render(s){
- if(current!==s&&fatherVoiceURL){voice.pause();voice.removeAttribute('src');voice.load();URL.revokeObjectURL(fatherVoiceURL);fatherVoiceURL='';voiceSuspended=false}
+ if(current!==s)clearFatherVoice()
  current=s;shortcut=false
  if(adventureLab)endAdventureLab(false)
  refreshAdventureAvailability()
@@ -239,6 +239,7 @@ function render(s){
  $('event').textContent=text
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=labels[a];
+ if(a==='father-voice')prepareFatherVoice(s,b)
  b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
   takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a);return b}))
  const panel=$('planner')
@@ -386,19 +387,39 @@ $('read').onchange=async e=>{
 
 // Files remain in this tab and are never part of the replay.
 const music=new Audio(),voice=new Audio()
-let fatherVoiceURL=''
-async function playFatherVoice(snapshot){
- const disc=outfitDisc
- if(!disc||current!==snapshot)return
- try{
-  const f=await disc.fatherTalkVoice(Journey.voiceCue(snapshot.fatherReply))
-  if(current!==snapshot||outfitDisc!==disc)return
-  if(!f)throw Error('光碟沒有這句語音檔')
+let fatherVoiceURL='',fatherVoiceTicket=0
+function clearFatherVoice(){
+ fatherVoiceTicket++
+ if(!fatherVoiceURL)return
+ if(voice.getAttribute('src')===fatherVoiceURL){
+  voice.pause();voice.removeAttribute('src');voice.load();voiceSuspended=false
+ }
+ URL.revokeObjectURL(fatherVoiceURL);fatherVoiceURL=''
+}
+function prepareFatherVoice(snapshot,button){
+ const disc=outfitDisc,ticket=++fatherVoiceTicket
+ button.disabled=true;button.textContent='讀取原版語音…'
+ void disc.fatherTalkVoice(Journey.voiceCue(snapshot.fatherReply)).then(async file=>{
+  if(!file||!await DiscMedia.waveOK(file))throw Error('光碟沒有可播放的這句語音')
+  if(ticket!==fatherVoiceTicket||current!==snapshot||outfitDisc!==disc)return
   if(fatherVoiceURL)URL.revokeObjectURL(fatherVoiceURL)
-  fatherVoiceURL=URL.createObjectURL(f)
-  voiceSuspended=false;music.pause();voice.src=fatherVoiceURL
-  await voice.play()
- }catch(e){if(current===snapshot){warn(e);resume()}}
+  fatherVoiceURL=URL.createObjectURL(file)
+  button.disabled=false;button.textContent=labels['father-voice']
+ }).catch(()=>{
+  if(ticket===fatherVoiceTicket)button.textContent='原版語音無法讀取'
+ })
+}
+function playVoice(url){
+ if(!url)return
+ voiceSuspended=false;music.pause();voice.src=url
+ // Call play() during the click, not after File/Blob I/O (Safari user activation).
+ voice.play().catch(e=>{
+  if(voice.getAttribute('src')!==url||e.name==='AbortError')return
+  warn(e);resume()
+ })
+}
+function playFatherVoice(snapshot){
+ if(current===snapshot)playVoice(fatherVoiceURL)
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false
@@ -420,6 +441,7 @@ function refreshSceneAudio(){
  resume()
 }
 $('sceneAudio').onclick=()=>{
+ if(sceneEnabled&&wanted==='scene'&&music.paused&&voice.paused){resume();return}
  sceneEnabled=!sceneEnabled
  if(wanted==='manual'||!sceneEnabled)stop()
  refreshSceneAudio()
@@ -455,10 +477,13 @@ function warn(err){$('assetStatus').textContent=err.message||'無法播放'}
 function resume(){
  if(wanted&&!document.hidden&&voice.paused&&!voiceSuspended&&music.paused){
   const source=music.getAttribute('src')
-  music.play().catch(err=>{
+  music.play().then(()=>{if(wanted==='scene'&&source===music.getAttribute('src'))refreshSceneAudio()}).catch(err=>{
    if(!wanted||source!==music.getAttribute('src')||err.name==='AbortError')return
    warn(err)
-   if(wanted==='scene')$('sceneAudioStatus').textContent='無法自動播放，請重新點選啟用場景配樂'
+   if(wanted==='scene'){
+    $('sceneAudio').textContent='點按播放／恢復配樂'
+    $('sceneAudioStatus').textContent='瀏覽器需要點按才能播放配樂'
+   }
   })
  }
 }
@@ -511,8 +536,7 @@ $('tracks').onchange=()=>{if(wanted==='manual')$('play').click()}
 $('stop').onclick=()=>{stop();music.currentTime=0;sceneEnabled=false;refreshSceneAudio()}
 $('say').onclick=()=>{
  if(!$('voices').value)return
- voiceSuspended=false;music.pause();voice.src=$('voices').value
- voice.play().catch(e=>{warn(e);resume()})
+ playVoice($('voices').value)
 }
 
 // The original ISO remains a user-owned File; only selected extents become local objects.
@@ -1470,7 +1494,9 @@ $('discFile').onchange=e=>{
 async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
- stop()
+ stop();clearFatherVoice()
+ const button=$('father-voice')
+ if(button){button.disabled=true;button.textContent='讀取原版語音…'}
  for(const id of ['tracks','voices']){
   for(const opt of [...$(id).options])if(opt.dataset.disc)opt.remove()
  }
@@ -1491,7 +1517,9 @@ async function loadGolden(open){
   canvas.width=pic.width;canvas.height=pic.height
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
-  outfitDisc=disc;refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
+  outfitDisc=disc
+  if(current?.phase==='father-reply')render(current)
+  refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
