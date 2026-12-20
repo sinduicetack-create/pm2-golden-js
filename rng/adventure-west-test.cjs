@@ -135,3 +135,19 @@ for(const [steps,present] of [[0,false],[6,true]]){
  assert.deepEqual(J.load(J.save(trip)),trip)
 }
 assert.equal(J.act(J.create('QA'),'expedition-west').expedition.westHouseResident,undefined)
+
+const {westSpringGate}=require('./adventure-motion.cjs')
+for(let x=7;x<=17;x++)for(let y=3;y<=5;y++)assert.equal(westSpringGate(x,y),8<=x&&x<=16&&y===4)
+{
+ const home=J.create('QA'),depart=s=>J.act(s,'expedition-west')
+ const base=depart(J.act(home,'west-spring-enable'))
+ const action='west-spring:'+base.date.day
+ assert.throws(()=>J.act(depart(home),action))
+ assert.throws(()=>J.act({...base,bag:[22]},action))
+ assert.throws(()=>J.act(base,'west-spring:99'))
+ let s=J.act(base,action)
+ assert.deepEqual([s.sense,s.gold,s.seed,s.expedition.battleSeed],[base.sense+2,base.gold,base.seed,base.expedition.battleSeed])
+ assert.throws(()=>J.act(s,action))
+ s=J.act(s,'expedition-return:'+s.date.day)
+ assert.deepEqual(J.load(J.save(s)),s)
+}

@@ -193,3 +193,7 @@ function westHouseVisit(resident,visits){
  return {text:!resident?0x10f6:visits?0x1132:0x1107,dy:2,facing:1}
 }
 Object.assign(module.exports,{westHouseGate,westHouseVisit})
+
+// First visit without the branch-specific item or previous special-event marker.
+function westSpringGate(x,y){return x>=8&&x<=16&&y===4}
+module.exports.westSpringGate=westSpringGate

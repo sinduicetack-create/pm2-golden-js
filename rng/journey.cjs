@@ -511,6 +511,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='west-spring-enable'){check(!s.westSpringRules);s.westSpringRules=true;return s}
   if(a==='west-house-enable'){check(!s.westHouseRules);s.westHouseRules=true;return s}
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
   if(a==='recipe-enable'){check(s.workRules&&!s.recipeRules);s.recipeRules=true;return s}
@@ -680,6 +681,15 @@ function act(old,a,presentation){
    return s
   }
   check(!s.expedition.eastDragonPending)
+  const spring=/^west-spring:([1-9][0-9]?)$/.exec(a)
+  if(spring){
+   const day=Number(spring[1]),e=s.expedition
+   check(e.region==='west'&&s.westSpringRules&&!s.westSpringSeen&&!s.bag?.includes(22)&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   s.sense=add16(s.sense,2)
+   s.westSpringSeen=true
+   return s
+  }
   if(a==='west-house'){
    const e=s.expedition
    check(e.region==='west'&&s.westHouseRules&&!s.bag?.includes(27))

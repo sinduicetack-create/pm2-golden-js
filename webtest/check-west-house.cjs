@@ -2,25 +2,26 @@
 const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
 ;(async()=>{
- const visible=process.argv.includes('--visible')
+ const visible=process.argv.includes('--visible'),spring=process.argv.includes('--spring')
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
  try{
- for(const occupied of [false,true]){
+ for(const occupied of spring?[false]:[false,true]){
   const p=await b.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}})
   const hit=sel=>p.locator(sel)[visible?'click':'tap']()
   p.setDefaultTimeout(8000)
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
-  await hit('#new');await hit('#west-house-enable')
+  await hit('#new');await hit(spring?'#west-spring-enable':'#west-house-enable')
   if(occupied)for(let i=0;i<6;i++)for(const id of ['#town','#restaurant','#back','#back'])await hit(id)
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
   await p.waitForFunction(()=>!!outfitDisc)
   await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+700)))
   await hit('#adventureWest');await p.waitForFunction(()=>adventureLab?.map&&!adventureLab.busy)
-  a.equal(await p.evaluate(()=>adventureLab.departure.expedition.westHouseResident),occupied)
+  if(!spring)a.equal(await p.evaluate(()=>adventureLab.departure.expedition.westHouseResident),occupied)
+  const initialSense=await p.evaluate(()=>adventureLab.departure.sense)
   for(let visit=0;visit<2;visit++){
-   const route=await p.evaluate(()=>{
+   const route=await p.evaluate(spring=>{
     const {map,walker,departure}=adventureLab,dirs=['north','south','west','east']
     const visited=new Set(),todo=[[walker,'',!!departure.expedition.insideRuins]]
     for(let i=0;i<todo.length;i++){
@@ -31,17 +32,29 @@ const {pathToFileURL}=require('node:url')
       for(let n=0;m.forcedDirection!==null&&n<256;n++)m=Expedition.expeditionTerrainStep(m.state,dirs[m.forcedDirection],map.attributes)
       if(m.forcedDirection!==null)continue
       const u=m.state,x=u.cameraX+u.column,y=u.cameraY+u.row+2
-      if(m.code===7&&Expedition.westHouseGate(x,y))return route+d
+      if(m.code===7&&(spring?Expedition.westSpringGate(x,y):Expedition.westHouseGate(x,y)))return route+d
       if(m.code===7&&Expedition.ruinsGate(x,y))todo.push([{...u,column:(inside?98:93)-u.cameraX,facing:inside?3:2},route+d+(inside?'':'P'),!inside])
       else if(m.code===null||m.code===7&&x===95&&y>=35&&y<=38&&inside)todo.push([u,route+d,inside])
      }
     }
-   })
+   },spring)
    a.ok(route,'Native hut reachable on foot')
    for(const d of route){
     if(d==='P')await hit('#ruinsPay')
     else await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][Number(d)])
     await p.waitForFunction(()=>!adventureLab.busy)
+   }
+   if(spring){
+    a.equal(await p.evaluate(()=>adventureLab.departure.sense),initialSense+2)
+    if(visit){a.ok(await p.locator('#westElder').isHidden());continue}
+    await p.locator('#westElder[aria-label="西部泉水"]').waitFor()
+    a.match(await p.locator('#westElderLine').textContent(),/漂亮的泉水/)
+    const clock=await p.evaluate(()=>adventureLab.clock)
+    await p.clock.runFor(2500);a.deepEqual(await p.evaluate(()=>adventureLab.clock),clock)
+    await hit('#westElderNext')
+    a.match(await p.locator('#westElderLine').textContent(),/感受上昇２點/)
+    await hit('#westElderNext');await p.waitForFunction(()=>!adventureLab.busy)
+    continue
    }
    await p.locator('#westElder[aria-label="西部小屋"]').waitFor()
    a.match(await p.locator('#westElderLine').textContent(),!occupied?/什麼都沒有/:visit?/什麼人住在/:/太危險/)
@@ -58,7 +71,9 @@ const {pathToFileURL}=require('node:url')
   const state=JSON.parse(saved).state
   a.equal(state.expedition,undefined);a.equal(state.log.at(-1).region,'west')
   a.deepEqual(errors,[])
-  console.log('West hut '+(occupied?'resident first and repeat':'empty twice')+': normal entry, original lines, y47 retreat, paused clock and exact replay.')
+  if(spring){a.equal(state.westSpringSeen,true);a.equal(state.sense,initialSense+2)}
+  if(spring)console.log('West spring: original two lines, paused clock, one earned +2, no duplicate on foot and exact replay.')
+  else console.log('West hut '+(occupied?'resident first and repeat':'empty twice')+': normal entry, original lines, y47 retreat, paused clock and exact replay.')
   await p.close()
  }
  }finally{await b.close()}
