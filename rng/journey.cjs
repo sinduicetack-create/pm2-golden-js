@@ -138,15 +138,22 @@ function jobAllowed(s,key){
  return ['farm','church','nursery','job43'].includes(key)
 }
 function canWatch(s,job){return s.careRules&&job==='surveillance'&&restOptions(s).includes(job)}
-function schedule(s,job,presentation){
+function schedule(s,job,presentation,paidTrip=null){
  const tier=course(job,s.log)
  const traveling=s.vacationRules&&Object.hasOwn(travelKinds,job)
  check(tier||job==='free'||traveling||(job==='surveillance'&&s.careRules&&s.workConditionsRules)||(s.careRules&&Object.hasOwn(careKinds,job))||jobAllowed(s,job),'此工種尚未開放或未達年齡門檻')
  if(job==='job43')check(tavernAvailable(s),'酒店需年滿 14 歲；異常狀態下的打工待驗證。')
  const draw=clock(s.seed),[p,...queue]=s.queue
  snapshotWorkConditions(s,p)
- if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
+ if(!paidTrip&&(s.monthClosed||!s.log.length))s.gold=debitWalletRaw(s.gold,30)
  const care=s.careRules&&Object.hasOwn(careKinds,job)?careStart(s,job,p.hi-p.lo+1):null
+ const opening=paidTrip?s.gold+paidTrip.fee:s.gold
+ const vacation=paidTrip?{...paidTrip,job}:traveling?vacationStart(s,job,dateInfo({year:p.year,month:p.month,day:p.lo}).season,appearance(s).weight):null
+ if(s.closureRules&&s.usedCold&&job==='vacation-mountain'&&vacation?.paid){
+  s.phase='mountain-closed'
+  s.paidTrip=vacation
+  return s
+ }
  const catalogJob=s.workRules?workByKey[job]:null
  const experienceBefore=catalogJob?(s[catalogJob.experienceKey]??0):null
  const rate=catalogJob?jobRate(job,experienceBefore):job==='job43'?tavernRate(s.tavernExp??0):job==='church'?1+[10,30,60,90].filter(n=>(s.churchExp??0)>=n).length:job==='farm'?farm.normalRateByExperience[[10,30,60,90].filter(n=>s.farmExp>=n).length]:rateFor(4,s.experience)
@@ -154,7 +161,6 @@ function schedule(s,job,presentation){
  delete s.lastSeason
  const surveillanceStatus=job==='surveillance'?healthStatus(s):null
  const sceneHealth=s.healthRules?healthStatus(s):null
- const opening=s.gold, vacation=traveling?vacationStart(s,job,dateInfo({year:p.year,month:p.month,day:p.lo}).season,appearance(s).weight):null
  const presentationDays=presentation?.allDays===true
  let jobTimers=[0,0,0,0],representativeShown=false
  const pushScene=scene=>presentation.push(presentationDays?{...scene,date:{...s.date}}:scene)
@@ -258,7 +264,7 @@ function runItinerarySlot(s,presentation){
  if(rest.length)s.itinerary=rest
  else delete s.itinerary
  s=schedule(s,first,presentation)
- if(s.itinerary?.length){check(s.phase==='plan');s.phase='itinerary'}
+ if(s.itinerary?.length&&s.phase!=='mountain-closed'){check(s.phase==='plan');s.phase='itinerary'}
  return s
 }
 function snapshotWorkConditions(s,period){
@@ -461,6 +467,7 @@ function act(old,a,presentation){
   if(a==='festival-prizes-enable'){check(s.artFestivalRules&&!s.festivalPrizeRules);s.festivalPrizeRules=true;return s}
   if(a==='festival-art-enable'){check(!s.artFestivalRules);s.artFestivalRules=true;return s}
   if(a==='coastal-charm-enable'){check(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules);s.coastalCharmRules=true;return s}
+  if(a==='closure-enable'){check(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules);s.closureRules=true;return s}
   if(a==='vacation-enable'){check(s.careRules&&!s.vacationRules);s.vacationRules=true;return s}
   if(a==='care-enable'){check(s.healthRules&&!s.careRules);s.careRules=true;return s}
   if(a==='work-conditions-enable'){check(s.workRules&&s.healthRules&&!s.workConditionsRules);s.workConditionsRules=true;return s}
@@ -499,8 +506,31 @@ function act(old,a,presentation){
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
   for(const job of jobs)checkRestMenu(s,job)
   return jobs.reduce((state,job,i)=>{
+   if(state.phase==='mountain-closed'){
+    state.afterTrip??=[]
+    state.afterTrip.push(job)
+    return state
+   }
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
+ }
+ case 'mountain-closed':{
+  check(a==='vacation-mountain'||a==='vacation-coast')
+  if(a==='vacation-mountain'){s.history.pop();return s}
+  const {paidTrip,afterTrip=[]}=s
+  delete s.paidTrip
+  delete s.afterTrip
+  s.phase='plan'
+  s=schedule(s,a,presentation,paidTrip)
+  if(s.itinerary?.length)s.phase='itinerary'
+  for(const [i,job] of afterTrip.entries()){
+   s=schedule(s,job,presentation)
+   if(s.phase==='mountain-closed'){
+    if(i+1<afterTrip.length)s.afterTrip=afterTrip.slice(i+1)
+    break
+   }
+  }
+  return s
  }
  case 'itinerary':
   check(a==='itinerary-next'||a==='itinerary-free')
