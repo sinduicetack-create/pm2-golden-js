@@ -894,8 +894,8 @@ function paintForestCombat(s){
  $('forestPill').hidden=!battle||battle.guardian||battle.dragon&&!battle.eastDragon||pills===0
  const bombs=s.departure.bag?.filter(id=>id===17).length??0
  $('forestBomb').hidden=!(battle&&(battle.eastDragon||battle.secondary||(!battle.guardian&&!battle.dragon)))||bombs===0
- $('forestBomb').textContent='使用炸彈（'+bombs+'）'
- $('forestPill').textContent='使用快癒丸（'+pills+'）'
+ $('forestBomb').textContent='使用 '+Expedition.trailFindItems[17].name+'（'+bombs+'）'
+ $('forestPill').textContent='使用 '+Expedition.trailFindItems[16].name+'（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
   const north=s.encounter?.guardian
@@ -1026,13 +1026,13 @@ function awardExpeditionFind(s,region,r){
   const reward=r.item?'i'+r.item:'g'+r.gold
   try{
    s.departure=Journey.act(before,region+'-find:'+s.day+':'+reward)
-   const item={16:'快癒丸',17:'雷火彈',26:'漆黑的鱗片',42:'妖精之蜜'}[r.item]
+   const item=Expedition.trailFindItems[r.item]?.name
    $('adventureStatus').textContent=r.item?
     ((before.bag?.length??0)<50?'撿到'+item+'，返家後保存。':'行囊已滿，沒有撿起'+item+'。'):
     '拾金 · +'+(s.departure.gold-before.gold)+'G，返家後保存。'
   }catch(e){$('adventureStatus').textContent=e.message}
  }
-const trailsNames={16:'強壯丸',17:'小炸彈',26:'漆黑的鱗片',42:'妖精之蜜',...Object.fromEntries(Object.entries(Journey.homeItems).map(([id,v])=>[id,v.name]))}
+const trailsNames={...Object.fromEntries(Object.entries(Expedition.trailFindItems).map(([id,v])=>[id,v.name])),...Object.fromEntries(Object.entries(Journey.homeItems).map(([id,v])=>[id,v.name]))}
 function paintTrailItems(s){
  const set=[...new Set(s.departure.bag??[])]
  const buttons=set.flatMap(id=>{

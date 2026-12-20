@@ -13,7 +13,7 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {westGold,ruinsResult}=require('./adventure-motion.cjs')
 const {forestCarry}=require('./forest-carry.cjs')
-const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
+const {chestAmount,chestItem,forestPickupAward,trailFindItems}=require('./forest-events.cjs')
 const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
@@ -700,7 +700,7 @@ function act(old,a,presentation){
    check(s.expedition.region===found[1]&&day>=s.date.day&&day<=s.expedition.period.hi)
    const award=forestPickupAward(s.gold,s.bag?.length??0,item?value:0,item?0:value)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
-   if(award.item)forestCarry(s,award.item,[26,42].includes(award.item)?4000:0)
+   if(award.item)forestCarry(s,award.item,trailFindItems[award.item].type)
    if(award.gold!==s.gold){
     s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
     s.gold=award.gold

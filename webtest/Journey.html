@@ -803,7 +803,7 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {westGold,ruinsResult}=require('./adventure-motion.cjs')
 const {forestCarry}=require('./forest-carry.cjs')
-const {chestAmount,chestItem,forestPickupAward}=require('./forest-events.cjs')
+const {chestAmount,chestItem,forestPickupAward,trailFindItems}=require('./forest-events.cjs')
 const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
@@ -1490,7 +1490,7 @@ function act(old,a,presentation){
    check(s.expedition.region===found[1]&&day>=s.date.day&&day<=s.expedition.period.hi)
    const award=forestPickupAward(s.gold,s.bag?.length??0,item?value:0,item?0:value)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
-   if(award.item)forestCarry(s,award.item,[26,42].includes(award.item)?4000:0)
+   if(award.item)forestCarry(s,award.item,trailFindItems[award.item].type)
    if(award.gold!==s.gold){
     s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
     s.gold=award.gold
@@ -3966,6 +3966,10 @@ module.exports={expeditionReturnDates}
 'use strict'
 const {creditWallet}=require('./wallet.cjs')
 const {next,scale}=require('./core.cjs')
+const trailFindItems=Object.freeze({
+ 16:Object.freeze({name:'快癒丸',type:0}),17:Object.freeze({name:'雷火彈',type:0}),
+ 26:Object.freeze({name:'漆黑的鱗片',type:4000}),42:Object.freeze({name:'妖精之蜜',type:4000})
+})
 // The clock and the 80-count check are independent. Native branch priority matters.
 function forestSignal(light,encounter,steps,sense,draw){
  if(light<0)return {code:2,steps}
@@ -4030,7 +4034,7 @@ function forestPickupResult(draw){
  const item=forestPickup(draw(100))
  return {item,gold:item?0:draw(50)}
 }
-module.exports={forestSignal,forestPickup,forestPickupResult,forestOpponent,forestPool,forestBranch,forestDispatch}
+module.exports={trailFindItems,forestSignal,forestPickup,forestPickupResult,forestOpponent,forestPool,forestBranch,forestDispatch}
 function forestTerrain(x,y){
  const boxes=[
   [5,36,5,40,'017B'],[1,60,1,64,'020B'],[106,83,108,85,'122C'],
@@ -4047,7 +4051,7 @@ module.exports.forestTerrain=forestTerrain
 module.exports.forestGold=forestGold
 // 46:0EA3 compares occupancy against capacity before 0FD3 adds a found item.
 function forestPickupAward(wallet,bags,item,amount){
- if(!Number.isInteger(bags)||bags<0||bags>50||![0,16,17,26,42].includes(item)||
+ if(!Number.isInteger(bags)||bags<0||bags>50||!Number.isInteger(item)||(item!==0&&!Object.hasOwn(trailFindItems,item))||
    (item&&amount!==0))throw RangeError('pickup award')
  return {gold:item?wallet:forestGold(wallet,amount),item:item&&bags<50?item:0}
 }
@@ -4473,7 +4477,7 @@ module.exports={dragonBountyGate,dragonBounty};
 "./south-encounters.cjs":function(module,exports,require){
 'use strict';
 const {i16}=require('./win16-width.cjs');
-const {forestRoute,forestPickupResult}=require('./forest-events.cjs');
+const {forestRoute,forestPickupResult,trailFindItems}=require('./forest-events.cjs');
 function southOpponent(x,y,areaFlag,draw){
  x=i16(x);y=i16(y);
  if(i16(areaFlag)<0)return 0;
@@ -4493,11 +4497,10 @@ function southEncounter({x,y,areaFlag=0,phase,signal,blocked=false},draw){
  return id?{id,code:forestRoute('enemy',id)[0]}:null;
 }
 // South 48:0C72 delegates to the same item frequency tiers as East.
-// Retain the original inventory argument for verification; the browser
-// only persists the item identity until the shared item effect model is ready.
+// All four original regions share the pickup classifications.
 function southPickup(draw){
  const pick=forestPickupResult(draw)
- return {...pick,effectWord:pick.item===26||pick.item===42?4000:0};
+ return {...pick,effectWord:trailFindItems[pick.item]?.type??0};
 }
 module.exports={southOpponent,southEncounter,southPickup};
 
@@ -5719,8 +5722,8 @@ function paintForestCombat(s){
  $('forestPill').hidden=!battle||battle.guardian||battle.dragon&&!battle.eastDragon||pills===0
  const bombs=s.departure.bag?.filter(id=>id===17).length??0
  $('forestBomb').hidden=!(battle&&(battle.eastDragon||battle.secondary||(!battle.guardian&&!battle.dragon)))||bombs===0
- $('forestBomb').textContent='使用炸彈（'+bombs+'）'
- $('forestPill').textContent='使用快癒丸（'+pills+'）'
+ $('forestBomb').textContent='使用 '+Expedition.trailFindItems[17].name+'（'+bombs+'）'
+ $('forestPill').textContent='使用 '+Expedition.trailFindItems[16].name+'（'+pills+'）'
  $('forestContinue').hidden=!lastBattle
  if(lastBattle){
   const north=s.encounter?.guardian
@@ -5851,13 +5854,13 @@ function awardExpeditionFind(s,region,r){
   const reward=r.item?'i'+r.item:'g'+r.gold
   try{
    s.departure=Journey.act(before,region+'-find:'+s.day+':'+reward)
-   const item={16:'快癒丸',17:'雷火彈',26:'漆黑的鱗片',42:'妖精之蜜'}[r.item]
+   const item=Expedition.trailFindItems[r.item]?.name
    $('adventureStatus').textContent=r.item?
     ((before.bag?.length??0)<50?'撿到'+item+'，返家後保存。':'行囊已滿，沒有撿起'+item+'。'):
     '拾金 · +'+(s.departure.gold-before.gold)+'G，返家後保存。'
   }catch(e){$('adventureStatus').textContent=e.message}
  }
-const trailsNames={16:'強壯丸',17:'小炸彈',26:'漆黑的鱗片',42:'妖精之蜜',...Object.fromEntries(Object.entries(Journey.homeItems).map(([id,v])=>[id,v.name]))}
+const trailsNames={...Object.fromEntries(Object.entries(Expedition.trailFindItems).map(([id,v])=>[id,v.name])),...Object.fromEntries(Object.entries(Journey.homeItems).map(([id,v])=>[id,v.name]))}
 function paintTrailItems(s){
  const set=[...new Set(s.departure.bag??[])]
  const buttons=set.flatMap(id=>{

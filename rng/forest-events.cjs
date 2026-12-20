@@ -1,6 +1,10 @@
 'use strict'
 const {creditWallet}=require('./wallet.cjs')
 const {next,scale}=require('./core.cjs')
+const trailFindItems=Object.freeze({
+ 16:Object.freeze({name:'快癒丸',type:0}),17:Object.freeze({name:'雷火彈',type:0}),
+ 26:Object.freeze({name:'漆黑的鱗片',type:4000}),42:Object.freeze({name:'妖精之蜜',type:4000})
+})
 // The clock and the 80-count check are independent. Native branch priority matters.
 function forestSignal(light,encounter,steps,sense,draw){
  if(light<0)return {code:2,steps}
@@ -65,7 +69,7 @@ function forestPickupResult(draw){
  const item=forestPickup(draw(100))
  return {item,gold:item?0:draw(50)}
 }
-module.exports={forestSignal,forestPickup,forestPickupResult,forestOpponent,forestPool,forestBranch,forestDispatch}
+module.exports={trailFindItems,forestSignal,forestPickup,forestPickupResult,forestOpponent,forestPool,forestBranch,forestDispatch}
 function forestTerrain(x,y){
  const boxes=[
   [5,36,5,40,'017B'],[1,60,1,64,'020B'],[106,83,108,85,'122C'],
@@ -82,7 +86,7 @@ module.exports.forestTerrain=forestTerrain
 module.exports.forestGold=forestGold
 // 46:0EA3 compares occupancy against capacity before 0FD3 adds a found item.
 function forestPickupAward(wallet,bags,item,amount){
- if(!Number.isInteger(bags)||bags<0||bags>50||![0,16,17,26,42].includes(item)||
+ if(!Number.isInteger(bags)||bags<0||bags>50||!Number.isInteger(item)||(item!==0&&!Object.hasOwn(trailFindItems,item))||
    (item&&amount!==0))throw RangeError('pickup award')
  return {gold:item?wallet:forestGold(wallet,amount),item:item&&bags<50?item:0}
 }

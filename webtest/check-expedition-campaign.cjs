@@ -13,10 +13,11 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())});
   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
   const carryTest=process.argv.includes('--carry');
-  const bagTest=carryTest||process.argv.includes('--bag');
+  const pickupItems=process.argv.includes('--pickup-items');
+  const bagTest=pickupItems||carryTest||process.argv.includes('--bag');
   let {state}=grown(false);
   if(carryTest)state=J.act(state,'trail-carry-enable');
-  if(bagTest)for(const action of ['town','market',...Array.from({length:4},()=>['market-offer:16','market-confirm']).flat(),'back','back'])state=J.act(state,action);
+  if(bagTest&&!pickupItems)for(const action of ['town','market',...Array.from({length:4},()=>['market-offer:16','market-confirm']).flat(),'back','back'])state=J.act(state,action);
   await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
   await p.waitForFunction(()=>current?.phase==='plan');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
@@ -70,12 +71,33 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
   for(const [region,control] of [['east','scheduled-expedition'],['south','adventureSouth'],['west','adventureWest'],['north','adventureNorth']]){
    await hit('#'+control);
    await p.waitForFunction(()=>!adventureLab?.busy&&!!adventureLab?.readSpecial);
+   if(pickupItems){
+    await hit('#forestTalk');
+    for(const [roll,id,name] of [[20,16,'快癒丸'],[10,17,'雷火彈']]){
+     const initial=await p.evaluate(()=>({bag:adventureLab.departure.bag??[],gold:adventureLab.departure.gold,hp:adventureLab.departure.expedition.vitals?.hp??null}));
+     await p.evaluate(roll=>{
+      const s=adventureLab,original=s.probe.draw,draws=[4,roll];
+      const once=n=>draws.length?draws.shift():original(n);
+      s.probe.draw=once;
+      if(s.walker.area===3)s.southRoll=once;
+      s.clock.encounter=0;
+     },roll);
+     await p.clock.runFor(40);
+     const after=await p.evaluate(()=>({bag:adventureLab.departure.bag??[],gold:adventureLab.departure.gold,hp:adventureLab.departure.expedition.vitals?.hp??null}));
+     a.deepEqual(after,{...initial,bag:[...initial.bag,id]},region+' pickup has no instant effect');
+     a.match(await p.textContent('#adventureStatus'),new RegExp(name));
+     a.ok(await p.isHidden('#forestDialog'));
+    }
+    await hit('#forestTalk');
+   }
    if(bagTest){
     const before=await p.evaluate(()=>adventureLab.departure.bag.filter(x=>x===16).length);
     await hit('#adventureBag');
     const timer=await p.evaluate(()=>({...adventureLab.clock}));
     await p.clock.runFor(320);
     a.deepEqual(await p.evaluate(()=>adventureLab.clock),timer);
+    a.match(await p.textContent('[data-trail-item="16"]'),/快癒丸/);
+    a.equal(await p.locator('[data-trail-item="17"]').count(),0);
     await hit('[data-trail-item="16"]');
     a.match(await p.textContent('#trailItemStatus'),/恢復 0 點生命/);
     a.equal(await p.evaluate(()=>adventureLab.departure.bag.filter(x=>x===16).length),before-1);
@@ -144,6 +166,12 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
    a.ok(Number.isInteger(monster),region+' selected a regional secondary event');
    await hit('#forestAttack');
    a.ok(await p.isVisible('#forestHit'),await p.textContent('#forestAttackHint'));
+   if(pickupItems){
+    const bombs=await p.evaluate(()=>adventureLab.departure.bag.filter(x=>x===17).length);
+    a.match(await p.textContent('#forestBomb'),/雷火彈/);
+    await hit('#forestBomb');
+    a.equal(await p.evaluate(()=>adventureLab.departure.bag.filter(x=>x===17).length),bombs-1);
+   }
    while(await p.isVisible('#forestHit'))await hit('#forestHit');
    const status=await p.evaluate(()=>adventureLab.departure.expedition.lastBattle.status);
    await hit('#forestContinue');
