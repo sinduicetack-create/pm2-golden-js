@@ -18,7 +18,7 @@ const {pathToFileURL}=require('node:url')
    await p.tap('#adventureWest')
    await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
    assert.equal(await p.getAttribute('#adventureCanvas','data-position'),'193,34')
-   assert(await p.isHidden('#forestTalk')&&await p.isHidden('#forestObserve'))
+   assert(await p.isVisible('#forestTalk')&&!await p.isChecked('#forestTalk')&&await p.isHidden('#forestObserve'))
    assert.equal(await p.evaluate(()=>adventureLab.map.region),'RPGW')
   }
   const east=async()=>{

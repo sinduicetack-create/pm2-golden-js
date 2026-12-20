@@ -643,7 +643,7 @@ $('forestDialog').onclose=()=>{
 $('forestTalk').onchange=$('forestObserve').onchange=()=>{
  const s=adventureLab
  if(!s)return
- if(s.walker.area>=3){
+ if(!s.east){
   const southern=s.walker.area===3
   const on=$('forestTalk').checked
   if(!southern){
@@ -739,13 +739,14 @@ function runAdventureLight(session){
     observeSouthRegular(session,code)
    }else if(!signal)observeRegionalPickup(session,'south')
   }
-  if(session.walker.area>=4&&session.probe&&signal==='encounter-timer'){
+  if((session.west||session.walker.area>=4)&&session.probe&&signal==='encounter-timer'){
    const code=session.probe.draw(1080)
    session.clock.encounter=Expedition.expeditionEncounterTicks(code)
    const {area,cameraX,cameraY,column,row}=session.walker
-   const r=Expedition.northEncounter({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
+   const selector=session.west?Expedition.westEncounter:Expedition.northEncounter
+   const r=selector({area,x:cameraX+column,y:cameraY+row+2,signal:code,phase:session.night?2:1},session.probe.draw)
    if(r&&session.readEncounter)showForestEncounter(session,r.id)
-  }else if(session.walker.area>=4&&!signal)observeRegionalPickup(session,'north')
+  }else if((session.west||session.walker.area>=4)&&!signal)observeRegionalPickup(session,session.west?'west':'north')
   if(signal==='light-ended'){
    if(session.departure){
     const date=session.departure.expedition.period
@@ -790,7 +791,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  adventureLab=session
  $('adventureTitle').textContent=title+(current.lab?'・移動驗證':'・武者修行（試作）')
  $('adventureCanvas').setAttribute('aria-label',title+'地圖')
- $('forestTalk').closest('p').hidden=west
+ $('forestTalk').closest('p').hidden=false
  $('forestObserve').closest('label').hidden=!east
  $('forestTalk').checked=false;$('forestTalk').disabled=true
  $('forestObserve').checked=false;$('forestSignal').hidden=true
@@ -808,7 +809,7 @@ async function openAdventureLab(planned,area='east',queued=false){
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
-   else try{session.readEncounter=await disc.forestReader()}
+   try{session.readEncounter=await disc.forestReader()}
    catch{warning='此光碟無法載入遭遇文字，仍可探索。'}
    if(adventureLab!==session)return
    $('forestTalk').disabled=!session.readEncounter
