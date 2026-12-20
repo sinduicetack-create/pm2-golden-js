@@ -66,11 +66,13 @@ for seg,data in res.items():
   if code==74:assert rows[0]==rows[1]==rows[2]
   metadata[code]=[seg,title,rows] if code!=74 else [seg,title,[rows[0]]]
 target=Path(__file__).resolve().with_name('extended-career-scenes.json')
-compiled={'segments':segments,'scenes':metadata}
+dragon=metadata.pop(74)
+compiled={'segments':segments,'scenes':metadata,'specialCareerTitle':dragon[1],
+          'dragonMarriage':[dragon[0],dragon[2][0]]}
 if '--emit' in sys.argv:
  print('{"segments":'+json.dumps(segments,separators=(',',':'))+',"scenes":{')
  print(',\n'.join(json.dumps(str(code))+':'+json.dumps(row,separators=(',',':')) for code,row in metadata.items()))
  print('}}')
 else:
  assert json.loads(json.dumps(compiled))==json.loads(target.read_text())
- print(f'{sum(len(z["routes"])*3 for z in res.values())} original occupation narrative/portrait routes match, including the identical three special scenes.')
+ print('99 ordinary occupation media routes and the separate FD dragon marriage trace match. F7 has its own trace test.')

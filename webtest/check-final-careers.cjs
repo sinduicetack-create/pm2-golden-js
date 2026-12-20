@@ -60,25 +60,31 @@ if(!iso)throw Error('Pass Golden ISO')
    }
    if(presentationCode===74){
     const buttons=p.locator('#careerCueControls button')
-    const compare=kind=>p.evaluate(async kind=>{
+    const compare=index=>p.evaluate(async index=>{
      const art=await outfitDisc.occupationArt({...current,ending:{...current.ending,code:74}})
-     const last=kind==='final',index=last?art.lines.length-1:kind==='previous'?art.lines.length-2:0
-     const img=last?art.finalBackdrop:art.portraits.findLast(row=>row.beforeLine<=index).pic
-     const canvas=document.querySelector(last?'#careerBackdrop':'#careerFace')
+     const stage=art.stages.at(index),img=stage.art??stage.pic
+     const canvas=document.querySelector(stage.art?'#careerBackdrop':'#careerFace')
      const data=canvas.getContext('2d').getImageData(0,0,img.width,img.height).data
      return {original:!canvas.hidden&&data.every((x,i)=>x===img.rgba[i]),
       face:canvas.dataset.asset,title:document.querySelector('#event').dataset.occupation,
-      text:document.querySelector('#event').textContent.endsWith(art.lines[index]),lines:art.lines.length}
-    },kind)
-    const initial=await compare('first')
-    a.equal(initial.lines,15);a.equal(initial.original,true);a.equal(initial.text,true)
-    for(let i=0;i<initial.lines-1;i++)await buttons.nth(1)[visible?'click':'tap']()
-    const final=await compare('final')
-    a.equal(final.original,true);a.equal(final.text,true);a.equal(final.face,'Z071')
+      text:document.querySelector('#event').textContent.endsWith(stage.line??art.jobName),lines:art.lines.length,total:art.stages.length,
+      cardAt:art.stages.findIndex(x=>x.asset==='W017C/Z060')}
+    },index)
+    const initial=await compare(0)
+    a.equal(initial.lines,42);a.equal(initial.total,43);a.equal(initial.original,true);a.equal(initial.text,true)
+    for(let i=1;i<initial.total;i++){
+     await buttons.nth(1)[visible?'click':'tap']()
+     if(i===initial.cardAt){
+      const card=await compare(i)
+      a.equal(card.original,true);a.equal(card.face,'W017C/Z060')
+     }
+    }
+    const final=await compare(-1)
+    a.equal(final.original,true);a.equal(final.text,true);a.equal(final.face,'Z075/FRM02/F'+(187+end.planet))
     a.ok(await p.locator('#careerFace').isHidden());a.ok(await buttons.nth(1).isDisabled())
     await buttons.nth(0)[visible?'click':'tap']()
-    const prev=await compare('previous')
-    a.equal(prev.original,true);a.equal(prev.text,true);a.ok(await p.locator('#careerBackdrop').isHidden())
+    const prev=await compare(-2)
+    a.equal(prev.original,true);a.equal(prev.text,true)
     a.deepEqual(await snap(),end)
     return initial
    }
@@ -105,7 +111,7 @@ if(!iso)throw Error('Pass Golden ISO')
     for(let code=1;code<=74;code++)for(let variant=1;variant<=3;variant++){
      const art=await outfitDisc.occupationArt({...current,ending:{code,variant}})
      if(!art.pic||art.lines.length<3||art.lines.some(l=>l.length<2||/%s|�/.test(l))||
-        (code===74?art.portraits?.length!==10||art.finalBackdrop?.width!==280:
+        (code===74?art.lines.length!==42||art.stages?.length!==43||art.finalBackdrop?.width!==640:
          art.title?.width!==640||art.backdrop?.width!==640))failed.push([code,variant])
     }
     return failed

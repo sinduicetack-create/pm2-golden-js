@@ -82,7 +82,7 @@ async function banquet(p,hit,disc){
    }
    if([2,4].includes(candidate))await p.selectOption('#blood','O')
    if(candidate===5){
-    await candidate5Route(p,hit,iso,{decline,touch:!visible})
+    await candidate5Route(p,hit,iso,{decline,touch:!visible,extended:process.argv.includes('--west-extended')})
    }else{
     await hit('#new')
     if(candidate===2||candidate===4){

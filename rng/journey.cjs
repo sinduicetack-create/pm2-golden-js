@@ -11,7 +11,7 @@ const {tavernDay,tavernRate,tavernAvailable}=require('./tavern-day.cjs')
 const {scienceDayWithClock}=require('./science-day.cjs')
 const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
-const {westGold,ruinsResult}=require('./adventure-motion.cjs')
+const {westGold,ruinsResult,westSpringVisit,westSpringAnniversary,westHouseCrystalChoice,westElderVisit}=require('./adventure-motion.cjs')
 const {forestCarry}=require('./forest-carry.cjs')
 const {chestAmount,chestItem,forestPickupAward,trailFindItems}=require('./forest-events.cjs')
 const {southAwards}=require('./adventure-motion.cjs')
@@ -65,6 +65,14 @@ function bountyPreview(s){
  return {...q,ids:[1,2,3].filter(i=>flags[i-1]===1),amount:q.gold-s.gold,bonus:q.count*30}
 }
 function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
+ // 7:00D0 changes the map after the keep choice; 7:0159 is
+ // ahead of the deferred egg, dragon bonus and seasonal/merchant gates.
+ if(!resumed&&s.westFixedRules){
+  if(s.westSpringKeptMonth)s.westSpringDry=true
+  if(westSpringAnniversary(s.date,s.westSpringReturnedOn)){
+   s.seed=draw.seed();s.phase='west-spring-anniversary';return s
+  }
+ }
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
  if(!resumed&&s.eggRules&&(s.eggAward||s.eggDeferred)){
@@ -325,6 +333,9 @@ function checkRestMenu(s,job){
  if(s.careRules&&[...Object.keys(careKinds),'free'].includes(job))
   check(restOptions(s).includes(job),'請改選符合目前健康狀況的休養方式')
 }
+function westElderOptions(s){
+ return {gift:!!s.westElderDressGift,track:s.itemBustTrack??appearance(s).bustTrack,space:(s.bag?.length??0)<50}
+}
 function expeditionAvailable(s,region){
  return s?.phase==='plan'&&s.queue.length>0&&!(s.age>=18&&s.monthClosed)&&
   ['east','west','south','north'].includes(region)
@@ -560,6 +571,7 @@ function act(old,a,presentation){
    return s
   }
   if(a==='marriage-routes-enable'){check(!s.marriageRoutes);s.marriageRoutes=true;return s}
+  if(a==='west-fixed-events-enable'){check(!s.westFixedRules);s.westFixedRules=true;s.westHouseRules=true;s.westSpringRules=true;return s}
   if(a==='west-spring-enable'){check(!s.westSpringRules);s.westSpringRules=true;return s}
   if(a==='west-house-enable'){check(!s.westHouseRules);s.westHouseRules=true;return s}
   if(a==='trail-carry-enable'){check(!s.trailCarryRules);s.trailCarryRules=true;return s}
@@ -744,10 +756,15 @@ function act(old,a,presentation){
   const springRing=/^west-spring-ring:(return|keep):([1-9][0-9]?)$/.exec(a)
   if(springRing){
    const [,choice,when]=springRing,day=Number(when),e=s.expedition,index=s.bag?.indexOf(22)??-1
-   check(e.region==='west'&&s.westSpringRules&&!s.westSpringSeen&&index>=0&&day>=s.date.day&&day<=e.period.hi)
+   check(e.region==='west'&&s.westSpringRules&&westSpringVisit(s)==='wet'&&index>=0&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    s.westSpringSeen=true
    s.westSpringRingDecision={choice,date:{...s.date}}
+   if(s.westFixedRules){
+    e.westSpringSeen=true;s.westLastFixedEvent=0x1c
+    if(choice==='return')s.westSpringReturnedOn={...s.date}
+    else s.westSpringKeptMonth=s.date.month
+   }
    if(choice==='return'){
     s.bag.splice(index,1)
     s.temperament=add16(s.temperament,50)
@@ -757,10 +774,27 @@ function act(old,a,presentation){
   const spring=/^west-spring:([1-9][0-9]?)$/.exec(a)
   if(spring){
    const day=Number(spring[1]),e=s.expedition
-   check(e.region==='west'&&s.westSpringRules&&!s.westSpringSeen&&!s.bag?.includes(22)&&day>=s.date.day&&day<=e.period.hi)
+   const visit=westSpringVisit(s)
+   check(e.region==='west'&&s.westSpringRules&&visit&&(visit==='dry'||!s.bag?.includes(22))&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
-   s.sense=add16(s.sense,2)
+   if(visit==='wet')s.sense=add16(s.sense,2)
    s.westSpringSeen=true
+   if(s.westFixedRules){e.westSpringSeen=true;s.westLastFixedEvent=0x1c}
+   return s
+  }
+  const hut=/^west-house-crystal:(grow|shrink|slim|leave)$/.exec(a)
+  if(hut){
+   const e=s.expedition,count=s.bag?.filter(id=>id===27).length??0
+   check(e.region==='west'&&s.westHouseRules&&!e.westCrystalSeen&&count>0)
+   const before=appearance(s),after=westHouseCrystalChoice(hut[1],before.height,before.weight)
+   if(after.height!==before.height)s.westHouseHeightDelta=add16(s.westHouseHeightDelta??0,after.height-before.height)
+   if(after.weight!==before.weight)s.westHouseWeightDelta=add16(s.westHouseWeightDelta??0,after.weight-before.weight)
+   s.bag=s.bag.filter(id=>id!==27)
+   if(s.forestCrystalCount!==undefined)s.forestCrystalCount=Math.max(0,sub16(s.forestCrystalCount,count))
+   e.westCrystalSeen=true
+   if(s.westFixedRules)s.westLastFixedEvent=0x23
+   s.westCrystalVisits=add16(s.westCrystalVisits??0,1)
+   s.westCrystalDecision={choice:hut[1],date:{...s.date},consumed:count}
    return s
   }
   if(a==='west-house'){
@@ -775,6 +809,7 @@ function act(old,a,presentation){
    check(s.marriageRoutes&&s.expedition.region==='west'&&demonBanquetGate(x,y,s.expedition.demonBanquetSeen)&&day>s.expedition.period.lo&&day>=s.date.day&&day<=s.expedition.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
    s.expedition.demonBanquetSeen=true
+   if(s.westFixedRules)s.westLastFixedEvent=0x31
    s.demonBanquetVisits=add16(s.demonBanquetVisits??0,1)
    if(s.faith<20)s.sin=add16(s.sin??0,80)
    else if(choice!=='leave'){
@@ -789,17 +824,33 @@ function act(old,a,presentation){
    }
    return s
   }
+  const gift=/^west-elder-gift:(accept|decline)$/.exec(a)
+  if(gift){
+   const e=s.expedition
+   check(e.region==='west'&&e.westElderGift&&!s.westElderDressGift)
+   if(gift[1]==='accept'){
+    check((s.bag?.length??0)<50)
+    s.bag=[...(s.bag??[]),53]
+    s.westElderDressGift=true
+   }
+   s.westElderGiftDecision={accepted:gift[1]==='accept',date:{...s.date}}
+   delete e.westElderGift
+   return s
+  }
+  check(!s.expedition.westElderGift,'請先回覆老龍的贈禮。')
   const elder=/^west-elder:([1-9][0-9]?)$/.exec(a)
   if(elder){
    const e=s.expedition,day=Number(elder[1])
    check(e.region==='west'&&!e.elderSeen&&day>=s.date.day&&day<=e.period.hi)
    while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
-   const result=require('./adventure-motion.cjs').westElderVisit(s.westElderVisits,s.age,s.charm)
+   const result=westElderVisit(s.westElderVisits,s.age,s.charm,s.westFixedRules?westElderOptions(s):null)
    check(result)
    s.westElderVisits=add16(s.westElderVisits??0,1)
    if(result.affinity)s.westElderAffinity=add16(s.westElderAffinity??0,1)
    if(result.gold)s.gold=creditWallet(s.gold,result.gold)
+   if(result.offer)s.expedition.westElderGift=true
    s.expedition.elderSeen=true
+   if(s.westFixedRules)s.westLastFixedEvent=0x20
    return s
   }
   const tree=/^east-tree:(no|yes):([1-9][0-9]?)$/.exec(a)
@@ -1026,8 +1077,16 @@ function act(old,a,presentation){
    s.temperament=add16(s.temperament,5)
    s.familyRelation=Math.min(100,add16(s.familyRelation??0,10))
   }
+  if(s.westFixedRules){
+   s.westDragonProposalResult={accepted:a==='dragon-proposal-accept',date:{...s.date}}
+   s.phase='dragon-proposal-result'
+   return s
+  }
   return finish(s,clock(s.seed),true,true)
  }
+ case 'dragon-proposal-result':
+  check(a==='west-proposal-close')
+  return finish(s,clock(s.seed),true,true)
  case 'dragon-bounty':{
   check(a==='bounty-claim'&&s.dragonBounties)
   const r=bountyPreview(s)
@@ -1188,6 +1247,14 @@ function act(old,a,presentation){
    s.festivalResult={kind:'cooking',year:s.date.year,...result,...(order?{servingOrder:order}:{})};s.phase='festival-contest-result'
    return s
   }
+ case 'west-spring-anniversary':{
+  check(a==='west-annual-continue'&&s.westSpringReturnedOn)
+  s.gold=creditWallet(s.gold,2000)
+  s.sense=add16(s.sense,100)
+  s.westSpringAnnualVisits=add16(s.westSpringAnnualVisits??0,1)
+  delete s.westSpringReturnedOn
+  return finish(s,clock(s.seed),true,true)
+ }
  case 'recipe-visit':
   check(a==='recipe-continue')
   s=settleRecipeStage(s)
@@ -1286,4 +1353,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

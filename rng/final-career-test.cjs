@@ -3,6 +3,9 @@ const a=require('node:assert/strict')
 const C=require('./career-ending.cjs'),J=require('./journey.cjs')
 const scenes=require('./extended-career-scenes.json').scenes
 const normal=require('./dominant-career-scenes.json')
+const f7=require('./f7-career-scenes.json')
+a.equal(f7.dispatch,0xf7);a.equal(f7.returnEvent,0x109)
+a.ok(f7.cues.every(cues=>cues.filter(cue=>cue[0]==='caption').length===42))
 const {finalCareerRoute,expected}=require('../webtest/final-career-route.cjs')
 for(const [name,want] of Object.entries(expected)){
  const {before,state,actions}=finalCareerRoute(name)

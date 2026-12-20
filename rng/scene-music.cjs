@@ -7,6 +7,7 @@ function homeTrack(date){return homeTracks[dateInfo(date).season]||null}
 const festivalStageTrack=Object.freeze({art:'G21',dance:'G24',cooking:'G25'})
 const townPhases=new Set(['town','hospital','hospital-result','arms','clothes','market','market-offer','restaurant','restaurant-offer','restaurant-result','mystery','mystery-upper','mystery-lower'])
 function sceneTrack(state){
+ if(state?.phase==='ending'&&state.ending&&require('./career-ending.cjs').careerPresentationCode(state)===74)return 'G02'
  // NE 23:09F2, 25:064B, 26:09E1 -> 12:1CCA. Scoring is synchronous here.
  if(state?.phase==='festival-contest-result'&&['art','cooking','dance'].includes(state.festivalResult?.kind))return 'G26'
  if(['choice','festival-lobby'].includes(state?.phase))return 'G06'

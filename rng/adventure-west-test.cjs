@@ -170,3 +170,71 @@ for(const [sense,loss] of [[0,0],[1,1],[2,1],[13,6],[999,499]])assert.equal(west
   assert.throws(()=>J.act(got,'west-spring-ring:'+choice+':'+got.date.day))
  }
 }
+
+// Original West fixed package: real replay tapes for the learned inventory,
+// and each distinct choice from the same permitted test point.
+{
+ const R=require('./west-fixed-route.cjs'),M=require('./adventure-motion.cjs')
+ const crystal=R.crystalRoute()
+ for(const [choice,hd,wd] of [['grow',100,0],['shrink',-100,0],['slim',0,-100],['leave',0,0]]){
+  const before=J.act(crystal,'expedition-west'),body=J.appearance(before)
+  const after=J.act(before,'west-house-crystal:'+choice)
+  const shown=J.appearance(after)
+  assert.deepEqual([shown.height-body.height,shown.weight-body.weight,after.forestCrystalCount,after.westCrystalVisits],[hd,wd,0,1])
+  assert.equal(after.bag.includes(27),false)
+  assert.deepEqual(after.date,before.date)
+  assert.deepEqual(J.load(J.save(after)),after)
+  assert.throws(()=>J.act(after,'west-house-crystal:'+choice))
+ }
+ const expedition=s=>J.act(s,'expedition-west'),end=s=>J.act(s,'expedition-return:'+s.date.day)
+ const t=expedition(R.ringRoute()),date=t.date
+ for(const choice of ['return','keep']){
+  let s=J.act(t,'west-spring-ring:'+choice+':'+date.day)
+  assert.equal(M.westSpringVisit(s),null)
+  const same=J.act(s,'west-elder:'+s.date.day)
+  assert.equal(M.westSpringVisit(same),null,'A different scene does not clear the per-expedition lock')
+  assert.equal(M.westSpringVisit(expedition(end(s))),null,'New expedition does not clear the last-event gate')
+  // The keep path is converted to dry at dispatch, not as soon as the choice is made.
+  s=expedition(R.nextMonth(end(same)))
+  const mode=choice==='return'?'wet':'dry'
+  assert.equal(M.westSpringVisit(s),mode)
+  const after=J.act(s,'west-spring:'+s.date.day)
+  assert.equal(after.sense,s.sense+(mode==='wet'?2:0))
+ }
+ let s=end(J.act(t,'west-spring-ring:return:'+date.day))
+ for(let i=0;s.phase!=='west-spring-anniversary'&&i<16;i++)s=R.nextMonth(s)
+ assert.equal(s.phase,'west-spring-anniversary')
+ assert.equal(s.date.year*12+s.date.month-date.year*12-date.month,12)
+ const previous=s
+ s=J.act(s,'west-annual-continue')
+ assert.deepEqual([s.gold-previous.gold,s.sense-previous.sense,s.westSpringAnnualVisits,s.westSpringReturnedOn],[2000,100,1,undefined])
+ assert.equal(s.westLastFixedEvent,previous.westLastFixedEvent)
+ assert.deepEqual(J.load(J.save(s)),s)
+ let e=expedition(R.elderRoute())
+ e=J.act(e,'west-elder:'+e.date.day)
+ e=expedition(end(e))
+ const before=e
+ e=J.act(e,'west-elder:'+e.date.day)
+ assert.equal(e.expedition.westElderGift,true)
+ assert.equal(e.gold,before.gold+before.charm)
+ assert.throws(()=>end(e))
+ const decline=J.act(e,'west-elder-gift:decline')
+ assert.equal(decline.westElderDressGift,undefined)
+ assert.equal(decline.gold,e.gold)
+ const accept=J.act(e,'west-elder-gift:accept')
+ assert.equal(accept.bag.at(-1),53)
+ assert.equal(accept.westElderDressGift,true)
+ assert.equal(accept.charm,e.charm)
+ assert.deepEqual(J.load(J.save(accept)),accept)
+ const again=expedition(end(accept)),later=J.act(again,'west-elder:'+again.date.day)
+ assert.equal(later.expedition.westElderGift,undefined)
+ assert.deepEqual(later.bag,accept.bag)
+ assert.equal(later.gold,again.gold+again.charm)
+ for(const track of [0,1,2,3]){
+  const n=M.westElderVisit(2,16,100,{gift:true,track,space:true})
+  assert.equal(n.gold,track?100:0)
+  assert.deepEqual(n.texts,M.westElderScenes.later[track])
+ }
+ const full=M.westElderVisit(2,16,100,{gift:false,track:1,space:false})
+ assert.equal(full.offer,false);assert.equal(full.gold,100)
+}

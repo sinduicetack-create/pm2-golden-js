@@ -176,27 +176,67 @@ module.exports.westFixed16=westFixed16
 
 // 47:11A6 and 134D: the chamber always claims this tile, once per outing.
 function westElderGate(x,y){return (x===97||x===98)&&y===28}
-function westElderVisit(visits,age,charm){
+const westElderScenes=require('./western-fixed-scenes.json').elder
+const westDragonProposalScenes=require('./western-fixed-scenes.json').proposal
+function westElderVisit(visits,age,charm,opts=null){
  const first=(visits??0)===0
  if(!first&&age>=15){
-  // 73:06BA -> 07F7. The high-charm scene is a separate original branch.
-  if(!Number.isInteger(charm)||charm>=100)return null
+  // 73:06BA → 07F7 at low charm, 0FF0/1947 at high charm.
+  if(!Number.isInteger(charm))return null
+  if(charm>=100){
+   if(!opts)return null // Legacy standalone helper and older tapes outside the new opt-in.
+   const track=[1,2,3].includes(opts.track)?opts.track:0
+   if(opts.gift)return {first:false,affinity:1,gold:track?charm:0,texts:westElderScenes.later[track]}
+   const offer=opts.space!==false
+   return {first:false,affinity:1,gold:charm,offer,texts:offer?westElderScenes.intro:[...westElderScenes.intro,...westElderScenes.decline]}
+  }
   return {first:false,affinity:1,gold:Math.max(2,charm),texts:[0x2f4,0x350,0x718,0x749,0x774,0x785,0x7dc]}
  }
  return {first,affinity:Number(first&&age>=15),texts:first?
   [0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,...(age<15?[0x236]:[0x27b,0x2ac,0x2c9])]:[0x2f4,0x30b]}
 }
-Object.assign(module.exports,{westElderGate,westElderVisit})
+Object.assign(module.exports,{westElderGate,westElderVisit,westElderScenes,westDragonProposalScenes})
 // 47:1201–1273. The resident roll is made once on departure (15:0278).
 function westHouseGate(x,y){return x>=19&&x<=21&&y===45}
 function westHouseVisit(resident,visits){
  return {text:!resident?0x10f6:visits?0x1132:0x1107,dy:2,facing:1}
 }
-Object.assign(module.exports,{westHouseGate,westHouseVisit})
+// 76:0000 consumes all crystals after one body choice, including declining.
+const westHouseCrystalChoices=Object.freeze(['grow','shrink','slim','leave'])
+function westHouseCrystalChoice(choice,height,weight){
+ if(!westHouseCrystalChoices.includes(choice))throw RangeError('West hut choice')
+ return {height:choice==='grow'?height+100:choice==='shrink'?Math.max(0,height-100):height,
+  weight:choice==='slim'?Math.max(0,weight-100):weight}
+}
+const westHouseCrystalScenes=require('./western-fixed-scenes.json').hut.scenes
+Object.assign(module.exports,{westHouseGate,westHouseVisit,westHouseCrystalChoice,westHouseCrystalChoices,westHouseCrystalScenes})
 
 // First visit without the branch-specific item or previous special-event marker.
 function westSpringGate(x,y){return x>=8&&x<=16&&y===4}
 module.exports.westSpringGate=westSpringGate
+// 47:11DF–11FB, 1368: a different fixed encounter releases 8ACB;
+// 8B51 is separate and clears only when starting another expedition.
+function westSpringVisit(s){
+ if(!s.westFixedRules)return s.westSpringSeen?null:'wet'
+ if(s.expedition?.westSpringSeen||s.westLastFixedEvent===0x1c||(!s.westSpringDry&&s.westSpringKeptMonth))return null
+ return s.westSpringDry?'dry':'wet'
+}
+function westSpringAnniversary(now,since){
+ if(!since)return false
+ const {sub16,i16}=require('./win16-width.cjs')
+ return sub16(i16(now.year*12+now.month),i16(since.year*12+since.month))>=12
+}
+const westSpringSceneLines=require('./western-fixed-scenes.json').annual.lines
+// 31:35EA → 2BA3(1), only the chip layer; the source map is untouched.
+const dryPatch=[[10,2,[501,502,505,506]],[7,3,[416,417,418,423,425,423,425,480,481,482,483]],
+ [7,4,[432,433,434,439,426,426,426,496,497,498,499]]]
+function dryWestSpringMap(map){
+ if(map.region!=='RPGW')return map
+ const tiles=map.tiles.slice()
+ for(const [x,y,ids] of dryPatch)tiles.set(ids,y*map.width+x)
+ return {...map,tiles}
+}
+Object.assign(module.exports,{westSpringVisit,westSpringAnniversary,westSpringSceneLines,dryWestSpringMap})
 
 const westSpringRingLines=Object.freeze({
  intro:[0x149,0x178,0x185,0x1b8,0x1c9,0x1e4,0x1ef,0x244,0x253,0x29a,0x2e1,0x2f4,0x345,0x360],

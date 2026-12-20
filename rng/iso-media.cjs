@@ -188,11 +188,13 @@ async function openGoldenISO(file){
  }
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
+  const f7=require('./f7-career-scenes.json')
   const spec={
    6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
    67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
    69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
    68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
+   113:f7.source.slice(1),
    62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
    92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
    93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
@@ -213,7 +215,7 @@ async function openGoldenISO(file){
    91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
    18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
    19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
-  }[segment]??require('./extended-career-scenes.json').segments[segment]
+  }[segment]??require('./extended-career-scenes.json').segments[segment]??(segment===76?require('./western-fixed-scenes.json').hut.segment:segment===63?require('./western-fixed-scenes.json').annual.segment:null)
   if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
   if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
    if(!adventure)await adventureMap('RPGE')
@@ -234,16 +236,61 @@ async function openGoldenISO(file){
   if(!Number.isInteger(id)||id<1||id>284)return null
   return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
  }
+ // Event dispatch F7 → 113:0B06; FD is the separate Western-dragon marriage.
+ async function specialCareerArt(s){
+  const scene=require('./f7-career-scenes.json'),rows=scene.cues[scene.routes[s.planet]]
+  if(!rows)throw Error('Unknown guardian for F7')
+  const read=async path=>{
+   const file=await asset((path.startsWith('FACE/')?'DATA/':'MDATA/')+path,'application/octet-stream',384*1024)
+   if(!file)throw Error('Missing original special ending image')
+   return file.arrayBuffer()
+  }
+  const images=new Map()
+  const image=key=>{
+   if(!images.has(key))images.set(key,read(key).then(b=>indexedBMP(unpackDat(b,500000))))
+   return images.get(key)
+  }
+  const compose=(background,...layers)=>{
+   const rgba=background.rgba.slice(),{width,height}=background
+   for(const [pic,x,y] of layers)for(let j=0;j<pic.height;j++)for(let i=0;i<pic.width;i++){
+    const at=4*(j*pic.width+i)
+    if(pic.rgba[at+3])rgba.set(pic.rgba.subarray(at,at+4),4*((y+j)*width+x+i))
+   }
+   return {width,height,rgba}
+  }
+  const [jobName,guardianFrame]=await Promise.all([fatherTalkLine({segment:62,text:require('./extended-career-scenes.json').specialCareerTitle}),marriageArt(s.planet)])
+  if(!guardianFrame)throw Error('Missing F7 guardian scene')
+  const {background,frame,face}=guardianFrame
+  const epilogue=compose(background,[frame,480,160],[face,488,168])
+  const stages=[],lines=[]
+  let portrait=null,isFinal=false
+  for(const [kind,_ip,...data] of rows){
+   if(kind==='face')portrait=data[1]
+   if(kind==='bitmap'){isFinal=true;portrait=null}
+   if(kind==='career-card'){
+    const [base,picture,mask]=await Promise.all([image(data[1]),read(data[2]),read(data[3])])
+    stages.push({asset:'W017C/Z060',art:compose(base,[maskedLayer(picture,mask),160,40])})
+   }
+   if(kind==='caption'){
+    const [segment,text]=data,line=(await fatherTalkLine({segment,text})).replace(/%s/g,()=>s.daughter)
+    lines.push(line)
+    stages.push({line,...(isFinal?{asset:'Z075/FRM02/F'+guardianFrame.faceId,art:epilogue}:portrait?{face:portrait.slice(5,-4),pic:await image(portrait)}:{})})
+   }
+  }
+  const first=stages.find(x=>x.pic)
+  return {pic:first?.pic??null,face:first?.face??null,lines,jobName,title:null,backdrop:null,stages,
+   finalBackdrop:epilogue,finalBackdropAsset:'Z075/FRM02/F'+guardianFrame.faceId}
+ }
  async function occupationArt(s){
   const {code,variant:v}=s.ending??{}
   if(!Number.isInteger(code)||code<1||code>74||![1,2,3].includes(v))throw Error('Unknown occupation scene')
-  let lines,face,jobName,portraitCues
+  if(code===74)return specialCareerArt(s)
+  let lines,face,jobName
   const extended=require('./extended-career-scenes.json').scenes[code]
   if(extended){
    const [segment,title,variations]=extended
-   const [id,cues,frames]=variations[code===74?0:v-1]
+   const [id,cues]=variations[v-1]
    face='F'+String(id).padStart(3,'0')
-   portraitCues=frames
    const words=await Promise.all([fatherTalkLine({segment:62,text:title}),...cues.map(async ([text,args])=>{
     const value=await fatherTalkLine({segment,text})
     let index=0
@@ -306,15 +353,6 @@ async function openGoldenISO(file){
    return faceCache.get(stem)
   }
   const pic=await faceArt(face)
-  if(code===74){
-   const portraits=await Promise.all(portraitCues.map(async ([beforeLine,id])=>{
-    const stem='F'+String(id).padStart(3,'0')
-    return {beforeLine,face:stem,pic:await faceArt(stem)}
-   }))
-   const f=await asset('MDATA/EVENT/Z071.DAT','application/octet-stream',192*1024)
-   const finalBackdrop=f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
-   return {pic,face,lines,jobName,title:null,backdrop:null,portraits,finalBackdrop,finalBackdropAsset:'Z071'}
-  }
   // 113:1782/1837 use the common occupation title and backdrop.
   async function scene(stem){
    const f=await asset('MDATA/ENDING/'+stem+'.DAT','application/octet-stream',192*1024)

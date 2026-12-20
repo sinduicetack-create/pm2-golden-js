@@ -1,13 +1,14 @@
 'use strict'
 const a=require('node:assert/strict'),path=require('node:path')
 const J=require('../rng/journey.cjs'),train=require('../rng/guardian-trained-route.cjs')
-module.exports=async function reachDragonEnding(p,hit,iso,{decline=false,touch=false}={}){
+module.exports=async function reachDragonEnding(p,hit,iso,{decline=false,touch=false,extended=false}={}){
  const state=()=>p.evaluate(()=>current)
  const earned=train(false)
  await p.locator('#read').setInputFiles({name:'ordinary-trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(earned.state))})
  await p.waitForFunction(()=>current?.date.year===1214&&!current.lab)
  await p.locator('#discFile').setInputFiles(path.resolve(iso));await p.waitForFunction(()=>!!outfitDisc)
  await hit('#marriage-routes-enable')
+ if(extended)await hit('#west-fixed-events-enable')
  await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+700)))
  async function reach(target){
   const route=await p.evaluate(target=>{
@@ -49,7 +50,7 @@ module.exports=async function reachDragonEnding(p,hit,iso,{decline=false,touch=f
  let hits=0
  while(await p.locator('#forestHit').isVisible()&&hits<20){await hit('#forestHit');hits++}
  a.equal(await p.evaluate(()=>adventureLab.departure.expedition.lastBattle?.status),1)
- a.equal(hits,3);await hit('#forestContinue')
+ a.equal(hits,extended?2:3);await hit('#forestContinue')
  await p.waitForFunction(()=>!adventureLab.encounter&&!adventureLab.busy)
  await deadline(10)
  let s=await state();a.equal(s.westDragonCleared,true)
@@ -65,13 +66,30 @@ module.exports=async function reachDragonEnding(p,hit,iso,{decline=false,touch=f
  }
  let m=0
  while((s=await state()).phase!=='dragon-proposal'&&m++<15)await month()
- a.deepEqual([s.date.year,s.date.month,s.date.day,s.age,s.gold,s.moral,s.westElderAffinity],
+ if(extended)a.deepEqual([s.date.year,s.date.month,s.date.day,s.age,s.westElderAffinity],[1216,1,31,16,2])
+ else a.deepEqual([s.date.year,s.date.month,s.date.day,s.age,s.gold,s.moral,s.westElderAffinity],
   [1216,1,31,16,4631,254,2])
+ if(extended){
+  await p.waitForFunction(()=>document.querySelector('#event').textContent.split('\n').length>=32)
+  const snapshot=await state()
+  await p.reload();await hit('#resume')
+  a.deepEqual(await state(),snapshot)
+  await p.locator('#discFile').setInputFiles(path.resolve(iso));await p.waitForFunction(()=>!!outfitDisc)
+  await p.waitForFunction(()=>document.querySelector('#event').textContent.split('\n').length>=32)
+ }
  const pre=s
  await hit(decline?'#dragon-proposal-decline':'#dragon-proposal-accept')
  s=await state();a.equal(!!s.dragonBetrothed,!decline);a.equal(s.gold,pre.gold+(decline?0:10000))
  a.equal(s.familyRelation,decline?10:0)
  a.equal(s.temperament,pre.temperament+(decline?5:0))
+ if(extended){
+  a.equal(s.phase,'dragon-proposal-result')
+  a.equal(s.moral,pre.moral+(decline?0:-30))
+  await p.waitForFunction(n=>document.querySelector('#event').textContent.split('\n').length>=n,decline?13:7)
+  const snapshot=s
+  await p.reload();await hit('#resume');a.deepEqual(await state(),snapshot)
+  await hit('#west-proposal-close');s=await state()
+ }
  a.equal(s.moral,pre.moral+(decline?3:-27))
  report.push([s.date,s.gold,s.moral,s.dragonBetrothed??false])
  while((s=await state()).age<18||!s.monthClosed)await month()

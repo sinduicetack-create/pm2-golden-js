@@ -40,7 +40,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westFixedRules?['west-fixed-events-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
@@ -109,12 +109,34 @@ function render(s){
   for(const [key,char] of Object.entries(Journey.castleVisitors))labels['castle-'+key]=char.name+'（禮儀 '+char.manners+'）'
   labels['castle-knight']='近衛騎士（談話 40）'
   options=Journey.guardAllowed(s)?['castle-guard','castle-knight',...Object.keys(Journey.castleVisitors).filter(key=>key!=='jester'||roster.jester).map(key=>'castle-'+key),...(roster.officer?['castle-officer']:[]),'back']:[...(roster.officer?['castle-officer']:[]),'back'];break
+ case 'west-spring-anniversary':{
+  text='泉水的一年之約'
+  labels['west-annual-continue']='接受答謝，繼續月底結算'
+  options=['west-annual-continue']
+  const disc=outfitDisc
+  if(disc?.fatherTalkLine)void Promise.all(Expedition.westSpringSceneLines.map(text=>disc.fatherTalkLine({segment:63,text}))).then(lines=>{
+   if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n'+lines.map(line=>line.replace(/%s/g,()=>s.daughter)).join('\n')
+  }).catch(()=>{})
+  break
+ }
  case 'dragon-proposal':{
   text='西部來訪 · 龍族提親'
   options=['dragon-proposal-accept','dragon-proposal-decline']
   const disc=outfitDisc
-  if(disc?.fatherTalkLine)void Promise.all([0x585,0x5be].map(text=>disc.fatherTalkLine({segment:67,text}))).then(lines=>{
-   if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n'+lines.map(line=>line.replace('%s',()=>s.parent)).join('\n')
+  const cues=s.westFixedRules?Expedition.westDragonProposalScenes.intro:[0x585,0x5be]
+  if(disc?.fatherTalkLine)void Promise.all(cues.map(async at=>(await disc.fatherTalkLine({segment:67,text:at})).replace(/%s/g,()=>[0x7c,0x5be].includes(at)?s.parent:s.daughter))).then(lines=>{
+   if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n'+lines.join('\n')
+  }).catch(()=>{})
+  break
+ }
+ case 'dragon-proposal-result':{
+  const accepted=s.westDragonProposalResult.accepted
+  text=accepted?'已接受龍族提親':'已婉拒龍族提親'
+  labels['west-proposal-close']='繼續月底結算'
+  options=['west-proposal-close']
+  const disc=outfitDisc,cues=Expedition.westDragonProposalScenes[accepted?'accept':'decline']
+  if(disc?.fatherTalkLine)void Promise.all(cues.map(async at=>(await disc.fatherTalkLine({segment:67,text:at})).replace(/%s/g,()=>at===0x82e?s.parent:s.daughter))).then(lines=>{
+   if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n'+lines.join('\n')
   }).catch(()=>{})
   break
  }
@@ -285,6 +307,7 @@ function render(s){
   options=['job37',...options.filter(a=>!['nursery','farm','science','free'].includes(a))]
   text+='\n餐費尚未付清：第一期先在餐廳無薪打工，後續仍可安排休養或其他行程。'
  }
+ labels['west-fixed-events-enable']='開啟西部完整固定事件'
  const notices=Journey.notices(s)
  if(s.lastHealthNotice?.date.year===s.date.year&&s.lastHealthNotice.date.month===s.date.month&&s.lastHealthNotice.date.day===s.date.day)
   notices.push(Journey.healthNotices[s.lastHealthNotice.id])
@@ -320,7 +343,7 @@ function render(s){
   }
   if(disc?.occupationArt)disc.occupationArt(view).then(art=>{
    if(current!==s||disc!==outfitDisc)return
-   const {lines,pic,face:id,jobName,title:opening,backdrop:background,portraits,finalBackdrop,finalBackdropAsset}=art
+   const {lines,pic,face:id,jobName,title:opening,backdrop:background,stages}=art
    const special=presentationCode!==s.ending.code
    const score=Number.isInteger(s.ending.occupationScore)?'　職業分 '+s.ending.occupationScore:''
    const header=jobName?(special?'特殊結尾 · ':'成年結局 · ')+jobName+'（'+(special?'原':'')+'職業代碼 '+s.ending.code+'）'+score:text
@@ -338,17 +361,16 @@ function render(s){
    nav.append(back,next);$('event').after(nav)
    let cue=0
    const show=()=>{
-    const last=cue===lines.length-1
-    const chosen=portraits.findLast(p=>p.beforeLine<=cue)
-    $('event').textContent=header+'\n'+(cue+1)+'／'+lines.length+'\n'+lines[cue]
+    const stage=stages[cue],last=cue===stages.length-1
+    $('event').textContent=header+'\n'+(cue+1)+'／'+stages.length+'\n'+(stage.line??jobName)
     back.disabled=cue===0;next.disabled=last
-    face.hidden=last||!chosen
-    backdrop.hidden=scenes.hidden=!last
-    if(!last&&chosen)drawCareer(face,chosen.pic,chosen.face)
-    if(last)drawCareer(backdrop,finalBackdrop,finalBackdropAsset)
+    face.hidden=!stage.pic
+    backdrop.hidden=scenes.hidden=!stage.art
+    if(stage.pic)drawCareer(face,stage.pic,stage.face)
+    if(stage.art)drawCareer(backdrop,stage.art,stage.asset)
    }
    back.onclick=()=>{if(cue>0){cue--;show()}}
-   next.onclick=()=>{if(cue<lines.length-1){cue++;show()}}
+   next.onclick=()=>{if(cue<stages.length-1){cue++;show()}}
    show()
   }).catch(()=>{if(current===s&&disc===outfitDisc)$('event').textContent=text+'\n無法讀取這條路線的職業結尾素材。'})
  }
@@ -1999,6 +2021,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  $('adventureClose').textContent=departure?'返家並結束本期':'回到驗證前的行程'
  try{
   session.map=await disc.adventureMap(region)
+  if(west&&departure?.westSpringDry)session.map=Expedition.dryWestSpringMap(session.map)
   if(adventureLab===session){
    let warning=''
    if(west)warning='可探索、開箱，並選擇付費或挑戰遺跡守門龍。'
@@ -2155,15 +2178,39 @@ $('westElderNext').onclick=()=>{
  const s=adventureLab,e=s?.encounter
  if(!e?.elder)return
  if(++e.index<e.lines.length){$('westElderLine').textContent=e.lines[e.index];return}
+ if(e.choices&&!e.chosen){
+  $('westElderNext').hidden=true
+  const buttons=$('westExtraChoices')
+  buttons.replaceChildren(...e.choices.map(([key,label])=>{
+   const b=document.createElement('button');b.type='button';b.id='west-option-'+key;b.textContent=label
+   b.onclick=()=>void decideWestExtra(key);return b
+  }))
+  buttons.hidden=false;buttons.firstElementChild.focus();return
+ }
  if(e.ring&&!e.ring.result){
   $('westElderNext').hidden=true
   $('westSpringReturn').hidden=$('westSpringKeep').hidden=false
   $('westSpringReturn').focus()
   return
  }
- s.encounter=null;$('westElder').close()
+ s.encounter=null;$('westExtraChoices').hidden=true;$('westElder').close()
  s.lastTick=Math.floor(performance.now()/16)
  void paintAdventureLab(s,e.spring?'已回到沙漠。':e.house?'已退回小屋外。':'已離開老龍的石室。')
+}
+async function decideWestExtra(choice){
+ const s=adventureLab,e=s?.encounter
+ if(!e?.choose||e.chosen||s.busy)return
+ s.busy=true
+ try{
+  const lines=await e.choose(choice)
+  if(adventureLab!==s)return
+  e.chosen=choice;e.lines=lines;e.index=0
+  $('westExtraChoices').hidden=true
+  $('westElderNext').hidden=false
+  if(lines.length){$('westElderLine').textContent=lines[0];$('westElderNext').focus()}
+  else $('westElderNext').onclick()
+ }catch{if(adventureLab===s)$('westElderLine').textContent='無法讀取這個選項的原版演出。'}
+ finally{if(adventureLab===s)s.busy=false}
 }
 function decideWestSpringRing(choice){
  const session=adventureLab,e=session?.encounter
@@ -2323,19 +2370,20 @@ async function walkAdventure(direction){
    }
    const trip=session.departure
    if(trip.westSpringRules&&Expedition.westSpringGate(x,y)){
-    if(trip.westSpringSeen){session.walker=w;return paintAdventureLab(session)}
+    const spring=Expedition.westSpringVisit(trip)
+    if(!spring){session.walker=w;return paintAdventureLab(session)}
     session.busy=true
     try{
      const read=text=>session.disc.fatherTalkLine({segment:70,text})
      const name=line=>line.replace('%s',()=>trip.daughter)
      let encounter
-     if(trip.bag?.includes(22)){
+     if(spring==='wet'&&trip.bag?.includes(22)){
       const cues=Expedition.westSpringRingLines
       const [intro,returned,kept]=await Promise.all(Object.values(cues).map(rows=>Promise.all(rows.map(read))))
       if(adventureLab!==session)return
       encounter={elder:true,spring:true,index:0,lines:intro.map(name),ring:{return:returned,keep:kept}}
      }else{
-      const lines=(await Promise.all([0xc46,0xc76].map(read))).map(name)
+      const lines=(await Promise.all((spring==='dry'?[0xd55,0xd6e]:[0xc46,0xc76]).map(read))).map(name)
       if(adventureLab!==session)return
       session.departure=Journey.act(trip,'west-spring:'+session.day)
       encounter={elder:true,spring:true,index:0,lines}
@@ -2347,6 +2395,31 @@ async function walkAdventure(direction){
      $('westElder').setAttribute('aria-label','西部泉水')
      $('westElder').showModal();session.busy=false
     }catch{if(adventureLab===session)void paintAdventureLab(session,'無法讀取原版泉水對話。')}
+    return
+   }
+   if(trip.westHouseRules&&Expedition.westHouseGate(x,y)&&trip.bag?.includes(27)){
+    if(trip.expedition.westCrystalSeen){session.walker=w;return paintAdventureLab(session)}
+    session.busy=true
+    try{
+     const scenes=Expedition.westHouseCrystalScenes[trip.westCrystalVisits?'later':'first']
+     const read=async rows=>Promise.all(rows.map(async text=>(await session.disc.fatherTalkLine({segment:76,text})).replace(/%s/g,()=>trip.daughter)))
+     const lines=await read(scenes.intro)
+     if(adventureLab!==session)return
+     session.walker=w
+     const keys=Expedition.westHouseCrystalChoices
+     session.encounter={elder:true,house:true,crystal:true,index:0,lines,
+      choices:keys.map((key,i)=>[key,['長高 1 公分','縮矮 1 公分','減重 1 公斤','不改體型'][i]]),
+      async choose(key){
+       const next=await read(scenes.result[keys.indexOf(key)])
+       if(adventureLab===session)session.departure=Journey.act(trip,'west-house-crystal:'+key)
+       return next
+      }}
+     $('westExtraChoices').hidden=true
+     $('westElderNext').hidden=false
+     $('westElderLine').textContent=lines[0]
+     $('westElder').setAttribute('aria-label','西部小屋：水晶')
+     $('westElder').showModal();session.busy=false
+    }catch{if(adventureLab===session){session.busy=false;void paintAdventureLab(session,'無法讀取水晶小屋的原版對話。')}}
     return
    }
    if(session.departure.westHouseRules&&Expedition.westHouseGate(x,y)&&!session.departure.bag?.includes(27)){
@@ -2370,15 +2443,29 @@ async function walkAdventure(direction){
     let earned
     try{earned=Journey.act(start,'west-elder:'+session.day)}
     catch{return paintAdventureLab(session,'此石室的後續事件尚未開放。')}
-    const visit=Expedition.westElderVisit(start.westElderVisits,earned.age,earned.charm)
+    const opts=start.westFixedRules?Journey.westElderOptions(earned):null
+    const visit=Expedition.westElderVisit(start.westElderVisits,earned.age,earned.charm,opts)
     session.busy=true
     try{
-     const lines=await Promise.all(visit.texts.map(async text=>{
-      const args=text===0x749?[String(visit.gold),earned.daughter]:[earned.daughter]
-      return (await session.disc.fatherTalkLine({segment:73,text})).replace(/%s/g,()=>args.shift()??'')
+     const read=rows=>Promise.all(rows.map(async text=>{
+      const args=text===0x749||text===0x98c?[String(visit.gold),earned.daughter]:
+       [0x17fa,0x1857,0x192a].includes(text)?[earned.daughter,String(visit.gold)]:[earned.daughter]
+      return (await session.disc.fatherTalkLine({segment:73,text})).replace(/%s/g,()=>args.shift()??earned.daughter)
      }))
+     const lines=await read(visit.texts)
      if(adventureLab!==session)return
      session.departure=earned;session.walker=w;session.encounter={elder:true,index:0,lines}
+     if(visit.offer)Object.assign(session.encounter,{
+      choices:[['accept','收下龍的緊身衣'],['decline','婉拒贈禮']],
+      async choose(key){
+       const data=Expedition.westElderScenes
+       const after=await read(key==='accept'?data.accept[opts.track]??data.accept[0]:data.decline)
+       if(adventureLab===session)session.departure=Journey.act(earned,'west-elder-gift:'+key)
+       return after
+      }
+     })
+     $('westExtraChoices').hidden=true
+     $('westElderNext').hidden=false
      $('westElderLine').textContent=lines[0]
      $('westElder').setAttribute('aria-label','西部石室')
      $('westElder').showModal();session.busy=false
@@ -2599,7 +2686,7 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
-  if(['father-reply','ending','daily-event','daily-offer'].includes(current?.phase))render(current)
+  if(['father-reply','ending','daily-event','daily-offer','west-spring-anniversary','dragon-proposal','dragon-proposal-result'].includes(current?.phase))render(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
