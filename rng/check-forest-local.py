@@ -34,7 +34,7 @@ def hook(u,a,size,v):
  u.reg_write(UC_X86_REG_IP,ip+5)
 for v in (m,e):v.u.hook_add(UC_HOOK_CODE,hook,v)
 cases=[]
-for light,encounter in [(-1,-1),(1,-1),(0,0),(1,1)]:
+for light,encounter in [(-1,-1),(-1,0),(-1,1),(0,-1),(1,-1),(0,0),(1,1),(-65536,-1),(65536,0)]:
  for count in (79,80,81):
   for sense in (0,49,50,149,150,249,250,399,400,999):
    for roll in (1,2,3,4,5,6,7,10,11,20,21,99,100):

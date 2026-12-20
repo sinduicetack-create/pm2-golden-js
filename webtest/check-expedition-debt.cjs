@@ -7,6 +7,7 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]});
  try{
   const p=await b.newPage({offline:true,hasTouch:mobile,viewport:visible?null:mobile?{width:390,height:850}:{width:2560,height:1370}});
+  const race=process.argv.includes('--race')
   const hit=selector=>mobile?p.tap(selector):p.click(selector);
   const bad=[];
   p.on('pageerror',e=>bad.push(e.message));
@@ -56,13 +57,29 @@ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('-
    await p.waitForFunction(()=>!!adventureLab?.map&&!adventureLab.busy)
    await hit('#forestTalk')
    a.equal(await p.evaluate(()=>adventureLab.departure.gold),start)
-   await p.evaluate(amount=>{
+   await p.evaluate(({amount,race})=>{
     const s=adventureLab,draw=s.probe.draw,rolls=[4,100,amount]
-    s.probe.draw=n=>rolls.length?rolls.shift():draw(n)
+    s.drawBounds=[]
+    s.probe.draw=n=>{s.drawBounds.push(n);return rolls.length?rolls.shift():draw(n)}
+    if(race){s.probe.steps=80;s.clock.light=0}
     if(s.walker.area===3)s.southRoll=s.probe.draw
     s.clock.encounter=0
-   },amount)
-   await p.clock.runFor(40)
+   },{amount,race})
+   if(race){
+    const check=async(bounds,steps,gold)=>{
+     await p.waitForFunction(()=>!adventureLab.busy)
+     a.deepEqual(await p.evaluate(()=>{
+      const s=adventureLab
+      return [s.night,s.drawBounds,s.probe.steps,s.departure.gold,!!s.encounter]
+     }),[true,bounds,steps,gold,false],region+' timing priority')
+    }
+    await p.clock.runFor(32)
+    await check([],80,start)
+    await p.clock.runFor(32)
+    await check([1080,100,50],80,start+amount)
+    await p.clock.runFor(32)
+    await check([1080,100,50,100],0,start+amount)
+   }else await p.clock.runFor(40)
    a.equal(await p.evaluate(()=>adventureLab.departure.gold),start+amount)
    a.ok(await p.isHidden('#forestDialog'))
    await hit('#forestTalk')
