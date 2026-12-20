@@ -14,3 +14,10 @@ a.equal(s.festivalResult.kind,'art')
 s=J.act(s,'festival-return-plan')
 a.deepEqual([s.date.month,s.date.day,s.queue[0].month],[10,31,11])
 a.deepEqual(J.load(J.save(s)),s)
+
+for(const [enabled,n,artHidden] of [[true,0,105],[true,49,105],[true,50,55],[false,0,55]]){
+ const state={gold:500,socialFestivalBonus:4,artHidden:55,festivalPrizeRules:enabled,bag:Array(n).fill(16)}
+ const settled=A.settleArt(state,r)
+ a.deepEqual([settled.artHidden,settled.gold,settled.socialFestivalBonus,settled.bag.length],
+  [artHidden,4500,34,Math.min(50,n+1)])
+}

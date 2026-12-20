@@ -14,6 +14,12 @@ def end_grade(u,at,z,_):
 prep.u.hook_add(UC_HOOK_CODE,end_grade)
 for art in [0,49,50,51,64,65,78,79,92,93,100]:
  prep.set(0x7d4d,art);prep.call(0x1625);grades.append([art,prep.get(0x7de5)])
+item=cal.Oracle(13)
+for value in [0,55,105,998,1000,32717,32718,32767]:
+ item.set(0x7d4d,value);item.call(0x324,35)
+ signed=((value+50+32768)%65536)-32768
+ assert item.get(0x7d4d)==max(0,signed),value
+print('8 original brush effect checks: +50 signed word, then floor at 0.')
 calls={i-1 for i,t,f,m,n in reloc(23) if (t,f,m,n)==(3,0,13,0xdb2)}
 tape=[]; mode=0
 def hook(u,at,z,_):

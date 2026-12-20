@@ -24,7 +24,11 @@ function artContest(s,draw){
   item:place===1&&(s.bag?.length??0)<50?35:null}
 }
 function settleArt(s,r){
- return {...s,gold:creditWallet(s.gold,r.prize),socialFestivalBonus:add16(s.socialFestivalBonus??0,r.evaluation),
-  bag:r.item?[...s.bag??[],r.item]:s.bag}
+ const awarded=r.item===35&&(s.bag?.length??0)<50
+ const settled={...s,gold:creditWallet(s.gold,r.prize),socialFestivalBonus:add16(s.socialFestivalBonus??0,r.evaluation),
+  bag:awarded?[...s.bag??[],r.item]:s.bag}
+ // 23:108D -> 12:0D20 -> 13:047C. The +50 belongs to obtaining the actual prize.
+ if(awarded&&s.festivalPrizeRules)settled.artHidden=Math.max(0,add16(s.artHidden??0,50))
+ return settled
 }
 module.exports={paintings,readyPainting,artContest,settleArt}
