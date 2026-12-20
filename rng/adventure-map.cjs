@@ -161,6 +161,18 @@ async function dragonBountyReader(exe){
  }
 }
 module.exports.dragonBountyReader=dragonBountyReader
+async function southSignsReader(exe){
+ const part=await read(exe,439808,7396)
+ const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',part)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='a9fe9dc241c219602780a68fe00eea340684e7b0f1300947bae678b2ca8c9e71')throw Error('Unsupported South sign segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ return [0x1199,0x11c0,0x1203,0x123e].map(at=>{
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid original South sign')
+  return decoder.decode(bytes.subarray(at,end))
+ })
+}
+module.exports.southSignsReader=southSignsReader
 
 
 // 31:2E46/2E92 mutate CHIP and ATTR of northern level three, not MASK.

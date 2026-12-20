@@ -47,7 +47,7 @@ function bountyPreview(s){
 function finish(s,draw,resumed=false){
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
- if(s.lab&&s.dragonBounties&&bountyPreview(s)){
+ if(s.dragonBounties&&bountyPreview(s)){
   s.phase='dragon-bounty'
   s.seed=draw.seed()
   return s
@@ -333,7 +333,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
-  if(a==='bounty-enable'){check(s.lab&&!s.dragonBounties);s.dragonBounties=true;return s}
+  if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
    check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
    const result=career63(careerInput(s))
@@ -606,7 +606,7 @@ function act(old,a,presentation){
   s.phase='castle-guard'
   return s
  case 'dragon-bounty':{
-  check(a==='bounty-claim'&&s.lab&&s.dragonBounties)
+  check(a==='bounty-claim'&&s.dragonBounties)
   const r=bountyPreview(s)
   check(r)
   Object.assign(s,{gold:r.gold,warrior:r.warrior,magic:r.magic,dragonBountyVisits:r.visits,

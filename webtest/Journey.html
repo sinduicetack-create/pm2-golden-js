@@ -820,7 +820,7 @@ function bountyPreview(s){
 function finish(s,draw,resumed=false){
  // 7:019C is ahead of ordinary weather. Earlier unported month
  // events may take priority in the original.
- if(s.lab&&s.dragonBounties&&bountyPreview(s)){
+ if(s.dragonBounties&&bountyPreview(s)){
   s.phase='dragon-bounty'
   s.seed=draw.seed()
   return s
@@ -1106,7 +1106,7 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
-  if(a==='bounty-enable'){check(s.lab&&!s.dragonBounties);s.dragonBounties=true;return s}
+  if(a==='bounty-enable'){check(!s.dragonBounties);s.dragonBounties=true;return s}
   if(a==='adulthood'){
    check(s.age===18&&s.monthClosed,'需完成滿十八歲當月')
    const result=career63(careerInput(s))
@@ -1379,7 +1379,7 @@ function act(old,a,presentation){
   s.phase='castle-guard'
   return s
  case 'dragon-bounty':{
-  check(a==='bounty-claim'&&s.lab&&s.dragonBounties)
+  check(a==='bounty-claim'&&s.dragonBounties)
   const r=bountyPreview(s)
   check(r)
   Object.assign(s,{gold:r.gold,warrior:r.warrior,magic:r.magic,dragonBountyVisits:r.visits,
@@ -1966,7 +1966,12 @@ async function openGoldenISO(file){
   await adventure
   return require('./adventure-map.cjs').dragonBountyReader(expeditionFile)
  }
- return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader}
+ const southSignsReader=async()=>{
+  if(!adventure)await adventureMap('RPGS')
+  await adventure
+  return require('./adventure-map.cjs').southSignsReader(expeditionFile)
+ }
+ return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader}
 }
 function goldenMedia(asset){
  async function personalMedia(blobs){
@@ -2651,6 +2656,18 @@ async function dragonBountyReader(exe){
  }
 }
 module.exports.dragonBountyReader=dragonBountyReader
+async function southSignsReader(exe){
+ const part=await read(exe,439808,7396)
+ const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',part)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='a9fe9dc241c219602780a68fe00eea340684e7b0f1300947bae678b2ca8c9e71')throw Error('Unsupported South sign segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ return [0x1199,0x11c0,0x1203,0x123e].map(at=>{
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid original South sign')
+  return decoder.decode(bytes.subarray(at,end))
+ })
+}
+module.exports.southSignsReader=southSignsReader
 
 
 // 31:2E46/2E92 mutate CHIP and ATTR of northern level three, not MASK.
@@ -3429,7 +3446,7 @@ const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={'itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
- 'bounty-enable':'啟用月底龍族懸賞（驗證）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
+ 'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 let current,shortcut=false
 function setShortcut(active){
  shortcut=active
@@ -3457,7 +3474,7 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe',...(s.lab&&!s.dragonBounties?['bounty-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','town','castle','wardrobe',...(!s.dragonBounties?['bounty-enable']:[])];break
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
@@ -4280,7 +4297,7 @@ function chooseEastDragon(spare){
   }else{
    $('eastDragon').close()
    $('forestPerson').textContent=s.dragonText.name
-   $('forestIntro').textContent=['','東部森林','南部水鄉','北部第一區'][s.encounter.stage]+'・龍戰'
+   $('forestIntro').textContent=['','東部森林・龍族遭遇','南部水鄉・血薔薇通緝事件','北部第一區・旋風通緝事件'][s.encounter.stage]
    $('forestDialog').showModal()
    paintForestCombat(s)
    $('forestHit').focus()
@@ -4499,8 +4516,12 @@ async function walkAdventure(direction){
      const notice=Expedition.southSign(w)
      if(notice){
       session.walker=notice.state
+      session.busy=true
+      try{session.signs??=await session.disc.southSignsReader()}
+      catch{session.signs=[]}
+      if(adventureLab!==session)return
       const labels=['','警備隊告示：淺灘水流急，別勉強涉水。','水鄉警備隊正在招募。','警備隊告示：南方是濕地，當心瀑布。','通緝血薔薇女盜賊，懸賞 1,500G。']
-      return paintAdventureLab(session,labels[notice.sign])
+      return paintAdventureLab(session,session.signs[notice.sign-1]??labels[notice.sign])
      }
      const id=Expedition.southChest(x,y,w.facing,move.dx,move.dy)
      if(id){

@@ -9,12 +9,12 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
-  await p.tap('#lab');
+  await p.tap(process.argv.includes('--ordinary-bounty')?'#new':'#lab');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
-  const bounty=process.argv.includes('--bounty'),chain=bounty||process.argv.includes('--chain'),win=chain||process.argv.includes('--win'),lose=process.argv.includes('--lose');
+  const ordinary=process.argv.includes('--ordinary-bounty'),bounty=ordinary||process.argv.includes('--bounty'),chain=bounty||process.argv.includes('--chain'),win=chain||process.argv.includes('--win'),lose=process.argv.includes('--lose');
   if(win){
-   const {state}=require('../rng/guardian-trained-route.cjs')();
+   const {state}=require('../rng/guardian-trained-route.cjs')(!ordinary);
    await p.locator('#read').setInputFiles({name:'trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(state))});
    await p.waitForFunction(y=>current.date.year===y,state.date.year);
   }
@@ -25,6 +25,43 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
   await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
   const gold=await p.evaluate(()=>adventureLab.departure.gold);
   const before=await p.evaluate(()=>Journey.save(current));
+  async function endTrip(area){
+   if(!ordinary){await p.tap('#adventureClose');return;}
+   const route=await p.evaluate(async area=>{
+    const {walker,map,disc,departure}=adventureLab,seen=new Set(),dirs=['north','south','west','east'];
+    const all={[map.region]:map};
+    if(area===4)for(const key of ['RPGN1','RPGN2'])all[key]??=await disc.adventureMap(key,departure);
+    const q=[[walker,'']];
+    for(let i=0;i<q.length;i++){
+     const [w,path]=q[i],key=[w.region,w.cameraX+w.column,w.cameraY+w.row,w.lastHorizontal,w.lastVertical].join();
+     if(seen.has(key))continue;
+     seen.add(key);
+     for(let d=0;d<4;d++){
+      let r=Expedition.expeditionTerrainStep(w,dirs[d],all[w.region].attributes);
+      for(let n=0;r.forcedDirection!==null&&n<256;n++)r=Expedition.expeditionTerrainStep(r.state,dirs[r.forcedDirection],all[w.region].attributes);
+      const v=r.state,x=v.cameraX+v.column,y=v.cameraY+v.row+2;
+      if(r.code===7){
+       if(area===1&&Expedition.eastExit(x,y)||area!==1&&Expedition.regionalExit(v.area,x,y))return path+d;
+       const link=area===4?Expedition.northLink(v.area,x,y):null;
+       if(link&&all[link.region]){q.push([{...v,...link},path+d]);continue;}
+       const stream=area===3?Expedition.southCurrent(v):null;
+       const notice=area===3?Expedition.southSign(v):null;
+       const landing=area===1&&Expedition.forestTerrain(x,y)!=='134B'?Expedition.forestLanding(x,y,v.facing):null;
+       if(stream||notice||landing)q.push([stream??notice?.state??{...v,...landing},path+d]);
+      }else if(r.dx||r.dy)q.push([v,path+d]);
+     }
+    }
+    throw Error('No natural route home: '+area);
+   },area);
+   await p.locator('[data-walk=east]').focus();
+   for(const d of route){
+    await p.keyboard.press(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'][Number(d)]);
+    await p.waitForFunction(()=>!adventureLab?.busy);
+   }
+   a.ok(await p.isVisible('#westExit'));
+   await p.tap('#westReturn');
+   console.log('Ordinary natural return from area '+area+' in '+route.length+' inputs.');
+  }
   async function passage(){
    const route=await p.evaluate(()=>{
     const dirs=['north','south','west','east'],{walker,map}=adventureLab,seen=new Set(),q=[[walker,'']];
@@ -70,7 +107,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    await p.tap('#forestContinue');
    if(win){
     await p.waitForFunction(()=>!adventureLab?.encounter);
-    await p.tap('#adventureClose');
+    await endTrip(1);
    }
   }else{
    await p.tap('#eastDragonSpare');
@@ -79,7 +116,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    await p.waitForFunction(()=>!adventureLab?.busy);
    await passage();
    a.ok(await p.isHidden('#eastDragon'));
-   await p.tap('#adventureClose');
+   await endTrip(1);
   }
   a.deepEqual(await p.evaluate(()=>{
    const replay=Journey.load(localStorage.getItem('pm2-journey-v1'));
@@ -129,6 +166,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    for(let i=0;i<450&&await p.isHidden('#eastDragon');i++)await p.clock.runFor(160);
    a.ok(await p.isVisible('#eastDragon'),'No timed southern dragon');
    a.equal(await p.evaluate(()=>adventureLab.departure.expedition.eastDragonPending),2);
+   a.match(await p.textContent('#eastDragonLines'),/血薔薇/);
    const fight=async(hp,delta,item)=>{
     await p.tap('#eastDragonFight');
     const enemy=await p.evaluate(()=>adventureLab.departure.expedition.battle?.foe.hp);
@@ -142,7 +180,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
     return rounds;
    };
    const r2=await fight(380,286,12);
-   await p.tap('#adventureClose');await p.tap('#resume');
+   await endTrip(3);await p.tap('#resume');
    a.ok(await p.evaluate(()=>current.southDragonWon&&current.bag.includes(12)));
    await p.tap('#adventureNorth');
    await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
@@ -153,10 +191,11 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    }
    a.ok(await p.isVisible('#eastDragon'),'No northern terrain dragon');
    a.equal(await p.evaluate(()=>adventureLab.departure.expedition.eastDragonPending),3);
+   a.match(await p.textContent('#eastDragonLines'),/旋風/);
    const y=Number((await p.getAttribute('#adventureCanvas','data-position')).split(',')[1]);
    const r3=await fight(492,386,14);
    a.equal(Number((await p.getAttribute('#adventureCanvas','data-position')).split(',')[1]),y+2);
-   await p.tap('#adventureClose');
+   await endTrip(4);
    a.deepEqual(await p.evaluate(()=>{
     const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
     return [s.eastDragonWon,s.southDragonWon,s.northDragonWon,s.eastDragonEncounters,s.bag,

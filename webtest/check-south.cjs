@@ -53,9 +53,9 @@ const {pathToFileURL}=require('node:url')
   }
   if(process.argv.includes('--signs')){
    // Sign 1 is covered by the isolated instruction matrix, not this walk.
-   for(const [target,text] of [[3,/瀑布/],[2,/招募/],[4,/1,500G/]]){
+   for(const [target,text] of [[3,/瀑布/],[2,/警備隊/],[4,/1500G/]]){
     assert(await walk('sign'+target),'No route to sign '+target)
-    assert.match(await p.textContent('#adventureStatus'),text)
+    assert.match((await p.textContent('#adventureStatus')).normalize('NFKC').replace(/,/g,''),text)
    }
    assert(await walk('remote'))
    assert(await p.isVisible('#westExit'))

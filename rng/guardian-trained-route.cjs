@@ -2,8 +2,8 @@
 const Journey=require('./journey.cjs')
 // Real plans only. This is a repeatable career in lab mode, whose initial
 // warrior/magic ratings are higher; ordinary career cannot yet enter the map.
-function buildGuardianCareer(){
- let s=Journey.create('QA',true)
+function buildGuardianCareer(lab=true){
+ let s=Journey.create('QA',lab)
  const actions=[]
  function act(a){s=Journey.act(s,a);actions.push(a)}
  for(let i=0;i<180;i++){
