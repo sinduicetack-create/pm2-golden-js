@@ -247,6 +247,7 @@ function render(s){
  $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
+ renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
  face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
  if(s.phase==='ending'&&[26,38].includes(s.ending.code)){
@@ -358,6 +359,35 @@ function render(s){
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':''):'')).join('\n')
+}
+// Use the already settled record. Rendering and reloading never roll again.
+function renderContestBoard(s){
+ const panel=$('contestBoard'),body=$('contestTables'),r=s.phase==='festival-contest-result'?s.festivalResult:null
+ body.replaceChildren();panel.hidden=!r
+ if(!r)return
+ const name=entry=>entry===1?'女兒':'參賽者 '+entry
+ function table(title,head,rows){
+  const t=document.createElement('table'),cap=t.createCaption()
+  cap.textContent=title;t.style.width='100%';t.style.fontVariantNumeric='tabular-nums'
+  const h=t.createTHead().insertRow(),tb=t.createTBody()
+  for(const label of head){const cell=document.createElement('th');cell.scope='col';cell.textContent=label;h.append(cell)}
+  for(const [entry,...values] of rows){
+   const row=tb.insertRow();row.dataset.entry=entry
+   for(const value of values)row.insertCell().textContent=value
+  }
+  body.append(t)
+ }
+ if(r.kind==='dance'){
+  table('皇家舞會得獎者',['獎項','得獎者'],
+   r.winners.map((entry,i)=>[entry,['技術獎','藝術獎','總優勝'][i],name(entry)]))
+  table('皇家舞會評分',['參賽者','技術','優雅','總分'],
+   r.scores.map(({entry,artistry,grace,total})=>[entry,name(entry),artistry,grace,total]))
+ }else{
+  table('正式名次',['名次','參賽者','得分'],
+   r.rankings.map(({entry,score},i)=>[entry,i+1,name(entry),score]))
+  table(r.kind==='cooking'?'烹飪初評':'藝術評分',['參賽者','得分'],
+   r.scores.map((score,i)=>[i+1,name(i+1),r.kind==='art'&&i===2&&s.artOpponentAbsent?'未參賽':score]))
+ }
 }
 let animationEpoch=0,animationTimer=0
 const activityNames={...Journey.courseNames,nursery:'育幼院',farm:'農場',church:'教堂',housework:'家事',job34:'旅館',job37:'餐廳',job38:'伐木場',hairdresser:'美髮師',job39:'工地',job40:'狩獵區',job41:'墓園',job42:'家庭教師',job43:'酒店',job44:'酒家',nightclub:'大夜總會'}

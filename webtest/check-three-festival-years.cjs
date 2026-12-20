@@ -34,10 +34,15 @@ const {pathToFileURL}=require('node:url')
   }
   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
   if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
-  await hit('new');await hit('festival-art-enable')
-  if(mobile){await p.locator('#planner summary').tap();await hit('touch-shortcut')}else await p.keyboard.press('Control+z')
-  for(const id of ['town','mystery','grant10','town','clothes','buy46','back','back'])await hit(id)
-  for(let i=0;i<9;i++)await plan(i<4?['free','painting','free']:[])
+  await hit('new');await hit('festival-art-enable');await hit('work-enable')
+  for(const id of ['town','clothes','buy46','back','back'])await hit(id)
+  const nextPlan=async()=>{
+   const s=await snap(),remaining=s.log.filter(x=>x.job==='painting').length<4
+   return plan(remaining?(s.gold>=480?['painting','farm','free']:['farm','farm','free']):[])
+  }
+  const board=()=>p.evaluate(()=>[...document.querySelectorAll('#contestTables table')].map(t=>
+   [...t.tBodies[0].rows].map(row=>[Number(row.dataset.entry),...[...row.cells].map(x=>x.textContent)])))
+  for(let i=0;i<9;i++)await nextPlan()
   const kinds=['cooking','art','dance']
   for(const [i,kind] of kinds.entries()){
    const sept=await reload()
@@ -48,13 +53,24 @@ const {pathToFileURL}=require('node:url')
    const pre=await snap()
    await hit({cooking:'festival-cook',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
    await track('G26')
+   const beforeBoard=await board()
    const post=await reload(),r=post.festivalResult
+   const name=entry=>entry===1?'女兒':'參賽者 '+entry
+   const expected=kind==='dance'?
+    [r.winners.map((e,i)=>[e,['技術獎','藝術獎','總優勝'][i],name(e)]),
+     r.scores.map(({entry,artistry,grace,total})=>[entry,name(entry),...([artistry,grace,total].map(String))])]:
+    [r.rankings.map(({entry,score},i)=>[entry,String(i+1),name(entry),String(score)]),
+     r.scores.map((score,i)=>[i+1,name(i+1),kind==='art'&&i===2&&post.artOpponentAbsent?'未參賽':String(score)])]
+   a.deepEqual(beforeBoard,expected)
+   a.deepEqual(await board(),expected)
+   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
    a.deepEqual([r.kind,post.date.day,post.gold], [kind,1,Math.min(99999,pre.gold+r.prize)])
    await enable();await track('G26')
    await hit('festival-return-plan');await track('G06')
+   a.ok(await p.locator('#contestBoard').isHidden())
    a.deepEqual([(await snap()).queue[0].month,(await snap()).queue[0].lo],kind==='art'?[11,1]:[10,2])
    while((await snap()).phase==='plan'){
-    await plan([])
+    await nextPlan()
     const s=await snap()
     if(s.date.month===1){await reload();if(i===2)break}
    }
