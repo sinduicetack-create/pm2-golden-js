@@ -363,14 +363,15 @@ function goldenMedia(asset){
    }
   }
   overlayAt(overlay,x0,y0)
-  if(phase==='battle'){
-   // 120:2723–2752 sets the movement viewport, then loads its original G001B background.
-   const floor=await readDat('G001B')
-   if(floor){
-    const viewport=indexedBMP(unpackDat(floor))
-    if(viewport.width!==432||viewport.height!==180)throw Error('Unexpected original martial viewport dimensions')
-    overlayAt(viewport,104,94)
-   }
+  // The movement/presentation rectangle is shared by the four original stages.
+  // Native setup: 120:2723, 25:2009, 23:2364, and 26:1F57 respectively.
+  const floorName={battle:'G001B',cooking:'C001B1',art:'C003B',dance:'G004'}[phase]
+  const floor=floorName?await readDat(floorName):null
+  // Existing personal packs may predate the optional stage backgrounds.
+  if(floor){
+   const viewport=indexedBMP(unpackDat(floor))
+   if(viewport.width!==432||viewport.height!==180)throw Error('Unexpected original festival viewport dimensions')
+   overlayAt(viewport,104,94)
   }
   const face=phase==='battle'&&require('./martial-portraits.json')[opponent]
   if(face){
@@ -590,7 +591,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C003B','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
  pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)

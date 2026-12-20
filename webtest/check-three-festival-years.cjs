@@ -48,11 +48,17 @@ const {pathToFileURL}=require('node:url')
    await p.waitForFunction(k=>{const c=document.querySelector('#festivalArt');return !c.hidden&&c.dataset.scene===k},kind)
    const pixels=await p.locator('#festivalArt').evaluate(c=>{
     const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data
-    let hash=1,opaque=0
-    for(let i=0;i<d.length;i+=4){opaque+=d[i+3]===255;hash=(31*hash+d[i]+3*d[i+1]+5*d[i+2])|0}
-    return [c.width,c.height,opaque,hash]
+    let hash=1,stage=1,opaque=0
+    for(let i=0;i<d.length;i+=4){
+     const x=(i/4)%640,y=Math.floor(i/2560),v=d[i]+3*d[i+1]+5*d[i+2]
+     opaque+=d[i+3]===255;hash=(31*hash+v)|0
+     if(x>=104&&x<536&&y>=94&&y<274)stage=(31*stage+v)|0
+    }
+    return [c.width,c.height,opaque,stage,hash]
    })
-   a.deepEqual(pixels,[640,480,640*480,({cooking:490333045,art:-1295855157,dance:-9326946})[kind]])
+   // Viewport digests are from the separately decoded original files.
+   a.deepEqual(pixels.slice(0,4),[640,480,640*480,({cooking:566201141,art:935414946,dance:-1180726181})[kind]])
+   a.equal(pixels[4],({cooking:1251818889,art:-1729097652,dance:1389480408})[kind])
   }
   const kinds=['cooking','art','dance']
   for(const [i,kind] of kinds.entries()){
