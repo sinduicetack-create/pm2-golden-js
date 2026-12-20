@@ -2,7 +2,7 @@
 const martialNames=require('./martial-names.json')
 const {stock,marketStock,price,purchase,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
-const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
+const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
 const {farmDay}=require('./farm-day.cjs')
 const {workCatalog,byKey:workByKey,jobMenu,jobRate,closePaidPeriod}=require('./work-catalog.cjs')
@@ -46,14 +46,15 @@ const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,expeditionMedicine,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
-function create(name,lab=false,blood='A'){
+function create(name,lab=false,blood='A',birthMonth=1,birthDay=2){
  check(typeof lab==='boolean')
- const s=start({parent:'家長',daughter:name,parentAge:30,parentMonth:1,parentDay:1,birthMonth:1,birthDay:2,blood})
+ const s=start({parent:'家長',daughter:name,parentAge:30,parentMonth:1,parentDay:1,birthMonth,birthDay,blood})
  // Zero placeholders are local defaults, not observed initial rival stats.
  const rivals=Object.fromEntries(Array.from({length:37},(_,i)=>[(0x8ae5+2*i).toString(16).toUpperCase(),0]))
  return {...s,lab,rivals,seed:1,phase:'plan',queue:monthlyPeriods(nextDate(s.date)),farmExp:0,
    warrior:lab?700:0,magic:lab?535:0,butler:0,months:0,annual:0,history:[],log:[],awards:[]}
 }
+const campaignMonthLength=month=>monthLength(1210,month)
 function bountyPreview(s){
  const flags=['eastDragonWon','southDragonWon','northDragonWon'].map((f,i)=>
   s[f]?(s.dragonBountyPaid?.includes(i+1)?2:1):0)
@@ -1107,9 +1108,9 @@ function load(raw){
  check(typeof raw==='string'&&raw.length<=500000,'檔案過大')
  const doc=JSON.parse(raw)
  check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
- const {daughter,lab,history}=doc.state
+ const {daughter,lab,history,birth}=doc.state
  check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
- const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood))
+ const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood,birth?.month,birth?.day))
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
@@ -1155,4 +1156,4 @@ function marriageOutcome(s){
   return {primary:1,marriageScore:200}
  return butlerOutcome(s)
 }
-module.exports={...require('./opening-profile.cjs'),meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={campaignMonthLength,...require('./opening-profile.cjs'),meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

@@ -28,10 +28,10 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <figcaption id="openingCaption" role="status"></figcaption>
 <button id="openingPrev" type="button">上一張</button> <button id="openingNext" type="button">下一張</button>
 <button id="openingScroll" type="button" hidden>播放開場第一段（G02）</button> <button type="button" id="openingSkipBlocked" hidden>略過開場</button>
-<p id="openingBirthday" hidden>預覽生日（不改新局設定）：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
 <button id="openingMusic" type="button" hidden>試聽 G01</button></figure>
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
-<p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
+<p id="openingBirthday">女兒生日（也是 1210 年出發日）：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
+<p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
 <section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details><details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・移動驗證</h2>
@@ -798,7 +798,7 @@ module.exports={initializeHarvestOpponent}
 const martialNames=require('./martial-names.json')
 const {stock,marketStock,price,purchase,gear,forestGearAllowed,forestGear,equip,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
-const {dateInfo,nextDate,monthlyPeriods}=require('./calendar.cjs')
+const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
 const {farmDay}=require('./farm-day.cjs')
 const {workCatalog,byKey:workByKey,jobMenu,jobRate,closePaidPeriod}=require('./work-catalog.cjs')
@@ -842,14 +842,15 @@ const {expeditionReturnDates}=require('./adventure-return.cjs')
 const {expeditionVitals,expeditionMedicine,guardianTrial,dragonTrial,dragonReward,prepareTrial,runTrialRound,aftermath}=require('./forest-attack-study.cjs')
 const farm=require('./job-wages-static.json').entries.find(x=>x.segment===35)
 function check(ok,msg='此階段不接受該操作'){if(!ok)throw Error(msg)}
-function create(name,lab=false,blood='A'){
+function create(name,lab=false,blood='A',birthMonth=1,birthDay=2){
  check(typeof lab==='boolean')
- const s=start({parent:'家長',daughter:name,parentAge:30,parentMonth:1,parentDay:1,birthMonth:1,birthDay:2,blood})
+ const s=start({parent:'家長',daughter:name,parentAge:30,parentMonth:1,parentDay:1,birthMonth,birthDay,blood})
  // Zero placeholders are local defaults, not observed initial rival stats.
  const rivals=Object.fromEntries(Array.from({length:37},(_,i)=>[(0x8ae5+2*i).toString(16).toUpperCase(),0]))
  return {...s,lab,rivals,seed:1,phase:'plan',queue:monthlyPeriods(nextDate(s.date)),farmExp:0,
    warrior:lab?700:0,magic:lab?535:0,butler:0,months:0,annual:0,history:[],log:[],awards:[]}
 }
+const campaignMonthLength=month=>monthLength(1210,month)
 function bountyPreview(s){
  const flags=['eastDragonWon','southDragonWon','northDragonWon'].map((f,i)=>
   s[f]?(s.dragonBountyPaid?.includes(i+1)?2:1):0)
@@ -1903,9 +1904,9 @@ function load(raw){
  check(typeof raw==='string'&&raw.length<=500000,'檔案過大')
  const doc=JSON.parse(raw)
  check(doc?.format==='pm2-js'&&doc.version===1,'不支援的版本')
- const {daughter,lab,history}=doc.state
+ const {daughter,lab,history,birth}=doc.state
  check(Array.isArray(history)&&history.length<=512,'無效操作紀錄')
- const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood))
+ const s=history.reduce((state,action)=>act(state,action),create(daughter,lab,doc.state.blood,birth?.month,birth?.day))
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
@@ -1951,7 +1952,7 @@ function marriageOutcome(s){
   return {primary:1,marriageScore:200}
  return butlerOutcome(s)
 }
-module.exports={...require('./opening-profile.cjs'),meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={campaignMonthLength,...require('./opening-profile.cjs'),meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
 
 },
 "./opening-profile.cjs":function(module,exports,require){
@@ -5746,7 +5747,7 @@ function run(fn){
  catch(e){$('error').textContent=e.message;return null}
  return current
 }
-for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value))
+for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -5943,10 +5944,10 @@ const birthOptions=(node,count,selected)=>node.replaceChildren(...Array.from({le
 birthOptions($('openingMonth'),12,1)
 birthOptions($('openingDay'),31,2)
 $('openingMonth').onchange=()=>{
- const month=Number($('openingMonth').value),n=Journey.openingMonthLength(month)
+ const month=Number($('openingMonth').value),n=Journey.campaignMonthLength(month)
  birthOptions($('openingDay'),n,Math.min(Number($('openingDay').value),n))
 }
-const selectedOpeningBirth=()=>Journey.openingProfile(Number($('openingMonth').value),Number($('openingDay').value))
+const chosenBirthday=()=>[Number($('openingMonth').value),Number($('openingDay').value)]
 async function prepareScroll(disc){
  if(!scenePCM.G02)return
  try{
@@ -6007,16 +6008,13 @@ async function prepareScroll(disc){
     const [face,guardian,...lines]=await Promise.all([disc.openingFace(profile.face),
      disc.fatherTalkLine({segment:124,text:profile.name}),...profile.lines.map(text=>disc.fatherTalkLine({segment:11,text}))])
     if(!face||(lines[0].match(/%s/g)||[]).length!==3)throw Error('Incomplete original guardian')
-    const names=['家長','女兒',guardian]
-    lines[0]=lines[0].replace(/%s/g,()=>names.shift())
-    return {face:new ImageData(face.rgba,96,140),lines,planet:profile.planet}
+    return {face:new ImageData(face.rgba,96,140),guardian,lines,planet:profile.planet}
    }))])
    if(disc!==outfitDisc||current)return
    if(art?.width===640&&art.height===400){
     const image=new ImageData(art.rgba,640,400)
     openingScene.guardians=new Map(parts.filter(x=>x.status==='fulfilled').map(({value})=>[value.planet,{image,...value}]))
     openingScene.guardian=openingScene.guardians.get(6)
-    $('openingBirthday').hidden=openingScene.guardians.size!==10
    }
   }catch{/* The O005 sequence remains playable if these local assets are missing. */}
   if(openingScene?.guardian)try{
@@ -6121,7 +6119,7 @@ function paintGuardianOpening(run,ticks){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
  }
  run.page=43+index
- const {image,face,lines}=openingScene.guardian,ctx=$('openingCanvas').getContext('2d')
+ const {image,face}=openingScene.guardian,lines=run.guardianLines,ctx=$('openingCanvas').getContext('2d')
  ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
  if(index>=5&&index<=12)ctx.putImageData(image,0,40)
  const line=index===12?lines.slice(5,7).join(' '):(lines[({2:0,4:1,6:2,8:3,10:4,14:7})[index]]??'')
@@ -6210,7 +6208,7 @@ function finishScroll(title){
  music.loop=true
  $('openingScroll').textContent=openingLabel()
  $('openingMusic').disabled=false
- $('openingMonth').disabled=$('openingDay').disabled=false
+ $('openingMonth').disabled=$('openingDay').disabled=$('name').disabled=false
  $('openingSkipBlocked').hidden=true
  if(title)void showOpeningArt(0)
 }
@@ -6226,7 +6224,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.finale?9040:openingScene.guardian?8620:openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?9040:8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
@@ -6244,10 +6242,13 @@ $('openingScroll').onclick=()=>{
  if(!scrollPicture||current||!scenePCM.G02)return
  ++openingSerial
  stop()
- const birth=$('openingBirthday').hidden?Journey.openingProfile(1,2):selectedOpeningBirth()
- if(openingScene?.guardians?.has(birth.planet))openingScene.guardian=openingScene.guardians.get(birth.planet)
- $('openingMonth').disabled=$('openingDay').disabled=true
- const run=scrollRun={elapsed:0,last:null,y:0,birth}
+ const birth=Journey.openingProfile(...chosenBirthday())
+ const guardian=openingScene?.guardians?.get(birth.planet)??null
+ if(openingScene)openingScene.guardian=guardian
+ const names=['家長',$('name').value.trim()||'女兒',guardian?.guardian]
+ const guardianLines=guardian?.lines.map((line,i)=>i===0?line.replace(/%s/g,()=>names.shift()):line)
+ $('openingMonth').disabled=$('openingDay').disabled=$('name').disabled=true
+ const run=scrollRun={elapsed:0,last:null,y:0,birth,guardianLines}
  const c=$('openingCanvas')
  c.width=640;c.height=480
  const ctx=c.getContext('2d')
@@ -7348,7 +7349,7 @@ async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
  stop();clearFatherVoice()
- finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true;$('openingBirthday').hidden=true
+ finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true
  ++openingSerial;$('openingArt').hidden=true
  const button=$('father-voice')
  if(button){button.disabled=true;button.textContent='讀取原版語音…'}

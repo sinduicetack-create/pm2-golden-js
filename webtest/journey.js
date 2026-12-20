@@ -517,7 +517,7 @@ function run(fn){
  catch(e){$('error').textContent=e.message;return null}
  return current
 }
-for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value))
+for(const id of ['new','lab'])$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
 $('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -714,10 +714,10 @@ const birthOptions=(node,count,selected)=>node.replaceChildren(...Array.from({le
 birthOptions($('openingMonth'),12,1)
 birthOptions($('openingDay'),31,2)
 $('openingMonth').onchange=()=>{
- const month=Number($('openingMonth').value),n=Journey.openingMonthLength(month)
+ const month=Number($('openingMonth').value),n=Journey.campaignMonthLength(month)
  birthOptions($('openingDay'),n,Math.min(Number($('openingDay').value),n))
 }
-const selectedOpeningBirth=()=>Journey.openingProfile(Number($('openingMonth').value),Number($('openingDay').value))
+const chosenBirthday=()=>[Number($('openingMonth').value),Number($('openingDay').value)]
 async function prepareScroll(disc){
  if(!scenePCM.G02)return
  try{
@@ -778,16 +778,13 @@ async function prepareScroll(disc){
     const [face,guardian,...lines]=await Promise.all([disc.openingFace(profile.face),
      disc.fatherTalkLine({segment:124,text:profile.name}),...profile.lines.map(text=>disc.fatherTalkLine({segment:11,text}))])
     if(!face||(lines[0].match(/%s/g)||[]).length!==3)throw Error('Incomplete original guardian')
-    const names=['家長','女兒',guardian]
-    lines[0]=lines[0].replace(/%s/g,()=>names.shift())
-    return {face:new ImageData(face.rgba,96,140),lines,planet:profile.planet}
+    return {face:new ImageData(face.rgba,96,140),guardian,lines,planet:profile.planet}
    }))])
    if(disc!==outfitDisc||current)return
    if(art?.width===640&&art.height===400){
     const image=new ImageData(art.rgba,640,400)
     openingScene.guardians=new Map(parts.filter(x=>x.status==='fulfilled').map(({value})=>[value.planet,{image,...value}]))
     openingScene.guardian=openingScene.guardians.get(6)
-    $('openingBirthday').hidden=openingScene.guardians.size!==10
    }
   }catch{/* The O005 sequence remains playable if these local assets are missing. */}
   if(openingScene?.guardian)try{
@@ -892,7 +889,7 @@ function paintGuardianOpening(run,ticks){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
  }
  run.page=43+index
- const {image,face,lines}=openingScene.guardian,ctx=$('openingCanvas').getContext('2d')
+ const {image,face}=openingScene.guardian,lines=run.guardianLines,ctx=$('openingCanvas').getContext('2d')
  ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
  if(index>=5&&index<=12)ctx.putImageData(image,0,40)
  const line=index===12?lines.slice(5,7).join(' '):(lines[({2:0,4:1,6:2,8:3,10:4,14:7})[index]]??'')
@@ -981,7 +978,7 @@ function finishScroll(title){
  music.loop=true
  $('openingScroll').textContent=openingLabel()
  $('openingMusic').disabled=false
- $('openingMonth').disabled=$('openingDay').disabled=false
+ $('openingMonth').disabled=$('openingDay').disabled=$('name').disabled=false
  $('openingSkipBlocked').hidden=true
  if(title)void showOpeningArt(0)
 }
@@ -997,7 +994,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.finale?9040:openingScene.guardian?8620:openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?9040:8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
@@ -1015,10 +1012,13 @@ $('openingScroll').onclick=()=>{
  if(!scrollPicture||current||!scenePCM.G02)return
  ++openingSerial
  stop()
- const birth=$('openingBirthday').hidden?Journey.openingProfile(1,2):selectedOpeningBirth()
- if(openingScene?.guardians?.has(birth.planet))openingScene.guardian=openingScene.guardians.get(birth.planet)
- $('openingMonth').disabled=$('openingDay').disabled=true
- const run=scrollRun={elapsed:0,last:null,y:0,birth}
+ const birth=Journey.openingProfile(...chosenBirthday())
+ const guardian=openingScene?.guardians?.get(birth.planet)??null
+ if(openingScene)openingScene.guardian=guardian
+ const names=['家長',$('name').value.trim()||'女兒',guardian?.guardian]
+ const guardianLines=guardian?.lines.map((line,i)=>i===0?line.replace(/%s/g,()=>names.shift()):line)
+ $('openingMonth').disabled=$('openingDay').disabled=$('name').disabled=true
+ const run=scrollRun={elapsed:0,last:null,y:0,birth,guardianLines}
  const c=$('openingCanvas')
  c.width=640;c.height=480
  const ctx=c.getContext('2d')
@@ -2119,7 +2119,7 @@ async function loadGolden(open){
  if(adventureLab)endAdventureLab()
  const ticket=++discLoad
  stop();clearFatherVoice()
- finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true;$('openingBirthday').hidden=true
+ finishScroll(false);scrollPicture=null;openingScene=null;$('openingScroll').hidden=true
  ++openingSerial;$('openingArt').hidden=true
  const button=$('father-voice')
  if(button){button.disabled=true;button.textContent='讀取原版語音…'}
