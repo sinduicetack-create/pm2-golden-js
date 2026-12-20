@@ -38,7 +38,7 @@ const {finishAllowanceOuting,restAllowanceGate}=require('./allowance-outing.cjs'
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
-const {danceCostume,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
+const {danceCostume,danceVisualDress,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
 const {priorEggGate,consumeEgg,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
 const {homeItems,useHomeItem}=require('./home-items.cjs')
@@ -1116,16 +1116,16 @@ function act(old,a,presentation){
  }
  case 'festival-dance-ready':{
   if(a==='festival-dance-back'){delete s.danceDress;s.phase='festival-dance';return s}
-  check(a==='festival-dance-perform')
+  check(a==='festival-dance-perform'||a==='festival-dance-original')
   const draw=clock(s.seed),result=danceContest(s,draw)
   s=settleDance(s,result);s.seed=draw.seed()
-  s.festivalResult={kind:'dance',year:s.date.year,...result};s.phase='festival-contest-result';return s
+  s.festivalResult={kind:'dance',year:s.date.year,...result,...(a==='festival-dance-original'?{presentation:true,dress:s.danceDress,visualDress:danceVisualDress(s.danceDress,s.history)}: {})};s.phase='festival-contest-result';return s
  }
  case 'festival-art':{
-  check(a==='festival-show-art')
+  check(a==='festival-show-art'||a==='festival-art-original')
   const draw=clock(s.seed),result=artContest(s,draw)
   s=settleArt(s,result);s.seed=draw.seed()
-  s.festivalResult={kind:'art',year:s.date.year,...result};s.phase='festival-contest-result'
+  s.festivalResult={kind:'art',year:s.date.year,...result,...(a==='festival-art-original'?{presentation:true}: {})};s.phase='festival-contest-result'
   return s
  }
  case 'festival-cooking':
@@ -1230,4 +1230,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={campaignMonthLength,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}
+module.exports={festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,tavernAvailable,create,act,save,load,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,expeditionAvailable}

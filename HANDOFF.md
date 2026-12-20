@@ -218,3 +218,9 @@ O007／O008 已有原盤素材與遮罩；這個版本補的是播放失敗時�
 - 候選 4 的事件由西部在原座標 x77–91、y61–72 主動紮營（47:0313 → 14:003D → 14:15C9 → 78:0794），進到隔天；同趟鎖定，當期最後一天不可紮營。候選 5 是 7:0383 的月底訪問、67:0FB7 答應。兩條入口須啟用同一選項；確定與既有行程存檔相容，不承諾全原版上游門檻已覆蓋。
 - `node webtest/check-marriage-campaign.cjs "<原版 ISO>" --visible` 驗 4K Edge；去掉旗標驗 390px 觸控 Edge。使用一般養成、商店／課程、地圖步行及真正的遊戲按鈕；第 5 條從未修改的普通訓練操作重播進入西部。可用 `--only=5 --decline` 檢查拒絕、親子及氣質、無婚姻結果和重讀。
 - `python -B rng/check-marriage-local.py` 重驗原指令資格、排序與兩個事件門檻；`python -B rng/check-marriage-media-local.py` 重驗 85 段 50 組畫面與文字分派。瀏覽器畫布使用原盤共有素材，沒有重演原版裁切捲動、對話計時或婚禮動畫。
+
+
+### 收穫祭整段播放器
+- 舞會與藝術展新增 `festival-dance-original`、`festival-art-original`，原有快速結算的 v1 動作不改。播放器用已結算結果產生畫面，不再抽取決策亂數；重讀進賽果而非重播入帳。料理保持原版料理入口既有 40 抽上菜順序，技術預覽/相容結算保留。
+- `rng/check-royal-dance-motion-local.py` 核對 11 位舞者 523 筆原指令表演位置／姿勢／等待。皇家舞會逐幀從單張 640×80 原盤圖集疊到舞台，沒有展開全部位圖；衣服 51 延續上次登台的樣式，首次為 A。`rng/check-festival-cues-local.py` 對三條開始配樂、段落停止、G26 及九塊名次牌匾。
+- 用 `node webtest/check-three-festival-years.cjs "<ISO>" --visible` 跑實體 4K，`--mobile` 跑 390px 觸控，同一局 1210 料理、1211 藝術、1212 舞會、1213 一月；另跑 `check-cooking-recipe.cjs <ISO> --original` 驗略過演出。每年需核對開場曲在進入評審後沒有重啟，頒獎之後才開放返家；重選 ISO 後結果頁直接呈現頒獎畫面。

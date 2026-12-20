@@ -4,7 +4,7 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'marriage-routes-enable':'啟用魔王與龍族婚姻事件','dragon-proposal-accept':'答應提親','dragon-proposal-decline':'婉拒提親','festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'登場並接受評分','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'展出畫作與開始評審','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={'festival-art-original':'開始原版藝術展','festival-dance-original':'開始原版舞會','marriage-routes-enable':'啟用魔王與龍族婚姻事件','dragon-proposal-accept':'答應提親','dragon-proposal-decline':'婉拒提親','festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'快速結算（相容舊存檔）','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'快速結算（相容舊存檔）','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -220,8 +220,8 @@ function render(s){
  case 'festival-dance':
   text='皇家舞會 · 請挑選舞衣。部分服裝有年齡與合身限制。'
   options=Journey.danceOutfits(s).map(id=>{const key='festival-dress:'+id;labels[key]=outfits[id];return key});break
- case 'festival-dance-ready':text='已選 '+outfits[s.danceDress]+'。技術、藝術與優勝由評審分別選出。';options=['festival-dance-perform','festival-dance-back'];break
- case 'festival-art':text='藝術大展 · 參賽作品：'+Journey.paintings[s.artwork.grade]+'。展覽期間會用掉十月其餘日期。';options=['festival-show-art'];break
+ case 'festival-dance-ready':text='已選 '+outfits[s.danceDress]+'。技術、藝術與優勝由評審分別選出。';options=['festival-dance-original','festival-dance-perform','festival-dance-back'];break
+ case 'festival-art':text='藝術大展 · 參賽作品：'+Journey.paintings[s.artwork.grade]+'。展覽期間會用掉十月其餘日期。';options=['festival-art-original','festival-show-art'];break
  case 'festival-cooking':text='烹飪大賽 · 六位參賽者現場做菜，由評審選出前三名。';options=['festival-cook-original','festival-cook'];break
  case 'recipe-visit':{
   const stage=(s.recipeStage??0)+1
@@ -280,7 +280,8 @@ function render(s){
  }
  $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
- $('event').hidden=!!(cookingShow?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
+ $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
+ $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
@@ -555,7 +556,7 @@ function takeAction(state,action){
  const scene=[]
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(show&&$('activityDaily').checked)scene.allDays=true
- const result=run(()=>Journey.act(state,action,show?scene:undefined))
+ const result=run(()=>Journey.act(state,action,show?scene:undefined),action)
  if(!result||!scene.length)return
  const plan=scene.filter(entry=>!entry.unverified)
  if(!scene.allDays){if(plan.length)void playActivity(plan[0]);return}
@@ -594,10 +595,11 @@ async function playActivity(scene,complete,index){
  }catch{if(epoch===animationEpoch&&!document.hidden)complete?.()} // Unsupported local asset leaves gameplay unaffected.
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
-function run(fn){
+function run(fn,action){
  stopActivityAnimation()
  $('error').textContent=''
- try{const s=fn();render(s)
+ try{const s=fn();if(['festival-art-original','festival-dance-original','festival-cook-original'].includes(action))festivalArmed=s.festivalResult
+ render(s)
  try{localStorage.setItem(key,Journey.save(s));$('notice').textContent='已存入此瀏覽器'}catch{$('notice').textContent='本機儲存失敗，請匯出 JSON'}}
  catch(e){$('error').textContent=e.message;return null}
  return current
@@ -656,10 +658,12 @@ function refreshSceneAudio(){
  button.textContent=sceneEnabled?'關閉場景配樂':'啟用場景配樂'
  if(!sceneEnabled){$('sceneAudioStatus').textContent='';return}
  if(wanted==='manual'){$('sceneAudioStatus').textContent='素材試播中';return}
- const track=(current?.festivalResult?.servingOrder&&current.phase==='festival-contest-result'&&cookingShow?.result===current.festivalResult)?null:Journey.sceneTrack(current)
+ const live=current?.phase==='festival-contest-result'&&festivalLive?.result===current.festivalResult?festivalLive:null
+ const track=live?.mode==='contest'?Journey.festivalStageTrack[live.result.kind]:
+  live?.mode==='interlude'?null:Journey.sceneTrack(current)
  const alternate=track==='G07'&&sceneA
  const url=alternate||scenePCM[track]
- const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G22:'中央競技場',G23:'武鬥大會',G26:'祭典評分'}[track]
+ const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G21:'藝術展',G22:'中央競技場',G23:'武鬥大會',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分'}[track]
  $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
@@ -1210,122 +1214,251 @@ async function refreshOutfitArt(){
  }
 }
 
-let festivalEpoch=0,festivalCurrent=null,festivalMotion=null,cookingShow=null
+let festivalEpoch=0,festivalCurrent=null,festivalMotion=null,festivalLive=null,festivalArmed=null
 const festivalCache=new Map()
+// All text below is an offset into the locally selected Golden executable.
+const festivalScript={
+ art:{segment:23,names:[0,0x13b1,0x1505,0x163c,0x176a,0x18a2,0x19e4],before:[0x2f2],after:0x347,
+  titles:[[0x12ef,0x12fa,0x130b,0x131a,0x1321],
+   [0x13bc,0x13d3,0x13e4,0x13f9,0x1408,0x1417,0x1424,0x143b],
+   [0x1510,0x151b,0x1526,0x1535,0x1540,0x154b,0x1556,0x1561],
+   [0x1645,0x1654,0x1667,0x1678,0x1685,0x168e,0x1699,0x16a2],
+   [0x1771,0x1780,0x1793,0x17a4,0x17af,0x17c2,0x17c7,0x17d6],
+   [0x18ad,0x18b8,0x18d3,0x18e0,0x18e7,0x18fa,0x1905,0x1912],
+   [0x19e9,0x19f8,0x1a09,0x1a1a,0x1a29,0x1a36,0x1a47,0x1a52]],
+  lines:[0x364,0x387,0x3ac,0x3d9,0x3ee,0x431,0x47a,0x48d,0x4c8,0x4e9,0x52a,0x53f,0x58a,0x5b1,0x5eb,0x627,0x657,0x689]},
+ dance:{segment:26,names:[0,0x19c3,0x1a56,0x1aeb,0x1b7a,0x1bfb,0x1c7c,0x1d23,0x1da6,0x1e25,0x1ea6],
+  lines:[0x640,0x679,0x686,0x6ab,0x6b8,0x6e9]},
+ cooking:{segment:25,names:[0,0x1050,0x10ae,0x1110,0x1162,0x11cc],after:0x12c,
+  lines:[0x137,0x162,0x19d,0x258,0x265,0x296,0x1015,0x1083,0x10df,0x1141,0x1195,0x11fd,
+   0x2e3,0x30c,0x33b,0x366,0x395,0x3c2,0x3e1,0x3ee,0x4a2,
+   0x1495,0x14a0,0x14ab,0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315]}
+}
+function hideFestivalResult(hide){
+ $('contestBoard').hidden=$('event').hidden=$('info').hidden=hide
+ const back=$('festival-return-plan')
+ if(back)back.hidden=hide
+}
 async function refreshFestivalArt(){
- const phase=current?.phase==='festival-contest-result'?current.festivalResult?.kind:
-  {'festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
-   'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[current?.phase]
+ const state=current,liveResult=state?.phase==='festival-contest-result'?state.festivalResult:null
+ const phase=liveResult?.kind??{choice:'lobby','festival-lobby':'lobby','festival-arena':'arena','battle':'battle','festival-cooking':'cooking',
+   'festival-art':'art','festival-dance':'dance','festival-dance-ready':'dance'}[state?.phase]
  const canvas=$('festivalArt'),caption=$('festivalCue'),reveal=$('cookingReveal'),disc=outfitDisc
- const opponent=phase==='battle'?current?.prompt?.opponent:null
- const age=current?.age,weapon=current?.weapon??null
- const judging=(phase==='art'||phase==='cooking')&&current.phase==='festival-contest-result'
+ const opponent=phase==='battle'?state?.prompt?.opponent:null
+ const age=state?.age,weapon=state?.weapon??null
+ const original=!!(liveResult?.servingOrder||liveResult?.presentation)
  const assetKey=disc&&phase?(opponent?[phase,opponent,age,weapon].join('-'):phase):null
- const key=assetKey&&judging?assetKey+':judging':assetKey
+ const key=assetKey&&liveResult?assetKey+':'+(original?'full':'judging')+':'+liveResult.year:assetKey
  if(key===festivalCurrent){
-  if(cookingShow?.result===current?.festivalResult&&cookingShow){
-   $('contestBoard').hidden=$('event').hidden=$('festival-return-plan').hidden=true
-  }
+  if(festivalLive?.result===liveResult&&festivalLive)hideFestivalResult(true)
   return
  }
  festivalCurrent=key
- cookingShow=null;reveal.hidden=true;reveal.onclick=null
+ festivalLive=null;reveal.hidden=true;reveal.onclick=null
  clearTimeout(festivalMotion);festivalMotion=null
  const epoch=++festivalEpoch
- canvas.hidden=caption.hidden=true
- caption.textContent=''
+ canvas.hidden=caption.hidden=true;caption.textContent=''
+ for(const k of ['judgingFrame','danceEntry','dancePose','awardStep','idleFrame'])delete canvas.dataset[k]
+ const animate=original&&festivalArmed===liveResult&&!!key
+ if(festivalArmed===liveResult)festivalArmed=null
  if(!key)return
- const r=judging&&phase==='cooking'?current.festivalResult:null
- const original=!!r?.servingOrder
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
- if(original&&!reduced.matches){
-  cookingShow={result:r}
-  $('contestBoard').hidden=true
-  $('event').hidden=true
-  $('festival-return-plan').hidden=true
-  reveal.hidden=false
+ const valid=()=>epoch===festivalEpoch&&disc===outfitDisc
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const ctx=canvas.getContext('2d')
+ const put=(pic,scene,data=pic.rgba)=>{
+  if(canvas.width!==pic.width)canvas.width=pic.width
+  if(canvas.height!==pic.height)canvas.height=pic.height
+  ctx.putImageData(new ImageData(data,pic.width,pic.height),0,0)
+  canvas.dataset.scene=scene;canvas.dataset.opponent=opponent??'';canvas.hidden=false
  }
- let awardsRequested=false
- const showAwards=()=>{
-  if(epoch!==festivalEpoch||!original||awardsRequested)return
-  awardsRequested=true
-  clearTimeout(festivalMotion);cookingShow=null
-  reveal.hidden=caption.hidden=true
-  $('event').hidden=false
-  $('contestBoard').hidden=false
-  $('festival-return-plan').hidden=false
-  refreshSceneAudio()
-  void disc.festivalArt('cooking-awards').then(art=>{
-   if(!art||epoch!==festivalEpoch)return
-   canvas.width=640;canvas.height=480
-   canvas.getContext('2d').putImageData(new ImageData(art.rgba,640,480),0,0)
-   canvas.dataset.scene='cooking-awards';canvas.hidden=false
-  }).catch(()=>{})
+ const cue=value=>{caption.textContent=value||'';caption.hidden=!value}
+ const art=(name,cacheKey=name,...args)=>{
+  if(!festivalCache.has(cacheKey))festivalCache.set(cacheKey,disc.festivalArt(name,...args).catch(e=>{festivalCache.delete(cacheKey);throw e}))
+  return festivalCache.get(cacheKey)
  }
- if(original)reveal.onclick=showAwards
- try{
-  if(!festivalCache.has(assetKey))festivalCache.set(assetKey,disc.festivalArt(phase,opponent,age,weapon))
-  const textOffsets=[0x1495,0x14a0,0x14ab,...(original?[0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315,0x12c,0x137]:[])]
-  const [pic,judgeLines]=await Promise.all([festivalCache.get(assetKey),
-   phase==='cooking'&&judging&&disc.fatherTalkLine?Promise.allSettled(
-    textOffsets.map(async text=>[text,await disc.fatherTalkLine({segment:25,text})])):[]])
-  const judges=new Map(judgeLines.filter(row=>row.status==='fulfilled').map(row=>row.value))
-  if(epoch!==festivalEpoch||awardsRequested)return
-  if(!pic){showAwards();return}
-  canvas.width=pic.width;canvas.height=pic.height
-  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
-  canvas.dataset.scene=phase;canvas.dataset.opponent=opponent??'';canvas.hidden=false
-  delete canvas.dataset.idleFrame;delete canvas.dataset.judgingFrame
-  if(judging&&pic.judging){
-   const {frames,width,height,left,top}=pic.judging,ctx=canvas.getContext('2d')
-   // Map the native 12 clock units per draw to normal browser speed.
-   let tick=0
-   function pass(){
-    if(epoch!==festivalEpoch)return
-    if(reduced.matches){
-     ctx.putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
-     delete canvas.dataset.judgingFrame
-     caption.hidden=true
-     showAwards()
-     return
-    }
-    if(document.hidden){festivalMotion=setTimeout(pass,192);return}
-    ctx.putImageData(new ImageData(frames[tick],width,height),left,top)
-    const judgeCue=phase==='cooking'?DiscMedia.cookingJudgeCue(tick):null
-    const dishIndex=judgeCue===null?-1:[0x1495,0x14a0,0x14ab].indexOf(judgeCue)
-    const dish=original&&dishIndex>=0?judges.get([0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315][r.servingOrder[dishIndex]-1]):null
-    const judge=judges.get(judgeCue)
-    const line=judge?(dish?judge+' '+dish:judge):null
-    if(line&&caption.textContent!==line)caption.textContent=line
-    caption.hidden=!line
-    canvas.dataset.judgingFrame=String(++tick)
-    if(tick<frames.length)festivalMotion=setTimeout(pass,192)
-    else if(original)festivalMotion=setTimeout(()=>{
-     if(epoch!==festivalEpoch)return
-     caption.textContent=[0x12c,0x137].map(k=>judges.get(k)).filter(Boolean).join(' ')
-     caption.hidden=!caption.textContent
-     festivalMotion=setTimeout(showAwards,1000)
-    },192)
-   }
-   if(!reduced.matches&&(!original||cookingShow))festivalMotion=setTimeout(pass,192)
-   else if(original)showAwards()
-  }else if(original)showAwards()
-  else if(pic.idle){
-   const {frames,left,top,size}=pic.idle,ctx=canvas.getContext('2d')
-   const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
-   const images=frames.map(rgba=>new ImageData(rgba,size,size))
-   let tick=0
-   function playIdle(){
-    if(epoch!==festivalEpoch)return
-    const frame=motion.matches?0:(tick++>>1)&1
-    if(canvas.dataset.idleFrame!==String(frame)){
-     ctx.putImageData(images[frame],left,top);canvas.dataset.idleFrame=String(frame)
-    }
-    if(!motion.matches)festivalMotion=setTimeout(playIdle,80)
-   }
-   playIdle()
+ if(original&&animate&&!reduced.matches){
+  festivalLive={result:liveResult,mode:'contest'};hideFestivalResult(true);reveal.hidden=false
+ }
+ let finished=false,awardArt=null,word=new Map(),badges=[]
+ const format=(pointer,...args)=>(word.get(pointer)??'').replace(/%[sd]/g,()=>String(args.shift()??''))
+ const name=id=>id===1?state.daughter:word.get(festivalScript[phase]?.names[id-1])||'參賽者 '+id
+ const artTitleOffsets=phase==='art'&&original?festivalScript.art.titles.map((row,i)=>row[i===0?state.artwork.grade:
+  Math.min(7,Math.max(0,state.history.filter(a=>a==='continue').length-1))]):[]
+ const title=id=>word.get(artTitleOffsets[id-1])||'展出作品'
+ const awardImage=count=>{
+  if(!awardArt)return
+  put(awardArt,phase+'-awards',awardArt.awardFrames[count])
+  ctx.fillStyle='#241c1a';ctx.font='16px "Microsoft JhengHei", "PingFang TC", sans-serif'
+  ctx.textAlign='center';ctx.textBaseline='top'
+  for(let i=0;i<count;i++){
+   const row=badges[i],x=awardArt.awardPositions[i]+88
+   if(!row)continue
+   ctx.fillText(name(row.entry),x,222,142)
+   if(phase!=='dance')ctx.fillText(String(row.score)+' 點',x,246,142)
   }
- }catch{if(epoch===festivalEpoch){festivalCache.delete(assetKey);festivalCurrent=null;showAwards()}}
+  canvas.dataset.awardStep=String(count)
+ }
+ function results(){
+  if(finished||!valid())return
+  finished=true
+  clearTimeout(festivalMotion);festivalLive=null
+  reveal.hidden=true;hideFestivalResult(false);cue('')
+  delete canvas.dataset.judgingFrame;delete canvas.dataset.danceEntry;delete canvas.dataset.dancePose
+  awardImage(3)
+  refreshSceneAudio()
+ }
+ const then=(ms,fn)=>{festivalMotion=setTimeout(()=>{
+  if(!valid()||finished)return
+  if(reduced.matches&&original){results();return}
+  if(document.hidden){then(100,fn);return}
+  fn()
+ },ms)}
+ const playText=(rows,next)=>{
+  let i=0
+  function step(){
+   if(i>=rows.length){next();return}
+   const {line,board,delay}=rows[i++]
+   if(board!=null)awardImage(board)
+   cue(line)
+   then(delay??Math.max(650,Math.min(1700,line.length*32)),step)
+  }
+  step()
+ }
+ const startAwards=()=>{
+  if(!original){results();return}
+  delete canvas.dataset.judgingFrame;delete canvas.dataset.danceEntry;delete canvas.dataset.dancePose
+  if(festivalLive)festivalLive.mode='awards'
+  refreshSceneAudio()
+  awardImage(0)
+  const rows=[],add=(line,board)=>rows.push({line,board})
+  if(phase==='dance'){
+   const intros=[0x640,0x686,0x6b8],wins=[0x679,0x6ab,0x6e9]
+   badges.forEach((row,i)=>{add(format(intros[i]),i);add(format(wins[i],name(row.entry)),i+1)})
+  }else if(phase==='art'){
+   add(format(0x364),0)
+   const [bronze,silver,gold]=badges
+   add(format(0x387,name(bronze.entry),title(bronze.entry),bronze.score),1)
+   add(format(0x3ac,name(bronze.entry)))
+   add(format(bronze.entry===1?0x3ee:0x3d9))
+   add(format(0x431,name(silver.entry),title(silver.entry),silver.score),2)
+   add(format(silver.entry===1?0x48d:0x47a))
+   add(format(0x4c8))
+   add(format(0x4e9,name(gold.entry),title(gold.entry),gold.score),3)
+   add(format(gold.entry===1?0x53f:0x52a))
+   if(liveResult.place){
+    add(format(0x58a,state.daughter))
+    add(format([0,0x627,0x5eb,0x5b1][liveResult.place],state.daughter))
+    if(liveResult.item===35)add(format(0x657))
+   }else add(format(0x689,liveResult.scores[0]))
+  }else{
+   add(format(0x137),0);add(format(0x162))
+   const [first,second,third]=badges
+   add(format(0x19d,first.score,name(first.entry)),1)
+   add(format(0x258));add(format([0x1015,0x1083,0x10df,0x1141,0x1195,0x11fd][first.entry-1]))
+   add(format(0x265,name(first.entry)))
+   add(format(0x296,name(second.entry),second.score,name(third.entry),third.score),3)
+   const result=liveResult
+   const win=result.rankings.findIndex(x=>x.entry===1)+1
+   if(win===1){add(format(0x395,state.daughter));add(format(result.item===34?0x3c2:0x3e1));add(format(0x3ee))}
+   if(win===2){add(format(0x33b,state.daughter));add(format(0x366))}
+   if(win===3){add(format(0x2e3,state.daughter));add(format(0x30c))}
+   if(!win)add(format(0x4a2,result.scores[0]))
+  }
+  playText(rows.filter(x=>x.line||x.board!=null),results)
+ }
+ const interlude=()=>{
+  const line=word.get(festivalScript[phase]?.after)
+  if(phase==='art'&&festivalLive){
+   // 23:09B9 stops the stage music before the closing line.
+   festivalLive.mode='interlude';refreshSceneAudio()
+  }
+  cue(line)
+  then(line?1000:160,()=>{
+   if(festivalLive)festivalLive.mode='interlude'
+   refreshSceneAudio()
+   then(160,startAwards)
+  })
+ }
+ if(original)reveal.onclick=results
+ try{
+  const script=liveResult&&festivalScript[phase]
+  const jobs=[art(phase,assetKey,opponent,age,weapon)]
+  if(original){
+   jobs.push(art(phase+'-awards').catch(()=>null),animate?art(phase+'-intro').catch(()=>null):null,
+    phase==='dance'&&animate?disc.dancePerformance(liveResult).catch(()=>null):null)
+  }else jobs.push(null,null,null)
+  const offsets=script?(original?[...script.lines,...script.names,...artTitleOffsets,...(script.before??[]),script.after].filter(Boolean):
+   phase==='cooking'?[0x1495,0x14a0,0x14ab]:[]):[]
+  jobs.push(Promise.allSettled(offsets.map(async text=>[text,await disc.fatherTalkLine({segment:script.segment,text})])))
+  const [pic,awards,intro,cast,read]=await Promise.all(jobs)
+  if(!valid())return
+  awardArt=awards
+  word=new Map(read.filter(row=>row.status==='fulfilled').map(row=>row.value))
+  if(original)badges=phase==='dance'?liveResult.winners.map(entry=>liveResult.scores.find(x=>x.entry===entry)):
+   phase==='art'?[...liveResult.rankings].reverse():liveResult.rankings
+  if(finished){if(awardArt)awardImage(3);else if(pic)put(pic,phase);return}
+  if(!pic){if(original)results();return}
+  const stage=()=>{
+   put(pic,phase)
+   if(cast&&pic.danceFloor){
+    let dancer=0,motion=0,count=0
+    function enter(){
+     if(dancer===cast.ids.length){interlude();return}
+     const id=cast.ids[dancer]
+     cue(name(id));ctx.putImageData(new ImageData(pic.danceFloor.rgba,432,180),104,94)
+     motion=0
+     then(60*16,step)
+    }
+    function step(){
+     const id=cast.ids[dancer],frames=cast.performances[id],frame=frames[motion++]
+     const rgba=cast.frame(pic.danceFloor,id,[frame])
+     ctx.putImageData(new ImageData(rgba,432,180),104,94)
+     canvas.dataset.danceEntry=String(id);canvas.dataset.dancePose=String(frame.pose)
+     canvas.dataset.judgingFrame=String(++count)
+     if(motion<frames.length)then(Math.max(16,frame.ticks*16),step)
+     else then(70*16,()=>{dancer++;enter()})
+    }
+    enter();return
+   }
+   if(liveResult&&pic.judging){
+    const {frames,width,height,left,top}=pic.judging
+    let tick=0
+    function pass(){
+     ctx.putImageData(new ImageData(frames[tick],width,height),left,top)
+     const judgeCue=phase==='cooking'?DiscMedia.cookingJudgeCue(tick):null
+     const dishIndex=judgeCue===null?-1:[0x1495,0x14a0,0x14ab].indexOf(judgeCue)
+     const dish=original&&dishIndex>=0?word.get([0x1220,0x1253,0x1280,0x12b5,0x12e2,0x1315][liveResult.servingOrder[dishIndex]-1]):null
+     const judge=word.get(judgeCue)
+     cue(judge?(dish?judge+' '+dish:judge):null)
+     canvas.dataset.judgingFrame=String(++tick)
+     if(tick<frames.length)then(192,pass)
+     else if(original)then(192,interlude)
+    }
+    const introLine=original?word.get(festivalScript[phase]?.before?.[0]):null
+    if(introLine)cue(introLine)
+    if(!reduced.matches)then(introLine?1000:192,pass)
+    else if(original)results()
+   }else if(original)interlude()
+   else if(pic.idle){
+    const {frames,left,top,size}=pic.idle,images=frames.map(rgba=>new ImageData(rgba,size,size))
+    let tick=0
+    function playIdle(){
+     if(!valid())return
+     const frame=reduced.matches?0:(tick++>>1)&1
+     if(canvas.dataset.idleFrame!==String(frame)){
+      ctx.putImageData(images[frame],left,top);canvas.dataset.idleFrame=String(frame)
+     }
+     if(!reduced.matches)then(80,playIdle)
+    }
+    playIdle()
+   }
+  }
+  if(original&&(!animate||reduced.matches)){if(!awardArt)put(pic,phase);results();return}
+  if(intro){put(intro,phase+'-intro');then(640,stage)}
+  else stage()
+ }catch{
+  if(valid()){festivalCache.delete(assetKey);festivalCurrent=null;if(original)results()}
+ }
 }
 
 let adventureLab=null

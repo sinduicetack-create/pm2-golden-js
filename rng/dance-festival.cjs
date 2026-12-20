@@ -18,6 +18,21 @@ function canDance(s){
  const heavy=appearance(s).form==='heavy'
  return danceOutfits(s).some(id=>{const f=danceCostume(id,s.age,heavy);return !f.tooYoung&&!f.tooHeavy})
 }
+// 26:232B makes no costume-index assignment for item 51. Derive the
+// last accepted look from the action tape rather than changing old saves.
+function danceVisualDress(dress,history){
+ if(dress!==51)return dress
+ let performed=false
+ for(let i=history.length-2;i>=0;i--){
+  const action=history[i]
+  if(action==='festival-dance-perform'||action==='festival-dance-original'){performed=true;continue}
+  if(!performed||!action.startsWith('festival-dress:'))continue
+  const id=Number(action.slice(15))
+  if(id!==51&&costumeIds.includes(id))return id
+  performed=false
+ }
+ return 46
+}
 function danceOrder(draw,noGuest=false){
  const shuffle=(ids,n)=>{
   for(let i=0;i<20;i++){
@@ -67,4 +82,4 @@ function settleDance(s,r){
  if(awarded&&s.dancePrizeRules)settled.temperament=Math.max(0,add16(s.temperament,25))
  return settled
 }
-module.exports={danceCostume,danceOutfits,canDance,danceOrder,danceScores,danceAwards,danceContest,settleDance}
+module.exports={danceCostume,danceVisualDress,danceOutfits,canDance,danceOrder,danceScores,danceAwards,danceContest,settleDance}

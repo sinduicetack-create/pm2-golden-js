@@ -189,6 +189,8 @@ async function openGoldenISO(file){
  const fatherTextParts=new Map()
  async function fatherTalkLine({segment,text}){
   const spec={
+   23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
+   26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
    25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
    47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
    67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
@@ -361,6 +363,12 @@ function cookingServingIntroFrame(tick){
 function cookingJudgeCue(frame){
  return frame>=51&&frame<86&&(frame-51)%15<5?[0x1495,0x14a0,0x14ab][Math.floor((frame-51)/15)]:null
 }
+// [original numeric rank-label resource, board anchor x], in announcement order.
+const festivalAwardSpecs=Object.freeze({
+ cooking:Object.freeze([[0x16a,240],[0x17a,40],[0x17c,440]]),
+ art:Object.freeze([[0x178,440],[0x176,40],[0x174,240]]),
+ dance:Object.freeze([[0x172,40],[0x170,440],[0x16e,240]])
+})
 function goldenMedia(asset,openingBrushes){
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
@@ -441,6 +449,39 @@ function goldenMedia(asset,openingBrushes){
   const brushes=await openingBrushes?.().catch(()=>null)
   return {background,layer,brushes}
  }
+ // Original 26:2078 / 2212 atlas routing. Decode only the current cast.
+ async function dancePerformance(result){
+  const {danceMotion}=require('./royal-dance-motion.cjs')
+  const ids=result.scores.map(row=>row.entry)
+  if(ids.length!==8||new Set(ids).size!==8||!ids.every(id=>Number.isInteger(id)&&id>=1&&id<=11))throw Error('Invalid dance lineup')
+  const performances=Object.fromEntries(ids.map(id=>[id,danceMotion(id)]))
+  const suffix={46:'A',47:'B',48:'C',49:'D',50:'E',51:'A',52:'G',53:'H'}[result.visualDress??result.dress]
+  if(!suffix)throw Error('Invalid dancer costume')
+  const atlasNames=['S001'+suffix,'S002','S003','S004','S005','S006','S007','S008','S009','S012','S013']
+  const pairs=await Promise.all(ids.map(async id=>{
+   const stem=atlasNames[id-1],buffers=await Promise.all(['','M'].map(async mask=>
+    (await asset('MDATA/DANCE/'+stem+mask+'.DAT','application/octet-stream',131072))?.arrayBuffer()))
+   if(buffers.some(b=>!b))throw Error('Missing original dance poses')
+   const atlas=maskedLayer(...buffers)
+   if(atlas.width!==640||atlas.height!==80)throw Error('Unexpected dance atlas')
+   return [id,atlas]
+  }))
+  const cast=new Map(pairs)
+  const frame=(background,id,draws)=>{
+   const out=background.rgba.slice(),atlas=cast.get(id)
+   for(const {column,y,pose} of draws){
+    const left=8*column
+    for(let j=0;j<80&&y+j<180;j++)for(let k=0;k<80;k++){
+     const tx=left+k
+     if(tx<0||tx>=432)continue
+     const i=4*(640*j+80*pose+k),to=4*(432*(y+j)+tx)
+     if(atlas.rgba[i+3]){out[to]=atlas.rgba[i];out[to+1]=atlas.rgba[i+1];out[to+2]=atlas.rgba[i+2]}
+    }
+   }
+   return out
+  }
+  return {ids,performances,frame,suffix}
+ }
  async function musicArchive(){
   const tracks=[]
   for(let i=1;i<=31;i++){
@@ -451,17 +492,20 @@ function goldenMedia(asset,openingBrushes){
   return tracks
  }
  async function festivalArt(phase,opponent,age,weapon=null){
-  if(!['lobby','arena','battle','cooking','cooking-awards','art','dance'].includes(phase))return null
+  const awardKind=phase.endsWith('-awards')?phase.split('-')[0]:null
+  const introKind=phase.endsWith('-intro')?phase.split('-')[0]:null
+  const titleName={art:'E19ARTS',dance:'E19DANC',cooking:'E19COOK'}[introKind]
+  if(!['lobby','arena','battle','cooking','art','dance'].includes(phase)&&
+     !['cooking','art','dance'].includes(awardKind)&&!titleName)return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
   // 27:0523 (registration), 27:069A (arena), 120:305F (start of the bout).
-  const [art,maskName,x0,y0,w,h]={
+  const [art,maskName,x0,y0,w,h]=awardKind?['E19','E19M',184,40,280,90]:titleName?[titleName,'E19M',184,80,280,90]:{
    lobby:['E19SYU',null,184,166,280,128],
    arena:['E19BATL','E19M',184,80,280,90],
    battle:['WSS1','WSS1M',48,30,544,282],
    dance:['WSS2','WSS2M',48,30,544,282],
    art:['WSS3','WSS3M',48,30,544,282],
-   'cooking-awards':['E19','E19M',184,40,280,90],
    cooking:['WSS4','WSS4M',48,30,544,282]
   }[phase]
   const [base,picture,mask]=await Promise.all([readDat('U002'),readDat(art),maskName?readDat(maskName):null])
@@ -476,18 +520,26 @@ function goldenMedia(asset,openingBrushes){
    }
   }
   overlayAt(overlay,x0,y0)
-  if(phase==='cooking-awards'){
-   const pieces=['SSSHOU','SSSHOUM','SMOJI01','SMOJI01M','SMOJI09','SMOJI09M','SMOJI10','SMOJI10M']
+  if(awardKind){
+   const spec=festivalAwardSpecs[awardKind]
+   const rankLabels=spec.map(([id])=>String(1+(id-0x16a)/2).padStart(2,'0'))
+   const positions=spec.map(([,x])=>x)
+   const pieces=['SSSHOU','SSSHOUM',...rankLabels.flatMap(id=>['SMOJI'+id,'SMOJI'+id+'M'])]
    const [board,boardM,first,firstM,second,secondM,third,thirdM]=await Promise.all(pieces.map(readDat))
    if(![board,boardM,first,firstM,second,secondM,third,thirdM].every(Boolean))return null
    const panel=maskedLayer(board,boardM)
    if(panel.width!==192||panel.height!==134)throw Error('Invalid original cooking award board')
-   // 25:1569 hands off third, second, first; 25:15EB supplies each position.
-   for(const [x,pic,m] of [[240,third,thirdM],[40,second,secondM],[440,first,firstM]]){
+   scene.awardPositions=positions
+   scene.awardFrames=[scene.rgba.slice()]
+   // Native reveal order: cooking first to third, art bronze to gold,
+   // dance technical, artistic and grand.
+   for(const [i,[pic,m]] of [[first,firstM],[second,secondM],[third,thirdM]].entries()){
+    const x=positions[i]
     overlayAt(panel,x-8,162)
     const sign=maskedLayer(pic,m)
     if(sign.width!==136||sign.height!==40)throw Error('Invalid original cooking rank label')
     overlayAt(sign,x+20,182)
+    scene.awardFrames.push(scene.rgba.slice())
    }
    return scene
   }
@@ -501,6 +553,7 @@ function goldenMedia(asset,openingBrushes){
    if(viewport.width!==432||viewport.height!==180)throw Error('Unexpected original festival viewport dimensions')
    overlayAt(viewport,104,94)
   }
+  if(floor&&phase==='dance')scene.danceFloor=viewport
   if(floor&&(phase==='art'||phase==='cooking')){
    // 25:1803 / 1D4D and 23:203A, with the 23:2067 judging pass for art.
    const cooking=phase==='cooking'
@@ -638,7 +691,7 @@ function goldenMedia(asset,openingBrushes){
   }
   return scene
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,dancePerformance,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -841,4 +894,4 @@ function openGoldenPack(pack){
   return new Blob([data],{type:mime})
  })
 }
-module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}

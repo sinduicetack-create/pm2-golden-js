@@ -23,6 +23,7 @@ assert.equal(sceneTrack({...start,flag90:true}), 'G07')
 
 for(const kind of ['art','cooking','dance']){
  assert.equal(sceneTrack({phase:'festival-contest-result',festivalResult:{kind}}),'G26')
- assert.equal(sceneTrack({phase:'festival-'+kind}),null)
+ assert.equal(sceneTrack({phase:'festival-'+kind}),{art:'G21',dance:'G24',cooking:'G25'}[kind])
+ if(kind==='dance')assert.equal(sceneTrack({phase:'festival-dance-ready'}),'G24')
 }
 assert.equal(sceneTrack({phase:'festival-contest-result'}),null)

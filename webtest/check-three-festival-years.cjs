@@ -1,6 +1,7 @@
 'use strict'
 const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
+const {danceMotion}=require('../rng/royal-dance-motion.cjs')
 ;(async()=>{
  const visible=process.argv.includes('--visible'),mobile=process.argv.includes('--mobile')
  const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
@@ -64,32 +65,38 @@ const {pathToFileURL}=require('node:url')
    const sept=await reload()
    a.deepEqual([sept.phase,sept.date.year,sept.date.month,sept.date.day],['announcement',1210+i,9,30])
    await enable()
-   await hit('continue');await hit('festival-'+kind)
+   await hit('continue');await track('G06');await hit('festival-'+kind)
    await venue(kind)
    if(kind==='dance'){await hit('festival-dress:46');await venue(kind)}
    const pre=await snap()
-   if(iso&&kind!=='dance')await p.evaluate(()=>{
+   const stageTrack={cooking:'G25',art:'G21',dance:'G24'}[kind]
+   await track(stageTrack)
+   const stageTime=iso?await p.evaluate(()=>music.currentTime):0
+   if(iso)await p.evaluate(()=>{
     const c=document.querySelector('#festivalArt')
-    window.judgingFrames=[]
+    window.judgingFrames=[];window.awardSteps=[]
     new MutationObserver(()=>{
      if(!c.dataset.judgingFrame)return
      const ctx=c.getContext('2d'),pixels=ctx.getImageData(104,94,432,180).data
      let hash=0
      for(let i=0;i<pixels.length;i+=4)hash=(31*hash+pixels[i]+3*pixels[i+1]+5*pixels[i+2])|0
      const cue=document.querySelector('#festivalCue')
-     judgingFrames.push([Number(c.dataset.judgingFrame),hash,cue.hidden?'':cue.textContent])
+     judgingFrames.push([Number(c.dataset.judgingFrame),hash,cue.hidden?'':cue.textContent,Number(c.dataset.danceEntry)||0])
     }).observe(c,{attributeFilter:['data-judging-frame']})
+    new MutationObserver(()=>{
+     const n=Number(c.dataset.awardStep)
+     if(Number.isInteger(n)&&awardSteps.at(-1)!==n)awardSteps.push(n)
+    }).observe(c,{attributeFilter:['data-award-step']})
    })
-   await hit({cooking:'festival-cook-original',art:'festival-show-art',dance:'festival-dance-perform'}[kind])
-   if(iso&&kind==='cooking'){
+   await hit({cooking:'festival-cook-original',art:'festival-art-original',dance:'festival-dance-original'}[kind])
+   if(iso){
     await p.locator('#cookingReveal').waitFor()
     a.ok(await p.locator('#contestBoard').isHidden())
     a.ok(await p.locator('#festival-return-plan').isHidden())
-    a.ok(await p.evaluate(()=>music.paused))
-   }else await track('G26')
-   if(iso&&kind!=='dance'){
-    const settled=await snap(),count=kind==='cooking'?86:20
-    await p.waitForFunction(n=>window.judgingFrames?.length===n,count,{timeout:25000})
+    a.ok(await p.evaluate(([id,at])=>!music.paused&&music.src===scenePCM[id]&&music.currentTime>=at,[stageTrack,stageTime]))
+    const settled=await snap(),lineup=kind==='dance'?settled.festivalResult.scores.map(x=>x.entry):[]
+    const count=kind==='cooking'?86:kind==='art'?20:lineup.reduce((n,id)=>n+danceMotion(id).length,0)
+    await p.waitForFunction(n=>window.judgingFrames?.length===n,count,{timeout:85000})
     const trace=await p.evaluate(()=>judgingFrames)
     a.deepEqual(trace.map(t=>t[0]),Array.from({length:count},(_,i)=>i+1))
     a.ok(new Set(trace.map(t=>t[1])).size>=6)
@@ -98,21 +105,22 @@ const {pathToFileURL}=require('node:url')
      a.ok(trace.slice(41).every(t=>t[1]!==trace[40][1]))
      const labels=['審查員木里','審查員宮澤','審查員暮瀨']
      for(const [i,t] of trace.entries()){
-      const p=i-51
-      if(p>=0&&p%15<5){
-       a.ok(t[2].startsWith(labels[Math.floor(p/15)]+' 『'))
-      }else a.equal(t[2],'')
+      const q=i-51
+      if(q>=0&&q%15<5)a.ok(t[2].startsWith(labels[Math.floor(q/15)]+' 『'))
+      else a.equal(t[2],'')
      }
-    }
-    a.deepEqual(await snap(),settled)
-    if(kind==='cooking'){
      a.equal(new Set(settled.festivalResult.servingOrder).size,3)
-     await p.waitForFunction(()=>document.querySelector('#festivalArt').dataset.scene==='cooking-awards')
-     a.ok(await p.locator('#contestBoard').isVisible())
-     await track('G26')
     }
+    if(kind==='dance')a.deepEqual(trace.map(t=>t[3]),lineup.flatMap(id=>Array(danceMotion(id).length).fill(id)))
+    await p.waitForFunction(k=>document.querySelector('#festivalArt').dataset.scene===k+'-awards',kind)
+    await track('G26')
+    await p.locator('#festival-return-plan').waitFor({timeout:40000})
+    a.deepEqual(await p.evaluate(()=>awardSteps),kind==='cooking'?[0,1,3]:[0,1,2,3])
+    a.ok(await p.locator('#contestBoard').isVisible())
+    a.deepEqual(await snap(),settled)
     await p.emulateMedia({reducedMotion:'reduce'})
-   }else await venue(kind)
+    console.log(kind+': '+count+' stage cues, gallery/awards/score and correct music switch')
+   }
    const beforeBoard=await board()
    const post=await reload(),r=post.festivalResult
    const name=entry=>entry===1?'女兒':'參賽者 '+entry
@@ -129,11 +137,9 @@ const {pathToFileURL}=require('node:url')
    a.equal(post[metric]??0,(pre[metric]??0)+r.evaluation)
    a.deepEqual(post.bag??[],[...(pre.bag??[]),...(r.item==null?[]:[r.item])])
    await enable();await track('G26')
-   if(iso&&kind==='cooking')await p.waitForFunction(()=>document.querySelector('#festivalArt').dataset.scene==='cooking-awards')
-   else await venue(kind)
-   if(iso&&kind!=='dance'){
+   if(iso){
+    await p.waitForFunction(k=>document.querySelector('#festivalArt').dataset.scene===k+'-awards',kind)
     a.equal(await p.locator('#festivalArt').getAttribute('data-judging-frame'),null)
-    console.log(kind==='art'?'Original art: 20 judging passes.':'Original cooking: 40 warmup passes, counter change and 45 formal passes with three judge labels.')
     console.log('Reduced-motion reload and unchanged settlement.')
     await p.emulateMedia({reducedMotion:'no-preference'})
    }
