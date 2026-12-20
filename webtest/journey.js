@@ -247,14 +247,20 @@ function render(s){
  $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
- const face=$('careerFace')
- face.hidden=true
+ const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
+ face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
  if(s.phase==='ending'&&[26,38].includes(s.ending.code)){
   const disc=outfitDisc
   $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
-  if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id})=>{
+  if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id,title:opening,backdrop:background})=>{
    if(current!==s||disc!==outfitDisc)return
    $('event').textContent=text+'\n'+lines.join('\n')
+   for(const [canvas,image,asset] of [[title,opening,'Z074'],[backdrop,background,'W017A']]){
+    if(!image)continue
+    canvas.width=image.width;canvas.height=image.height
+    canvas.getContext('2d').putImageData(new ImageData(image.rgba,image.width,image.height),0,0)
+    canvas.dataset.asset=asset;canvas.hidden=false;scenes.hidden=false
+   }
    if(!pic)return
    face.width=pic.width;face.height=pic.height
    face.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)

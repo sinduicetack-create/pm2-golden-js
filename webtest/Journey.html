@@ -31,7 +31,7 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <button id="openingMusic" type="button" hidden>試聽 G01</button></figure>
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
 <p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
+<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・移動驗證</h2>
 <p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
@@ -2970,7 +2970,13 @@ async function openGoldenISO(file){
   const face=[null,'F021','F020','F031'][v]
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
   const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
-  return {pic,face,lines}
+  // 113:1782/1837 use the common occupation title and backdrop.
+  async function scene(stem){
+   const f=await asset('MDATA/ENDING/'+stem+'.DAT','application/octet-stream',192*1024)
+   return f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
+  }
+  const art=await Promise.allSettled(['Z074','W017A'].map(scene))
+  return {pic,face,lines,title:art[0].value??null,backdrop:art[1].value??null}
  }
  return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }
@@ -5066,14 +5072,20 @@ function render(s){
  $('calendar').textContent=notices.join('　')
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('event').textContent=text
- const face=$('careerFace')
- face.hidden=true
+ const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
+ face.hidden=title.hidden=backdrop.hidden=scenes.hidden=true
  if(s.phase==='ending'&&[26,38].includes(s.ending.code)){
   const disc=outfitDisc
   $('event').textContent=text+'\n'+(disc?.occupationArt?'正在讀取結局…':'選取黃金合輯一、二代 ISO 可顯示原版敘事與表情。')
-  if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id})=>{
+  if(disc?.occupationArt)disc.occupationArt(s).then(({lines,pic,face:id,title:opening,backdrop:background})=>{
    if(current!==s||disc!==outfitDisc)return
    $('event').textContent=text+'\n'+lines.join('\n')
+   for(const [canvas,image,asset] of [[title,opening,'Z074'],[backdrop,background,'W017A']]){
+    if(!image)continue
+    canvas.width=image.width;canvas.height=image.height
+    canvas.getContext('2d').putImageData(new ImageData(image.rgba,image.width,image.height),0,0)
+    canvas.dataset.asset=asset;canvas.hidden=false;scenes.hidden=false
+   }
    if(!pic)return
    face.width=pic.width;face.height=pic.height
    face.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)

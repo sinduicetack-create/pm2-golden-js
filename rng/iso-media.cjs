@@ -219,7 +219,13 @@ async function openGoldenISO(file){
   const face=[null,'F021','F020','F031'][v]
   const f=await asset('DATA/FACE/'+face+'.DAT','application/octet-stream',131072)
   const pic=f?indexedBMP(unpackDat(await f.arrayBuffer())):null
-  return {pic,face,lines}
+  // 113:1782/1837 use the common occupation title and backdrop.
+  async function scene(stem){
+   const f=await asset('MDATA/ENDING/'+stem+'.DAT','application/octet-stream',192*1024)
+   return f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
+  }
+  const art=await Promise.allSettled(['Z074','W017A'].map(scene))
+  return {pic,face,lines,title:art[0].value??null,backdrop:art[1].value??null}
  }
  return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader,southSpecialReader}
 }

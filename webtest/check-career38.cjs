@@ -18,9 +18,13 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  }
  const farm=process.argv.includes('--farm')
  const code=farm?26:38
+ const farmLimit=Number(process.argv.find(x=>x.startsWith('--farm-exp='))?.split('=')[1]??10)
+ const variant=farm?({10:3,30:2,50:1})[farmLimit]:3
+ const face=['','F021','F020','F031'][variant]
+ const faceSelector='#careerFace[data-asset='+face+']'
  for(let i=1;i<=97;i++){
   if(await p.locator('#continue').count()){await p.click('#continue');await p.click('#skip')}
-  const working=farm&&await p.evaluate(()=>current.farmExp<10)
+  const working=farm&&await p.evaluate(limit=>current.farmExp<limit,farmLimit)
   for(let k=0;k<3;k++)await p.selectOption('#period'+k,i===1&&k===0?'combat':working&&k<2?'farm':'free')
   await p.click('#confirm')
   assert.equal(await p.innerText('#error'),'')
@@ -34,7 +38,22 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  }
  const pre=await p.evaluate(()=>localStorage.getItem('pm2-journey-v1'))
  await disc();await p.click('#adulthood')
- await p.waitForSelector('#careerFace[data-asset=F031]')
+ await p.waitForSelector(faceSelector)
+ const media=async()=>{
+  await p.waitForSelector('#careerTitle[data-asset=Z074]')
+  await p.waitForSelector('#careerBackdrop[data-asset=W017A]')
+  return p.evaluate(async()=>{
+   const read=async id=>{
+    const el=document.getElementById(id)
+    const bytes=await crypto.subtle.digest('SHA-256',el.getContext('2d').getImageData(0,0,el.width,el.height).data)
+    return [el.width,el.height,Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')]
+   }
+   return Promise.all(['careerTitle','careerBackdrop','careerFace'].map(read))
+  })
+ }
+ const pictures=await media()
+ assert.equal(new Set(pictures.map(x=>x[2])).size,3)
+ console.log('Original ending canvas dimensions:',pictures.map(x=>x.slice(0,2)))
  const scene=await p.innerText('#event');assert(scene.length>60&&!scene.includes('%s'))
  assert(await p.evaluate(()=>new Set(document.querySelector('#careerFace').getContext('2d').getImageData(0,0,32,32).data).size>4))
  assert.match(await p.innerText('#event'),new RegExp('職業代碼 '+code))
@@ -43,9 +62,9 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  assert.equal(JSON.parse(saved).state.gold,JSON.parse(pre).state.gold)
  if(farm){
   const s=JSON.parse(saved).state
-  assert.deepEqual([s.farmExp,s.stamina,s.ending],[10,121,{code:26,variant:3,occupationScore:50}])
+  assert.deepEqual([s.farmExp,s.stamina,s.ending],[farmLimit,{10:121,30:291,50:462}[farmLimit],{code:26,variant,occupationScore:50}])
   assert.match(scene,/職業分 50/)
-  assert.equal(scene.split('\n').length,6)
+  assert.equal(scene.split('\n').length,variant===3?6:5)
  }
  const downloadPromise=p.waitForEvent('download')
  await p.click('#save')
@@ -55,7 +74,7 @@ const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journe
  await p.locator('#read').setInputFiles(await download.path())
  assert.equal(await p.innerText('#error'),'')
  assert.equal(await p.evaluate(()=>localStorage.getItem('pm2-journey-v1')),saved)
- await disc();await p.waitForSelector('#careerFace[data-asset=F031]');assert.equal(await p.innerText('#event'),scene)
+ await disc();await p.waitForSelector(faceSelector);assert.equal(await p.innerText('#event'),scene);assert.deepEqual(await media(),pictures)
  console.log('1218/1/31 occupation '+code+', JSON export/import and browser resume pass')
  assert.deepEqual(errors,[])
  }finally{await b.close()}
