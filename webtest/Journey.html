@@ -1,44 +1,256 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>育成手帳 · PM2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data: https: http://localhost:* http://127.0.0.1:*; media-src blob: https: http://localhost:* http://127.0.0.1:*; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<title>美少女夢工場 2 · 黃金合輯</title>
 <style>
 #adventureCanvas{cursor:crosshair;touch-action:manipulation}#tapWalkStatus:empty{display:none}
-*{box-sizing:border-box}body{background:#f8f3e7;color:#213d38;font:17px/1.65 system-ui;margin:auto;max-width:850px;padding:clamp(14px,4vw,46px)}
-header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:2px solid;padding-bottom:12px;justify-content:space-between}
-h1,h2{font-family:serif;margin:0}h1{font-size:26px}h2{font-size:clamp(23px,4vw,32px)}small,footer{font-size:14px}main{padding:26px 0}p{white-space:pre-line;margin:12px 0}
-button,input,label,select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
-button,label{cursor:pointer;touch-action:manipulation}button:hover,label:hover,button[aria-pressed=true]{background:#e0ecdf}nav button{background:#22574e;color:white;flex:1 1 135px}nav button:hover{background:#397566}
-article{border-top:1px solid #bbb6a3;margin:22px 0;padding-top:14px}#status{color:#88422c}#info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}#name{width:10em}#read{width:1px;position:absolute;opacity:0}label:focus-within{outline:2px solid}#error{color:#a32716}
-details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}#planner select{width:100%;margin:4px 0 10px}#planner{margin-top:20px}#notes{white-space:pre-line}#discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}#wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}#wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}#forestDialog{width:min(92vw,460px);background:#fffaf0;color:#213d38;border:2px solid #396358;border-radius:12px;padding:20px}
-#forestDialog::backdrop{background:#10261e85}
-#forestDialog button{margin:3px 0}
-#forestDialog button:disabled{opacity:.55;cursor:default}
-#adventureCanvas{display:block;width:min(100%,448px);height:auto;image-rendering:pixelated}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120e0b;color:#f4e6c8}
+body.legacy-notebook{background:#f8f3e7;color:#213d38;font:17px/1.65 system-ui;margin:auto;max-width:850px;padding:clamp(14px,4vw,46px);height:auto}
+body.legacy-notebook #pm2-shell,body.legacy-notebook #pm2-frame{display:contents}
+body.legacy-notebook #pm2Hud,body.legacy-notebook #pm2Commands,body.legacy-notebook #pm2StatsPanel,body.legacy-notebook #pm2SettingsPanel,body.legacy-notebook #hdPortrait,body.legacy-notebook #pm2Standin,body.legacy-notebook .classic-only{display:none!important}
+body.legacy-notebook header.legacy-head,body.legacy-notebook footer.legacy-foot{display:flex}
+body.classic-window{overflow:hidden;font-family:"Noto Serif CJK TC","Noto Sans CJK TC","WenQuanYi Micro Hei","PingFang TC","Microsoft JhengHei","Heiti TC",serif}
+body.classic-window header.legacy-head,body.classic-window footer.legacy-foot{display:none}
+#pm2-shell{min-height:100dvh;display:grid;place-items:center;background:
+ radial-gradient(ellipse at 50% 20%,#3a2a1c 0%,#1a120e 42%,#0b0908 100%)}
+#pm2-frame{position:relative;width:min(100vw,calc(100dvh * 4 / 3));height:min(100dvh,calc(100vw * 3 / 4));
+ aspect-ratio:4/3;overflow:hidden;color:#3b2714;
+ background:#c4a574;
+ border:4px solid #6b4a22;box-shadow:0 0 0 2px #e6d3a3,0 18px 60px #000a,inset 0 0 0 2px #8d6a32;
+ display:grid;grid-template-rows:auto 1fr auto;container-type:size}
+#pm2Hud{display:flex;align-items:center;gap:.35em;flex-wrap:wrap;padding:.28em .5em;
+ background:linear-gradient(#efe0b8,#d7c08a);border-bottom:3px solid #6b4a22;color:#3b2714;
+ font-size:clamp(10px,2.2cqh,15px);letter-spacing:.02em;box-shadow:inset 0 1px 0 #fff6d8,inset 0 -1px 0 #8d6a32}
+#pm2Hud b{color:#f3d48a;font-weight:700}
+#pm2Hud .hud-chip{background:#f7edd2;border:2px solid #8d6a32;border-radius:2px;padding:.08em .45em;white-space:nowrap;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #b08948}
+#pm2Hud .hud-spacer{flex:1}
+#pm2Hud button,.classic-btn,body.classic-window button,body.classic-window label,body.classic-window select,body.classic-window input{
+ font:inherit;color:inherit}
+body.classic-window button,body.classic-window label[for],body.classic-window .file-btn{
+ cursor:pointer;touch-action:manipulation;min-height:2em;padding:.28em .7em;border-radius:2px;
+ border:2px solid #6b4a22;background:linear-gradient(#f3e2b0,#d2b36a);color:#3b2714;
+ box-shadow:inset 1px 1px 0 #fff6d8,inset -1px -1px 0 #8d6a32}
+body.classic-window button:hover,body.classic-window button[aria-pressed=true]{background:linear-gradient(#fff1c4,#e0c27a)}
+body.classic-window input,body.classic-window select{background:#fff8ea;color:#2a2118;border:1px solid #8d6a32;border-radius:6px;padding:.25em .45em;min-height:2em}
+#pm2Stage{position:relative;min-height:0;overflow:hidden}
+#setup,#game,#adventureLab{height:100%;min-height:0}
+#setup{display:grid;grid-template-rows:1fr auto;padding:.6em;color:#f7edd6;background:
+ linear-gradient(#0005,#0002),radial-gradient(circle at 50% 28%,#7a5434,#2a1c12 72%)}
+#setup .title-card,#setup .title-card p,#setup .title-card small,#setup .title-card label{color:#f7edd6}
+#setup::before{content:"美少女夢工場 2";position:absolute;left:0;right:0;top:18%;text-align:center;
+ font-size:clamp(22px,6cqh,48px);color:#f3d48a;letter-spacing:.12em;text-shadow:0 2px 0 #3a2410,0 0 18px #0008;pointer-events:none}
+#pm2Stage{position:relative}
+#setup[hidden],#game[hidden],#adventureLab[hidden]{display:none!important}
+[hidden]{display:none!important}
+#openingArt{margin:0;display:grid;justify-items:center;gap:.3em}
+#openingCanvas{display:block;max-width:100%;max-height:42cqh;height:auto;object-fit:contain}
+#setup .title-card{align-self:end;background:#1b140ecc;border:1px solid #c6a15a;padding:.6em .8em;border-radius:8px}
+#setup h2{margin:0 0 .35em;color:#f3d48a;font-size:clamp(16px,4cqh,28px)}
+#game{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto auto;gap:0;padding:0;position:relative;
+ background:linear-gradient(#d8c08a,#b08948)}
+#pm2Room{grid-column:1/-1;grid-row:1;position:relative;display:grid;place-items:end center;min-height:0;overflow:hidden;
+ background:linear-gradient(#e7d3a1,#c4a574 55%,#a67c45)}
+#roomCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#pm2Room.has-room-art{background:#000}
+#pm2Room.has-room-art #pm2Standin{display:none}
+#pm2Standin{width:min(38%,150px);height:min(46cqh,230px);position:relative;z-index:1;
+ background:
+  radial-gradient(circle at 50% 16%,#f6d7b8 0 13%,transparent 13.5%),
+  radial-gradient(ellipse at 50% 18%,#5a3420 0 16%,transparent 16.5%),
+  linear-gradient(#0000 28%,#c9a27a 28% 34%,#efe2c8 34% 78%,#8d5a3a 78%);
+ clip-path:polygon(38% 8%,62% 8%,70% 22%,78% 34%,72% 36%,68% 100%,32% 100%,28% 36%,22% 34%,30% 22%);
+ filter:drop-shadow(0 8px 10px #0007)}
+body.classic-window.in-game #pm2Standin{display:block}
+body.classic-window:has(#wardrobeArt:not([hidden])) #pm2Standin,body.classic-window:has(#discPortrait:not([hidden])) #pm2Standin{display:none}
+#wardrobeArt,#discPortrait,#hdPortrait{position:relative;z-index:2;background:transparent!important;border:0;box-shadow:none}
+#discPortrait{height:auto;width:min(42%,192px);aspect-ratio:12/13;background:transparent!important}
+#wardrobeArt{width:min(58%,220px);text-align:center;margin:0;background:transparent!important}
+#wardrobeArt canvas,#hdPortrait,#outfitCanvas{display:block;width:100%;height:min(52cqh,280px);object-fit:contain;background:transparent!important;border:0;filter:drop-shadow(0 8px 10px #0006)}
+#outfitCaption{font-size:.85em;color:#f3d48a}
+#gameCopy{grid-column:1/-1;grid-row:2;min-height:0;max-height:28cqh;overflow:hidden;background:linear-gradient(#f7edd2,#ead7a4);
+ border-top:3px solid #6b4a22;padding:.4em .55em;color:#3b2714;box-shadow:inset 0 1px 0 #fff6d8}
+body.classic-window.in-game #gameCopy #activityDaily,
+body.classic-window.in-game #gameCopy label:has(#activityDaily),
+body.classic-window.in-game #activitySkip,
+body.classic-window.in-game #sceneAudio,
+body.classic-window.in-game #sceneAudioStatus,
+body.classic-window.in-game #adventureOpen,
+body.classic-window.in-game #adventurePlan,
+body.classic-window.in-game #adventureWest,
+body.classic-window.in-game #adventureSouth,
+body.classic-window.in-game #adventureNorth,
+body.classic-window.in-game #notes{display:none!important}
+body.classic-window.qa-mode.in-game #gameCopy label:has(#activityDaily),
+body.classic-window.qa-mode.in-game #sceneAudio,
+body.classic-window.qa-mode.in-game #sceneAudioStatus{display:revert!important}
+#status{color:#6b4a22}#date{margin:.15em 0;font-size:1.05em;color:#5a3a16}
+#info{background:#fff6dc;padding:.4em;border:2px solid #8d6a32;white-space:pre-line;margin:.3em 0;color:#3b2714}
+#event,#calendar,#notes{white-space:pre-line;margin:.3em 0}
+#actions{position:absolute;right:.45em;top:.45em;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:.28em;width:min(42%,220px);max-height:58cqh;overflow:auto}
+#actions button{width:100%;background:linear-gradient(#f3e2b0,#d2b36a)}
+#planner{margin:.35em 0 0;display:block!important;visibility:visible!important;color:#3b2714}
+#planner select{width:100%;margin:.15em 0 .4em}
+#plannerTabs{display:flex;gap:.25em;flex-wrap:wrap;margin:.3em 0}
+#plannerCatalog{max-height:28cqh;overflow:auto;border:2px solid #8d6a32;background:#fff6dc;padding:.35em;display:block!important}
+#plannerCatalog button{display:block;width:100%;text-align:left;margin:.12em 0}
+#plannerCatalog .locked{opacity:.72}
+#pm2SchedulePanel,#pm2StatsPanel,#pm2SettingsPanel,#pm2DietPanel,#pm2FilesPanel{position:absolute;inset:.45em;z-index:8;
+ background:linear-gradient(#f7edd2,#e6d3a3);border:4px solid #6b4a22;padding:.55em;overflow-x:hidden;overflow-y:auto;color:#3b2714;
+ box-shadow:inset 0 0 0 2px #fff6d8,0 8px 24px #0006}
+#pm2SchedulePanel{inset:.4em .4em .4em auto;left:auto;width:min(48%,360px);max-height:calc(100% - .8em);z-index:9}
+#pm2SchedulePanel #planner,#pm2SchedulePanel #plannerTabs,#pm2SchedulePanel #plannerCatalog,#pm2SchedulePanel #confirm{display:revert}
+#pm2SchedulePanel #planner{display:block!important}
+body.classic-window[data-panel=schedule] #pm2Commands{visibility:hidden}
+#activityAnimation{position:absolute;left:.45em;top:22%;z-index:7;width:min(42%,280px);margin:0;padding:.4em;
+ background:linear-gradient(#f7edd2ee,#e6d3a3ee);border:3px solid #6b4a22;color:#3b2714;
+ box-shadow:inset 1px 1px 0 #fff6d8,0 6px 16px #0005}
+#activityAnimation[hidden]{display:none!important}
+#activityAnimation canvas{display:block;width:100%;height:auto;background:#1b140e}
+#activityCaption,#activityProgress,#activityResult{margin:.2em 0;white-space:pre-line}
+body.classic-window.activity-playing #pm2Commands{visibility:hidden}
+#pm2SettingsPanel input,#pm2SettingsPanel select,#pm2SettingsPanel p,#pm2SettingsPanel fieldset{max-width:100%}
+#pm2SchedulePanel[hidden],#pm2StatsPanel[hidden],#pm2SettingsPanel[hidden],#pm2DietPanel[hidden],#pm2FilesPanel[hidden]{display:none!important}
+#pm2Tools{display:flex;flex-wrap:wrap;align-items:center;gap:.3em;padding:.2em .45em;background:#efe0b8;border-top:2px solid #6b4a22;font-size:clamp(9px,1.8cqh,12px);max-height:14cqh;overflow:auto;color:#3b2714}
+body.classic-window.in-game:not(.qa-mode)[data-phase=plan] #actions{display:none}
+body.classic-window.in-game:not(.qa-mode):not([data-phase=plan]) #actions{
+ display:grid;left:auto;right:.45em;top:auto;bottom:30cqh;width:min(46%,240px);max-height:42cqh
+}
+#pm2Tools details{margin:0;padding:.15em .35em}
+body.classic-window:not(.in-game) #pm2Commands,body.classic-window.in-adventure #pm2Commands{display:none}
+.file-btn input[type=file],#read{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#hdPackToggle,#audioMute,#activityDaily{width:1.1em;height:1.1em;accent-color:#c6a15a}
+#pm2SettingsPanel fieldset{border:1px solid #8d6a32;margin:.5em 0;padding:.5em}
+#pm2SettingsPanel label{display:inline-flex;align-items:center;gap:.4em}
+#pm2Commands{display:grid;grid-template-columns:1fr 1fr;gap:.28em;position:absolute;left:.45em;top:.45em;z-index:5;width:min(38%,200px);
+ padding:.35em;background:linear-gradient(#f7edd2,#e0c98a);border:3px solid #6b4a22;box-shadow:inset 1px 1px 0 #fff6d8,inset -1px -1px 0 #8d6a32}
+#pm2Commands button{font-size:clamp(10px,2.1cqh,14px);padding:.32em .2em}
+.stat-row{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid #8d6a3244;padding:.2em 0}
+#adventureLab{padding:.4em;overflow:auto;background:#1b140e}
+#adventureStage{display:grid;gap:.4em}
+#adventureCanvas{display:block;width:min(100%,448px);height:auto}
+#forestDialog,#martialAwardDialogue,#campaignReview{background:#fff8ea;color:#2a2118;border:2px solid #8d6a32}
+#forestDialog::backdrop,#martialAwardDialogue::backdrop,#campaignReview::backdrop{background:#10261e85}
 #wideMapToggle{display:none}
+#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}
+#files,#tracks{width:100%}
+#name{width:10em}#read{width:1px;position:absolute;opacity:0}
+#error{color:#ffb4a8}#notice{color:#f3d48a}
+details{margin:.4em 0;padding:.4em;border:1px solid #8d6a32}
+body.scale-pixel canvas,body.scale-pixel img,body.scale-pixel #hdPortrait,body.scale-pixel #preview{
+ image-rendering:pixelated;image-rendering:crisp-edges}
+body.scale-smooth canvas,body.scale-smooth img,body.scale-smooth #hdPortrait,body.scale-smooth #preview{
+ image-rendering:auto}
+body.legacy-notebook *{box-sizing:border-box}
+body.legacy-notebook header,body.legacy-notebook nav,body.legacy-notebook footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.legacy-notebook header{border-bottom:2px solid;padding-bottom:12px;justify-content:space-between}
+body.legacy-notebook h1,body.legacy-notebook h2{font-family:serif;margin:0}
+body.legacy-notebook button,body.legacy-notebook input,body.legacy-notebook label,body.legacy-notebook select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
+body.legacy-notebook nav button{background:#22574e;color:white;flex:1 1 135px}
+body.legacy-notebook #discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}
+body.legacy-notebook #wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}
+body.legacy-notebook #wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}
+body.legacy-notebook #info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}
+body.legacy-notebook #game{display:block;background:none;padding:0}
+body.legacy-notebook #setup{display:block;background:none;padding:0}
+body.legacy-notebook #actions{display:flex;max-height:none}
+body.legacy-notebook #pm2Stage{display:contents}
+body.legacy-notebook #save,body.legacy-notebook #resume,body.legacy-notebook #read{display:revert}
+body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy-foot #resume{display:none}
+@media (max-width:720px){
+ body.classic-window #pm2Stage{overflow:auto}
+ body.classic-window #game{height:auto;min-height:100%;grid-template-columns:1fr;grid-template-rows:88px minmax(110px,1fr) auto;gap:.25em;padding:.25em}
+ body.classic-window #pm2Room,body.classic-window #gameCopy,body.classic-window #actions{grid-column:1;width:auto}
+ body.classic-window #pm2Room{grid-row:1;min-height:88px;overflow:hidden}
+ body.classic-window #gameCopy{grid-row:2;max-height:none;min-height:110px}
+ body.classic-window #actions{grid-row:3;max-height:22cqh}
+ body.classic-window #pm2Standin,body.classic-window #wardrobeArt canvas,body.classic-window #hdPortrait{height:78px}
+ body.classic-window #setup::before{display:none}
+ body.classic-window #pm2Hud{font-size:10px}
+ body.classic-window #pm2Commands button{font-size:10px;padding:.25em .1em}
+ body.classic-window #pm2SchedulePanel{width:min(92%,360px)}
+ body.classic-window #activityAnimation{width:min(70%,240px);top:16%}
+}
 @media (min-width:1200px) and (min-height:760px){
- body.expedition-layout{max-width:min(1480px,96vw)}
- #adventureStage:not(.map-native){display:grid;grid-template-columns:minmax(0,896px) minmax(240px,1fr);gap:clamp(18px,3vw,48px);align-items:start}
- #adventureStage:not(.map-native) #adventureCanvas{width:min(100%,896px,max(448px,calc(116.666vh - 210px)))}
+ body.legacy-notebook.expedition-layout{max-width:min(1480px,96vw)}
+ #adventureStage:not(.map-native){display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.7fr);gap:.6em;align-items:start}
  #wideMapToggle{display:inline-block}
 }
 </style>
-<header><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
-<main><div id="setup"><figure id="openingArt" hidden style="margin:0 0 18px">
-<canvas id="openingCanvas" aria-label="黃金合輯原版標題與開場素材" style="display:block;max-width:100%;height:auto;max-height:60vh;object-fit:contain;image-rendering:pixelated"></canvas>
+<div id="pm2-shell"><div id="pm2-frame">
+<header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
+<div id="pm2Hud" class="classic-only">
+ <span class="hud-chip" id="hudDate">新的育成</span>
+ <span class="hud-chip" id="hudName">女兒</span>
+ <span class="hud-chip" id="hudAge">—</span>
+ <span class="hud-chip" id="hudGold">—</span>
+ <span class="hud-chip" id="hudStress">—</span>
+ <span class="hud-chip" id="hudHealth">—</span>
+ <span class="hud-spacer"></span>
+ <button type="button" id="hudScaleToggle" aria-pressed="false" title="切換到現代畫質 (2026)">像素原味 (1997)</button>
+ <button type="button" id="hudSettings">設定</button>
+</div>
+<div id="pm2Stage">
+<div id="setup"><figure id="openingArt" hidden>
+<canvas id="openingCanvas" aria-label="黃金合輯原版標題與開場素材"></canvas>
 <figcaption id="openingCaption" role="status"></figcaption>
 <button id="openingPrev" type="button">上一張</button> <button id="openingNext" type="button">下一張</button>
 <button id="openingScroll" type="button" hidden>播放開場第一段（G02）</button> <button type="button" id="openingSilent" hidden>繼續靜音播放</button> <button type="button" id="openingSkipBlocked" hidden>略過開場</button>
 <button id="openingMusic" type="button" hidden>試聽 G01</button></figure>
+<div class="title-card">
+<h2>美少女夢工場 2</h2>
+<p>黃金合輯 · 女兒的房間</p>
 <p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new-default" type="button">開始新遊戲</button>
 <p id="openingBirthday">女兒生日：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
-<p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select></p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview" hidden>體型預覽</label><select id="bodyPreview" hidden><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" style="width:min(100%,640px);height:auto;image-rendering:pixelated" hidden></canvas></figure><canvas id="careerFace" hidden aria-label="成年結局表情" style="image-rendering:pixelated;max-width:100%"></canvas><p id="event"></p><figure id="cityServiceScene" hidden style="margin:0.8rem 0">
-<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-<canvas id="cityServiceFace" aria-label="原版店員或醫師" style="width:min(112px,100%);height:auto;image-rendering:pixelated"></canvas>
-<canvas id="cityServicePlate" aria-label="原版餐點插畫" style="width:min(200px,100%);height:auto;image-rendering:pixelated" hidden></canvas>
-</div><figcaption id="cityServiceLines" style="white-space:pre-wrap"></figcaption></figure><details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details><details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details><figure id="martialMotion" hidden><canvas id="martialCanvas" width="640" height="480" style="width:100%;height:auto;image-rendering:pixelated"></canvas><figcaption id="martialCue"></figcaption><button id="martialSkip" type="button">略過本回合演出</button></figure>
-<canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林</button><button id="adventurePlan" hidden>排入本期：東部森林</button><button id="adventureWest" hidden>排入本期：西部沙漠</button><button id="adventureSouth" hidden>排入本期：南部</button><button id="adventureNorth" hidden>排入本期：北部</button><article id="notes"></article></section>
+<p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select></p>
+<p class="classic-only">配樂來源　<select id="titleBgmMode" aria-label="配樂來源">
+ <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
+ <option value="original-pcm">原版 PCM 音軌</option>
+ <option value="opening-midi">開場選項 MIDI 音效</option>
+</select></p>
+<p class="classic-only"><small id="titleBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
+<div id="titleTools" class="classic-only"></div>
+</div></div>
+<section id="game" hidden>
+<div id="pm2Room">
+ <canvas id="roomCanvas" aria-label="原版女兒房間" hidden></canvas>
+ <div id="pm2Standin" class="classic-only" aria-hidden="true"></div>
+ <canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas>
+ <figure id="activityAnimation" hidden>
+  <figcaption id="activityCaption"></figcaption>
+  <canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫"></canvas>
+  <p id="activityProgress"></p>
+  <p id="activityResult"></p>
+ </figure>
+ <figure id="wardrobeArt" hidden>
+  <img id="hdPortrait" alt="HD 女兒立繪" hidden>
+  <canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas>
+  <figcaption id="outfitCaption"></figcaption>
+  <label for="bodyPreview" hidden>體型預覽</label>
+  <select id="bodyPreview" hidden><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select>
+ </figure>
+</div>
+<div id="gameCopy">
+<small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p>
+<figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" hidden></canvas></figure>
+<canvas id="careerFace" hidden aria-label="成年結局表情"></canvas>
+<p id="event"></p>
+<figure id="cityServiceScene" hidden>
+<div>
+<canvas id="cityServiceFace" aria-label="原版店員或醫師"></canvas>
+<canvas id="cityServicePlate" aria-label="原版餐點插畫" hidden></canvas>
+</div><figcaption id="cityServiceLines"></figcaption></figure>
+<details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details>
+<details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details>
+<figure id="martialMotion" hidden><canvas id="martialCanvas" width="640" height="480"></canvas><figcaption id="martialCue"></figcaption><button id="martialSkip" type="button">略過本回合演出</button></figure>
+<canvas id="festivalArt" aria-label="原版收穫祭插圖" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button>
+<label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button>
+<button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small>
+<button id="adventureOpen" hidden>東部森林</button><button id="adventurePlan" hidden>排入本期：東部森林</button><button id="adventureWest" hidden>排入本期：西部沙漠</button><button id="adventureSouth" hidden>排入本期：南部</button><button id="adventureNorth" hidden>排入本期：北部</button>
+<article id="notes"></article>
+</div>
+<nav id="actions"></nav>
+</section>
 <section id="adventureLab" hidden>
 <h2 id="adventureTitle">東部森林・武者修行</h2>
 <p>點地圖可走到指定地磚，也可用方向鍵或下方按鈕。排入行程時，返家才結算本期。</p>
@@ -65,50 +277,120 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 <label hidden><input type="checkbox" id="forestObserve">事件觀察</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
- <dialog id="northScene" aria-labelledby="northSceneLine"><canvas id="northSceneFace" hidden aria-label="原版角色立繪"></canvas><p id="northSceneLine"></p><button id="northSceneNext" type="button">繼續</button></dialog>
-<dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
-<dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
+<dialog id="northScene" aria-labelledby="northSceneLine"><canvas id="northSceneFace" hidden aria-label="原版角色立繪"></canvas><p id="northSceneLine"></p><button id="northSceneNext" type="button">繼續</button></dialog>
+<dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
+<dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
 <dialog id="demonBanquet" aria-label="西部夜間酒宴"><p id="demonMessage" role="status"></p><div id="demonActions"></div></dialog>
 <dialog id="westElder" aria-label="西部石室"><p id="westElderLine" role="status"></p><div id="westExtraChoices" hidden></div><button id="westElderNext">繼續</button><button id="westSpringReturn" hidden>歸還精靈戒指</button><button id="westSpringKeep" hidden>保留戒指</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
 <button id="adventureClose">返回育成</button>
 </section>
-<div id="error" role="alert"></div></main>
-<footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
-<details id="surveillanceRecap" hidden><summary>查看監視活動原版對話</summary><p id="surveillanceMessage" role="status"></p><button type="button" id="surveillancePlay" hidden>逐句觀看</button><div id="surveillanceScene" hidden><p id="surveillanceSpeaker"></p><p id="surveillanceSpeech" aria-live="polite"></p><button type="button" id="surveillanceNext">下一句</button> <button type="button" id="surveillanceStop">回到完整對話</button></div><ol id="surveillanceLines"></ol></details>
-<p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。</small>
-<details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
-<p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>
-<input id="discFile" type="file" aria-describedby="discStatus"> <button type="button" id="discReload" hidden>重新讀取所選 ISO</button>
-<p id="discStatus" role="status"></p><div id="animationGallery" hidden><label for="activityPick">原版活動動畫預覽</label><select id="activityPick"></select><button type="button" id="previewActivity">播放預覽</button><p>未開放的工種只能在這裡試播，不會列入行程。</p></div>
-<label>選擇 A 音色的 G07.m4a <input id="sceneA" type="file" accept=".m4a,audio/mp4"></label>
-<p id="sceneAStatus" role="status"></p>
-<p>自備 ISO 裡的原版 PCM 可由「本機素材檢查」手動試播。育成畫面會自動切換四季的原版配樂。冬季可選本機 A 音色的 G07，其他季節直接取原盤 PCM。</p>
-</details>
-<details id="mediaTools" hidden><summary>本機素材檢查　·　不寫入存檔</summary>
-<p>可多選 F001.bmp、Big5 文字檔、M4A 配樂及 WAV 語音。僅供手動試播，重開頁面需重新選取。</p>
-<input id="files" type="file" multiple accept=".bmp,.txt,.m4a,.wav">
-<p id="assetStatus" role="status"></p>
-<img id="preview" alt="本機預覽" hidden>
-<p id="decoded"></p>
-<select id="tracks" aria-label="配樂"></select>
-<button id="play">循環配樂</button> <button id="stop">停止</button>
-<p><select id="voices" aria-label="語音"></select> <button id="say">播放語音</button></p>
-</details>
-<dialog id="martialAwardDialogue" aria-labelledby="martialAwardTitle" style="width:min(35rem,92vw);max-height:86dvh;overflow:auto">
+<div id="pm2SchedulePanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>行程安排</strong><button type="button" id="scheduleClose">關閉</button></header>
+ <section id="planner"></section>
+</div>
+<div id="pm2DietPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>飲食方針</strong><button type="button" id="dietClose">關閉</button></header>
+ <p>目前飲食方針：普通。</p>
+ <p>原版育成引擎此版固定使用普通飲食成長曲線，不會改寫存檔或亂數。</p>
+</div>
+<div id="pm2FilesPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案</strong><button type="button" id="filesClose">關閉</button></header>
+ <p>匯出、匯入與讀取本機進度。ISO 載入請到設定。</p>
+</div>
+<div id="pm2StatsPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>能力值</strong><button type="button" id="statsClose">關閉</button></header>
+ <div id="pm2StatsBody"></div>
+</div>
+<div id="pm2SettingsPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案設定</strong><button type="button" id="settingsClose">關閉</button></header>
+ <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味 (1997)</button></p>
+ <fieldset><legend>HD 素材包</legend>
+  <label><input type="checkbox" id="hdPackToggle"> HD 素材包 ON/OFF</label>
+  <p><small>「像素原味 (1997)」一律預覽原版點陣立繪，方便即時對照；已載入的 HD 素材與 Base URL 會保留，切回「現代畫質 (2026)」後立即恢復。</small></p>
+  <p id="hdPackCount">已載入 0 張 HD 立繪</p>
+  <p><label class="file-btn">選擇本機資料夾<input id="hdPackFolder" type="file" webkitdirectory multiple accept=".webp,.png,image/webp,image/png"></label></p>
+  <p><label class="file-btn">選擇多個圖檔<input id="hdPackFiles" type="file" multiple accept=".webp,.png,image/webp,image/png"></label>
+  <button type="button" id="hdPackClear">清除已載入素材</button></p>
+  <p>外部 Base URL　<input id="hdPackBaseUrl" type="url" placeholder="https://example.invalid/hd-portraits" size="36"></p>
+  <p><small>檔名格式：年齡_體型_服裝.webp，例如 10_medium_43.webp。缺少的立繪會自動改用原版合成。</small></p>
+ </fieldset>
+ <fieldset><legend>BGM 素材包（MIDI 音色 A MP3）</legend>
+  <p>配樂來源　<select id="settingBgmMode" aria-label="配樂來源">
+   <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
+   <option value="original-pcm">原版 PCM 音軌</option>
+   <option value="opening-midi">開場選項 MIDI 音效</option>
+  </select></p>
+  <p><small id="settingBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
+  <p><small>切換「像素原味 (1997)」只改畫面，不會更改或靜音目前的配樂來源。MP3 未載入或缺曲時，自動改用原版 ISO／PCM。</small></p>
+  <p id="bgmPackCount">已載入 0 首 MP3</p>
+  <p><label class="file-btn">選擇本機資料夾<input id="bgmPackFolder" type="file" webkitdirectory multiple accept=".mp3,audio/mpeg"></label></p>
+  <p><label class="file-btn">選擇多個 MP3<input id="bgmPackFiles" type="file" multiple accept=".mp3,audio/mpeg"></label>
+  <button type="button" id="bgmPackClear">清除已載入 MP3</button></p>
+  <p>外部 Base URL　<input id="bgmPackBaseUrl" type="url" placeholder="https://example.invalid/midi-a" size="36"></p>
+  <p><small>檔名格式：G01.mp3–G31.mp3，大小寫不拘。不會把任何 MP3 寫進版本庫。</small></p>
+ </fieldset>
+ <fieldset><legend>音量</legend>
+  <p>BGM　<input id="bgmVolume" type="range" min="0" max="100" value="70"></p>
+  <p>語音　<input id="voiceVolume" type="range" min="0" max="100" value="100"></p>
+  <p><label><input type="checkbox" id="audioMute"> 靜音</label></p>
+ </fieldset>
+ <div id="settingsToolsSlot"></div>
+ <p><a id="legacyLink" href="?mode=legacy">開發用舊版手帳畫面</a></p>
+</div>
+<div id="error" role="alert"></div>
+<nav id="pm2Commands" class="classic-only">
+ <button type="button" id="cmdSchedule">行程安排</button>
+ <button type="button" id="cmdStats">能力值</button>
+ <button type="button" id="cmdTalk">對話</button>
+ <button type="button" id="cmdOut">外出</button>
+ <button type="button" id="cmdWardrobe">道具換裝</button>
+ <button type="button" id="cmdDiet">飲食方針</button>
+ <button type="button" id="cmdFiles">檔案</button>
+ <button type="button" id="cmdSettings">設定</button>
+</nav>
+</div>
+<div id="pm2Tools">
+ <button id="save" disabled>匯出 JSON</button>
+ <label class="file-btn">匯入 JSON<input type="file" id="read" accept=".json"></label>
+ <button id="resume" type="button">讀本機進度</button>
+ <details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
+ <p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>
+ <input id="discFile" type="file" aria-describedby="discStatus"> <button type="button" id="discReload" hidden>重新讀取所選 ISO</button>
+ <p id="discStatus" role="status"></p><div id="animationGallery" hidden><label for="activityPick">原版活動動畫預覽</label><select id="activityPick"></select><button type="button" id="previewActivity">播放預覽</button><p>未開放的工種只能在這裡試播，不會列入行程。</p></div>
+ <label>選擇 A 音色的 G07.m4a <input id="sceneA" type="file" accept=".m4a,audio/mp4"></label>
+ <p id="sceneAStatus" role="status"></p>
+ <p>自備 ISO 裡的原版 PCM 可由「本機素材檢查」手動試播。育成畫面會自動切換四季的原版配樂。冬季可選本機 A 音色的 G07，其他季節直接取原盤 PCM。</p>
+ </details>
+ <details id="mediaTools" hidden><summary>本機素材檢查　·　不寫入存檔</summary>
+ <p>可多選 F001.bmp、Big5 文字檔、M4A 配樂及 WAV 語音。僅供手動試播，重開頁面需重新選取。</p>
+ <input id="files" type="file" multiple accept=".bmp,.txt,.m4a,.wav">
+ <p id="assetStatus" role="status"></p>
+ <img id="preview" alt="本機預覽" hidden>
+ <p id="decoded"></p>
+ <select id="tracks" aria-label="配樂"></select>
+ <button id="play">循環配樂</button> <button id="stop">停止</button>
+ <p><select id="voices" aria-label="語音"></select> <button id="say">播放語音</button></p>
+ </details>
+ <details id="surveillanceRecap" hidden><summary>查看監視活動原版對話</summary><p id="surveillanceMessage" role="status"></p><button type="button" id="surveillancePlay" hidden>逐句觀看</button><div id="surveillanceScene" hidden><p id="surveillanceSpeaker"></p><p id="surveillanceSpeech" aria-live="polite"></p><button type="button" id="surveillanceNext">下一句</button> <button type="button" id="surveillanceStop">回到完整對話</button></div><ol id="surveillanceLines"></ol></details>
+ <p id="notice"></p>
+</div>
+</div></div>
+<footer class="legacy-foot"><button id="save-legacy" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read-legacy" accept=".json"></label><button id="resume-legacy">讀本機進度</button></footer>
+<dialog id="martialAwardDialogue" aria-labelledby="martialAwardTitle">
  <h2 id="martialAwardTitle">原版武鬥頒獎對話</h2>
- <canvas id="martialAwardPortrait" width="96" height="104" aria-label="原版人物肖像" style="image-rendering:pixelated"></canvas>
+ <canvas id="martialAwardPortrait" width="96" height="104" aria-label="原版人物肖像"></canvas>
  <p id="martialAwardSpeech" aria-live="polite"></p>
  <button type="button" id="martialAwardNext">繼續</button>
  <button type="button" id="martialAwardClose">回到賽果</button>
 </dialog>
-<dialog id="campaignReview" aria-labelledby="campaignReviewTitle" style="width:min(42rem,90vw);max-height:88dvh;overflow:auto">
+<dialog id="campaignReview" aria-labelledby="campaignReviewTitle">
  <h2 id="campaignReviewTitle">成年回顧</h2>
- <canvas width="640" height="480" id="campaignReviewCanvas" style="width:100%;height:auto;display:block;image-rendering:pixelated"></canvas>
+ <canvas width="640" height="480" id="campaignReviewCanvas"></canvas>
  <p id="campaignReviewStatus" role="status"></p>
- <p id="campaignReviewScore" hidden aria-live="polite" style="font-weight:600"></p>
- <ul id="campaignReviewStats" style="columns:2;column-width:10rem"></ul>
+ <p id="campaignReviewScore" hidden aria-live="polite"></p>
+ <ul id="campaignReviewStats"></ul>
  <details id="campaignReviewNames" hidden><summary>製作名單文字</summary><ol id="campaignReviewCreditList"></ol></details>
  <div><button type="button" id="campaignReviewContinue">繼續至製作名單</button> <button type="button" id="campaignReviewClose">回結局</button></div>
 </dialog>
@@ -4091,7 +4373,16 @@ async function openGoldenISO(file){
    }
   }
  }
- return {...completeGoldenMedia(asset,programSource),personalMedia}
+ const disc=completeGoldenMedia(asset,programSource,async path=>{
+  const dir=await find(path)
+  if(!dir||!(dir.flags&2))return []
+  return [...(await entries(dir)).keys()]
+ })
+ return {...disc,personalMedia,listDirectory:async path=>{
+  const dir=await find(path)
+  if(!dir||!(dir.flags&2))return []
+  return [...(await entries(dir)).keys()]
+ }}
 }
 function dialogueSegments(){
  return {
@@ -4132,7 +4423,7 @@ function dialogueSegments(){
   63:require('./western-fixed-scenes.json').annual.segment
  }
 }
-function completeGoldenMedia(asset,programSource){
+function completeGoldenMedia(asset,programSource,listDirectory){
  let pending
  const program=()=>pending??=programSource()
  const adventure=()=>mapReader??=program().then(require('./adventure-map.cjs').openExpeditionResources)
@@ -4920,7 +5211,37 @@ function goldenMedia(asset,openingBrushes){
   }
   return scene
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function roomArt(state={}){
+  const dirs=['MDATA/ROOM','DATA/ROOM']
+  const names=new Set()
+  if(typeof listDirectory==='function'){
+   for(const dir of dirs){
+    try{for(const name of await listDirectory(dir))names.add(dir+'/'+name)}catch{}
+   }
+  }
+  for(const dir of dirs){
+   for(const stem of ['ROOM','ROOM1','ROOM2','ROOM3','ROOM4','R001','R002','R003','R004','HEYA','HEYA1','HEYA2','HEYA3','HEYA4','U001','BACK'])
+    names.add(dir+'/'+stem+'.DAT')
+  }
+  const pics=[]
+  for(const path of names){
+   if(!/\.DAT$/i.test(path)||/M\.DAT$/i.test(path)||/\/FRM\d/i.test(path))continue
+   try{
+    const file=await asset(path,'application/octet-stream',800000)
+    if(!file)continue
+    const pic=indexedBMP(unpackDat(await file.arrayBuffer(),900000),640)
+    if(pic.width>=320&&pic.height>=200)pics.push({path,pic})
+   }catch{}
+  }
+  if(!pics.length)return null
+  pics.sort((a,b)=>a.path.localeCompare(b.path))
+  const month=state?.date?.month??1
+  const season=month===12||month<=2?4:month<=5?1:month<=8?2:3
+  const seasonal=pics.find(row=>new RegExp('(?:ROOM|HEYA|R00)'+season+'\\.DAT$','i').test(row.path))
+  const chosen=seasonal||pics[(season-1)%pics.length]
+  return {...chosen.pic,path:chosen.path,season}
+ }
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -5159,7 +5480,10 @@ function openGoldenPack(pack){
   if(bytes.length!==end-start)throw Error('個人素材包資料區段大小錯誤')
   return new Blob([bytes])
  }}
- return completeGoldenMedia(asset,async()=>program)
+ return completeGoldenMedia(asset,async()=>program,async path=>{
+  const prefix=path.toUpperCase().replace(/\/$/,'')+'/'
+  return Object.keys(pack.files).filter(key=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(key=>key.slice(prefix.length))
+ })
 }
 
 module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
@@ -7122,6 +7446,261 @@ module.exports={source,creditRows,creditPan,recapValues,scoreCaption,scoreRank,o
 "./f7-career-scenes.json":function(module){module.exports={"source":[113,1160192,7874,"6b925f455bd53a4d1c789ecdd08b2b7eac14b3c1641614d0da756def6fa4a3d7"],"entry":2822,"dispatch":247,"returnEvent":265,"careerCard":{"rect":[160,40,480,440],"transition":1,"holdTicks":120},"guardianAssets":[["FACE/F187.DAT",488,168],["FACE/F188.DAT",488,168],["FACE/F189.DAT",488,168],["FACE/F190.DAT",488,168],["FACE/F191.DAT",488,168],["FACE/F192.DAT",488,168],["FACE/F193.DAT",488,168],["FACE/F194.DAT",488,168],["FACE/F195.DAT",488,168],["FACE/F196.DAT",488,168]],"routes":[0,1,2,1,2,1,0,1,0,0],"cues":[[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5439,113,2108,19,2],["caption",5496,113,2241,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5553,113,2350,19,2],["caption",5610,113,2477,19,1]],[["music",2837,2],["init-windows",2868],["open-slot",2875,2],["face",2898,0,"FACE/F042.DAT"],["caption",2916,113,0,0,0],["close-slot",2931,2],["open-slot",2939,1],["caption",2961,113,97,0,2],["close-slot",2994,1],["open-slot",3002,4],["face",3025,0,"FACE/F046.DAT"],["caption",3043,113,180,0,0],["close-slot",3058,4],["open-slot",3066,3],["face",3095,0,"FACE/F034.DAT"],["caption",3113,113,225,0,0],["open-slot",3128,2],["face",3151,0,"FACE/F198.DAT"],["caption",3169,113,264,0,0],["open-slot",3184,4],["face",3207,0,"FACE/F044.DAT"],["caption",3225,113,313,0,0],["close-slot",3240,4],["select-slot",3248,3],["caption",3278,113,354,0,0],["select-slot",3293,2],["caption",3323,113,381,0,0],["select-slot",3338,3],["caption",3368,113,440,0,0],["close-slot",3383,3],["close-slot",3391,2],["open-slot",3399,1],["caption",3417,113,453,0,1],["caption",3474,113,488,0,1],["close-slot",3507,1],["open-slot",3515,3],["face",3544,0,"FACE/F022.DAT"],["caption",3562,113,563,0,0],["open-slot",3577,2],["face",3600,0,"FACE/F198.DAT"],["caption",3618,113,584,0,0],["close-slot",3633,2],["select-slot",3641,3],["face",3684,0,"FACE/F037.DAT"],["caption",3702,113,641,0,0],["face",3738,0,"FACE/F027.DAT"],["caption",3756,113,674,0,0],["open-slot",3771,2],["face",3794,0,"FACE/F047.DAT"],["caption",3812,113,693,0,0],["select-slot",3827,3],["face",3870,0,"FACE/F027.DAT"],["caption",3888,113,720,0,0],["open-slot",3903,4],["face",3926,0,"FACE/F198.DAT"],["caption",3944,113,753,0,0],["select-slot",3959,2],["face",3996,0,"FACE/F045.DAT"],["caption",4014,113,806,0,0],["select-slot",4029,4],["caption",4059,113,839,0,0],["select-slot",4074,2],["caption",4104,113,908,0,0],["select-slot",4119,4],["caption",4149,113,925,0,0],["select-slot",4164,2],["face",4201,0,"FACE/F044.DAT"],["caption",4219,113,1018,0,0],["select-slot",4234,4],["caption",4264,113,1047,0,0],["select-slot",4279,2],["caption",4309,113,1172,0,0],["select-slot",4324,4],["caption",4354,113,1203,0,0],["close-slot",4369,4],["select-slot",4377,3],["caption",4407,113,1272,0,0],["select-slot",4422,2],["face",4459,0,"FACE/F042.DAT"],["caption",4477,113,1299,0,0],["close-slot",4492,2],["close-slot",4500,3],["open-slot",4508,1],["caption",4526,113,1370,0,1],["wait",4554,4748,30],["caption",4577,113,1415,0,1],["caption",4632,113,1436,0,0],["close-slot",4647,1],["career-card",4655,58,"ENDING/W017C.DAT","LAST/Z060.DAT","LAST/Z060M.DAT"],["open-slot",4673,1],["caption",4691,113,1543,0,1],["caption",4746,113,1584,0,0],["caption",4783,113,1627,0,0],["caption",4820,113,1708,0,0],["caption",4857,113,1797,0,0],["caption",4896,113,1866,0,1],["caption",4951,113,1933,0,0],["caption",4990,113,1980,0,1],["caption",5047,113,2039,0,1],["close-slot",5080,1],["bitmap",5103,"ENDING/Z075.DAT",0,0],["bitmap",5152,"ROOM/FRM02.DAT",480,160],["bitmap",5186,"guardian",488,168],["init-windows",5242],["caption",5667,113,2584,19,2],["caption",5724,113,2711,19,1]]]}},
 "./castle-dialogue-cues.json":function(module){module.exports={"segments":{"16":[158208,9738,"b7bdb657dd048901ac8a2d7449be7a4add8b979942fc7f159cc4b0d6932539e1"],"63":[582144,7736,"9662209547a323f97ca14974b29fc485bb006e98b4156f2d1224aa2ec8521d33"],"77":[720896,7435,"33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d"]},"audience":{"guard":{"refused":[[1479],[1508],[1561]],"full":[[1479],[1594]],"zero":[[1479],[1629,"daughter"],[1662]],"gain":[[1479],[1629,"daughter"],[1662],[2092,"number"]]},"knight":{"refused":[[2298],[2323],[2360],[2425,"daughter"]],"full":[[2298],[2452]],"zero":[[2298],[2495],[2550,"daughter"],[2589]],"gain":[[2298],[2495],[2550,"daughter"],[2589],[2092,"number"]]},"general":{"refused":[[3182],[3205],[3226]],"full":[[3182],[3267]],"zero":[[3182],[3312],[3387,"daughter"],[3420]],"gain":[[3182],[3312],[3387,"daughter"],[3420],[2092,"number"]]},"minister":{"refused":[[3932],[3961],[3994]],"full":[[3932],[4035]],"zero":[[3932],[4110],[4143],[4200,"daughter"],[4237]],"gain":[[3932],[4110],[4143],[4200,"daughter"],[4237],[2092,"number"]]},"bishop":{"refused":[[4860],[4897],[4934,"daughter"]],"full":[[4965]],"zero":[[5008],[5037],[5082,"daughter"],[5121]],"gain":[[5008],[5037],[5082,"daughter"],[5121],[2092,"number"]]},"favorite":{"refused":[[5757],[5776],[5815]],"full":[[5757],[5866,"daughter"]],"zero":[[5757],[5947],[5994],[6041,"daughter"],[6080]],"gain":[[5757],[5947],[5994],[6041,"daughter"],[6080],[2092,"number"]]},"queen":{"refused":[[6717],[6732],[6763]],"full":[[6717],[6832]],"zero":[[6717],[6899],[6948],[6999,"daughter"],[7036,"daughter"]],"gain":[[6717],[6899],[6948],[6999,"daughter"],[7036,"daughter"],[2092,"number"]]},"king":{"refused":[[7711],[7728],[7759],[7832]],"full":[[7711],[7851,"daughter"]],"zero":[[7711],[7890],[7933,"parent"],[7974,"daughter"],[8005]],"gain":[[7711],[7890],[7933,"parent"],[7974,"daughter"],[8005],[2092,"number"]]},"jester":{"refused":[[8691],[8752]],"zero":[[8691],[8791],[8812],[8863,"daughter"],[8894],[9034]],"socialLow":[[8691],[8791],[8812],[8863,"daughter"],[8894],[8977],[9015,"number"]],"socialHigh":[[8691],[8791],[8812],[8863,"daughter"],[8894],[8977],[8994]]}},"officer":{"first":{"ask":[[134],[159],[204],[275],[294],[339],[418],[457],[518],[539,"daughter"],[576],[605],[648,"daughter"]],"yes":[[747]],"no":[[784],[815]]},"repeat":{"ask":[[1936],[1961],[1994,"daughter"],[2031]],"yes":[[2092]],"no":[[2131],[2164]]}},"jesterHome":[[[93,"parent"],[251],[290],[337],[354],[379],[416],[447],[468],[551],[568],[661],[680],[715]],[[93,"parent"],[1424],[1457],[1476],[1493],[1592],[1603],[1630],[1703],[1720],[1797],[1814]],[[93,"parent"],[2453],[2472],[2505],[2602],[2621],[2650],[2777]]],"entrance":{"first":[[0],[21],[54],[81],[155],[230],[273],[296]],"repeat":[[0],[367]]}}},
 "./martial-presentation-golden.json":function(module){module.exports={"clips":{"10a0/2/0":[0,[]],"10a0/2/1":[0,[]],"10a0/2/2":[0,[]],"10a0/2/3":[0,[]],"10a0/3/0":[1,[]],"10a0/3/1":[1,[]],"10a0/3/2":[1,[]],"10a0/3/3":[1,[]],"10a0/4/0":[2,[]],"10a0/4/1":[2,[]],"10a0/4/2":[2,[]],"10a0/4/3":[2,[]],"10a0/5/0":[3,[]],"10a0/5/1":[3,[]],"10a0/5/2":[3,[]],"10a0/5/3":[3,[]],"10a0/6/0":[0,[]],"10a0/6/1":[0,[]],"10a0/6/2":[0,[]],"10a0/6/3":[0,[]],"10a0/7/0":[4,[]],"10a0/7/1":[4,[]],"10a0/7/2":[4,[]],"10a0/7/3":[4,[]],"10a0/8/0":[0,[]],"10a0/8/1":[0,[]],"10a0/8/2":[0,[]],"10a0/8/3":[0,[]],"10a0/9/0":[4,[]],"10a0/9/1":[4,[]],"10a0/9/2":[4,[]],"10a0/9/3":[4,[]],"10a0/10/0":[5,[]],"10a0/10/1":[5,[]],"10a0/10/2":[5,[]],"10a0/10/3":[5,[]],"10a0/11/0":[5,[]],"10a0/11/1":[5,[]],"10a0/11/2":[5,[]],"10a0/11/3":[5,[]],"10a0/12/0":[0,[]],"10a0/12/1":[0,[]],"10a0/12/2":[0,[]],"10a0/12/3":[0,[]],"10a0/13/0":[0,[]],"10a0/13/1":[0,[]],"10a0/13/2":[0,[]],"10a0/13/3":[0,[]],"10a0/14/0":[3,[]],"10a0/14/1":[3,[]],"10a0/14/2":[3,[]],"10a0/14/3":[3,[]],"10a0/15/0":[3,[]],"10a0/15/1":[3,[]],"10a0/15/2":[3,[]],"10a0/15/3":[3,[]],"10a0/16/0":[1,[]],"10a0/16/1":[1,[]],"10a0/16/2":[1,[]],"10a0/16/3":[1,[]],"10a0/17/0":[0,[]],"10a0/17/1":[0,[]],"10a0/17/2":[0,[]],"10a0/17/3":[0,[]],"10a0/18/0":[0,[]],"10a0/18/1":[0,[]],"10a0/18/2":[0,[]],"10a0/18/3":[0,[]],"10bc/2/0":[6,[]],"10bc/2/1":[6,[[23,1]]],"10bc/2/2":[6,[[23,3]]],"10bc/2/3":[6,[]],"10bc/3/0":[7,[]],"10bc/3/1":[7,[[19,1]]],"10bc/3/2":[7,[[19,3]]],"10bc/3/3":[7,[]],"10bc/4/0":[8,[]],"10bc/4/1":[8,[]],"10bc/4/2":[8,[]],"10bc/4/3":[8,[]],"10bc/5/0":[9,[]],"10bc/5/1":[9,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10bc/5/2":[9,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10bc/5/3":[9,[]],"10bc/6/0":[10,[]],"10bc/6/1":[10,[[18,1]]],"10bc/6/2":[10,[[18,3]]],"10bc/6/3":[10,[]],"10bc/7/0":[11,[]],"10bc/7/1":[11,[[19,1]]],"10bc/7/2":[11,[[19,3]]],"10bc/7/3":[11,[]],"10bc/8/0":[12,[]],"10bc/8/1":[12,[[19,1]]],"10bc/8/2":[12,[[19,3]]],"10bc/8/3":[12,[]],"10bc/9/0":[13,[]],"10bc/9/1":[13,[[7,1],[8,1]]],"10bc/9/2":[13,[[7,3],[8,3]]],"10bc/9/3":[13,[]],"10bc/10/0":[14,[]],"10bc/10/1":[14,[[12,1]]],"10bc/10/2":[14,[[12,3]]],"10bc/10/3":[14,[]],"10bc/11/0":[15,[]],"10bc/11/1":[15,[[15,1]]],"10bc/11/2":[15,[[15,3]]],"10bc/11/3":[15,[]],"10bc/12/0":[10,[]],"10bc/12/1":[10,[[18,1]]],"10bc/12/2":[10,[[18,3]]],"10bc/12/3":[10,[]],"10bc/13/0":[16,[]],"10bc/13/1":[16,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10bc/13/2":[16,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10bc/13/3":[16,[]],"10bc/14/0":[17,[]],"10bc/14/1":[17,[[18,1]]],"10bc/14/2":[17,[[18,3]]],"10bc/14/3":[17,[]],"10bc/15/0":[10,[]],"10bc/15/1":[10,[[18,1]]],"10bc/15/2":[10,[[18,3]]],"10bc/15/3":[10,[]],"10bc/16/0":[18,[]],"10bc/16/1":[18,[[14,1]]],"10bc/16/2":[18,[[14,3]]],"10bc/16/3":[18,[]],"10bc/17/0":[10,[]],"10bc/17/1":[10,[[18,1]]],"10bc/17/2":[10,[[18,3]]],"10bc/17/3":[10,[]],"10bc/18/0":[6,[]],"10bc/18/1":[6,[[23,1]]],"10bc/18/2":[6,[[23,3]]],"10bc/18/3":[6,[]],"10d8/2/0":[6,[]],"10d8/2/1":[6,[[23,1]]],"10d8/2/2":[6,[[23,3]]],"10d8/2/3":[6,[]],"10d8/3/0":[7,[]],"10d8/3/1":[7,[[19,1]]],"10d8/3/2":[7,[[19,3]]],"10d8/3/3":[7,[]],"10d8/4/0":[8,[]],"10d8/4/1":[8,[]],"10d8/4/2":[8,[]],"10d8/4/3":[8,[]],"10d8/5/0":[9,[]],"10d8/5/1":[9,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10d8/5/2":[9,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10d8/5/3":[9,[]],"10d8/6/0":[19,[]],"10d8/6/1":[19,[[9,1],[10,1],[11,1]]],"10d8/6/2":[19,[[9,3],[10,3],[11,3]]],"10d8/6/3":[19,[]],"10d8/7/0":[11,[]],"10d8/7/1":[11,[[19,1]]],"10d8/7/2":[11,[[19,3]]],"10d8/7/3":[11,[]],"10d8/8/0":[12,[]],"10d8/8/1":[12,[[19,1]]],"10d8/8/2":[12,[[19,3]]],"10d8/8/3":[12,[]],"10d8/9/0":[20,[]],"10d8/9/1":[20,[[8,1],[9,1],[10,1]]],"10d8/9/2":[20,[[8,3],[9,3],[10,3]]],"10d8/9/3":[20,[]],"10d8/10/0":[14,[]],"10d8/10/1":[14,[[12,1]]],"10d8/10/2":[14,[[12,3]]],"10d8/10/3":[14,[]],"10d8/11/0":[15,[]],"10d8/11/1":[15,[[15,1]]],"10d8/11/2":[15,[[15,3]]],"10d8/11/3":[15,[]],"10d8/12/0":[21,[]],"10d8/12/1":[21,[[9,1],[10,1],[11,1]]],"10d8/12/2":[21,[[9,3],[10,3],[11,3]]],"10d8/12/3":[21,[]],"10d8/13/0":[16,[]],"10d8/13/1":[16,[[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,1],[29,1]]],"10d8/13/2":[16,[[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]],"10d8/13/3":[16,[]],"10d8/14/0":[17,[]],"10d8/14/1":[17,[[18,1]]],"10d8/14/2":[17,[[18,3]]],"10d8/14/3":[17,[]],"10d8/15/0":[10,[]],"10d8/15/1":[10,[[18,1]]],"10d8/15/2":[10,[[18,3]]],"10d8/15/3":[10,[]],"10d8/16/0":[18,[]],"10d8/16/1":[18,[[14,1]]],"10d8/16/2":[18,[[14,3]]],"10d8/16/3":[18,[]],"10d8/17/0":[10,[]],"10d8/17/1":[10,[[18,1]]],"10d8/17/2":[10,[[18,3]]],"10d8/17/3":[10,[]],"10d8/18/0":[22,[]],"10d8/18/1":[22,[[9,1],[10,1],[11,1]]],"10d8/18/2":[22,[[9,3],[10,3],[11,3]]],"10d8/18/3":[22,[]],"10f9/2/0":[23,[]],"10f9/2/1":[23,[[21,1]]],"10f9/2/2":[23,[[21,3]]],"10f9/2/3":[23,[]],"10f9/3/0":[24,[]],"10f9/3/1":[24,[[15,1]]],"10f9/3/2":[24,[[15,3]]],"10f9/3/3":[24,[]],"10f9/4/0":[25,[]],"10f9/4/1":[25,[[21,1]]],"10f9/4/2":[25,[[21,3]]],"10f9/4/3":[25,[]],"10f9/5/0":[26,[]],"10f9/5/1":[26,[[21,1]]],"10f9/5/2":[26,[[21,3]]],"10f9/5/3":[26,[]],"10f9/6/0":[27,[]],"10f9/6/1":[27,[[9,1]]],"10f9/6/2":[27,[[9,3]]],"10f9/6/3":[27,[]],"10f9/7/0":[28,[]],"10f9/7/1":[28,[[19,1]]],"10f9/7/2":[28,[[19,3]]],"10f9/7/3":[28,[]],"10f9/8/0":[29,[]],"10f9/8/1":[29,[[18,1]]],"10f9/8/2":[29,[[18,3]]],"10f9/8/3":[29,[]],"10f9/9/0":[30,[]],"10f9/9/1":[30,[[19,1]]],"10f9/9/2":[30,[[19,3]]],"10f9/9/3":[30,[]],"10f9/10/0":[31,[]],"10f9/10/1":[31,[[10,1]]],"10f9/10/2":[31,[[10,3]]],"10f9/10/3":[31,[]],"10f9/11/0":[32,[]],"10f9/11/1":[32,[[11,1]]],"10f9/11/2":[32,[[11,3]]],"10f9/11/3":[32,[]],"10f9/12/0":[33,[]],"10f9/12/1":[33,[[9,1]]],"10f9/12/2":[33,[[9,3]]],"10f9/12/3":[33,[]],"10f9/13/0":[27,[]],"10f9/13/1":[27,[[9,1]]],"10f9/13/2":[27,[[9,3]]],"10f9/13/3":[27,[]],"10f9/14/0":[34,[]],"10f9/14/1":[34,[[21,1]]],"10f9/14/2":[34,[[21,3]]],"10f9/14/3":[34,[]],"10f9/15/0":[35,[]],"10f9/15/1":[35,[[9,1]]],"10f9/15/2":[35,[[9,3]]],"10f9/15/3":[35,[]],"10f9/16/0":[36,[]],"10f9/16/1":[36,[[13,1]]],"10f9/16/2":[36,[[13,3]]],"10f9/16/3":[36,[]],"10f9/17/0":[27,[]],"10f9/17/1":[27,[[9,1]]],"10f9/17/2":[27,[[9,3]]],"10f9/17/3":[27,[]],"10f9/18/0":[23,[]],"10f9/18/1":[23,[[21,1]]],"10f9/18/2":[23,[[21,3]]],"10f9/18/3":[23,[]],"1115/2/0":[37,[]],"1115/2/1":[37,[[7,1],[8,1],[9,1]]],"1115/2/2":[37,[[7,3],[8,3],[9,3]]],"1115/2/3":[37,[]],"1115/3/0":[38,[]],"1115/3/1":[38,[[7,1],[8,1],[9,1]]],"1115/3/2":[38,[[7,3],[8,3],[9,3]]],"1115/3/3":[38,[]],"1115/4/0":[39,[]],"1115/4/1":[39,[[7,1],[8,1],[9,1]]],"1115/4/2":[39,[[7,3],[8,3],[9,3]]],"1115/4/3":[39,[]],"1115/5/0":[37,[]],"1115/5/1":[37,[[7,1],[8,1],[9,1]]],"1115/5/2":[37,[[7,3],[8,3],[9,3]]],"1115/5/3":[37,[]],"1115/6/0":[37,[]],"1115/6/1":[37,[[7,1],[8,1],[9,1]]],"1115/6/2":[37,[[7,3],[8,3],[9,3]]],"1115/6/3":[37,[]],"1115/7/0":[40,[]],"1115/7/1":[40,[[7,1],[8,1],[9,1]]],"1115/7/2":[40,[[7,3],[8,3],[9,3]]],"1115/7/3":[40,[]],"1115/8/0":[37,[]],"1115/8/1":[37,[[7,1],[8,1],[9,1]]],"1115/8/2":[37,[[7,3],[8,3],[9,3]]],"1115/8/3":[37,[]],"1115/9/0":[41,[]],"1115/9/1":[41,[[7,1],[8,1],[9,1]]],"1115/9/2":[41,[[7,3],[8,3],[9,3]]],"1115/9/3":[41,[]],"1115/10/0":[42,[]],"1115/10/1":[42,[[10,1],[11,1],[12,1]]],"1115/10/2":[42,[[10,3],[11,3],[12,3]]],"1115/10/3":[42,[]],"1115/11/0":[43,[]],"1115/11/1":[43,[[10,1],[11,1],[12,1]]],"1115/11/2":[43,[[10,3],[11,3],[12,3]]],"1115/11/3":[43,[]],"1115/12/0":[44,[]],"1115/12/1":[44,[[4,1],[5,1],[6,1]]],"1115/12/2":[44,[[4,3],[5,3],[6,3]]],"1115/12/3":[44,[]],"1115/13/0":[45,[]],"1115/13/1":[45,[[5,1],[6,1],[7,1]]],"1115/13/2":[45,[[5,3],[6,3],[7,3]]],"1115/13/3":[45,[]],"1115/14/0":[46,[]],"1115/14/1":[46,[[7,1],[8,1],[9,1]]],"1115/14/2":[46,[[7,3],[8,3],[9,3]]],"1115/14/3":[46,[]],"1115/15/0":[47,[]],"1115/15/1":[47,[[7,1],[8,1],[9,1]]],"1115/15/2":[47,[[7,3],[8,3],[9,3]]],"1115/15/3":[47,[]],"1115/16/0":[48,[]],"1115/16/1":[48,[[5,1],[6,1],[7,1]]],"1115/16/2":[48,[[5,3],[6,3],[7,3]]],"1115/16/3":[48,[]],"1115/17/0":[49,[]],"1115/17/1":[49,[[6,1],[7,1],[8,1]]],"1115/17/2":[49,[[6,3],[7,3],[8,3]]],"1115/17/3":[49,[]],"1115/18/0":[50,[]],"1115/18/1":[50,[[7,1],[8,1],[9,1]]],"1115/18/2":[50,[[7,3],[8,3],[9,3]]],"1115/18/3":[50,[]],"1136/2/0":[51,[]],"1136/2/1":[51,[]],"1136/2/2":[51,[]],"1136/2/3":[51,[]],"1136/3/0":[52,[]],"1136/3/1":[52,[]],"1136/3/2":[52,[]],"1136/3/3":[52,[]],"1136/4/0":[51,[]],"1136/4/1":[51,[]],"1136/4/2":[51,[]],"1136/4/3":[51,[]],"1136/5/0":[51,[]],"1136/5/1":[51,[]],"1136/5/2":[51,[]],"1136/5/3":[51,[]],"1136/6/0":[51,[]],"1136/6/1":[51,[]],"1136/6/2":[51,[]],"1136/6/3":[51,[]],"1136/7/0":[53,[]],"1136/7/1":[53,[]],"1136/7/2":[53,[]],"1136/7/3":[53,[]],"1136/8/0":[51,[]],"1136/8/1":[51,[]],"1136/8/2":[51,[]],"1136/8/3":[51,[]],"1136/9/0":[54,[]],"1136/9/1":[54,[]],"1136/9/2":[54,[]],"1136/9/3":[54,[]],"1136/10/0":[55,[]],"1136/10/1":[55,[]],"1136/10/2":[55,[]],"1136/10/3":[55,[]],"1136/11/0":[54,[]],"1136/11/1":[54,[]],"1136/11/2":[54,[]],"1136/11/3":[54,[]],"1136/12/0":[56,[]],"1136/12/1":[56,[]],"1136/12/2":[56,[]],"1136/12/3":[56,[]],"1136/13/0":[57,[]],"1136/13/1":[57,[]],"1136/13/2":[57,[]],"1136/13/3":[57,[]],"1136/14/0":[55,[]],"1136/14/1":[55,[]],"1136/14/2":[55,[]],"1136/14/3":[55,[]],"1136/15/0":[58,[]],"1136/15/1":[58,[]],"1136/15/2":[58,[]],"1136/15/3":[58,[]],"1136/16/0":[51,[]],"1136/16/1":[51,[]],"1136/16/2":[51,[]],"1136/16/3":[51,[]],"1136/17/0":[51,[]],"1136/17/1":[51,[]],"1136/17/2":[51,[]],"1136/17/3":[51,[]],"1136/18/0":[59,[]],"1136/18/1":[59,[]],"1136/18/2":[59,[]],"1136/18/3":[59,[]],"1152/2/0":[60,[]],"1152/2/1":[60,[]],"1152/2/2":[60,[]],"1152/2/3":[60,[]],"1152/3/0":[61,[]],"1152/3/1":[61,[]],"1152/3/2":[61,[]],"1152/3/3":[61,[]],"1152/4/0":[62,[]],"1152/4/1":[62,[]],"1152/4/2":[62,[]],"1152/4/3":[62,[]],"1152/5/0":[60,[]],"1152/5/1":[60,[]],"1152/5/2":[60,[]],"1152/5/3":[60,[]],"1152/6/0":[63,[]],"1152/6/1":[63,[]],"1152/6/2":[63,[]],"1152/6/3":[63,[]],"1152/7/0":[64,[]],"1152/7/1":[64,[]],"1152/7/2":[64,[]],"1152/7/3":[64,[]],"1152/8/0":[65,[]],"1152/8/1":[65,[]],"1152/8/2":[65,[]],"1152/8/3":[65,[]],"1152/9/0":[66,[]],"1152/9/1":[66,[]],"1152/9/2":[66,[]],"1152/9/3":[66,[]],"1152/10/0":[67,[]],"1152/10/1":[67,[]],"1152/10/2":[67,[]],"1152/10/3":[67,[]],"1152/11/0":[68,[]],"1152/11/1":[68,[]],"1152/11/2":[68,[]],"1152/11/3":[68,[]],"1152/12/0":[69,[]],"1152/12/1":[69,[]],"1152/12/2":[69,[]],"1152/12/3":[69,[]],"1152/13/0":[70,[]],"1152/13/1":[70,[]],"1152/13/2":[70,[]],"1152/13/3":[70,[]],"1152/14/0":[67,[]],"1152/14/1":[67,[]],"1152/14/2":[67,[]],"1152/14/3":[67,[]],"1152/15/0":[71,[]],"1152/15/1":[71,[]],"1152/15/2":[71,[]],"1152/15/3":[71,[]],"1152/16/0":[72,[]],"1152/16/1":[72,[]],"1152/16/2":[72,[]],"1152/16/3":[72,[]],"1152/17/0":[72,[]],"1152/17/1":[72,[]],"1152/17/2":[72,[]],"1152/17/3":[72,[]],"1152/18/0":[73,[]],"1152/18/1":[73,[]],"1152/18/2":[73,[]],"1152/18/3":[73,[]]},"frames":[[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,17,97,1]]],[[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,0]]],[[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,12,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,16,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,18,97,1]]],[[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,14,97,1]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,9,97,1]],[[1,32,97,1],[2,10,97,0]],[[1,32,97,1],[2,11,97,1]],[[1,32,97,0],[2,12,97,0]],[[1,32,97,0],[2,13,97,1]],[[1,32,97,1],[2,14,97,0]],[[1,32,97,1],[2,15,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,17,97,1]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,3]]],[[[1,32,97,0],[2,14,97,2]],[[1,32,97,0],[2,15,97,3]],[[1,32,97,1],[2,16,97,2]],[[1,32,97,1],[2,17,97,3]],[[1,32,97,0],[2,18,97,2]],[[1,32,97,0],[2,19,97,3]],[[1,32,97,1],[2,20,97,2]],[[1,32,97,1],[2,21,97,3]],[[1,32,97,0],[2,22,97,2]],[[1,32,97,0],[2,23,97,3]],[[1,32,97,1],[2,24,97,2]],[[1,32,97,1],[2,25,97,3]],[[1,32,97,0],[2,26,97,2]],[[1,32,97,0],[2,27,97,3]],[[1,32,97,1],[2,28,97,2]],[[1,32,97,1],[2,29,97,3]],[[1,32,97,0],[2,30,97,2]],[[1,32,97,0],[2,31,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]]],[[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]],[[1,32,97,0],[2,12,97,2]],[[1,32,97,0],[2,12,97,3]],[[1,32,97,1],[2,12,97,2]],[[1,32,97,1],[2,12,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]]],[[[1,32,97,0],[2,14,97,2]],[[1,32,97,0],[2,15,97,3]],[[1,32,97,1],[2,16,97,2]],[[1,32,97,1],[2,17,97,3]],[[1,32,97,0],[2,18,97,2]],[[1,32,97,0],[2,19,97,3]],[[1,32,97,1],[2,20,97,2]],[[1,32,97,1],[2,21,97,3]],[[1,32,97,0],[2,22,97,2]],[[1,32,97,0],[2,23,97,3]],[[1,32,97,1],[2,24,97,2]],[[1,32,97,1],[2,25,97,3]],[[1,32,97,0],[2,26,97,2]],[[1,32,97,0],[2,27,97,3]],[[1,32,97,1],[2,28,97,2]],[[1,32,97,1],[2,29,97,3]],[[1,32,97,0],[2,30,97,2]],[[1,32,97,0],[2,31,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,31,97,6]],[[1,32,97,4],[2,30,97,7]],[[1,32,97,4],[2,29,97,6]],[[1,32,97,4],[2,28,97,7]],[[1,32,97,4],[2,27,97,6]],[[1,32,97,4],[2,26,97,7]],[[1,32,97,4],[2,25,97,6]],[[1,32,97,4],[2,24,97,7]],[[1,32,97,4],[2,23,97,6]],[[1,32,97,4],[2,22,97,7]],[[1,32,97,4],[2,21,97,6]],[[1,32,97,4],[2,20,97,7]],[[1,32,97,4],[2,19,97,6]],[[1,32,97,4],[2,18,97,7]],[[1,32,97,4],[2,17,97,6]],[[1,32,97,4],[2,16,97,7]],[[1,32,97,4],[2,15,97,6]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,4],[2,28,97,2]],[[1,32,97,4],[2,28,97,3]],[[1,32,97,4],[2,28,97,3]],[[1,32,97,4],[2,28,97,3]]],[[[1,32,97,0],[2,14,97,2],[2,18,73,65535]],[[1,32,97,0],[2,14,97,3],[2,20,73,65535]],[[1,32,97,1],[2,14,97,3],[2,22,73,4]],[[1,32,97,1],[2,14,97,3],[2,24,73,5]],[[1,32,97,0],[2,14,97,3],[2,26,73,4]],[[1,32,97,0],[2,14,97,3],[2,28,73,5]],[[1,32,97,1],[2,14,97,3],[2,30,73,4]],[[1,32,97,4],[2,14,97,3],[2,32,73,5]],[[1,32,97,4],[2,14,97,3],[2,32,73,65535]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,18,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,22,97,1]],[[1,32,97,0],[2,24,97,0]],[[1,32,97,0],[2,26,97,1]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,4]],[[1,32,97,4],[2,27,97,4]],[[1,32,97,4],[2,27,97,4]]],[[[1,32,97,0],[2,8,97,0]],[[1,32,97,0],[2,10,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,14,97,1]],[[1,32,97,0],[2,16,97,0]],[[1,32,97,0],[2,18,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,22,97,1]],[[1,32,97,0],[2,24,97,0]],[[1,32,97,0],[2,26,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,30,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,5]],[[1,32,97,4],[2,32,97,5]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,0],[2,26,97,0]],[[1,32,97,0],[2,27,97,1]],[[1,32,97,1],[2,28,97,0]],[[1,32,97,1],[2,29,97,1]],[[1,32,97,0],[2,30,97,0]],[[1,32,97,0],[2,31,97,1]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]],[[1,32,97,4],[2,32,97,2]],[[1,32,97,4],[2,32,97,3]],[[1,32,97,4],[2,32,97,4]]],[[[1,32,97,0],[2,10,97,0]],[[1,32,97,0],[2,11,97,1]],[[1,32,97,1],[2,12,97,0]],[[1,32,97,1],[2,13,97,1]],[[1,32,97,0],[2,14,97,0]],[[1,32,97,0],[2,15,97,1]],[[1,32,97,1],[2,16,97,0]],[[1,32,97,1],[2,17,97,1]],[[1,32,97,0],[2,18,97,0]],[[1,32,97,0],[2,19,97,1]],[[1,32,97,1],[2,20,97,0]],[[1,32,97,1],[2,21,97,1]],[[1,32,97,0],[2,22,97,0]],[[1,32,97,0],[2,23,97,1]],[[1,32,97,1],[2,24,97,0]],[[1,32,97,1],[2,25,97,1]],[[1,32,97,4],[2,26,97,2]],[[1,32,97,4],[2,26,97,3]],[[1,32,97,4],[2,26,97,4]],[[1,32,97,4],[2,26,97,4]]],[[[1,32,97,0],[2,14,97,8]],[[1,32,97,0],[2,15,97,9]],[[1,32,97,1],[2,16,97,8]],[[1,32,97,1],[2,17,97,9]],[[1,32,97,0],[2,18,97,8]],[[1,32,97,0],[2,19,97,9]],[[1,32,97,1],[2,20,97,8]],[[1,32,97,1],[2,21,97,9]],[[1,32,97,0],[2,22,97,8]],[[1,32,97,0],[2,23,97,9]],[[1,32,97,1],[2,24,97,8]],[[1,32,97,1],[2,25,97,9]],[[1,32,97,0],[2,26,97,8]],[[1,32,97,4],[2,27,97,2]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]],[[1,32,97,4],[2,27,97,3]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,2]],[[1,32,97,0],[2,17,97,65535],[2,10,97,3]],[[1,32,97,1],[2,19,97,8],[2,10,97,3]],[[1,32,97,1],[2,21,97,9],[2,10,97,3]],[[1,32,97,0],[2,23,97,8],[2,10,97,3]],[[1,32,97,0],[2,25,97,9],[2,10,97,3]],[[1,32,97,1],[2,27,97,8],[2,10,97,3]],[[1,32,97,1],[2,29,97,9],[2,10,97,3]],[[1,32,97,0],[2,31,97,8],[2,10,97,3]],[[1,32,97,4],[2,33,97,9],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]]],[[[1,32,97,0],[2,16,97,65535],[2,14,97,7]],[[1,32,97,0],[2,18,97,8],[2,14,97,7]],[[1,32,97,1],[2,20,97,9],[2,14,97,7]],[[1,32,97,1],[2,22,97,8],[2,14,97,7]],[[1,32,97,0],[2,24,97,9],[2,14,97,7]],[[1,32,97,0],[2,26,97,8],[2,14,97,7]],[[1,32,97,1],[2,28,97,9],[2,14,97,7]],[[1,32,97,1],[2,30,97,8],[2,14,97,7]],[[1,32,97,4],[2,32,97,9],[2,14,97,7]],[[1,32,97,4],[2,14,97,7]],[[1,32,97,4],[2,14,97,7]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,4]],[[1,32,97,0],[2,17,97,65535],[2,10,97,4]],[[1,32,97,1],[2,19,97,8],[2,10,97,4]],[[1,32,97,1],[2,21,97,9],[2,10,97,4]],[[1,32,97,0],[2,23,97,8],[2,10,97,4]],[[1,32,97,0],[2,25,97,9],[2,10,97,4]],[[1,32,97,1],[2,27,97,8],[2,10,97,4]],[[1,32,97,1],[2,29,97,9],[2,10,97,4]],[[1,32,97,0],[2,31,97,8],[2,10,97,4]],[[1,32,97,4],[2,33,97,9],[2,10,97,4]],[[1,32,97,4],[2,10,97,4]],[[1,32,97,4],[2,10,97,4]]],[[[1,32,97,0],[2,15,97,65535],[2,10,97,2]],[[1,32,97,0],[2,17,97,65535],[2,10,97,3]],[[1,32,97,1],[2,19,97,9],[2,10,97,3]],[[1,32,97,1],[2,21,97,10],[2,10,97,3]],[[1,32,97,0],[2,23,97,9],[2,10,97,3]],[[1,32,97,0],[2,25,97,10],[2,10,97,3]],[[1,32,97,1],[2,27,97,9],[2,10,97,3]],[[1,32,97,1],[2,29,97,10],[2,10,97,3]],[[1,32,97,0],[2,31,97,9],[2,10,97,3]],[[1,32,97,4],[2,33,97,10],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]],[[1,32,97,4],[2,10,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,15,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,13,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,11,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,11,97,0],[1,14,97,0]],[[2,12,97,1],[1,13,97,1]],[[2,12,97,4],[1,12,97,2]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,0],[1,31,97,1]],[[2,14,97,1],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,0],[1,27,97,1]],[[2,14,97,1],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,0],[1,23,97,1]],[[2,14,97,1],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,0],[1,19,97,1]],[[2,14,97,6],[1,18,97,2]],[[2,14,97,6],[1,18,97,3]],[[2,14,97,6],[1,18,97,3]],[[2,14,97,6],[1,18,97,3]]],[[[2,12,97,2],[1,32,97,0]],[[2,12,97,3],[1,31,97,1]],[[2,12,97,2],[1,30,97,0]],[[2,12,97,3],[1,29,97,1]],[[2,12,97,2],[1,28,97,0]],[[2,12,97,3],[1,27,97,1]],[[2,12,97,2],[1,26,97,0]],[[2,12,97,3],[1,25,97,1]],[[2,12,97,2],[1,24,97,0]],[[2,12,97,3],[1,23,97,1]],[[2,12,97,2],[1,22,97,0]],[[2,12,97,3],[1,21,97,1]],[[2,12,97,2],[1,20,97,0]],[[2,12,97,3],[1,19,97,1]],[[2,12,97,2],[1,18,97,0]],[[2,12,97,3],[1,17,97,1]],[[2,12,97,2],[1,16,97,0]],[[2,12,97,3],[1,15,97,1]],[[2,12,97,2],[1,14,97,0]],[[2,12,97,3],[1,13,97,1]],[[2,12,97,6],[1,12,97,2]],[[2,12,97,6],[1,12,97,3]],[[2,12,97,6],[1,12,97,3]],[[2,12,97,6],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,18,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,16,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,12,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,10,97,0],[1,14,97,0]],[[2,10,97,1],[1,13,97,1]],[[2,12,97,4],[1,12,97,2]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]],[[2,12,97,4],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,4],[1,24,97,2]],[[2,18,97,4],[1,24,97,3]],[[2,18,97,4],[1,24,97,3]],[[2,18,97,4],[1,24,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,1],[1,31,97,1]],[[2,14,97,0],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,1],[1,23,97,1]],[[2,14,97,0],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,14,97,0],[1,18,97,0]],[[2,14,97,1],[1,17,97,1]],[[2,14,97,0],[1,16,97,0]],[[2,14,97,1],[1,15,97,1]],[[2,14,97,8],[1,14,97,2]],[[2,14,97,8],[1,14,97,3]],[[2,14,97,8],[1,14,97,3]],[[2,14,97,8],[1,14,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,15,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,13,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,11,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,4],[1,15,97,2]],[[2,10,97,4],[1,15,97,3]],[[2,10,97,4],[1,15,97,3]],[[2,10,97,4],[1,15,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,1],[1,31,97,1]],[[2,14,97,0],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,1],[1,23,97,1]],[[2,14,97,0],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,14,97,0],[1,18,97,0]],[[2,14,97,1],[1,17,97,1]],[[2,14,97,0],[1,16,97,0]],[[2,14,97,1],[1,15,97,1]],[[2,14,97,6],[1,14,97,2]],[[2,14,97,6],[1,14,97,3]],[[2,14,97,6],[1,14,97,3]],[[2,14,97,6],[1,14,97,3]]],[[[2,8,97,0],[1,32,97,0]],[[2,9,97,1],[1,31,97,1]],[[2,10,97,0],[1,30,97,0]],[[2,11,97,1],[1,29,97,1]],[[2,12,97,0],[1,28,97,0]],[[2,13,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,15,97,1],[1,25,97,1]],[[2,16,97,0],[1,24,97,0]],[[2,17,97,5],[1,23,97,2]],[[2,17,97,5],[1,23,97,3]],[[2,17,97,5],[1,23,97,3]],[[2,17,97,5],[1,23,97,3]]],[[[2,8,97,0],[1,32,97,0]],[[2,9,97,1],[1,31,97,1]],[[2,10,97,0],[1,30,97,0]],[[2,11,97,1],[1,29,97,1]],[[2,12,97,0],[1,28,97,0]],[[2,13,97,1],[1,27,97,1]],[[2,14,97,0],[1,26,97,0]],[[2,15,97,1],[1,25,97,1]],[[2,16,97,0],[1,24,97,0]],[[2,17,97,1],[1,23,97,1]],[[2,18,97,6],[1,22,97,2]],[[2,18,97,6],[1,22,97,3]],[[2,18,97,6],[1,22,97,3]],[[2,18,97,6],[1,22,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,11,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,13,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,15,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,17,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,2]],[[2,18,97,0],[1,24,97,3]],[[2,18,97,0],[1,24,97,3]],[[2,18,97,0],[1,24,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,0],[1,24,97,0]],[[2,18,97,1],[1,23,97,1]],[[2,16,97,0],[1,22,97,0]],[[2,16,97,1],[1,21,97,1]],[[2,14,97,0],[1,20,97,0]],[[2,14,97,1],[1,19,97,1]],[[2,12,97,0],[1,18,97,0]],[[2,12,97,1],[1,17,97,1]],[[2,10,97,0],[1,16,97,0]],[[2,10,97,1],[1,15,97,1]],[[2,10,97,0],[1,14,97,0]],[[2,10,97,1],[1,13,97,1]],[[2,12,97,5],[1,12,97,2]],[[2,12,97,5],[1,12,97,3]],[[2,12,97,5],[1,12,97,3]],[[2,12,97,5],[1,12,97,3]]],[[[2,10,97,0],[1,32,97,0]],[[2,10,97,1],[1,31,97,1]],[[2,12,97,0],[1,30,97,0]],[[2,12,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,1],[1,27,97,1]],[[2,16,97,0],[1,26,97,0]],[[2,16,97,1],[1,25,97,1]],[[2,18,97,2],[1,24,97,2]],[[2,18,97,2],[1,24,97,3]],[[2,18,97,2],[1,24,97,3]],[[2,18,97,2],[1,24,97,3]]],[[[2,14,97,0],[1,32,97,0]],[[2,14,97,0],[1,31,97,1]],[[2,14,97,1],[1,30,97,0]],[[2,14,97,1],[1,29,97,1]],[[2,14,97,0],[1,28,97,0]],[[2,14,97,0],[1,27,97,1]],[[2,14,97,1],[1,26,97,0]],[[2,14,97,1],[1,25,97,1]],[[2,14,97,0],[1,24,97,0]],[[2,14,97,0],[1,23,97,1]],[[2,14,97,1],[1,22,97,0]],[[2,14,97,1],[1,21,97,1]],[[2,14,97,4],[1,20,97,2]],[[2,14,97,4],[1,20,97,3]],[[2,14,97,4],[1,20,97,3]],[[2,14,97,4],[1,20,97,3]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,13,97,12],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,14,97,2],[1,27,97,65535],[1,32,97,9]],[[2,14,97,3],[1,25,97,65535],[1,32,97,10]],[[2,14,97,2],[1,23,97,11],[1,32,97,10]],[[2,14,97,3],[1,21,97,12],[1,32,97,10]],[[2,14,97,2],[1,19,97,11],[1,32,97,10]],[[2,14,97,3],[1,17,97,12],[1,32,97,10]],[[2,14,97,2],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,8],[1,13,97,12],[1,32,97,10]],[[2,13,97,8],[1,32,97,10]],[[2,13,97,8],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,6],[1,13,97,12],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]],[[2,13,97,6],[1,32,97,10]]],[[[2,8,97,0],[1,27,97,65535],[1,32,97,9]],[[2,8,97,0],[1,25,97,65535],[1,32,97,10]],[[2,8,97,0],[1,23,97,11],[1,32,97,10]],[[2,8,97,0],[1,21,97,12],[1,32,97,10]],[[2,8,97,0],[1,19,97,11],[1,32,97,10]],[[2,8,97,0],[1,17,97,12],[1,32,97,10]],[[2,8,97,0],[1,15,97,11],[1,32,97,10]],[[2,8,97,0],[1,13,97,12],[1,32,97,10]],[[2,8,97,0],[1,11,97,11],[1,32,97,10]],[[2,8,97,0],[1,9,97,12],[1,32,97,10]],[[2,7,97,5],[1,7,97,11],[1,32,97,10]],[[2,7,97,5],[1,32,97,10]],[[2,7,97,5],[1,32,97,10]]],[[[2,8,97,0],[1,27,97,65535],[1,32,97,9]],[[2,8,97,0],[1,25,97,65535],[1,32,97,10]],[[2,8,97,0],[1,23,97,11],[1,32,97,10]],[[2,8,97,0],[1,21,97,12],[1,32,97,10]],[[2,8,97,0],[1,19,97,11],[1,32,97,10]],[[2,8,97,0],[1,17,97,12],[1,32,97,10]],[[2,8,97,0],[1,15,97,11],[1,32,97,10]],[[2,8,97,0],[1,13,97,12],[1,32,97,10]],[[2,8,97,0],[1,11,97,11],[1,32,97,10]],[[2,8,97,0],[1,9,97,12],[1,32,97,10]],[[2,7,97,6],[1,7,97,11],[1,32,97,10]],[[2,7,97,6],[1,32,97,10]],[[2,7,97,6],[1,32,97,10]]],[[[2,14,97,2],[1,27,97,65535],[1,32,97,9]],[[2,14,97,2],[1,25,97,65535],[1,32,97,10]],[[2,14,97,2],[1,23,97,11],[1,32,97,10]],[[2,14,97,2],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,32,97,10]],[[2,14,97,0],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,4],[1,17,97,12],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]]],[[[2,14,97,1],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,1],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,5],[1,13,97,12],[1,32,97,10]],[[2,13,97,5],[1,32,97,10]],[[2,13,97,5],[1,32,97,10]]],[[[2,14,97,1],[1,27,97,65535],[1,32,97,9]],[[2,14,97,1],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,1],[1,19,97,11],[1,32,97,10]],[[2,14,97,1],[1,17,97,12],[1,32,97,10]],[[2,14,97,1],[1,15,97,11],[1,32,97,10]],[[2,13,97,2],[1,13,97,12],[1,32,97,10]],[[2,13,97,2],[1,32,97,10]],[[2,13,97,2],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,1],[1,23,97,11],[1,32,97,10]],[[2,14,97,1],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,4],[1,17,97,12],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]],[[2,14,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,13,97,4],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[2,14,97,0],[1,27,97,65535],[1,32,97,9]],[[2,14,97,0],[1,25,97,65535],[1,32,97,10]],[[2,14,97,0],[1,23,97,11],[1,32,97,10]],[[2,14,97,0],[1,21,97,12],[1,32,97,10]],[[2,14,97,0],[1,19,97,11],[1,32,97,10]],[[2,14,97,0],[1,17,97,12],[1,32,97,10]],[[2,14,97,0],[1,15,97,11],[1,32,97,10]],[[2,13,97,4],[1,13,97,12],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]],[[2,13,97,4],[1,32,97,10]]],[[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,7]]],[[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]],[[1,32,97,6],[2,14,97,9]],[[1,32,97,6],[2,14,97,10]],[[1,32,97,5],[2,14,97,9]],[[1,32,97,5],[2,14,97,10]]],[[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,6],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]],[[1,32,97,5],[2,14,97,11]]],[[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,6],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]],[[1,32,97,5],[2,14,97,12]]],[[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,5],[2,14,97,8]]],[[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,7]]],[[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,5]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,5]],[[1,32,97,5],[2,14,97,6]]],[[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,6],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]],[[1,32,97,5],[2,14,97,6]]],[[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]],[[1,32,97,6],[2,14,97,7]],[[1,32,97,6],[2,14,97,8]],[[1,32,97,5],[2,14,97,7]],[[1,32,97,5],[2,14,97,8]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,8]]],[[[1,32,97,7],[2,14,97,0]],[[1,32,97,7],[2,14,97,0]],[[1,32,97,8],[2,14,97,0]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,7],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,8],[2,14,97,1]]],[[[1,32,97,7],[2,12,97,0]],[[1,32,97,7],[2,13,97,1]],[[1,32,97,8],[2,14,97,0]],[[1,32,97,8],[2,15,97,1]],[[1,32,97,7],[2,16,97,0]],[[1,32,97,7],[2,15,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,13,97,6]],[[1,32,97,7],[2,12,97,5]],[[1,32,97,7],[2,12,97,1]],[[1,32,97,8],[2,13,97,0]],[[1,32,97,8],[2,14,97,1]],[[1,32,97,7],[2,15,97,0]],[[1,32,97,7],[2,16,97,1]],[[1,32,97,8],[2,15,97,5]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,7],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,8],[2,14,97,10]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]]],[[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,10]],[[1,32,97,8],[2,14,97,11]]],[[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,7]]],[[[1,32,97,7],[2,14,97,7]],[[1,32,97,7],[2,14,97,7]],[[1,32,97,8],[2,14,97,8]],[[1,32,97,8],[2,14,97,9]],[[1,32,97,7],[2,14,97,10]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,7],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]],[[1,32,97,8],[2,14,97,11]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,5]]],[[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,7],[2,14,97,3]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,7],[2,14,97,4]],[[1,32,97,7],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]],[[1,32,97,8],[2,14,97,4]]],[[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]]],[[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,5]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,5]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,7],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]],[[1,32,97,8],[2,14,97,6]]]],"awardCards":[[388,389,120,162],[362,363,148,182],[388,389,328,162],[364,365,356,182]]}}},cache={};function req(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,m.exports,req)}return cache[id].exports}window.Journey=req("./journey.cjs");window.MartialPresentation=req("./martial-presentation.cjs");window.DiscMedia=req("./iso-media.cjs");window.Expedition={...req("./adventure-motion.cjs"),...req("./adventure-clock.cjs"),...req("./forest-events.cjs"),...req("./forest-story-study.cjs"),regionalDragonOpportunity:req("./east-dragons-study.cjs").regionalDragonOpportunity,...req("./south-encounters.cjs"),...req("./north-encounters.cjs"),...req("./west-encounters.cjs"),...req("./south-secondary.cjs"),...req("./regional-secondary-pools.cjs"),supportsSecondary:req("./secondary-registry.cjs").supportsSecondary,northTerrain:req("./adventure-map.cjs").northTerrain,southTerrain:req("./adventure-map.cjs").southTerrain}})();
+'use strict'
+;(function(root,factory){
+ const api=factory()
+ if(typeof module==='object'&&module.exports)module.exports=api
+ else root.PM2DisplaySettings=api
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const KEYS=Object.freeze({
+  scaling:'pm2-golden-sprite-scaling',
+  hdEnabled:'pm2-golden-hd-pack-enabled',
+  hdBaseUrl:'pm2-golden-hd-pack-base-url',
+  bgmVolume:'pm2-golden-bgm-volume',
+  voiceVolume:'pm2-golden-voice-volume',
+  muted:'pm2-golden-audio-muted',
+  bgmMode:'pm2-golden-bgm-mode',
+  bgmBaseUrl:'pm2-golden-bgm-base-url'
+ })
+ function memoryStorage(seed){
+  const data=Object.assign(Object.create(null),seed||{})
+  return {
+   getItem(key){return Object.hasOwn(data,key)?data[key]:null},
+   setItem(key,value){data[key]=String(value)},
+   removeItem(key){delete data[key]}
+  }
+ }
+ function storageOf(storage){
+  if(storage)return storage
+  try{if(typeof localStorage!=='undefined')return localStorage}catch{}
+  return memoryStorage()
+ }
+ function normalizeScaling(value){
+  return value==='smooth'?'smooth':'pixel'
+ }
+ function readScaling(storage){
+  return normalizeScaling(storageOf(storage).getItem(KEYS.scaling))
+ }
+ function writeScaling(value,storage){
+  const next=normalizeScaling(value)
+  storageOf(storage).setItem(KEYS.scaling,next)
+  return next
+ }
+ function readHdEnabled(storage){
+  return storageOf(storage).getItem(KEYS.hdEnabled)==='1'
+ }
+ function writeHdEnabled(enabled,storage){
+  storageOf(storage).setItem(KEYS.hdEnabled,enabled?'1':'0')
+  return !!enabled
+ }
+ function normalizeBaseUrl(value){
+  const text=String(value||'').trim()
+  if(!text)return ''
+  try{
+   const url=new URL(text)
+   const local=url.protocol==='http:'&&(url.hostname==='localhost'||url.hostname==='127.0.0.1')
+   if(url.protocol!=='https:'&&!local)return ''
+   return url.href.replace(/\/+$/,'')
+  }catch{return ''}
+ }
+ function readHdBaseUrl(storage){
+  return normalizeBaseUrl(storageOf(storage).getItem(KEYS.hdBaseUrl)||'')
+ }
+ function writeHdBaseUrl(value,storage){
+  const next=normalizeBaseUrl(value)
+  if(next)storageOf(storage).setItem(KEYS.hdBaseUrl,next)
+  else storageOf(storage).removeItem(KEYS.hdBaseUrl)
+  return next
+ }
+ function clampVolume(value,fallback=0.8){
+  const n=Number(value)
+  if(!Number.isFinite(n))return fallback
+  return Math.max(0,Math.min(1,n))
+ }
+ function readVolume(kind,storage){
+  const key=kind==='voice'?KEYS.voiceVolume:KEYS.bgmVolume
+  const raw=storageOf(storage).getItem(key)
+  return raw==null?(kind==='voice'?1:0.7):clampVolume(raw,kind==='voice'?1:0.7)
+ }
+ function writeVolume(kind,value,storage){
+  const key=kind==='voice'?KEYS.voiceVolume:KEYS.bgmVolume
+  const next=clampVolume(value,kind==='voice'?1:0.7)
+  storageOf(storage).setItem(key,String(next))
+  return next
+ }
+ function readMuted(storage){
+  return storageOf(storage).getItem(KEYS.muted)==='1'
+ }
+ function writeMuted(muted,storage){
+  storageOf(storage).setItem(KEYS.muted,muted?'1':'0')
+  return !!muted
+ }
+ function applyCanvasScaling(ctx,scaling){
+  if(!ctx)return ctx
+  const smooth=normalizeScaling(scaling)==='smooth'
+  ctx.imageSmoothingEnabled=smooth
+  if(smooth)ctx.imageSmoothingQuality='high'
+  return ctx
+ }
+ function hdOverridesActive(storage){
+  return readScaling(storage)==='smooth'&&readHdEnabled(storage)
+ }
+ function displayModeLabel(scaling){
+  return normalizeScaling(scaling)==='smooth'?'現代畫質 (2026)':'像素原味 (1997)'
+ }
+ function normalizeBgmMode(value){
+  return ['midi-a-mp3','original-pcm','opening-midi'].includes(value)?value:'midi-a-mp3'
+ }
+ function readBgmMode(storage){
+  return normalizeBgmMode(storageOf(storage).getItem(KEYS.bgmMode))
+ }
+ function writeBgmMode(value,storage){
+  const next=normalizeBgmMode(value)
+  storageOf(storage).setItem(KEYS.bgmMode,next)
+  return next
+ }
+ function readBgmBaseUrl(storage){
+  return normalizeBaseUrl(storageOf(storage).getItem(KEYS.bgmBaseUrl)||'')
+ }
+ function writeBgmBaseUrl(value,storage){
+  const next=normalizeBaseUrl(value)
+  if(next)storageOf(storage).setItem(KEYS.bgmBaseUrl,next)
+  else storageOf(storage).removeItem(KEYS.bgmBaseUrl)
+  return next
+ }
+ return {KEYS,memoryStorage,normalizeScaling,readScaling,writeScaling,readHdEnabled,writeHdEnabled,normalizeBaseUrl,readHdBaseUrl,writeHdBaseUrl,clampVolume,readVolume,writeVolume,readMuted,writeMuted,applyCanvasScaling,hdOverridesActive,displayModeLabel,normalizeBgmMode,readBgmMode,writeBgmMode,readBgmBaseUrl,writeBgmBaseUrl}
+})
+
+'use strict'
+;(function(root,factory){
+ const api=factory()
+ if(typeof module==='object'&&module.exports)module.exports=api
+ else root.PM2HdTexturePack=api
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const AGES=Object.freeze([10,11,12,13,14,15,16,17])
+ const BODY_FORMS=Object.freeze(['slim','medium','heavy'])
+ const OUTFIT_IDS=Object.freeze([43,44,45,46,47,48,49,50,51,52,53])
+ const EXTENSIONS=Object.freeze(['webp','png'])
+ const FILE_RE=/^(1[0-7])_(slim|medium|heavy)_(4[3-9]|5[0-3])\.(webp|png)$/i
+
+ function clampAge(age){
+  const n=Number(age)
+  if(!Number.isInteger(n))return 10
+  return Math.max(10,Math.min(17,n))
+ }
+ function normalizeBodyForm(form){
+  return BODY_FORMS.includes(form)?form:'medium'
+ }
+ function normalizeOutfitId(id){
+  const n=Number(id)
+  return OUTFIT_IDS.includes(n)?n:43
+ }
+ function portraitKey(age,bodyForm,outfitId,ext='webp'){
+  const suffix=EXTENSIONS.includes(String(ext).toLowerCase())?String(ext).toLowerCase():'webp'
+  return clampAge(age)+'_'+normalizeBodyForm(bodyForm)+'_'+normalizeOutfitId(outfitId)+'.'+suffix
+ }
+ function parsePortraitFileName(name){
+  const base=String(name||'').split(/[/\\]/).pop()
+  const match=FILE_RE.exec(base)
+  if(!match)return null
+  return {age:Number(match[1]),bodyForm:match[2].toLowerCase(),outfitId:Number(match[3]),ext:match[4].toLowerCase(),key:match[1]+'_'+match[2].toLowerCase()+'_'+match[3]+'.'+match[4].toLowerCase()}
+ }
+ function candidateKeys(age,bodyForm,outfitId){
+  const stem=clampAge(age)+'_'+normalizeBodyForm(bodyForm)+'_'+normalizeOutfitId(outfitId)
+  return EXTENSIONS.map(ext=>stem+'.'+ext)
+ }
+ function joinBaseUrl(baseUrl,fileName){
+  const base=String(baseUrl||'').trim().replace(/\/+$/,'')
+  if(!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)/i.test(base))return null
+  return base+'/'+fileName
+ }
+ function resolvePortrait(options={}){
+  const age=clampAge(options.age)
+  const bodyForm=normalizeBodyForm(options.bodyForm)
+  const outfitId=normalizeOutfitId(options.outfitId)
+  const keys=candidateKeys(age,bodyForm,outfitId)
+  const fallback={source:'original',key:keys[0],age,bodyForm,outfitId,url:null}
+  if(!options.enabled)return fallback
+  const local=options.localKeys instanceof Set?options.localKeys:new Set(options.localKeys||[])
+  for(const key of keys){
+   if(local.has(key))return {source:'indexeddb',key,age,bodyForm,outfitId,url:null}
+  }
+  const remote=[]
+  for(const key of keys){
+   const url=joinBaseUrl(options.baseUrl,key)
+   if(url)remote.push({source:'remote',key,age,bodyForm,outfitId,url})
+  }
+  if(remote.length)return remote[0]
+  return fallback
+ }
+ function expectedPortraitCount(){
+  return AGES.length*BODY_FORMS.length*OUTFIT_IDS.length
+ }
+ return {AGES,BODY_FORMS,OUTFIT_IDS,EXTENSIONS,clampAge,normalizeBodyForm,normalizeOutfitId,portraitKey,parsePortraitFileName,candidateKeys,joinBaseUrl,resolvePortrait,expectedPortraitCount}
+})
+
+'use strict'
+;(function(root,factory){
+ const api=factory()
+ if(typeof module==='object'&&module.exports)module.exports=api
+ else root.PM2BgmPack=api
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const TRACKS=Object.freeze(Array.from({length:31},(_,i)=>'G'+String(i+1).padStart(2,'0')))
+ const MODES=Object.freeze(['midi-a-mp3','original-pcm','opening-midi'])
+ const OPENING_TRACKS=Object.freeze(['G01','G02','G03'])
+ const FILE_RE=/^(G(?:0[1-9]|[12][0-9]|3[01]))\.mp3$/i
+
+ function normalizeTrack(track){
+  const id=String(track||'').toUpperCase()
+  return TRACKS.includes(id)?id:null
+ }
+ function trackFileName(track){
+  const id=normalizeTrack(track)
+  return id?id+'.mp3':null
+ }
+ function parseTrackFileName(name){
+  const base=String(name||'').split(/[/\\]/).pop()
+  const match=FILE_RE.exec(base)
+  if(!match)return null
+  const id=match[1].toUpperCase()
+  return {id,key:id+'.mp3'}
+ }
+ function joinBaseUrl(baseUrl,fileName){
+  const base=String(baseUrl||'').trim().replace(/\/+$/,'')
+  if(!fileName||!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)/i.test(base))return null
+  return base+'/'+fileName
+ }
+ function normalizeMode(value){
+  return MODES.includes(value)?value:'midi-a-mp3'
+ }
+ function resolveTrack(options={}){
+  const track=normalizeTrack(options.track)
+  const mode=normalizeMode(options.mode)
+  const pcmUrl=options.pcmUrl||null
+  const mp3Url=options.mp3Url||null
+  const sceneAUrl=options.sceneAUrl||null
+  if(!track)return {track:null,mode,source:'none',url:null,file:null}
+  const file=trackFileName(track)
+  if(mode==='original-pcm')return {track,mode,source:pcmUrl?'pcm':'none',url:pcmUrl,file}
+  if(mode==='opening-midi'){
+   if(OPENING_TRACKS.includes(track)&&mp3Url)return {track,mode,source:'mp3',url:mp3Url,file}
+   if(track==='G07'&&sceneAUrl)return {track,mode,source:'a-tone',url:sceneAUrl,file}
+   return {track,mode,source:pcmUrl?'pcm':'none',url:pcmUrl,file}
+  }
+  if(mp3Url)return {track,mode,source:'mp3',url:mp3Url,file}
+  if(track==='G07'&&sceneAUrl)return {track,mode,source:'a-tone',url:sceneAUrl,file}
+  return {track,mode,source:pcmUrl?'pcm':'none',url:pcmUrl,file}
+ }
+ function modeLabel(mode){
+  return ({
+   'midi-a-mp3':'MIDI 音色 A（現代預設）',
+   'original-pcm':'原版 PCM 音軌',
+   'opening-midi':'開場選項 MIDI 音效'
+  })[normalizeMode(mode)]
+ }
+ return {TRACKS,MODES,OPENING_TRACKS,normalizeTrack,trackFileName,parseTrackFileName,joinBaseUrl,normalizeMode,resolveTrack,modeLabel}
+})
+
 const qaMode=globalThis.PM2_QA===true
 'use strict'
 const $=id=>document.getElementById(id)
@@ -7247,7 +7826,7 @@ function render(s){
   text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
   options=['back'];break
  }
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -7603,18 +8182,20 @@ function render(s){
    canvas.hidden=false
   }).catch(()=>{})
  }
- if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['grant1','grant10','festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode&&classicLegacyMode())options=options.filter(id=>!['grant1','grant10'].includes(id)&& (id!=='mystery'||s.special||s.phase!=='town'))
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
  b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+  a==='mystery'&&s.phase==='town'&&!s.special?enterMysteryShop(s):
   takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
   const heading=document.createElement('h3');heading.textContent='安排本月剩餘行程'
   const cost=document.createElement('p'),submit=document.createElement('button')
-  submit.id='confirm';submit.textContent='確認整份安排'
+  submit.id='confirm';submit.textContent=(!qaMode&&!classicLegacyMode())?'開始本月行程':'確認整份安排'
   panel.append(heading)
   const tours=Object.keys(expeditionNames).filter(to=>Journey.expeditionAvailable(s,to)).map(to=>'expedition-'+to)
   const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
@@ -7625,12 +8206,29 @@ function render(s){
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
    const repayment=!!s.restaurantDebt&&i===0
-   for(const id of repayment?['job37']:[...restIds,...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   const groups=repayment?[['抵餐費',['job37']]]:[
+    ['休息',restIds],
+    ['打工',workIds],
+    ['課程',Object.keys(Journey.courseNames)],
+    ['修行',tours]
+   ]
+   for(const [name,ids] of groups){
+    if(!ids.length)continue
+    const group=document.createElement('optgroup');group.label=name
+    for(const id of ids){
+     const course=Journey.course(id,s.log)
+     const work=s.workRules&&Journey.workByKey[id]
+     const extra=course?' L'+course.level+' 每堂 '+course.fee+'G':work&&work.paid?' 日薪 '+Journey.jobRate(id,s[work.experienceKey]??0)+'G':Object.hasOwn(Journey.travelKinds,id)?' 旅費 '+Journey.vacationFee(s.age)+'G':''
+     group.append(new Option(labels[id]+extra,id))
+    }
+    select.append(group)
+   }
    if(repayment){select.disabled=true;select.options[0].textContent+='（無薪抵餐費）'}
    panel.append(span,select)
-   select.onchange=preview
+   select.onchange=()=>{preview();paintPlannerCatalog(s,fields)}
    return select
   })
+  paintPlannerCatalog(s,fields)
   const action=()=>(fields.some(f=>f.value.startsWith('expedition-'))?'itinerary:':'month:')+fields.map(f=>f.value).join(',')
   function preview(){
    const log=s.log.slice()
@@ -7713,6 +8311,62 @@ function render(s){
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.restOuting?'　休息後外出，實付 '+x.restOuting.paid+'G。':'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
+ if(typeof syncClassicWindow==='function')syncClassicWindow(s)
+ if(typeof refreshRoomArt==='function')void refreshRoomArt(s)
+}
+function paintPlannerCatalog(s,fields){
+ const panel=$('planner')
+ if(!panel)return
+ panel.querySelector('#plannerTabs')?.remove()
+ panel.querySelector('#plannerCatalog')?.remove()
+ const tabs=document.createElement('div');tabs.id='plannerTabs'
+ const catalog=document.createElement('div');catalog.id='plannerCatalog'
+ const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
+ const restIds=s.careRules?Journey.restOptions(s):['free']
+ const rows=[
+  ['課程',Object.keys(Journey.courseNames).map(id=>{
+   const tier=Journey.course(id,s.log)
+   return {id,ok:true,detail:'L'+tier.level+' 每堂 '+tier.fee+'G'}
+  })],
+  ['打工',Journey.workCatalog.map(row=>{
+   const ok=workIds.includes(row.key)
+   const reason=!s.workRules&&!['nursery','farm','church','job43'].includes(row.key)?'需啟用全工種':s.age<row.age?'需年滿 '+row.age+' 歲':ok?'':'目前不可安排'
+   return {id:row.key,ok,detail:ok?(row.paid?'日薪 '+Journey.jobRate(row.key,s[row.experienceKey]??0)+'G':'無薪'):reason}
+  })],
+  ['修行',Object.keys(expeditionNames).map(to=>({id:'expedition-'+to,ok:Journey.expeditionAvailable(s,to),detail:Journey.expeditionAvailable(s,to)?'可排入本期':'目前不可出發'}))],
+  ['休息',[
+   ...['free',...Object.keys(Journey.travelKinds||{}),...Object.keys(Journey.careKinds||{}),'surveillance'].map(id=>{
+    const ok=restIds.includes(id)
+    const reason=ok?'可安排':id==='free'?'生病時改為休養':Object.hasOwn(Journey.travelKinds||{},id)?(!s.vacationRules?'需啟用渡假':'生病時不可渡假'):Object.hasOwn(Journey.careKinds||{},id)?'僅生病時可安排':!s.workConditionsRules?'需啟用不良狀態規則':'僅不良且未生病時可安排'
+    return {id,ok,detail:ok&&Object.hasOwn(Journey.travelKinds||{},id)?'旅費 '+Journey.vacationFee(s.age)+'G':reason}
+   })
+  ]]
+ ]
+ let active='課程'
+ function draw(){
+  catalog.replaceChildren()
+  const group=rows.find(([name])=>name===active)?.[1]||[]
+  for(const row of group){
+   const line=document.createElement('button')
+   line.type='button'
+   line.className=row.ok?'':'locked'
+   line.disabled=!row.ok
+   line.textContent=(labels[row.id]||row.id)+'　'+row.detail
+   line.onclick=()=>{
+    const select=fields[0]
+    if(select&&[...select.options].some(o=>o.value===row.id)){select.value=row.id;select.dispatchEvent(new Event('change'))}
+   }
+   catalog.append(line)
+  }
+ }
+ for(const [name] of rows){
+  const tab=document.createElement('button')
+  tab.type='button';tab.textContent=name
+  tab.onclick=()=>{active=name;draw()}
+  tabs.append(tab)
+ }
+ panel.append(tabs,catalog)
+ draw()
 }
 // 118:13A2. Replaying this settled scene never runs the event again.
 const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]
@@ -7835,6 +8489,7 @@ function stopActivityAnimation(restoreScene=true){
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
+ document.body.classList.remove('activity-playing')
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
@@ -7872,29 +8527,99 @@ async function playMartialMotion(state,entry){
   step()
  }catch{if(epoch===martialEpoch)stopMartialPresentation()}
 }
+function classicLegacyMode(){
+ return new URLSearchParams(location.search).get('mode')==='legacy'
+}
+function enterMysteryShop(state){
+ let next=state
+ if(next.phase==='town'&&!next.special){
+  next=Journey.act(next,'back')
+  next=Journey.act(next,'town-z')
+ }
+ return takeAction(next,'mystery')
+}
+function classicMonthPlayback(){
+ return !qaMode&&!classicLegacyMode()
+}
+function activityResultText(before,after,entry){
+ if(!entry)return ''
+ const gold=(after?.gold??0)-(before?.gold??0)
+ const bits=[(labels[entry.job]||entry.job)+'　'+entry.wins+'/'+entry.work+'　收支 '+(entry.delta??gold)+' G']
+ if(Number.isInteger(entry.delta))bits.push('本期收支 '+entry.delta+' G')
+ return bits.join('\n')
+}
+function showClassicActivityCard(scene,before,after,index){
+ const frame=$('activityAnimation')
+ if(!frame)return
+ const entry=(after?.log||[]).find(row=>scene?.date&&row.month===scene.date.month&&scene.date.day>=row.lo&&scene.date.day<=row.hi)||after?.log?.at(-1)
+ frame.hidden=false
+ document.body.classList.add('activity-playing')
+ frame.dataset.activity=scene?.kind||entry?.job||''
+ $('activityCaption').textContent=(scene?.date?scene.date.month+'/'+scene.date.day+' ':'')+(activityNames[scene?.kind]||labels[scene?.kind]||labels[entry?.job]||scene?.kind||'行程')
+ if($('activityProgress'))$('activityProgress').textContent=index?('進度 '+index[0]+'／'+index[1]):(entry?entry.month+' 月 '+entry.lo+'–'+entry.hi+' 日':'')
+ if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+}
+function playClassicMonthFallback(before,after){
+ const added=(after?.log||[]).slice(before?.log?.length||0)
+ if(!added.length)return
+ const epoch=++animationEpoch
+ let i=0
+ const step=()=>{
+  if(epoch!==animationEpoch)return
+  if(i>=added.length){
+   document.body.classList.remove('activity-playing')
+   $('activityAnimation').hidden=true
+   clearActivityMusic()
+   return
+  }
+  const entry=added[i]
+  activityMusic={kind:entry.job}
+  refreshSceneAudio()
+  showClassicActivityCard({kind:entry.job,date:{month:entry.month,day:entry.lo}},before,after,[i+1,added.length])
+  if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+  i++
+  animationTimer=setTimeout(step,900)
+ }
+ step()
+}
 function takeAction(state,action){
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const scene=[]
+ const classicPlay=classicMonthPlayback()
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(outfitDisc&&!qaMode)scene.sceneReceipts=true
- if(show&&$('activityDaily').checked)scene.allDays=true
- const result=run(()=>Journey.act(state,action,show||scene.sceneReceipts?scene:undefined),action)
- if(!result||!scene.length)return
+ if((show&&$('activityDaily').checked)||classicPlay)scene.allDays=true
+ if(classicPlay&&typeof setClassicPanel==='function')setClassicPanel('hub')
+ const result=run(()=>Journey.act(state,action,(show||scene.sceneReceipts||classicPlay)?scene:undefined),action)
+ if(!result)return
+ if(classicPlay&&!scene.length){playClassicMonthFallback(state,result);return}
+ if(!scene.length)return
  const martial=scene.find(entry=>entry.kind==='martial')
  if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
- if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0]);return}
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0],null,null,state,result);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch||document.hidden)return
-  if(i===plan.length){$('activitySkip').hidden=true;clearActivityMusic();return}
-  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length])
+  if(i===plan.length){$('activitySkip').hidden=true;document.body.classList.remove('activity-playing');clearActivityMusic();return}
+  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result)
  }
  sequence(0)
 }
-async function playActivity(scene,complete,index){
+async function playActivity(scene,complete,index,before,after){
  const epoch=animationEpoch,disc=outfitDisc
- if(!disc||document.hidden)return
+ if(document.hidden)return
+ if(classicMonthPlayback())showClassicActivityCard(scene,before,after,index)
+ if(!disc){
+  if(!classicMonthPlayback())return
+  activityMusic=scene;refreshSceneAudio()
+  animationTimer=setTimeout(()=>{
+   if(epoch!==animationEpoch||document.hidden)return
+   if(complete)complete();else{document.body.classList.remove('activity-playing');$('activityAnimation').hidden=true;clearActivityMusic()}
+  },900)
+  return
+ }
  if(scene.soundOnly){
   const frame=$('activityAnimation'),canvas=$('activityCanvas')
   canvas.hidden=true
@@ -7903,23 +8628,34 @@ async function playActivity(scene,complete,index){
   $('activityCaption').textContent=scene.stage==='coastal-charm'?'海邊的奇遇':
    (labels[scene.kind]??scene.kind)+(scene.days?'・'+scene.days+' 日':'')
   activityMusic=scene;refreshSceneAudio();frame.hidden=false
+  document.body.classList.add('activity-playing')
   animationTimer=setTimeout(()=>{
    if(epoch!==animationEpoch||document.hidden)return
-   if(complete)complete();else clearActivityMusic()
+   if(complete)complete();else{document.body.classList.remove('activity-playing');clearActivityMusic()}
   },1800)
   return
  }
- if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){complete?.();return}
+ if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(classicMonthPlayback()){
+   animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700)
+   return
+  }
+  complete?.();return
+ }
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
-  if(!clip){complete?.();return}
+  if(!clip){
+   if(classicMonthPlayback()){animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700);return}
+   complete?.();return
+  }
   if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
   canvas.hidden=false
   frame.dataset.activity=scene.kind
   frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
+  document.body.classList.add('activity-playing')
   let n=0
   function next(){
    if(epoch!==animationEpoch||document.hidden)return
@@ -7944,8 +8680,9 @@ function run(fn,action){
  return current
 }
 $('new-default').onclick=()=>{
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const start=()=>Journey.fresh($('name').value,$('blood').value,...chosenBirthday())
- if(!scrollPicture||!scenePCM.G02||current)return run(start)
+ if(!scrollPicture||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))||current)return run(start)
  const name=$('name').value,blood=$('blood').value,birthday=chosenBirthday()
  if(!scrollRun)$('openingScroll').click()
  if(!scrollRun)return run(start)
@@ -7953,13 +8690,13 @@ $('new-default').onclick=()=>{
  $('new-default').disabled=true
 }
 for(const id of ['new','lab'])if($(id))$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
-$('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
+$('resume').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(localStorage.getItem(key)))}
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
- try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
+ try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
 }
 
 // Files remain in this tab and are never part of the replay.
@@ -8067,6 +8804,16 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+function classicSceneAudioAuto(){
+ return !qaMode&&new URLSearchParams(location.search).get('mode')!=='legacy'
+}
+function unlockSceneAudio(){
+ if(!classicSceneAudioAuto())return
+ sceneEnabled=true
+ if(typeof applyAudioSettings==='function')applyAudioSettings()
+ refreshSceneAudio()
+}
+document.addEventListener('pointerdown',()=>{if(classicSceneAudioAuto()&&current)unlockSceneAudio()},{passive:true})
 let campaignReview=null
 function paintCampaignReview(run,offset=null){
  const c=$('campaignReviewCanvas'),ctx=c.getContext('2d')
@@ -8177,10 +8924,12 @@ function refreshSceneAudio(){
  const expeditionCue=trip?.lastBattle?undefined:encounter?.id?'ordinary-encounter':
   encounter?.ruins||encounter?.guardian||(encounter?.eastDragon&&trip?.eastDragonPending)?'dragon-audience':undefined
  const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue,endingStage:campaignReview?.stage==='epilogue'?'epilogue':undefined})
- const alternate=track==='G07'&&sceneA
- const url=alternate||scenePCM[track]
+ const resolved=typeof resolveSceneBgm==='function'?resolveSceneBgm(track):null
+ const alternate=resolved?resolved.source==='a-tone':track==='G07'&&sceneA
+ const url=resolved?.url||alternate||scenePCM[track]
+ const sourceLabel=resolved?.source==='mp3'?'MIDI 音色 A ':alternate?'A 音色 ':'光碟 PCM '
  const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G12:'打工',G13:'上課',G14:'武者修行',G15:'特殊遭遇',G16:'一般遭遇',G17:'修行戰鬥',G18:'海邊渡假',G19:'山上渡假',G20:'休息',G21:'藝術展',G22:'中央競技場',G29:'遭遇／決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分',G27:'精靈事件',G28:'來訪事件',G30:'職業結局',G31:'最終回顧'}[track]??'原版場景'
- $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
+ $('sceneAudioStatus').textContent=url?label+' · '+sourceLabel+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
  wanted='scene'
@@ -8331,7 +9080,7 @@ $('openingMonth').onchange=()=>{
 }
 const chosenBirthday=()=>[Number($('openingMonth').value),Number($('openingDay').value)]
 async function prepareScroll(disc){
- if(!scenePCM.G02)return
+ if(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))return
  try{
   const image=await disc.openingArt(9)
   if(disc!==outfitDisc||current||image?.width!==384||image.height!==1224)return
@@ -8364,7 +9113,7 @@ async function prepareScroll(disc){
      lines:lines.map(line=>line.replace(/%s/g,'家長'))}
    }
   }catch{/* Keep earlier scenes available on a partial disc. */}
-  if(openingScene?.royal&&scenePCM.G03)try{
+  if(openingScene?.royal&&(scenePCM.G03||(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)))try{
    const [digits,art,...lines]=await Promise.all([disc.openingArt(10),disc.openingArt(4),
     ...[0xcbf,0xd05,0xd1b,0xd41].map(text=>disc.fatherTalkLine({segment:11,text}))])
    if(disc!==outfitDisc||current)return
@@ -8455,9 +9204,9 @@ const starCues=[0,60,300,360,600,660,900,960]
 function paintStarOpening(run,ticks){
  const index=starCues.filter(t=>t<=ticks).length-1
  if(run.page===30+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
   run.silent=false;run.last=null
-  music.src=scenePCM.G03
+  music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03
   resume()
  }
  run.page=30+index
@@ -8477,8 +9226,8 @@ function paintStoryOpening(run,ticks){
  const index=storyCues.filter(t=>t<=ticks).length-1
  if(run.page===38+index)return
  // Seeking or resuming directly into this section must use the same track.
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=38+index
  const ctx=$('openingCanvas').getContext('2d'),{image,narrator,handOff}=openingScene.story
@@ -8497,8 +9246,8 @@ const guardianCues=[0,30,270,300,600,690,930,960,1200,1230,1470,1500,1800,1920,1
 function paintGuardianOpening(run,ticks){
  const index=guardianCues.filter(t=>t<=ticks).length-1
  if(run.page===43+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=43+index
  const {image,face}=openingScene.guardian,lines=run.guardianLines,ctx=$('openingCanvas').getContext('2d')
@@ -8527,8 +9276,8 @@ function paintOpeningFinale(run,ticks){
  const {index,brushIndex,showCredit}=DiscMedia.endingOpeningMedia.openingFinaleStage(ticks,count)
  const pattern=brushIndex===null?null:brushes[brushIndex]
  if(run.page===58+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=58+index
  const ctx=$('openingCanvas').getContext('2d')
@@ -8621,7 +9370,7 @@ function paintScroll(run){
  }else run.last=null
  run.frame=requestAnimationFrame(()=>paintScroll(run))
 }
-$('openingSkipBlocked').onclick=()=>finishScroll(true)
+$('openingSkipBlocked').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();finishScroll(true)}
 $('openingSilent').onclick=()=>{
  const run=scrollRun
  if(!run||$('openingSilent').hidden)return
@@ -8639,7 +9388,7 @@ $('openingScroll').onclick=()=>{
   resume();return
  }
  if(scrollRun){finishScroll(true);return}
- if(!scrollPicture||current||!scenePCM.G02)return
+ if(!scrollPicture||current||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url)))return
  ++openingSerial
  stop()
  const birth=Journey.openingProfile(...chosenBirthday())
@@ -8657,7 +9406,7 @@ $('openingScroll').onclick=()=>{
  $('openingPrev').disabled=$('openingNext').disabled=$('openingMusic').disabled=true
  $('openingScroll').textContent='略過並返回標題'
  $('openingCaption').textContent='原版開場第一段 · O009'
- wanted='scroll';music.src=scenePCM.G02;music.loop=true
+ wanted='scroll';music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url)||scenePCM.G02;music.loop=true
  resume()
  paintScroll(run)
 }
@@ -8676,7 +9425,7 @@ async function showOpeningArt(index){
   $('openingCaption').textContent=index?'原版開場素材 '+index+'／10（靜幀預覽）':'黃金合輯原版標題'
   $('openingPrev').disabled=index===0
   $('openingNext').disabled=index===10
-  $('openingMusic').hidden=!scenePCM.G01
+  $('openingMusic').hidden=!(scenePCM.G01||(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G01').url))
  }catch{
   if(ticket===openingSerial&&index)$('openingCaption').textContent='這張開場素材無法解碼'
  }
@@ -8684,7 +9433,7 @@ async function showOpeningArt(index){
 $('openingPrev').onclick=()=>void showOpeningArt(openingIndex-1)
 $('openingNext').onclick=()=>void showOpeningArt(openingIndex+1)
 $('openingMusic').onclick=()=>{
- const url=scenePCM.G01
+ const url=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G01').url)||scenePCM.G01
  if(!url)return
  if(wanted==='opening'&&!music.paused){stop();return}
  wanted='opening'
@@ -8698,6 +9447,28 @@ music.addEventListener('pause',()=>{$('openingMusic').textContent='試聽 G01'})
 let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
 const wardrobePictures=new Map()
 $('bodyPreview').onchange=refreshOutfitArt
+async function refreshRoomArt(s=current){
+ const canvas=$('roomCanvas'),room=$('pm2Room')
+ if(!canvas||!room)return
+ const disc=outfitDisc
+ if(!disc?.roomArt||!s){
+  canvas.hidden=true
+  room.classList.remove('has-room-art')
+  return
+ }
+ try{
+  const pic=await disc.roomArt(s)
+  if(!pic||disc!==outfitDisc||current!==s)return
+  canvas.width=pic.width;canvas.height=pic.height
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  canvas.hidden=false
+  canvas.dataset.asset=pic.path||''
+  room.classList.add('has-room-art')
+ }catch{
+  canvas.hidden=true
+  room.classList.remove('has-room-art')
+ }
+}
 async function refreshOutfitArt(){
  const id=current?.outfit??43
  const app=current&&Journey.appearance(current)
@@ -8705,7 +9476,7 @@ async function refreshOutfitArt(){
  const form=selected==='auto'?(app?.form??'medium'):selected
  const pose=app?.pose??'standing'
  const key=id+':'+(current?.age??10)+':'+form+':'+pose
- const visible=outfitDisc&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
+ const visible=!!current&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
  if(visible&&outfitKey===key)return
  const token=++outfitToken
  const frame=$('wardrobeArt')
@@ -8714,19 +9485,27 @@ async function refreshOutfitArt(){
  $('discPortrait').hidden=!outfitDisc
  if(!visible)return
  try{
-  if(!wardrobePictures.has(key))wardrobePictures.set(key,pose==='standing'?outfitDisc.portraitArt(id,current.age,form):outfitDisc.specialPortrait(pose,current.age))
-  const pic=await wardrobePictures.get(key)
-  if(token!==outfitToken)return
-  if(!pic){frame.hidden=true;return}
   const canvas=$('outfitCanvas')
-  canvas.width=pic.width;canvas.height=pic.height
-  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
-  canvas.dataset.outfit=String(id)
-  canvas.dataset.body=form
-  canvas.dataset.pose=pose
+  let drew=false
+  if(outfitDisc){
+   if(!wardrobePictures.has(key))wardrobePictures.set(key,pose==='standing'?outfitDisc.portraitArt(id,current.age,form):outfitDisc.specialPortrait(pose,current.age))
+   const pic=await wardrobePictures.get(key)
+   if(token!==outfitToken)return
+   if(pic){
+    canvas.width=pic.width;canvas.height=pic.height
+    canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+    canvas.dataset.outfit=String(id)
+    canvas.dataset.body=form
+    canvas.dataset.pose=pose
+    canvas.hidden=false
+    drew=true
+   }
+  }
   $('outfitCaption').textContent=current.age+' 歲・'+(pose==='sick'?'生病':pose==='delinquent'?'不良':outfits[id])
   $('discPortrait').hidden=true
-  frame.hidden=false
+  frame.hidden=!drew
+  if(typeof applyHdPortrait==='function'&&await applyHdPortrait())frame.hidden=false
+  else if(!drew)frame.hidden=true
  }catch(e){
   if(token===outfitToken){frame.hidden=true;wardrobePictures.delete(key);outfitKey=null}
  }
@@ -9073,6 +9852,7 @@ function endAdventureLab(reveal=true){
  if(northernAudio!==undefined){northernAudio=undefined;refreshSceneAudio()}
  if(reveal&&current)$('game').hidden=false
  refreshSceneAudio()
+ if(typeof syncClassicWindow==='function')syncClassicWindow(current)
 }
 async function paintAdventureLab(session,message=''){
  const {walker,disc}=session
@@ -9626,6 +10406,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false;document.body.classList.add('expedition-layout')
+ if(typeof syncClassicWindow==='function')syncClassicWindow(current)
  $('adventureStatus').textContent='讀取原版'+title
  $('adventureBag').hidden=!departure
  $('adventureDate').hidden=!departure
@@ -10348,7 +11129,7 @@ async function loadGolden(open){
   outfitDisc=disc
   if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
  else if(current)void renderCityService(current)
-  refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
+  refreshAdventureAvailability();refreshOutfitArt();void refreshRoomArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
@@ -10359,7 +11140,8 @@ async function loadGolden(open){
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
   void showOpeningArt(0);void prepareScroll(disc)
-  refreshSceneAudio()
+  if(typeof unlockSceneAudio==='function')unlockSceneAudio()
+  else refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
@@ -10498,4 +11280,529 @@ async function renderCityService(s){
   }
  }
 }
+
+
+const classicLegacy=new URLSearchParams(location.search).get('mode')==='legacy'
+const classicPack=globalThis.PM2HdTexturePack
+const classicBgm=globalThis.PM2BgmPack
+const classicSettings=globalThis.PM2DisplaySettings
+const WEEKDAYS=['日','一','二','三','四','五','六']
+const hdState={db:null,keys:new Set(),urls:new Map(),count:0}
+const bgmState={db:null,keys:new Set(),urls:new Map(),count:0,pending:new Set()}
+let classicPanel='hub'
+
+function classicWeekday(date){
+ if(!date)return ''
+ const prev=date.year-1
+ const leap=(y)=>(y-1)%400===0||((y-1)%100!==0&&y%4===0)
+ const lengths=[31,28,31,30,31,30,31,31,30,31,30,31]
+ const ordinal=lengths.slice(0,date.month-1).reduce((a,b)=>a+b,date.day)+Number(date.month>2&&leap(date.year))
+ const week=(prev+Math.floor(prev/4)-Math.floor(prev/100)+Math.floor(prev/400)+ordinal)%7
+ return WEEKDAYS[week]||''
+}
+function applySpriteScaling(mode){
+ const previous=document.body.dataset.scaling
+ const scaling=classicSettings.writeScaling(mode)
+ document.body.dataset.scaling=scaling
+ document.body.classList.toggle('scale-pixel',scaling==='pixel')
+ document.body.classList.toggle('scale-smooth',scaling==='smooth')
+ const pixel=scaling==='pixel'
+ for(const canvas of document.querySelectorAll('canvas')){
+  try{classicSettings.applyCanvasScaling(canvas.getContext('2d'),scaling)}catch{}
+ }
+ const label=classicSettings.displayModeLabel(scaling)
+ const hud=$('hudScaleToggle'),setting=$('settingScaleToggle')
+ if(hud){
+  hud.textContent=label
+  hud.setAttribute('aria-pressed',String(!pixel))
+  hud.title=pixel?'切換到現代畫質 (2026)':'切換到像素原味 (1997)'
+ }
+ if(setting){
+  setting.textContent=label
+  setting.setAttribute('aria-pressed',String(!pixel))
+ }
+ if(previous&&previous!==scaling){
+  if(typeof outfitKey!=='undefined')outfitKey=null
+  if(typeof current!=='undefined'&&current&&typeof refreshOutfitArt==='function')void refreshOutfitArt()
+  else void applyHdPortrait()
+  if(typeof refreshRoomArt==='function')void refreshRoomArt()
+ }
+ return scaling
+}
+function applyAudioSettings(){
+ const muted=classicSettings.readMuted()
+ const bgm=classicSettings.readVolume('bgm')
+ const voiceVol=classicSettings.readVolume('voice')
+ if(typeof music!=='undefined'){music.muted=muted;music.volume=bgm}
+ if(typeof voice!=='undefined'){voice.muted=muted;voice.volume=voiceVol}
+ const bgmEl=$('bgmVolume'),voiceEl=$('voiceVolume'),muteEl=$('audioMute')
+ if(bgmEl)bgmEl.value=String(Math.round(bgm*100))
+ if(voiceEl)voiceEl.value=String(Math.round(voiceVol*100))
+ if(muteEl)muteEl.checked=muted
+ syncBgmModeUi()
+}
+function currentBgmStatusText(){
+ const mode=classicSettings.readBgmMode()
+ const label=classicBgm.modeLabel(mode)
+ return '目前配樂：'+label+'　已載入 '+bgmState.count+' 首 MP3'
+}
+function syncBgmModeUi(){
+ const mode=classicSettings.readBgmMode()
+ for(const id of ['settingBgmMode','titleBgmMode']){
+  const node=$(id)
+  if(node&&node.value!==mode)node.value=mode
+ }
+ const status=currentBgmStatusText()
+ if($('settingBgmStatus'))$('settingBgmStatus').textContent=status
+ if($('titleBgmStatus'))$('titleBgmStatus').textContent=status
+ const url=$('bgmPackBaseUrl')
+ if(url&&document.activeElement!==url)url.value=classicSettings.readBgmBaseUrl()
+}
+function setBgmMode(mode){
+ classicSettings.writeBgmMode(mode)
+ syncBgmModeUi()
+ if(typeof refreshSceneAudio==='function')refreshSceneAudio()
+}
+function openClassicOverlay(id){
+ const overlay=$(id)
+ if(!overlay)return
+ overlay.hidden=false
+ overlay.dataset.open='true'
+}
+function closeClassicOverlay(id){
+ const overlay=$(id)
+ if(!overlay)return
+ overlay.hidden=true
+ overlay.dataset.open='false'
+}
+function setClassicPanel(panel){
+ classicPanel=panel
+ document.body.dataset.panel=panel
+ const stats=$('pm2StatsPanel')
+ if(stats)stats.hidden=panel!=='stats'
+ if(panel==='schedule')openClassicOverlay('pm2SchedulePanel')
+ else closeClassicOverlay('pm2SchedulePanel')
+ if(panel==='diet')openClassicOverlay('pm2DietPanel')
+ else closeClassicOverlay('pm2DietPanel')
+ if(panel==='files')openClassicOverlay('pm2FilesPanel')
+ else closeClassicOverlay('pm2FilesPanel')
+ if(panel==='settings')openClassicOverlay('pm2SettingsPanel')
+ else closeClassicOverlay('pm2SettingsPanel')
+}
+function fillStatsPanel(s){
+ const box=$('pm2StatsBody')
+ if(!box||!s)return
+ const app=Journey.appearance(s)
+ const health=s.healthRules?Journey.healthStatus(s):null
+ const rows=[
+  ['姓名',s.daughter],['年齡',s.age+' 歲'],['血型',s.blood+' 型'],
+  ['體力',s.stamina],['疲勞',s.stress],['智力',s.intelligence],['感受',s.sense],
+  ['氣質',s.temperament],['魅力',s.charm],['道德',s.moral],['信仰',s.faith],
+  ['戰士評價',s.warrior],['魔法評價',s.magic],['社交評價',s.social],['家事評價',s.housework],
+  ['身高',(app.height/100).toFixed(2)+' cm'],['體重',(app.weight/100).toFixed(2)+' kg'],
+  ['體型',({slim:'瘦',medium:'中',heavy:'胖'})[app.form]||app.form],
+  ['服裝',outfits[s.outfit??43]],
+  ['健康',health?(health.severeSick?'病重':health.sick?'生病':health.severeBad?'不良':health.bad?'要注意':'健康'):'—']
+ ]
+ box.replaceChildren(...rows.map(([k,v])=>{
+  const row=document.createElement('div');row.className='stat-row'
+  const key=document.createElement('span');key.textContent=k
+  const value=document.createElement('strong');value.textContent=v??'—'
+  row.append(key,value)
+  return row
+ }))
+}
+function syncClassicHud(s){
+ if(classicLegacy)return
+ const hud=$('pm2Hud')
+ if(!hud)return
+ if(!s){
+  $('hudDate').textContent='新的育成'
+  if($('hudName'))$('hudName').textContent='女兒'
+  $('hudAge').textContent='—'
+  $('hudGold').textContent='—'
+  $('hudStress').textContent='—'
+  $('hudHealth').textContent='—'
+  return
+ }
+ const week=classicWeekday(s.date)
+ $('hudDate').textContent=s.date.year+'年 '+s.date.month+'月 '+s.date.day+'日　星期'+week
+ if($('hudName'))$('hudName').textContent=s.daughter
+ $('hudAge').textContent=s.age+' 歲'
+ $('hudGold').textContent=s.gold+' G'
+ $('hudStress').textContent='疲勞 '+s.stress
+ const health=s.healthRules?Journey.healthStatus(s):null
+ $('hudHealth').textContent=health?(health.sick?'生病':health.bad?'不良':'健康 '+s.stamina):'體力 '+s.stamina
+ fillStatsPanel(s)
+}
+function clickIfPresent(id){
+ const node=$(id)
+ if(node&&!node.disabled){node.click();return true}
+ return false
+}
+function showPlanner(){
+ if(typeof current!=='undefined'&&current&&typeof render==='function'&&!$('period0'))render(current)
+ setClassicPanel('schedule')
+ const panel=$('pm2SchedulePanel')
+ if(panel){panel.hidden=false;panel.dataset.open='true'}
+ $('confirm')?.focus()
+}
+function bindCommandBar(){
+ const map={
+  cmdSchedule(){if(typeof unlockSceneAudio==='function')unlockSceneAudio();showPlanner()},
+  cmdTalk(){if(!clickIfPresent('father-talk'))$('event').textContent='現在無法進行父女談話。'},
+  cmdOut(){if(!clickIfPresent('town')&&!clickIfPresent('castle'))$('event').textContent='現在無法外出。'},
+  cmdWardrobe(){if(!clickIfPresent('wardrobe')&&!clickIfPresent('home-items'))setClassicPanel('hub')},
+  cmdStats(){setClassicPanel(classicPanel==='stats'?'hub':'stats')},
+  cmdDiet(){setClassicPanel(classicPanel==='diet'?'hub':'diet')},
+  cmdFiles(){setClassicPanel(classicPanel==='files'?'hub':'files')},
+  cmdSettings(){setClassicPanel(classicPanel==='settings'?'hub':'settings')}
+ }
+ for(const [id,fn] of Object.entries(map))if($(id))$(id).onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();fn()}
+}
+async function openHdDb(){
+ if(hdState.db)return hdState.db
+ hdState.db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('pm2-hd-texture-pack',1)
+  req.onupgradeneeded=()=>{
+   const db=req.result
+   if(!db.objectStoreNames.contains('portraits'))db.createObjectStore('portraits')
+  }
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+ })
+ return hdState.db
+}
+async function hdTx(mode,fn){
+ const db=await openHdDb()
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('portraits',mode)
+  const store=tx.objectStore('portraits')
+  const result=fn(store)
+  tx.oncomplete=()=>resolve(result)
+  tx.onerror=()=>reject(tx.error)
+ })
+}
+async function refreshHdInventory(){
+ try{
+  const db=await openHdDb()
+  const keys=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('portraits','readonly')
+   const req=tx.objectStore('portraits').getAllKeys()
+   req.onsuccess=()=>resolve(req.result.map(String))
+   req.onerror=()=>reject(req.error)
+  })
+  hdState.keys=new Set(keys)
+  hdState.count=keys.length
+ }catch{
+  hdState.keys=new Set();hdState.count=0
+ }
+ const label=$('hdPackCount')
+ if(label)label.textContent='已載入 '+hdState.count+' 張 HD 立繪'
+ return hdState.count
+}
+async function storeHdFiles(fileList){
+ const files=[...fileList||[]]
+ let stored=0
+ for(const file of files){
+  const parsed=classicPack.parsePortraitFileName(file.name)
+  if(!parsed)continue
+  await hdTx('readwrite',store=>store.put(file,parsed.key))
+  stored++
+ }
+ await refreshHdInventory()
+ if(typeof outfitKey!=='undefined')outfitKey=null
+ if(current)void refreshOutfitArt()
+ return stored
+}
+async function clearHdPack(){
+ try{await hdTx('readwrite',store=>store.clear())}catch{}
+ for(const url of hdState.urls.values())URL.revokeObjectURL(url)
+ hdState.urls.clear()
+ await refreshHdInventory()
+ if(typeof outfitKey!=='undefined')outfitKey=null
+ if(current)void refreshOutfitArt()
+}
+async function localHdBlob(key){
+ const db=await openHdDb()
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('portraits','readonly')
+  const req=tx.objectStore('portraits').get(key)
+  req.onsuccess=()=>resolve(req.result||null)
+  req.onerror=()=>reject(req.error)
+ })
+}
+async function resolveHdPortrait(age,bodyForm,outfitId){
+ const enabled=classicSettings.hdOverridesActive()
+ const resolved=classicPack.resolvePortrait({
+  enabled,age,bodyForm,outfitId,
+  localKeys:hdState.keys,
+  baseUrl:classicSettings.readHdBaseUrl()
+ })
+ if(resolved.source==='original')return null
+ if(resolved.source==='indexeddb'){
+  if(hdState.urls.has(resolved.key))return {url:hdState.urls.get(resolved.key),key:resolved.key,source:'indexeddb'}
+  const blob=await localHdBlob(resolved.key)
+  if(!blob)return null
+  const url=URL.createObjectURL(blob)
+  hdState.urls.set(resolved.key,url)
+  return {url,key:resolved.key,source:'indexeddb'}
+ }
+ if(resolved.source==='remote'&&resolved.url){
+  try{
+   const response=await fetch(resolved.url,{mode:'cors'})
+   if(!response.ok)return null
+   const blob=await response.blob()
+   const url=URL.createObjectURL(blob)
+   return {url,key:resolved.key,source:'remote'}
+  }catch{return null}
+ }
+ return null
+}
+async function applyHdPortrait(){
+ const img=$('hdPortrait'),canvas=$('outfitCanvas'),frame=$('wardrobeArt')
+ if(!img)return false
+ img.hidden=true
+ img.removeAttribute('src')
+ if(canvas)canvas.hidden=false
+ if(!classicSettings.hdOverridesActive()||!current)return false
+ const app=Journey.appearance(current)
+ const selected=$('bodyPreview')?.value
+ const form=selected&&selected!=='auto'?selected:(app.form||'medium')
+ const pose=app.pose||'standing'
+ if(pose!=='standing')return false
+ const hit=await resolveHdPortrait(current.age,form,current.outfit??43)
+ if(!hit)return false
+ img.src=hit.url
+ img.hidden=false
+ img.dataset.key=hit.key
+ img.dataset.source=hit.source
+ if(frame)frame.hidden=false
+ if(canvas)canvas.hidden=true
+ if($('outfitCaption'))$('outfitCaption').textContent=current.age+' 歲・'+outfits[current.outfit??43]+'・HD'
+ if($('discPortrait'))$('discPortrait').hidden=true
+ return true
+}
+function syncClassicWindow(s){
+ if(classicLegacy)return
+ const phase=s?.phase||($('setup')?.hidden?'game':'title')
+ document.body.dataset.phase=phase
+ document.body.classList.toggle('in-game',!!$('game')&&!$('game').hidden)
+ document.body.classList.toggle('in-setup',!!$('setup')&&!$('setup').hidden)
+ document.body.classList.toggle('in-adventure',!!$('adventureLab')&&!$('adventureLab').hidden)
+ syncClassicHud(s)
+ if(qaMode&&s?.phase==='plan')setClassicPanel('schedule')
+ else if(s&&classicPanel==='schedule'&&s.phase!=='plan')setClassicPanel('hub')
+ const hdToggle=$('hdPackToggle')
+ if(hdToggle)hdToggle.checked=classicSettings.readHdEnabled()
+ const hdUrl=$('hdPackBaseUrl')
+ if(hdUrl&&document.activeElement!==hdUrl)hdUrl.value=classicSettings.readHdBaseUrl()
+ applyAudioSettings()
+ applySpriteScaling(classicSettings.readScaling())
+ void applyHdPortrait()
+}
+function bindClassicSettings(){
+ $('hudSettings')?.addEventListener('click',()=>setClassicPanel(classicPanel==='settings'?'hub':'settings'))
+ $('hudScaleToggle')?.addEventListener('click',()=>applySpriteScaling(classicSettings.readScaling()==='pixel'?'smooth':'pixel'))
+ $('settingScaleToggle')?.addEventListener('click',()=>applySpriteScaling(classicSettings.readScaling()==='pixel'?'smooth':'pixel'))
+ $('settingsClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('statsClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('scheduleClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('dietClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('filesClose')?.addEventListener('click',()=>setClassicPanel('hub'))
+ $('hdPackToggle')?.addEventListener('change',e=>{
+  classicSettings.writeHdEnabled(e.target.checked)
+  if(typeof outfitKey!=='undefined')outfitKey=null
+  if(current)void refreshOutfitArt()
+  else void applyHdPortrait()
+ })
+ $('hdPackBaseUrl')?.addEventListener('change',e=>{
+  classicSettings.writeHdBaseUrl(e.target.value)
+  e.target.value=classicSettings.readHdBaseUrl()
+  if(typeof outfitKey!=='undefined')outfitKey=null
+  if(current)void refreshOutfitArt()
+ })
+ $('hdPackFolder')?.addEventListener('change',e=>{void storeHdFiles(e.target.files);e.target.value=''})
+ $('hdPackFiles')?.addEventListener('change',e=>{void storeHdFiles(e.target.files);e.target.value=''})
+ $('hdPackClear')?.addEventListener('click',()=>void clearHdPack())
+ $('settingBgmMode')?.addEventListener('change',e=>setBgmMode(e.target.value))
+ $('titleBgmMode')?.addEventListener('change',e=>setBgmMode(e.target.value))
+ $('bgmPackBaseUrl')?.addEventListener('change',e=>{
+  classicSettings.writeBgmBaseUrl(e.target.value)
+  e.target.value=classicSettings.readBgmBaseUrl()
+  void preloadBgmPack().then(()=>{syncBgmModeUi();if(typeof refreshSceneAudio==='function')refreshSceneAudio()})
+ })
+ $('bgmPackFolder')?.addEventListener('change',e=>{void storeBgmFiles(e.target.files);e.target.value=''})
+ $('bgmPackFiles')?.addEventListener('change',e=>{void storeBgmFiles(e.target.files);e.target.value=''})
+ $('bgmPackClear')?.addEventListener('click',()=>void clearBgmPack())
+ $('bgmVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('bgm',Number(e.target.value)/100);applyAudioSettings()})
+ $('voiceVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('voice',Number(e.target.value)/100);applyAudioSettings()})
+ $('audioMute')?.addEventListener('change',e=>{classicSettings.writeMuted(e.target.checked);applyAudioSettings()})
+ $('legacyLink')?.addEventListener('click',e=>{
+  e.preventDefault()
+  const url=new URL(location.href);url.searchParams.set('mode','legacy');location.href=url.href
+ })
+}
+async function openBgmDb(){
+ if(bgmState.db)return bgmState.db
+ bgmState.db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('pm2-bgm-pack',1)
+  req.onupgradeneeded=()=>{
+   const db=req.result
+   if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks')
+  }
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+ })
+ return bgmState.db
+}
+async function bgmTx(mode,fn){
+ const db=await openBgmDb()
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('tracks',mode)
+  const store=tx.objectStore('tracks')
+  const result=fn(store)
+  tx.oncomplete=()=>resolve(result)
+  tx.onerror=()=>reject(tx.error)
+ })
+}
+async function refreshBgmInventory(){
+ try{
+  const db=await openBgmDb()
+  const keys=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('tracks','readonly')
+   const req=tx.objectStore('tracks').getAllKeys()
+   req.onsuccess=()=>resolve(req.result.map(String))
+   req.onerror=()=>reject(req.error)
+  })
+  bgmState.keys=new Set(keys)
+  bgmState.count=keys.length
+ }catch{
+  bgmState.keys=new Set();bgmState.count=0
+ }
+ const label=$('bgmPackCount')
+ if(label)label.textContent='已載入 '+bgmState.count+' 首 MP3'
+ syncBgmModeUi()
+ return bgmState.count
+}
+async function localBgmBlob(key){
+ const db=await openBgmDb()
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('tracks','readonly')
+  const req=tx.objectStore('tracks').get(key)
+  req.onsuccess=()=>resolve(req.result||null)
+  req.onerror=()=>reject(req.error)
+ })
+}
+async function ensureBgmUrl(track){
+ const id=classicBgm.normalizeTrack(track)
+ const file=classicBgm.trackFileName(id)
+ if(!id||!file)return null
+ if(bgmState.urls.has(id))return bgmState.urls.get(id)
+ if(bgmState.keys.has(file)){
+  const blob=await localBgmBlob(file)
+  if(blob){
+   const url=URL.createObjectURL(blob)
+   bgmState.urls.set(id,url)
+   return url
+  }
+ }
+ const remote=classicBgm.joinBaseUrl(classicSettings.readBgmBaseUrl(),file)
+ if(remote){
+  try{
+   const response=await fetch(remote,{mode:'cors'})
+   if(response.ok){
+    const blob=await response.blob()
+    const url=URL.createObjectURL(blob)
+    bgmState.urls.set(id,url)
+    return url
+   }
+  }catch{}
+ }
+ return null
+}
+async function preloadBgmPack(){
+ await refreshBgmInventory()
+ await Promise.all(classicBgm.TRACKS.map(track=>ensureBgmUrl(track)))
+ syncBgmModeUi()
+ if(typeof refreshSceneAudio==='function'&&typeof sceneEnabled!=='undefined'&&sceneEnabled)refreshSceneAudio()
+}
+async function storeBgmFiles(fileList){
+ const files=[...fileList||[]]
+ for(const file of files){
+  const parsed=classicBgm.parseTrackFileName(file.name)
+  if(!parsed)continue
+  await bgmTx('readwrite',store=>store.put(file,parsed.key))
+  if(bgmState.urls.has(parsed.id)){
+   URL.revokeObjectURL(bgmState.urls.get(parsed.id))
+   bgmState.urls.delete(parsed.id)
+  }
+ }
+ await preloadBgmPack()
+}
+async function clearBgmPack(){
+ try{await bgmTx('readwrite',store=>store.clear())}catch{}
+ for(const url of bgmState.urls.values())URL.revokeObjectURL(url)
+ bgmState.urls.clear()
+ await refreshBgmInventory()
+ if(typeof refreshSceneAudio==='function')refreshSceneAudio()
+}
+function resolveSceneBgm(track){
+ const id=classicBgm.normalizeTrack(track)
+ const pcm=typeof scenePCM!=='undefined'?scenePCM[id]:null
+ const mp3=id&&bgmState.urls.get(id)
+ const resolved=classicBgm.resolveTrack({
+  mode:classicSettings.readBgmMode(),
+  track:id,
+  mp3Url:mp3||null,
+  pcmUrl:pcm||null,
+  sceneAUrl:typeof sceneA!=='undefined'?sceneA:null
+ })
+ if(id&&!mp3&&(bgmState.keys.has(classicBgm.trackFileName(id))||classicSettings.readBgmBaseUrl())&&!bgmState.pending.has(id)){
+  bgmState.pending.add(id)
+  void ensureBgmUrl(id).then(url=>{
+   bgmState.pending.delete(id)
+   if(url&&typeof refreshSceneAudio==='function')refreshSceneAudio()
+  }).catch(()=>{bgmState.pending.delete(id)})
+ }
+ return resolved
+}
+function installCanvasScalingHook(){
+ const original=HTMLCanvasElement.prototype.getContext
+ HTMLCanvasElement.prototype.getContext=function(type,attrs){
+  const ctx=original.call(this,type,attrs)
+  if(ctx&&type==='2d')classicSettings.applyCanvasScaling(ctx,classicSettings.readScaling())
+  return ctx
+ }
+}
+function bootClassicWindow(){
+ if(classicLegacy){
+  document.body.classList.add('legacy-notebook')
+  return
+ }
+ document.body.classList.add('classic-window')
+ if(qaMode)document.body.classList.add('qa-mode')
+ else{
+  const tools=$('pm2Tools')
+  const placeTools=()=>{
+   if(!tools)return
+   const host=!$('setup')?.hidden?$('titleTools'):$('settingsToolsSlot')
+   if(host&&tools.parentElement!==host)host.append(tools)
+  }
+  placeTools()
+  const setup=$('setup'),game=$('game')
+  new MutationObserver(placeTools).observe(setup,{attributes:true,attributeFilter:['hidden']})
+  new MutationObserver(placeTools).observe(game,{attributes:true,attributeFilter:['hidden']})
+ }
+ installCanvasScalingHook()
+ bindCommandBar()
+ bindClassicSettings()
+ applySpriteScaling(classicSettings.readScaling())
+ applyAudioSettings()
+ if(!qaMode&&$('activityDaily'))$('activityDaily').checked=true
+ void refreshHdInventory()
+ void preloadBgmPack()
+ syncClassicWindow(typeof current!=='undefined'?current:null)
+}
+bootClassicWindow()
 </script></html>

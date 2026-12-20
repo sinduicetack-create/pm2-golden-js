@@ -123,7 +123,7 @@ function render(s){
   text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
   options=['back'];break
  }
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),...(s.special?['mystery']:[]),'back'];break
+ case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -479,18 +479,20 @@ function render(s){
    canvas.hidden=false
   }).catch(()=>{})
  }
- if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['grant1','grant10','festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['festival-dance-perform','festival-show-art','festival-cook'].includes(id))
+ if(!qaMode&&classicLegacyMode())options=options.filter(id=>!['grant1','grant10'].includes(id)&& (id!=='mystery'||s.special||s.phase!=='town'))
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
  b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+  a==='mystery'&&s.phase==='town'&&!s.special?enterMysteryShop(s):
   takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
   const heading=document.createElement('h3');heading.textContent='安排本月剩餘行程'
   const cost=document.createElement('p'),submit=document.createElement('button')
-  submit.id='confirm';submit.textContent='確認整份安排'
+  submit.id='confirm';submit.textContent=(!qaMode&&!classicLegacyMode())?'開始本月行程':'確認整份安排'
   panel.append(heading)
   const tours=Object.keys(expeditionNames).filter(to=>Journey.expeditionAvailable(s,to)).map(to=>'expedition-'+to)
   const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
@@ -501,12 +503,29 @@ function render(s){
    const span=period.month+' 月 '+period.lo+'–'+period.hi+' 日'
    select.setAttribute('aria-label',span)
    const repayment=!!s.restaurantDebt&&i===0
-   for(const id of repayment?['job37']:[...restIds,...workIds,...Object.keys(Journey.courseNames),...tours])select.add(new Option(labels[id],id))
+   const groups=repayment?[['抵餐費',['job37']]]:[
+    ['休息',restIds],
+    ['打工',workIds],
+    ['課程',Object.keys(Journey.courseNames)],
+    ['修行',tours]
+   ]
+   for(const [name,ids] of groups){
+    if(!ids.length)continue
+    const group=document.createElement('optgroup');group.label=name
+    for(const id of ids){
+     const course=Journey.course(id,s.log)
+     const work=s.workRules&&Journey.workByKey[id]
+     const extra=course?' L'+course.level+' 每堂 '+course.fee+'G':work&&work.paid?' 日薪 '+Journey.jobRate(id,s[work.experienceKey]??0)+'G':Object.hasOwn(Journey.travelKinds,id)?' 旅費 '+Journey.vacationFee(s.age)+'G':''
+     group.append(new Option(labels[id]+extra,id))
+    }
+    select.append(group)
+   }
    if(repayment){select.disabled=true;select.options[0].textContent+='（無薪抵餐費）'}
    panel.append(span,select)
-   select.onchange=preview
+   select.onchange=()=>{preview();paintPlannerCatalog(s,fields)}
    return select
   })
+  paintPlannerCatalog(s,fields)
   const action=()=>(fields.some(f=>f.value.startsWith('expedition-'))?'itinerary:':'month:')+fields.map(f=>f.value).join(',')
   function preview(){
    const log=s.log.slice()
@@ -589,6 +608,62 @@ function render(s){
  $('notes').textContent=(last?'上期 '+labels[last.job]+'　收支 '+last.delta+' G　':'')+'已結算 '+s.months+' 個月　年度更新 '+s.annual+' 次'+'\n'+s.log.slice(-3).map((x,i)=>x.month+'/'+x.lo+'–'+x.hi+' '+labels[x.job]+' '+x.wins+'/'+x.work+'　'+x.delta+' G'+periodDetails(x,s.log.length-Math.min(s.log.length,3)+i)+(x.vacation?(x.vacation.paid?'　旅費 '+x.vacation.fee+'G，出遊 '+x.vacation.days+' 天。'+(x.vacation.coastalCharm?'　海邊奇遇：消耗 '+x.vacation.coastalCharm.removed+' 件護符，魅力 +50、感受 +20。':''):'　旅費不足，這期沒有出遊。'):'')+(x.restOuting?'　休息後外出，實付 '+x.restOuting.paid+'G。':'')+(x.surveillance?.encountered?'　管家遇見外出的女兒，管家關係最多 +5。':'')+(x.care?(x.care.fallback?'　費用不足，改由管家照顧。':'　實際休養 '+x.care.daysTreated+'/'+x.care.days+' 日'):'')+(Number.isInteger(x.rate)&&Journey.workByKey[x.job]?
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
+ if(typeof syncClassicWindow==='function')syncClassicWindow(s)
+ if(typeof refreshRoomArt==='function')void refreshRoomArt(s)
+}
+function paintPlannerCatalog(s,fields){
+ const panel=$('planner')
+ if(!panel)return
+ panel.querySelector('#plannerTabs')?.remove()
+ panel.querySelector('#plannerCatalog')?.remove()
+ const tabs=document.createElement('div');tabs.id='plannerTabs'
+ const catalog=document.createElement('div');catalog.id='plannerCatalog'
+ const workIds=s.workRules?Journey.jobMenu(s.age).map(x=>x.key):['nursery','farm','church',...(Journey.tavernAvailable(s)?['job43']:[])]
+ const restIds=s.careRules?Journey.restOptions(s):['free']
+ const rows=[
+  ['課程',Object.keys(Journey.courseNames).map(id=>{
+   const tier=Journey.course(id,s.log)
+   return {id,ok:true,detail:'L'+tier.level+' 每堂 '+tier.fee+'G'}
+  })],
+  ['打工',Journey.workCatalog.map(row=>{
+   const ok=workIds.includes(row.key)
+   const reason=!s.workRules&&!['nursery','farm','church','job43'].includes(row.key)?'需啟用全工種':s.age<row.age?'需年滿 '+row.age+' 歲':ok?'':'目前不可安排'
+   return {id:row.key,ok,detail:ok?(row.paid?'日薪 '+Journey.jobRate(row.key,s[row.experienceKey]??0)+'G':'無薪'):reason}
+  })],
+  ['修行',Object.keys(expeditionNames).map(to=>({id:'expedition-'+to,ok:Journey.expeditionAvailable(s,to),detail:Journey.expeditionAvailable(s,to)?'可排入本期':'目前不可出發'}))],
+  ['休息',[
+   ...['free',...Object.keys(Journey.travelKinds||{}),...Object.keys(Journey.careKinds||{}),'surveillance'].map(id=>{
+    const ok=restIds.includes(id)
+    const reason=ok?'可安排':id==='free'?'生病時改為休養':Object.hasOwn(Journey.travelKinds||{},id)?(!s.vacationRules?'需啟用渡假':'生病時不可渡假'):Object.hasOwn(Journey.careKinds||{},id)?'僅生病時可安排':!s.workConditionsRules?'需啟用不良狀態規則':'僅不良且未生病時可安排'
+    return {id,ok,detail:ok&&Object.hasOwn(Journey.travelKinds||{},id)?'旅費 '+Journey.vacationFee(s.age)+'G':reason}
+   })
+  ]]
+ ]
+ let active='課程'
+ function draw(){
+  catalog.replaceChildren()
+  const group=rows.find(([name])=>name===active)?.[1]||[]
+  for(const row of group){
+   const line=document.createElement('button')
+   line.type='button'
+   line.className=row.ok?'':'locked'
+   line.disabled=!row.ok
+   line.textContent=(labels[row.id]||row.id)+'　'+row.detail
+   line.onclick=()=>{
+    const select=fields[0]
+    if(select&&[...select.options].some(o=>o.value===row.id)){select.value=row.id;select.dispatchEvent(new Event('change'))}
+   }
+   catalog.append(line)
+  }
+ }
+ for(const [name] of rows){
+  const tab=document.createElement('button')
+  tab.type='button';tab.textContent=name
+  tab.onclick=()=>{active=name;draw()}
+  tabs.append(tab)
+ }
+ panel.append(tabs,catalog)
+ draw()
 }
 // 118:13A2. Replaying this settled scene never runs the event again.
 const surveillanceCues=[0x1275,0x129e,0x12c9,0x12e6,0x131d,0x133a,0x1375]
@@ -711,6 +786,7 @@ function stopActivityAnimation(restoreScene=true){
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
+ document.body.classList.remove('activity-playing')
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
@@ -748,29 +824,99 @@ async function playMartialMotion(state,entry){
   step()
  }catch{if(epoch===martialEpoch)stopMartialPresentation()}
 }
+function classicLegacyMode(){
+ return new URLSearchParams(location.search).get('mode')==='legacy'
+}
+function enterMysteryShop(state){
+ let next=state
+ if(next.phase==='town'&&!next.special){
+  next=Journey.act(next,'back')
+  next=Journey.act(next,'town-z')
+ }
+ return takeAction(next,'mystery')
+}
+function classicMonthPlayback(){
+ return !qaMode&&!classicLegacyMode()
+}
+function activityResultText(before,after,entry){
+ if(!entry)return ''
+ const gold=(after?.gold??0)-(before?.gold??0)
+ const bits=[(labels[entry.job]||entry.job)+'　'+entry.wins+'/'+entry.work+'　收支 '+(entry.delta??gold)+' G']
+ if(Number.isInteger(entry.delta))bits.push('本期收支 '+entry.delta+' G')
+ return bits.join('\n')
+}
+function showClassicActivityCard(scene,before,after,index){
+ const frame=$('activityAnimation')
+ if(!frame)return
+ const entry=(after?.log||[]).find(row=>scene?.date&&row.month===scene.date.month&&scene.date.day>=row.lo&&scene.date.day<=row.hi)||after?.log?.at(-1)
+ frame.hidden=false
+ document.body.classList.add('activity-playing')
+ frame.dataset.activity=scene?.kind||entry?.job||''
+ $('activityCaption').textContent=(scene?.date?scene.date.month+'/'+scene.date.day+' ':'')+(activityNames[scene?.kind]||labels[scene?.kind]||labels[entry?.job]||scene?.kind||'行程')
+ if($('activityProgress'))$('activityProgress').textContent=index?('進度 '+index[0]+'／'+index[1]):(entry?entry.month+' 月 '+entry.lo+'–'+entry.hi+' 日':'')
+ if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+}
+function playClassicMonthFallback(before,after){
+ const added=(after?.log||[]).slice(before?.log?.length||0)
+ if(!added.length)return
+ const epoch=++animationEpoch
+ let i=0
+ const step=()=>{
+  if(epoch!==animationEpoch)return
+  if(i>=added.length){
+   document.body.classList.remove('activity-playing')
+   $('activityAnimation').hidden=true
+   clearActivityMusic()
+   return
+  }
+  const entry=added[i]
+  activityMusic={kind:entry.job}
+  refreshSceneAudio()
+  showClassicActivityCard({kind:entry.job,date:{month:entry.month,day:entry.lo}},before,after,[i+1,added.length])
+  if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+  i++
+  animationTimer=setTimeout(step,900)
+ }
+ step()
+}
 function takeAction(state,action){
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const scene=[]
+ const classicPlay=classicMonthPlayback()
  const show=outfitDisc&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(outfitDisc&&!qaMode)scene.sceneReceipts=true
- if(show&&$('activityDaily').checked)scene.allDays=true
- const result=run(()=>Journey.act(state,action,show||scene.sceneReceipts?scene:undefined),action)
- if(!result||!scene.length)return
+ if((show&&$('activityDaily').checked)||classicPlay)scene.allDays=true
+ if(classicPlay&&typeof setClassicPanel==='function')setClassicPanel('hub')
+ const result=run(()=>Journey.act(state,action,(show||scene.sceneReceipts||classicPlay)?scene:undefined),action)
+ if(!result)return
+ if(classicPlay&&!scene.length){playClassicMonthFallback(state,result);return}
+ if(!scene.length)return
  const martial=scene.find(entry=>entry.kind==='martial')
  if(martial){void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
- if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0]);return}
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0],null,null,state,result);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch||document.hidden)return
-  if(i===plan.length){$('activitySkip').hidden=true;clearActivityMusic();return}
-  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length])
+  if(i===plan.length){$('activitySkip').hidden=true;document.body.classList.remove('activity-playing');clearActivityMusic();return}
+  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result)
  }
  sequence(0)
 }
-async function playActivity(scene,complete,index){
+async function playActivity(scene,complete,index,before,after){
  const epoch=animationEpoch,disc=outfitDisc
- if(!disc||document.hidden)return
+ if(document.hidden)return
+ if(classicMonthPlayback())showClassicActivityCard(scene,before,after,index)
+ if(!disc){
+  if(!classicMonthPlayback())return
+  activityMusic=scene;refreshSceneAudio()
+  animationTimer=setTimeout(()=>{
+   if(epoch!==animationEpoch||document.hidden)return
+   if(complete)complete();else{document.body.classList.remove('activity-playing');$('activityAnimation').hidden=true;clearActivityMusic()}
+  },900)
+  return
+ }
  if(scene.soundOnly){
   const frame=$('activityAnimation'),canvas=$('activityCanvas')
   canvas.hidden=true
@@ -779,23 +925,34 @@ async function playActivity(scene,complete,index){
   $('activityCaption').textContent=scene.stage==='coastal-charm'?'海邊的奇遇':
    (labels[scene.kind]??scene.kind)+(scene.days?'・'+scene.days+' 日':'')
   activityMusic=scene;refreshSceneAudio();frame.hidden=false
+  document.body.classList.add('activity-playing')
   animationTimer=setTimeout(()=>{
    if(epoch!==animationEpoch||document.hidden)return
-   if(complete)complete();else clearActivityMusic()
+   if(complete)complete();else{document.body.classList.remove('activity-playing');clearActivityMusic()}
   },1800)
   return
  }
- if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){complete?.();return}
+ if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(classicMonthPlayback()){
+   animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700)
+   return
+  }
+  complete?.();return
+ }
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
   if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
-  if(!clip){complete?.();return}
+  if(!clip){
+   if(classicMonthPlayback()){animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700);return}
+   complete?.();return
+  }
   if(!scene.preview){activityMusic=scene;refreshSceneAudio()}
   const canvas=$('activityCanvas'),frame=$('activityAnimation')
   $('activityCaption').textContent=(scene.date?scene.date.month+'/'+scene.date.day+' ':'')+activityNames[scene.kind]+(scene.preview?'（預覽）':index?'（'+index.join('/')+'）':'')
   canvas.hidden=false
   frame.dataset.activity=scene.kind
   frame.dataset.variant=scene.variant===undefined?'representative':String(scene.variant)
+  document.body.classList.add('activity-playing')
   let n=0
   function next(){
    if(epoch!==animationEpoch||document.hidden)return
@@ -820,8 +977,9 @@ function run(fn,action){
  return current
 }
 $('new-default').onclick=()=>{
+ if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const start=()=>Journey.fresh($('name').value,$('blood').value,...chosenBirthday())
- if(!scrollPicture||!scenePCM.G02||current)return run(start)
+ if(!scrollPicture||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))||current)return run(start)
  const name=$('name').value,blood=$('blood').value,birthday=chosenBirthday()
  if(!scrollRun)$('openingScroll').click()
  if(!scrollRun)return run(start)
@@ -829,13 +987,13 @@ $('new-default').onclick=()=>{
  $('new-default').disabled=true
 }
 for(const id of ['new','lab'])if($(id))$(id).onclick=()=>run(()=>Journey.create($('name').value,id==='lab',$('blood').value,...chosenBirthday()))
-$('resume').onclick=()=>run(()=>Journey.load(localStorage.getItem(key)))
+$('resume').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(localStorage.getItem(key)))}
 $('save').onclick=()=>{
  const a=document.createElement('a');a.download='育成手帳.json';a.href=URL.createObjectURL(new Blob([Journey.save(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('read').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value=''
- try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
+ try{if(f.size>Journey.maxSaveBytes)throw Error('檔案過大');const raw=await f.text();if(typeof unlockSceneAudio==='function')unlockSceneAudio();run(()=>Journey.load(raw))}catch(err){$('error').textContent=err.message}
 }
 
 // Files remain in this tab and are never part of the replay.
@@ -943,6 +1101,16 @@ function playFatherVoice(snapshot){
 }
 music.loop=true
 let urls=[],wanted=false,serial=0,sceneEnabled=false,scenePCM={},sceneA='',sceneSerial=0,voiceSuspended=false,pageAway=false
+function classicSceneAudioAuto(){
+ return !qaMode&&new URLSearchParams(location.search).get('mode')!=='legacy'
+}
+function unlockSceneAudio(){
+ if(!classicSceneAudioAuto())return
+ sceneEnabled=true
+ if(typeof applyAudioSettings==='function')applyAudioSettings()
+ refreshSceneAudio()
+}
+document.addEventListener('pointerdown',()=>{if(classicSceneAudioAuto()&&current)unlockSceneAudio()},{passive:true})
 let campaignReview=null
 function paintCampaignReview(run,offset=null){
  const c=$('campaignReviewCanvas'),ctx=c.getContext('2d')
@@ -1053,10 +1221,12 @@ function refreshSceneAudio(){
  const expeditionCue=trip?.lastBattle?undefined:encounter?.id?'ordinary-encounter':
   encounter?.ruins||encounter?.guardian||(encounter?.eastDragon&&trip?.eastDragonPending)?'dragon-audience':undefined
  const track=northernAudio!==undefined?northernAudio:Journey.sceneTrack(scene,{activity:activityMusic??undefined,festivalMode:live?.mode,expeditionCue,endingStage:campaignReview?.stage==='epilogue'?'epilogue':undefined})
- const alternate=track==='G07'&&sceneA
- const url=alternate||scenePCM[track]
+ const resolved=typeof resolveSceneBgm==='function'?resolveSceneBgm(track):null
+ const alternate=resolved?resolved.source==='a-tone':track==='G07'&&sceneA
+ const url=resolved?.url||alternate||scenePCM[track]
+ const sourceLabel=resolved?.source==='mp3'?'MIDI 音色 A ':alternate?'A 音色 ':'光碟 PCM '
  const label={G04:'春季育成',G05:'夏季育成',G06:'秋季育成',G07:'冬季育成',G08:'生病休養',G09:'王城',G10:'街上',G11:'教堂',G12:'打工',G13:'上課',G14:'武者修行',G15:'特殊遭遇',G16:'一般遭遇',G17:'修行戰鬥',G18:'海邊渡假',G19:'山上渡假',G20:'休息',G21:'藝術展',G22:'中央競技場',G29:'遭遇／決鬥邀約',G23:'武鬥',G24:'皇家舞會',G25:'料理大賽',G26:'祭典評分',G27:'精靈事件',G28:'來訪事件',G30:'職業結局',G31:'最終回顧'}[track]??'原版場景'
- $('sceneAudioStatus').textContent=url?label+' · '+(alternate?'A 音色 ':'光碟 PCM ')+track
+ $('sceneAudioStatus').textContent=url?label+' · '+sourceLabel+track
   :track?'等待 '+track+' 素材':'此場景尚未接配樂'
  if(!url){if(wanted==='scene'){wanted=false;music.pause()}return}
  wanted='scene'
@@ -1207,7 +1377,7 @@ $('openingMonth').onchange=()=>{
 }
 const chosenBirthday=()=>[Number($('openingMonth').value),Number($('openingDay').value)]
 async function prepareScroll(disc){
- if(!scenePCM.G02)return
+ if(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url))return
  try{
   const image=await disc.openingArt(9)
   if(disc!==outfitDisc||current||image?.width!==384||image.height!==1224)return
@@ -1240,7 +1410,7 @@ async function prepareScroll(disc){
      lines:lines.map(line=>line.replace(/%s/g,'家長'))}
    }
   }catch{/* Keep earlier scenes available on a partial disc. */}
-  if(openingScene?.royal&&scenePCM.G03)try{
+  if(openingScene?.royal&&(scenePCM.G03||(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)))try{
    const [digits,art,...lines]=await Promise.all([disc.openingArt(10),disc.openingArt(4),
     ...[0xcbf,0xd05,0xd1b,0xd41].map(text=>disc.fatherTalkLine({segment:11,text}))])
    if(disc!==outfitDisc||current)return
@@ -1331,9 +1501,9 @@ const starCues=[0,60,300,360,600,660,900,960]
 function paintStarOpening(run,ticks){
  const index=starCues.filter(t=>t<=ticks).length-1
  if(run.page===30+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
   run.silent=false;run.last=null
-  music.src=scenePCM.G03
+  music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03
   resume()
  }
  run.page=30+index
@@ -1353,8 +1523,8 @@ function paintStoryOpening(run,ticks){
  const index=storyCues.filter(t=>t<=ticks).length-1
  if(run.page===38+index)return
  // Seeking or resuming directly into this section must use the same track.
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=38+index
  const ctx=$('openingCanvas').getContext('2d'),{image,narrator,handOff}=openingScene.story
@@ -1373,8 +1543,8 @@ const guardianCues=[0,30,270,300,600,690,930,960,1200,1230,1470,1500,1800,1920,1
 function paintGuardianOpening(run,ticks){
  const index=guardianCues.filter(t=>t<=ticks).length-1
  if(run.page===43+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=43+index
  const {image,face}=openingScene.guardian,lines=run.guardianLines,ctx=$('openingCanvas').getContext('2d')
@@ -1403,8 +1573,8 @@ function paintOpeningFinale(run,ticks){
  const {index,brushIndex,showCredit}=DiscMedia.endingOpeningMedia.openingFinaleStage(ticks,count)
  const pattern=brushIndex===null?null:brushes[brushIndex]
  if(run.page===58+index)return
- if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
-  run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
+ if(!run.mutedPlayback&&(run.silent||music.src!==((typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03))){
+  run.silent=false;run.last=null;music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G03').url)||scenePCM.G03;resume()
  }
  run.page=58+index
  const ctx=$('openingCanvas').getContext('2d')
@@ -1497,7 +1667,7 @@ function paintScroll(run){
  }else run.last=null
  run.frame=requestAnimationFrame(()=>paintScroll(run))
 }
-$('openingSkipBlocked').onclick=()=>finishScroll(true)
+$('openingSkipBlocked').onclick=()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio();finishScroll(true)}
 $('openingSilent').onclick=()=>{
  const run=scrollRun
  if(!run||$('openingSilent').hidden)return
@@ -1515,7 +1685,7 @@ $('openingScroll').onclick=()=>{
   resume();return
  }
  if(scrollRun){finishScroll(true);return}
- if(!scrollPicture||current||!scenePCM.G02)return
+ if(!scrollPicture||current||(!scenePCM.G02&&!(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url)))return
  ++openingSerial
  stop()
  const birth=Journey.openingProfile(...chosenBirthday())
@@ -1533,7 +1703,7 @@ $('openingScroll').onclick=()=>{
  $('openingPrev').disabled=$('openingNext').disabled=$('openingMusic').disabled=true
  $('openingScroll').textContent='略過並返回標題'
  $('openingCaption').textContent='原版開場第一段 · O009'
- wanted='scroll';music.src=scenePCM.G02;music.loop=true
+ wanted='scroll';music.src=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G02').url)||scenePCM.G02;music.loop=true
  resume()
  paintScroll(run)
 }
@@ -1552,7 +1722,7 @@ async function showOpeningArt(index){
   $('openingCaption').textContent=index?'原版開場素材 '+index+'／10（靜幀預覽）':'黃金合輯原版標題'
   $('openingPrev').disabled=index===0
   $('openingNext').disabled=index===10
-  $('openingMusic').hidden=!scenePCM.G01
+  $('openingMusic').hidden=!(scenePCM.G01||(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G01').url))
  }catch{
   if(ticket===openingSerial&&index)$('openingCaption').textContent='這張開場素材無法解碼'
  }
@@ -1560,7 +1730,7 @@ async function showOpeningArt(index){
 $('openingPrev').onclick=()=>void showOpeningArt(openingIndex-1)
 $('openingNext').onclick=()=>void showOpeningArt(openingIndex+1)
 $('openingMusic').onclick=()=>{
- const url=scenePCM.G01
+ const url=(typeof resolveSceneBgm==='function'&&resolveSceneBgm('G01').url)||scenePCM.G01
  if(!url)return
  if(wanted==='opening'&&!music.paused){stop();return}
  wanted='opening'
@@ -1574,6 +1744,28 @@ music.addEventListener('pause',()=>{$('openingMusic').textContent='試聽 G01'})
 let discLoad=0,discURLs=[],outfitDisc=null,outfitToken=0,outfitKey=null
 const wardrobePictures=new Map()
 $('bodyPreview').onchange=refreshOutfitArt
+async function refreshRoomArt(s=current){
+ const canvas=$('roomCanvas'),room=$('pm2Room')
+ if(!canvas||!room)return
+ const disc=outfitDisc
+ if(!disc?.roomArt||!s){
+  canvas.hidden=true
+  room.classList.remove('has-room-art')
+  return
+ }
+ try{
+  const pic=await disc.roomArt(s)
+  if(!pic||disc!==outfitDisc||current!==s)return
+  canvas.width=pic.width;canvas.height=pic.height
+  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+  canvas.hidden=false
+  canvas.dataset.asset=pic.path||''
+  room.classList.add('has-room-art')
+ }catch{
+  canvas.hidden=true
+  room.classList.remove('has-room-art')
+ }
+}
 async function refreshOutfitArt(){
  const id=current?.outfit??43
  const app=current&&Journey.appearance(current)
@@ -1581,7 +1773,7 @@ async function refreshOutfitArt(){
  const form=selected==='auto'?(app?.form??'medium'):selected
  const pose=app?.pose??'standing'
  const key=id+':'+(current?.age??10)+':'+form+':'+pose
- const visible=outfitDisc&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
+ const visible=!!current&&['plan','wardrobe','seasonal','father-talk','father-reply'].includes(current?.phase)
  if(visible&&outfitKey===key)return
  const token=++outfitToken
  const frame=$('wardrobeArt')
@@ -1590,19 +1782,27 @@ async function refreshOutfitArt(){
  $('discPortrait').hidden=!outfitDisc
  if(!visible)return
  try{
-  if(!wardrobePictures.has(key))wardrobePictures.set(key,pose==='standing'?outfitDisc.portraitArt(id,current.age,form):outfitDisc.specialPortrait(pose,current.age))
-  const pic=await wardrobePictures.get(key)
-  if(token!==outfitToken)return
-  if(!pic){frame.hidden=true;return}
   const canvas=$('outfitCanvas')
-  canvas.width=pic.width;canvas.height=pic.height
-  canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
-  canvas.dataset.outfit=String(id)
-  canvas.dataset.body=form
-  canvas.dataset.pose=pose
+  let drew=false
+  if(outfitDisc){
+   if(!wardrobePictures.has(key))wardrobePictures.set(key,pose==='standing'?outfitDisc.portraitArt(id,current.age,form):outfitDisc.specialPortrait(pose,current.age))
+   const pic=await wardrobePictures.get(key)
+   if(token!==outfitToken)return
+   if(pic){
+    canvas.width=pic.width;canvas.height=pic.height
+    canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
+    canvas.dataset.outfit=String(id)
+    canvas.dataset.body=form
+    canvas.dataset.pose=pose
+    canvas.hidden=false
+    drew=true
+   }
+  }
   $('outfitCaption').textContent=current.age+' 歲・'+(pose==='sick'?'生病':pose==='delinquent'?'不良':outfits[id])
   $('discPortrait').hidden=true
-  frame.hidden=false
+  frame.hidden=!drew
+  if(typeof applyHdPortrait==='function'&&await applyHdPortrait())frame.hidden=false
+  else if(!drew)frame.hidden=true
  }catch(e){
   if(token===outfitToken){frame.hidden=true;wardrobePictures.delete(key);outfitKey=null}
  }
@@ -1949,6 +2149,7 @@ function endAdventureLab(reveal=true){
  if(northernAudio!==undefined){northernAudio=undefined;refreshSceneAudio()}
  if(reveal&&current)$('game').hidden=false
  refreshSceneAudio()
+ if(typeof syncClassicWindow==='function')syncClassicWindow(current)
 }
 async function paintAdventureLab(session,message=''){
  const {walker,disc}=session
@@ -2502,6 +2703,7 @@ async function openAdventureLab(planned,area='east',queued=false){
  delete canvas.dataset.position;delete canvas.dataset.light;$('adventureLight').textContent=''
  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
  $('game').hidden=true;$('adventureLab').hidden=false;document.body.classList.add('expedition-layout')
+ if(typeof syncClassicWindow==='function')syncClassicWindow(current)
  $('adventureStatus').textContent='讀取原版'+title
  $('adventureBag').hidden=!departure
  $('adventureDate').hidden=!departure
@@ -3224,7 +3426,7 @@ async function loadGolden(open){
   outfitDisc=disc
   if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
  else if(current)void renderCityService(current)
-  refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
+  refreshAdventureAvailability();refreshOutfitArt();void refreshRoomArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
@@ -3235,7 +3437,8 @@ async function loadGolden(open){
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
   void showOpeningArt(0);void prepareScroll(disc)
-  refreshSceneAudio()
+  if(typeof unlockSceneAudio==='function')unlockSceneAudio()
+  else refreshSceneAudio()
   if(hasVoice)add('voices','光碟語音 · T001',line)
   if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')

@@ -108,7 +108,16 @@ async function openGoldenISO(file){
    }
   }
  }
- return {...completeGoldenMedia(asset,programSource),personalMedia}
+ const disc=completeGoldenMedia(asset,programSource,async path=>{
+  const dir=await find(path)
+  if(!dir||!(dir.flags&2))return []
+  return [...(await entries(dir)).keys()]
+ })
+ return {...disc,personalMedia,listDirectory:async path=>{
+  const dir=await find(path)
+  if(!dir||!(dir.flags&2))return []
+  return [...(await entries(dir)).keys()]
+ }}
 }
 function dialogueSegments(){
  return {
@@ -149,7 +158,7 @@ function dialogueSegments(){
   63:require('./western-fixed-scenes.json').annual.segment
  }
 }
-function completeGoldenMedia(asset,programSource){
+function completeGoldenMedia(asset,programSource,listDirectory){
  let pending
  const program=()=>pending??=programSource()
  const adventure=()=>mapReader??=program().then(require('./adventure-map.cjs').openExpeditionResources)
@@ -937,7 +946,37 @@ function goldenMedia(asset,openingBrushes){
   }
   return scene
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function roomArt(state={}){
+  const dirs=['MDATA/ROOM','DATA/ROOM']
+  const names=new Set()
+  if(typeof listDirectory==='function'){
+   for(const dir of dirs){
+    try{for(const name of await listDirectory(dir))names.add(dir+'/'+name)}catch{}
+   }
+  }
+  for(const dir of dirs){
+   for(const stem of ['ROOM','ROOM1','ROOM2','ROOM3','ROOM4','R001','R002','R003','R004','HEYA','HEYA1','HEYA2','HEYA3','HEYA4','U001','BACK'])
+    names.add(dir+'/'+stem+'.DAT')
+  }
+  const pics=[]
+  for(const path of names){
+   if(!/\.DAT$/i.test(path)||/M\.DAT$/i.test(path)||/\/FRM\d/i.test(path))continue
+   try{
+    const file=await asset(path,'application/octet-stream',800000)
+    if(!file)continue
+    const pic=indexedBMP(unpackDat(await file.arrayBuffer(),900000),640)
+    if(pic.width>=320&&pic.height>=200)pics.push({path,pic})
+   }catch{}
+  }
+  if(!pics.length)return null
+  pics.sort((a,b)=>a.path.localeCompare(b.path))
+  const month=state?.date?.month??1
+  const season=month===12||month<=2?4:month<=5?1:month<=8?2:3
+  const seasonal=pics.find(row=>new RegExp('(?:ROOM|HEYA|R00)'+season+'\\.DAT$','i').test(row.path))
+  const chosen=seasonal||pics[(season-1)%pics.length]
+  return {...chosen.pic,path:chosen.path,season}
+ }
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -1176,7 +1215,10 @@ function openGoldenPack(pack){
   if(bytes.length!==end-start)throw Error('個人素材包資料區段大小錯誤')
   return new Blob([bytes])
  }}
- return completeGoldenMedia(asset,async()=>program)
+ return completeGoldenMedia(asset,async()=>program,async path=>{
+  const prefix=path.toUpperCase().replace(/\/$/,'')+'/'
+  return Object.keys(pack.files).filter(key=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(key=>key.slice(prefix.length))
+ })
 }
 
 module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
