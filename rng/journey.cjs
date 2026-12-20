@@ -35,6 +35,7 @@ const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cj
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
 const {finishAllowanceOuting,restAllowanceGate}=require('./allowance-outing.cjs')
+const Daily=require('./daily-events.cjs')
 const {dayKey,allowanceAmount,recentTalk,allowance,newTopic,reprimand,voiceCue,abnormalTalk}=require('./father-talk.cjs')
 const {healthStatus,healthNotice,healthNotices}=require('./health.cjs')
 const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions,careStart,careDay,chronicIllness,surveillanceDay,surveillanceClose}=require('./care.cjs')
@@ -134,6 +135,18 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
   return s
  }
  delete s.jesterPendingDone
+ if(s.daily?.amount){
+  if(Math.max(s.moral,s.faith)>s.charm)s.daily.amount=0
+  else {
+   s.phase='daily-offer'
+   s.seed=draw.seed()
+   return s
+  }
+ }
+ return settleMonth(s,draw)
+}
+function settleMonth(s,draw){
+ if(s.daily)Daily.refresh(s)
  s=closeMonth(s,null)
  if(s.healthRules){
   const h=healthStatus(s),id=s.months>0?healthNotice(s.previousMonthHealth,h):0
@@ -178,7 +191,7 @@ function schedule(s,job,presentation,paidTrip=null){
  const draw=clock(s.seed),[p,...queue]=s.queue
  // Narrow opt-in slice: job/course dispatch under age 14 and below the
  // earlier evaluation gates. Rest, age-14+ events, and expedition keep their existing paths.
- const allowanceScope=s.allowanceOutingRules&&s.parentalAllowanceRebel&&s.age<14&&
+ const allowanceScope=!s.daily&&s.allowanceOutingRules&&s.parentalAllowanceRebel&&s.age<14&&
   (tier||jobAllowed(s,job))&&Math.max(...careerInput(s).ratings.slice(0,3))<150
  if(allowanceScope){
   delete s.parentalAllowanceRebel
@@ -234,7 +247,7 @@ function schedule(s,job,presentation,paidTrip=null){
    }else pushScene({kind:job,variant:jobOpeningVariant(job,s.ok,!!s.flag10,draw.seed())})
   }
   if(tier&&job!=='science'){
-   const passed=lesson(s,tier,draw)
+   const passed=lesson(s,tier,draw,s.daily?s.workConditions:undefined)
    // 53:0EE8 selects the ordinary clip from success, unless a prepared
    // mental burden of at least 30 overrides a failure with clip 2.
    // The old save shape has only boolean burden flags, not the exact word.
@@ -247,7 +260,7 @@ function schedule(s,job,presentation,paidTrip=null){
   if(job==='science'){
    check(s.gold>=tier.fee,'學費不足，整期未套用')
    // Keep RNG, condition override and animations on the same decision tape.
-   const r=scienceDayWithClock(s,draw,tier,s.week)
+   const r=scienceDayWithClock(s,draw,tier,s.week,s.daily?s.workConditions:undefined)
    if(show)pushScene({kind:'science',variant:sceneHealth?courseClip(r.passed,sceneHealth.illness,sceneHealth.trouble):r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
    s=r.state;s.work++;s.wins+=Number(r.passed)
   }
@@ -282,7 +295,27 @@ function schedule(s,job,presentation,paidTrip=null){
  const restOuting=restStatus&&restAllowanceGate(s,restStatus,draw)?finishAllowanceOuting(s,draw):null
  s.log.push({...p,job,delta:s.gold-opening,...(restOuting?{restOuting}:{}),...(debtWork?{restaurantRepayment:true}:{}),wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
- return queue.length?s:finish(s,draw)
+ return afterPeriod(s,draw,tier?0:catalogJob?1:3)
+}
+function afterPeriod(s,draw,kind){
+ if(s.daily){
+  let event=Daily.dispatch(s,kind,careerInput(s).ratings,draw)
+  if(!event&&s.allowanceOutingRules&&s.parentalAllowanceRebel){
+   delete s.parentalAllowanceRebel
+   if(healthStatus(s).illness<90&&s.gold>=200){
+    const receipt=finishAllowanceOuting(s,draw)
+    event={id:52,receipt}
+    s.log.at(-1).delta-=receipt.paid
+   }
+  }
+  s.seed=draw.seed()
+  if(event){
+   s.log.at(-1).dailyEvent=event
+   s.phase='daily-event'
+   return s
+  }
+ }
+ return s.queue.length?s:finish(s,draw)
 }
 // Lab-only handoff between the planner and exploration. Until encounters and
 // departure effects are verified, no normal play action exposes this slice.
@@ -311,13 +344,14 @@ function runItinerarySlot(s,presentation){
  if(rest.length)s.itinerary=rest
  else delete s.itinerary
  s=schedule(s,first,presentation)
- if(s.itinerary?.length&&s.phase!=='mountain-closed'){check(s.phase==='plan');s.phase='itinerary'}
+ if(s.itinerary?.length&&s.phase==='plan'){check(s.phase==='plan');s.phase='itinerary'}
  return s
 }
 function snapshotWorkConditions(s,period){
  if(s.workConditionsRules){
   const key=period.year*12+period.month
   if(s.workConditions?.key!==key)s.workConditions={key,trouble:healthStatus(s).trouble}
+  if(s.daily)s.workConditions.scandal=!!s.daily.since
  }
 }
 function departExpedition(s,region){
@@ -349,7 +383,7 @@ function finishExpedition(s,day){
  delete s.expedition
  s.queue=s.queue.slice(1)
  s.phase=s.itinerary?.length?'itinerary':'plan'
- return s.queue.length?s:finish(s,clock(s.seed))
+ return afterPeriod(s,clock(s.seed),2)
 }
 // Battle meters live only in the current journey. Old saves with no attack
 // do not gain any fields, and presentation seeds never replace the career seed.
@@ -520,6 +554,11 @@ function act(old,a,presentation){
  s.history.push(a)
  switch(s.phase){
  case 'plan':{
+  if(a==='daily-events-enable'){
+   check(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily)
+   s.daily={age:s.age,parentYear:s.date.year}
+   return s
+  }
   if(a==='marriage-routes-enable'){check(!s.marriageRoutes);s.marriageRoutes=true;return s}
   if(a==='west-spring-enable'){check(!s.westSpringRules);s.westSpringRules=true;return s}
   if(a==='west-house-enable'){check(!s.westHouseRules);s.westHouseRules=true;return s}
@@ -572,6 +611,7 @@ function act(old,a,presentation){
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
   for(const job of jobs)checkRestMenu(s,job)
+  if(s.daily){s.itinerary=jobs;return runItinerarySlot(s,presentation)}
   return jobs.reduce((state,job,i)=>{
    if(state.phase==='mountain-closed'){
     state.afterTrip??=[]
@@ -581,6 +621,16 @@ function act(old,a,presentation){
    try{return schedule(state,job,presentation)}catch(e){throw Error('第 '+(i+1)+' 期未完成，整份安排未套用。'+e.message)}
   },s)
  }
+ case 'daily-event':
+  check(a==='daily-continue'&&s.log.at(-1).dailyEvent.id!==21)
+  s.phase=s.itinerary?.length?'itinerary':'plan'
+  return s.queue.length?s:finish(s,clock(s.seed))
+ case 'daily-offer':{
+  check(a==='daily-discourage'||a==='daily-allow')
+  const draw=clock(s.seed)
+  Daily.follow(s,a==='daily-discourage',draw)
+  return settleMonth(s,draw)
+ }
  case 'mountain-closed':{
   check(a==='vacation-mountain'||a==='vacation-coast')
   if(a==='vacation-mountain'){s.history.pop();return s}
@@ -589,7 +639,7 @@ function act(old,a,presentation){
   delete s.afterTrip
   s.phase='plan'
   s=schedule(s,a,presentation,paidTrip)
-  if(s.itinerary?.length)s.phase='itinerary'
+  if(s.itinerary?.length&&s.phase==='plan')s.phase='itinerary'
   for(const [i,job] of afterTrip.entries()){
    s=schedule(s,job,presentation)
    if(s.phase==='mountain-closed'){

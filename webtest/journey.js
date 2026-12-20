@@ -4,7 +4,9 @@ const key='pm2-journey-v1'
 const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
-const labels={'festival-art-original':'開始原版藝術展','festival-dance-original':'開始原版舞會','marriage-routes-enable':'啟用魔王與龍族婚姻事件','dragon-proposal-accept':'答應提親','dragon-proposal-decline':'婉拒提親','festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'快速結算（相容舊存檔）','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'快速結算（相容舊存檔）','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
+const labels={
+ 'daily-events-enable':'啟用期末事件試作（決鬥將暫停，請先匯出存檔）',
+ 'daily-continue':'確認並繼續','daily-discourage':'勸她放棄','daily-allow':'不干涉','festival-art-original':'開始原版藝術展','festival-dance-original':'開始原版舞會','marriage-routes-enable':'啟用魔王與龍族婚姻事件','dragon-proposal-accept':'答應提親','dragon-proposal-decline':'婉拒提親','festival-cook-original':'開始原版賽程','festival-cook':'快速結算（相容舊存檔）','west-spring-enable':'啟用西部泉水（初訪試作）','allowance-market-enable':'啟用零用錢外出的原版雜貨效果','rest-outing-enable':'啟用休息期末的零用錢外出（試作）','west-house-enable':'啟用西部小屋（無水晶分支）','allowance-outing-enable':'啟用零用錢外出（未滿 14 歲打工／課程試作）',restaurant:'餐廳','restaurant-confirm':'確認點餐','recipe-enable':'啟用家事秘方事件（試作）','recipe-continue':'繼續','dance-prize-enable':'啟用皇家舞會首獎效果（試作）','egg-enable':'啟用料理首獎後續（試作）','egg-eat':'吃掉','egg-keep':'保留','egg-continue':'繼續','closure-enable':'啟用寒流封山（試作）','festival-prizes-enable':'啟用藝術首獎道具效果（試作）','coastal-charm-enable':'啟用海邊護符奇遇（試作）','trail-carry-enable':'啟用外出護符效果（試作）','festival-dance':'參加皇家舞會','festival-dance-perform':'快速結算（相容舊存檔）','festival-dance-back':'重新挑選服裝','festival-art-enable':'啟用畫作與藝術大展（試作）','festival-art':'參加藝術大展','festival-show-art':'快速結算（相容舊存檔）','festival-cooking':'參加烹飪大賽','festival-return-plan':'回家安排十月行程','home-items':'攜帶道具','home-item-use':'確定使用',...Journey.travelKinds,'vacation-enable':'啟用山海渡假（試作）',surveillance:'監視活動','work-conditions-enable':'啟用不良狀態影響打工（試作）',...Journey.careKinds,'care-enable':'啟用醫院與病中休養（試作）',hospital:'醫院','hospital-treat':'同意診治','work-enable':'啟用全工種（一般工作日試作）','health-enable':'啟用生病與不良事件（試作）','father-voice':'播放原版語音','father-study':'學習狀況','father-other':'其他話題','father-reprimand':'說教','father-talk':'父女談話','father-recent':'最近情況','father-allowance':'給零用錢','daily-visitors-enable':'啟用月底來訪商人（試作）','merchant-leave':'不購買','merchant-confirm':'確認購買','merchant-cancel':'再看看','itinerary-next':'執行下一期','itinerary-free':'剩餘行程改為休息','scheduled-expedition':'確認出發',
  ...Object.fromEntries(Object.entries(expeditionNames).map(([k,v])=>['expedition-'+k,'武者修行：'+v])),
  'bounty-enable':'啟用月底王城懸賞（試作）','bounty-claim':'領取懸賞','mystery-upper':'購買物品：上排服裝','mystery-lower':'購買物品：下排服裝','season-enable':'啟用換季事件（試作）','season-wear':'換上','season-decline':'先不換','season-continue':'繼續',clothes:'服裝店',castle:'拜訪王城','castle-guard':'與守衛交談','castle-officer':'青年武官','officer-accept':'願意','officer-decline':'拒絕','jester-continue':'繼續',wardrobe:'換裝','church-visit':'教堂',arms:'武器屋',market:'雜貨店','market-confirm':'購買',donate:'教堂捐獻 100G',town:'商店',back:'離開',mystery:'神秘商店',grant1:'加一千元',grant10:'加一萬元',...Journey.courseNames,church:'教堂',farm:'農場',nursery:'育幼院',job43:'酒店',free:'自由行動',expedition:'武者修行',continue:'確認公告',enter:'參加武鬥','festival-arena':'前往中央競技場','festival-fight':'比賽開始',skip:'照常排程',return:'回到 10 月底',adulthood:'查看成年結算',hit:'攻擊',spell:'魔法'}
 for(const row of Journey.workCatalog)if(!Object.hasOwn(labels,row.key))labels[row.key]=row.name
@@ -38,10 +40,25 @@ function render(s){
  const entrant=id=>id===1?s.daughter:(Journey.martialNames[id]??('選手 '+id))
  let text,options
  switch(s.phase){
- case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
+ case 'plan':if(s.age===18&&s.monthClosed){text='已滿十八歲，可查看成年結算。';options=['adulthood'];break}text=p.month+' 月 '+p.lo+'–'+p.hi+' 日　選擇本期行程';options=['nursery','farm','science','free','father-talk','town','castle','wardrobe','home-items',...(s.workConditionsRules&&s.careRules&&s.vacationRules&&!s.daily?['daily-events-enable']:[]),...(!s.marriageRoutes?['marriage-routes-enable']:[]),...(!s.trailCarryRules?['trail-carry-enable']:[]),...(!s.westSpringRules?['west-spring-enable']:[]),...(!s.westHouseRules?['west-house-enable']:[]),...(s.vacationRules&&s.trailCarryRules&&!s.coastalCharmRules?['coastal-charm-enable']:[]),...(!s.dancePrizeRules?['dance-prize-enable']:[]),...(!s.artFestivalRules?['festival-art-enable']:!s.festivalPrizeRules?['festival-prizes-enable']:[]),...(!s.dragonBounties?['bounty-enable']:[]),...(!s.dailyVisitors?['daily-visitors-enable']:[]),...(s.healthRules&&!s.allowanceOutingRules?['allowance-outing-enable']:[]),...(s.allowanceOutingRules&&!s.allowanceMarketRules?['allowance-market-enable']:[]),...(s.allowanceOutingRules&&!s.restOutingRules?['rest-outing-enable']:[]),...(!s.healthRules?['health-enable']:[]),...(!s.workRules?['work-enable']:[]),...(s.healthRules&&!s.careRules?['care-enable']:[]),...(!s.eggRules?['egg-enable']:[]),...(s.workRules&&!s.recipeRules?['recipe-enable']:[]),...(s.vacationRules&&s.seasonalWardrobe&&!s.closureRules?['closure-enable']:[]),...(s.careRules&&!s.vacationRules?['vacation-enable']:[]),...(s.healthRules&&s.workRules&&!s.workConditionsRules?['work-conditions-enable']:[])];break
  case 'mountain-closed':
   text='寒流封山，山路無法通行。已付旅費 '+s.paidTrip.fee+' G，請改選海邊。重新選擇不另收費。'
   options=['vacation-mountain','vacation-coast'];break
+ case 'daily-offer':
+  text='這次提議的報酬是 '+s.daily.amount+'G。勸阻會提高親子關係，但她未必聽從。接受會降低氣質與道德。'
+  options=['daily-discourage','daily-allow'];break
+ case 'daily-event':{
+  const e=s.log.at(-1).dailyEvent
+  options=e.id===21?[]:['daily-continue']
+  if(e.id===21)text='遇上決鬥挑戰（分派 '+e.target+'）。此戰尚未接入。請保留存檔，或匯入先前進度。'
+  else if(e.id===52)text='零用錢外出，支出 '+e.receipt.paid+'G。'
+  else if(e.id===24)text='收到'+['戰士','魔法','社交','家庭'][e.rival-1]+'對手的挑戰。疲勞由 '+e.stress+' 降至 0。'
+  else if(e.id===20)text='報酬提議 '+e.offer+'G。'+(e.accepted?'她有意接受，月底再商量。':'她拒絕了。')
+  else if(e.id===23){
+   text=e.setsFlag?'傳聞開始影響打工與學習。':'這次沒有留下傳聞。'
+  }else text=({55:'父女生日',56:'女兒生日',57:'父親生日'})[e.id]+'優先結算，本期不再抽選其他事件。'
+  break
+ }
  case 'itinerary':
   text='本期已結束。剩餘安排：'+s.itinerary.map(a=>labels[a]).join(' → ')
   options=['itinerary-next','itinerary-free'];break
@@ -279,10 +296,12 @@ function render(s){
   notices.push((w.kind==='heat'?'酷暑':'寒流')+'：體力 −'+w.loss+'，疲勞 −'+w.relief)
  }
  $('calendar').textContent=notices.join('　')
+ if(s.daily?.since)$('info').textContent+='\n傳聞影響中，起於 '+s.daily.since.year+' 年 '+s.daily.since.month+' 月'
  if(s.months===96&&s.phase==='plan')text='八年育成已完成。試作在完成十八歲當月後開放成年結算。\n'+text
  $('info').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').hidden=!!(festivalLive?.result===s.festivalResult&&s.festivalResult&&s.phase==='festival-contest-result')
  $('event').textContent=text
+ if(s.phase==='daily-event'||s.phase==='daily-offer')void renderDailyLines(s,text)
  delete $('event').dataset.occupation
  renderContestBoard(s)
  const face=$('careerFace'),title=$('careerTitle'),backdrop=$('careerBackdrop'),scenes=$('careerScenes')
@@ -2580,7 +2599,7 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
-  if(current?.phase==='father-reply'||current?.phase==='ending')render(current)
+  if(['father-reply','ending','daily-event','daily-offer'].includes(current?.phase))render(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshFestivalArt();$('animationGallery').hidden=false
   function add(select,name,blob){
    const url=URL.createObjectURL(blob),opt=new Option(name,url)
@@ -2603,4 +2622,46 @@ const privateMedia=document.getElementById('privateGoldenPack')
 if(privateMedia){
  $('discTools').querySelector('summary').textContent='已內建自用光碟素材'
  void loadGolden(()=>DiscMedia.openGoldenPack(JSON.parse(privateMedia.textContent)))
+}
+
+// Original dialogue is looked up only in the selected disc. Keep it out of saves.
+async function renderDailyLines(s,summary){
+ const e=s.log.at(-1).dailyEvent,disc=outfitDisc,box=$('event')
+ let segment,offsets,word
+ if(s.phase==='daily-offer'){
+  segment=6;offsets=[0x1190,0x1209]
+ }else if(e.id===20){
+  segment=67
+  offsets=[0x15a5,0x15c8,0x15df,0x15f6,0x1621,0x1634,0x1675,0x168a,...(e.accepted?[0x16e9,0x1702]:[0x16a1,0x16c4])]
+ }else if(e.id===23){
+  segment=68
+  offsets=[0x7d,0x94,0xb3,0xca,0xe7,0xfc,...(e.setsFlag?[0x18c,0x1a9,0x1ca]:[0x117,0x150,0x16b])]
+ }else if(e.id===24){
+  segment=69
+  offsets=[
+   [0x1d6,0x1fd,0x212,0x272,0x2a9,0x2be,0x30d,0x320,0x395,0x3b2,0x3fb,0x40e,0x43f,0x4aa,0x4ff,0x533],
+   [0x967,0x988,0x9af,0x9c4,0xa0b,0xa1a,0xa59,0xa70,0xab1,0xae8,0xb67,0xbdb,0xc2a,0xc67,0xc82,0xc95,0xcd9],
+   [0x1173,0x119c,0x11b9,0x11ce,0x1201,0x1269,0x12c6,0x12df,0x1310,0x131b,0x1384,0x13b5,0x140c,0x1421,0x1474,0x14b1,0x151c,0x1545,0x15ab],
+   [0x1aa8,0x1acd,0x1ae6,0x1b01,0x1b26,0x1b37,0x1b5e,0x1ba3,0x1bc6,0x1bfb,0x1c0e,0x1c70,0x1cab,0x1cc2,0x1cfd,0x1d14,0x1d39,0x1d48,0x1d5d,0x1d77]
+  ][e.rival-1]
+  word=[
+   [0x22f,0x238,0x241,0x24a,0x253,0x25c,0x26d],
+   [0xb8c,0xb99,0xba6,0xbb3,0xbc0,0xbc7,0xbd4],
+   [0x122c,0x1231,0x1238,0x1241,0x1250,0x1257,0x1260],
+   [0x1c2f,0x1c36,0x1c3f,0x1c46,0x1c4f,0x1c54,0x1c5f]
+  ][e.rival-1][e.stat-1]
+ }else return
+ if(!disc){box.textContent+=' 載入自備 ISO 可查看對白。';return}
+ const read=text=>disc.fatherTalkLine({segment,text})
+ try{
+  const stat=word&&await read(word)
+  const lines=await Promise.all(offsets.map(async offset=>{
+   const value=await read(offset)
+   const arg=segment===67&&offset===0x1634?e.offer:
+    segment===69&&[0x272,0xbdb,0x1269,0x1c70].includes(offset)?stat:
+    segment===69&&[0x9c4,0x119c].includes(offset)?s.parent:s.daughter
+   return value.replace(/%s/g,()=>arg)
+  }))
+  if(current===s&&disc===outfitDisc)box.textContent=[summary,...lines].join('\n')
+ }catch{if(current===s&&disc===outfitDisc)box.textContent=summary+' 原版對白讀取失敗。'}
 }
