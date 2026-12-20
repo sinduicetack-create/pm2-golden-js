@@ -23,7 +23,7 @@ function event1Trial(v,gear,magic,power,opening){
   foe:{hp,mp:0,skill:35,attack,defence:28,magic:0,power:0,ward,resolve:30,escape:70,critical:0}};
 }
 function event1Turn(t,action,draw){
- if(!t.secondary||!['attack','spell'].includes(action))throw RangeError('unverified secondary action');
+ if(!t.secondary||!['attack','spell','pill','bomb'].includes(action))throw RangeError('unverified secondary action');
  return runTrialRound(t,action,draw);
 }
 module.exports={event1Settlement,secondaryRoundLimit,event1Trial,event1Turn};

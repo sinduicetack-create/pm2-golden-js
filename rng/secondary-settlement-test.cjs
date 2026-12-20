@@ -12,4 +12,6 @@ const won=step(t,'attack',()=>1);
 a.equal(won.status,1);a.equal(won.foe.hp,0);a.equal(won.hero.mp,20);
 a.equal(step(t,'spell',()=>1).hero.mp,10);
 a.equal(step({...t,hero:{...t.hero,freeMagic:true}},'spell',()=>1).hero.mp,20);
-a.throws(()=>step(t,'pill',()=>1),/unverified/);
+a.throws(()=>step(t,'escape',()=>1),/unverified/);
+a.equal(step({...t,hero:{...t.hero,hp:270}},'pill',n=>n).log[0].gained,30);
+a.equal(step(t,'bomb',n=>n).status,1);
