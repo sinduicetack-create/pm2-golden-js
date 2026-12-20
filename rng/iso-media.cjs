@@ -267,7 +267,42 @@ async function openGoldenISO(file){
   const art=await Promise.allSettled(['Z074','W017A'].map(scene))
   return {pic,face,lines,title:art[0].value??null,backdrop:art[1].value??null}
  }
- return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
+ // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
+ // The validated Golden executable is read locally, never executed or bundled.
+ async function openingBrushes(){
+  if(!adventure)await adventureMap('RPGE')
+  await adventure
+  const read=async(start,end)=>{
+   if(start<0||end>expeditionFile.size||start>=end)throw Error('Truncated NE resource')
+   return new DataView(await expeditionFile.slice(start,end).arrayBuffer())
+  }
+  const mz=await read(0,64),ne=mz.getUint32(60,true),header=await read(ne,ne+40)
+  if(mz.getUint16(0,true)!==0x5a4d||header.getUint16(0,true)!==0x454e)throw Error('Expected Golden NE')
+  const table=await read(ne+header.getUint16(36,true),ne+header.getUint16(38,true))
+  const u16=i=>table.getUint16(i,true),shift=u16(0),bitmaps=new Map()
+  if(shift>16)throw Error('Invalid NE resource alignment')
+  for(let i=2;i+2<=table.byteLength;){
+   const type=u16(i)
+   if(!type)break
+   const count=u16(i+2)
+   i+=8
+   if(i+count*12>table.byteLength)throw Error('Invalid NE resource table')
+   for(let j=0;j<count;j++,i+=12)if(type===0x8002)
+    bitmaps.set(u16(i+6),[u16(i)*2**shift,u16(i+2)*2**shift])
+  }
+  const brushes=[]
+  for(let step=2;step<=21;step++){
+   const bitmap=bitmaps.get(0x8000+step)
+   if(!bitmap||bitmap[1]<80)throw Error('Missing BRUSH bitmap')
+   const dib=await read(bitmap[0],bitmap[0]+80)
+   if(dib.getUint32(0,true)!==40||dib.getInt32(4,true)!==8||dib.getInt32(8,true)!==8||
+      dib.getUint16(12,true)!==1||dib.getUint16(14,true)!==1||dib.getUint32(16,true)!==0)
+    throw Error('Unexpected BRUSH bitmap')
+   brushes.push(Uint8Array.from({length:8},(_,y)=>dib.getUint8(48+(7-y)*4)))
+  }
+  return brushes
+ }
+ return {...goldenMedia(asset,openingBrushes),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -309,7 +344,7 @@ function cookingServingIntroFrame(tick){
 function cookingJudgeCue(frame){
  return frame>=51&&frame<86&&(frame-51)%15<5?[0x1495,0x14a0,0x14ab][Math.floor((frame-51)/15)]:null
 }
-function goldenMedia(asset){
+function goldenMedia(asset,openingBrushes){
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
    const f=await asset(path,mime,cap)
@@ -385,7 +420,9 @@ function goldenMedia(asset){
   const layer=maskedLayer(await logo.arrayBuffer(),await mask.arrayBuffer())
   if(background.width!==640||background.height!==400||layer.width!==640||layer.height!==400)
    throw Error('Unexpected original ending-title dimensions')
-  return {background,layer}
+  // A partial resource read should not discard the otherwise playable finale.
+  const brushes=await openingBrushes?.().catch(()=>null)
+  return {background,layer,brushes}
  }
  async function musicArchive(){
   const tracks=[]

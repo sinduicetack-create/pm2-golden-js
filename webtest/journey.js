@@ -812,7 +812,7 @@ async function prepareScroll(disc){
    const [art,credit]=await Promise.all([disc.openingFinale(),disc.fatherTalkLine({segment:11,text:0x1912})])
    if(disc!==outfitDisc||current)return
    if(art&&credit.length>=24)openingScene.finale={
-    image:new ImageData(art.background.rgba,640,400),layer:new ImageData(art.layer.rgba,640,400),credit:credit.slice(0,24)
+    image:new ImageData(art.background.rgba,640,400),layer:new ImageData(art.layer.rgba,640,400),brushes:art.brushes,credit:credit.slice(0,24)
    }
   }catch{/* Keep the complete O006 sequence on partial discs. */}
   $('openingScroll').textContent=openingLabel()
@@ -929,15 +929,19 @@ function paintGuardianOpening(run,ticks){
  $('openingCaption').textContent=line||(index>=5&&index<=12?'原版開場 · O006':'原版開場 · 守護星')
 }
 // 11:193B–1A77 requests O007, then the top-left 448x218 masked
-// O008/M surface. GDI transition style 1 is presented here as a cut.
+// O008/M surface. 10:04FC style 1 changes the tiled brush every 10 ticks.
+const openingFinaleCreditTick=finale=>240+(finale.brushes?.length??0)*10
 function paintOpeningFinale(run,ticks){
- const index=ticks<60?0:ticks<180?1:ticks<240?2:3
+ const {image,layer,credit,brushes}=openingScene.finale
+ const count=brushes?.length??0
+ const index=ticks<60?0:ticks<180?1:ticks<180+count*10?2+Math.floor((ticks-180)/10)
+  :ticks<openingFinaleCreditTick(openingScene.finale)?2+count:3+count
+ const pattern=brushes?.[index-2],showCredit=index===3+count
  if(run.page===58+index)return
  if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
  }
  run.page=58+index
- const {image,layer,credit}=openingScene.finale
  const ctx=$('openingCanvas').getContext('2d')
  ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
  if(index>=1)ctx.putImageData(image,0,40)
@@ -945,15 +949,19 @@ function paintOpeningFinale(run,ticks){
   const view=ctx.getImageData(0,0,448,218),stride=448*4,source=640*4
   for(let y=0;y<218;y++)for(let x=0;x<448;x++){
    const j=y*source+x*4
-   if(layer.data[j+3])view.data.set(layer.data.subarray(j,j+4),y*stride+x*4)
+   // Win16's monochrome brush selects a new pixel where the DIB bit is clear.
+   if(layer.data[j+3]&&(!pattern||!(pattern[y&7]&(0x80>>(x&7))))){
+    const at=y*stride+x*4
+    view.data[at]=layer.data[j];view.data[at+1]=layer.data[j+1];view.data[at+2]=layer.data[j+2]
+   }
   }
   ctx.putImageData(view,0,0)
  }
- if(index===3){
+ if(showCredit){
   ctx.fillStyle='white';ctx.textAlign='left';ctx.textBaseline='alphabetic'
   ctx.font='16px sans-serif';ctx.fillText(credit,64,300,572)
  }
- $('openingCaption').textContent='原版開場收尾 · '+(index>=2?'O008':index===1?'O007':'轉場')+(index===3?' · '+credit:'')
+ $('openingCaption').textContent='原版開場收尾 · '+(index>=2?'O008':index===1?'O007':'轉場')+(showCredit?' · '+credit:'')
 }
 function paintOpeningScene(run,ticks){
  if(ticks>=8620){paintOpeningFinale(run,ticks-8620);return}
@@ -1015,7 +1023,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?9040:8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?8800+openingFinaleCreditTick(openingScene.finale):8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null

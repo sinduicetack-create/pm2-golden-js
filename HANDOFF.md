@@ -178,7 +178,7 @@ O003 後先等 60 tick，O010 以原盤數字圖繪 1 月 2 日（本網頁固�
 ### iPad Safari 媒體驗收：選檔、解鎖、回前景
 - 目前 Windows Edge 4K、390px 觸控回歸（含人工發出的 visibilitychange／pagehide／pageshow 與拒絕播放）已通過。頁面離開暫停音訊和開場時鐘；回來先恢復原正在播的語音，若瀏覽器拒絕，保留語音按鈕，照當前場景決定是否恢復配樂。不要把模擬事件當成實際鎖定或切 App 的 iPad 記錄。
 - 真機：記錄 iPad 型號、iPadOS 版本和檔案來源。由可信 HTTPS 頁開啟，使用檔案 App 本機自備 ISO；確認同檔重讀、手動 G01、點按原版開場、日期卡靜音、G03 若阻擋可重新點按、略過回標題、開新局啟用 G07。播父女語音中切 App 回來，再鎖定／解鎖重試；分別確認語音可續播或可重點、退出對話時場景音樂正常。最後匯出 JSON、重新開頁匯入並重選 ISO。不要使用「檔案」快速預覽當成 Safari。
-- 監測項目用 `node webtest/check-media-gesture.cjs <合輯 ISO> --visible` 及 `node webtest/check-opening-media.cjs <合輯 ISO> --quick --visible`；不加 --visible 是 390px Edge。拿掉 --quick 則跑完整自然時序和 62 個畫面檢查。Windows Playwright WebKit 選檔切片 NotFoundError 仍不是 iPad 結論，勿假報已修。
+- 監測項目用 `node webtest/check-media-gesture.cjs <合輯 ISO> --visible` 及 `node webtest/check-opening-media.cjs <合輯 ISO> --quick --visible`；不加 --visible 是 390px Edge。拿掉 --quick 則跑完整自然時序和 82 個畫面檢查。Windows Playwright WebKit 選檔切片 NotFoundError 仍不是 iPad 結論，勿假報已修。
 
 ### 開場預覽的原版生日分支
 開場預覽選月／日後，沿原 1200 年出生民曆（可選 2/29）與開局星座分界，決定十位守護星之一。O010 的單／雙位原字形、F187–F196 與 11:1168、15BF 三腳本共用原時序；稱呼從已校驗的原始資料段讀取。這是上一版預覽的行為；現已由下面的共用生日欄位取代。
@@ -206,3 +206,8 @@ O007／O008 已有原盤素材與遮罩；這個版本補的是播放失敗時�
 - 主入口「開始原版賽程」與原先相容入口分開保存。原指令 25:060A 先跑 1E7A（1503 將原始六人表做 20 次兩兩交換），才到 25:060F／0DD0。用同一組抽值對照 360 組上菜與評分；相容入口不新增抽值，以保住 v1 回放。
 - 原盤取評審與菜色台詞、U002／E19、SSSHOU、SMOJI01／09／10；只補靜態頒獎場景與即時名次表，不宣稱逐格完成原版頒獎動作或所有音效。備料和試吃期間未映射原版早段配樂， G26 換到頒獎才播放。
 - `node webtest/check-three-festival-years.cjs "<合輯 ISO>" --visible` 驗正規賽程自然播放，`--mobile` 驗 390px；兩者同一局跨至 1213 年。另用 `node webtest/check-cooking-recipe.cjs "<合輯 ISO>" --original --visible` 驗秘方奪冠、略過到頒獎、冠軍獎與存讀。舊冠軍蛋吃掉／孵化已有相容路徑獨立回歸。
+
+### O008 原版點陣轉場
+- 本節取代上述「轉場近似為切畫面」的舊記錄。11:1999 先保存 O007 左上的 448×218 舊畫面，11:19BD 合成 O008／O008M，11:19C7 呼叫 10:04FC style 1。新表面取遮罩圖、舊表面保留 O007；兩個 GDI 暫存以遮罩互補再 OR，相當於用 BRUSH02–21 每 10 tick 選擇新舊像素。最後一階全覆蓋，停 60 tick 顯示題字，再等 180 tick 回標題。
+- `rng/iso-media.cjs` 只從已校驗的本機 ISO 程式切片讀 NE 資源索引與 20 張 8×8 單色圖，不執行程式或打包圖樣。讀不到圖樣時保留舊版靜態切換，仍可看完。預覽用瀏覽器每 tick 16 ms 排程，版權字型仍為近似；未做 Win16 原視窗逐幀錄影比對。
+- `node webtest/check-opening-media.cjs "<ISO>" --visible` 為 4K 實體 Edge，不加旗標為 390px 觸控 Edge。完整測試逐畫面比對遮罩與未覆蓋像素、G03 播放位置不回零；加 `--quick` 可驗被拒播後點按重試、靜音轉場、正常回標題、新局 G07。不把 Windows 觸控測試當作 iPad Safari 真機。

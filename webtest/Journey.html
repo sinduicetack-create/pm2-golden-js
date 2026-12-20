@@ -3335,7 +3335,42 @@ async function openGoldenISO(file){
   const art=await Promise.allSettled(['Z074','W017A'].map(scene))
   return {pic,face,lines,title:art[0].value??null,backdrop:art[1].value??null}
  }
- return {...goldenMedia(asset),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
+ // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
+ // The validated Golden executable is read locally, never executed or bundled.
+ async function openingBrushes(){
+  if(!adventure)await adventureMap('RPGE')
+  await adventure
+  const read=async(start,end)=>{
+   if(start<0||end>expeditionFile.size||start>=end)throw Error('Truncated NE resource')
+   return new DataView(await expeditionFile.slice(start,end).arrayBuffer())
+  }
+  const mz=await read(0,64),ne=mz.getUint32(60,true),header=await read(ne,ne+40)
+  if(mz.getUint16(0,true)!==0x5a4d||header.getUint16(0,true)!==0x454e)throw Error('Expected Golden NE')
+  const table=await read(ne+header.getUint16(36,true),ne+header.getUint16(38,true))
+  const u16=i=>table.getUint16(i,true),shift=u16(0),bitmaps=new Map()
+  if(shift>16)throw Error('Invalid NE resource alignment')
+  for(let i=2;i+2<=table.byteLength;){
+   const type=u16(i)
+   if(!type)break
+   const count=u16(i+2)
+   i+=8
+   if(i+count*12>table.byteLength)throw Error('Invalid NE resource table')
+   for(let j=0;j<count;j++,i+=12)if(type===0x8002)
+    bitmaps.set(u16(i+6),[u16(i)*2**shift,u16(i+2)*2**shift])
+  }
+  const brushes=[]
+  for(let step=2;step<=21;step++){
+   const bitmap=bitmaps.get(0x8000+step)
+   if(!bitmap||bitmap[1]<80)throw Error('Missing BRUSH bitmap')
+   const dib=await read(bitmap[0],bitmap[0]+80)
+   if(dib.getUint32(0,true)!==40||dib.getInt32(4,true)!==8||dib.getInt32(8,true)!==8||
+      dib.getUint16(12,true)!==1||dib.getUint16(14,true)!==1||dib.getUint32(16,true)!==0)
+    throw Error('Unexpected BRUSH bitmap')
+   brushes.push(Uint8Array.from({length:8},(_,y)=>dib.getUint8(48+(7-y)*4)))
+  }
+  return brushes
+ }
+ return {...goldenMedia(asset,openingBrushes),openingFace,occupationArt,fatherTalkLine,fatherTalkVoice,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -3377,7 +3412,7 @@ function cookingServingIntroFrame(tick){
 function cookingJudgeCue(frame){
  return frame>=51&&frame<86&&(frame-51)%15<5?[0x1495,0x14a0,0x14ab][Math.floor((frame-51)/15)]:null
 }
-function goldenMedia(asset){
+function goldenMedia(asset,openingBrushes){
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
    const f=await asset(path,mime,cap)
@@ -3453,7 +3488,9 @@ function goldenMedia(asset){
   const layer=maskedLayer(await logo.arrayBuffer(),await mask.arrayBuffer())
   if(background.width!==640||background.height!==400||layer.width!==640||layer.height!==400)
    throw Error('Unexpected original ending-title dimensions')
-  return {background,layer}
+  // A partial resource read should not discard the otherwise playable finale.
+  const brushes=await openingBrushes?.().catch(()=>null)
+  return {background,layer,brushes}
  }
  async function musicArchive(){
   const tracks=[]
@@ -6223,7 +6260,7 @@ async function prepareScroll(disc){
    const [art,credit]=await Promise.all([disc.openingFinale(),disc.fatherTalkLine({segment:11,text:0x1912})])
    if(disc!==outfitDisc||current)return
    if(art&&credit.length>=24)openingScene.finale={
-    image:new ImageData(art.background.rgba,640,400),layer:new ImageData(art.layer.rgba,640,400),credit:credit.slice(0,24)
+    image:new ImageData(art.background.rgba,640,400),layer:new ImageData(art.layer.rgba,640,400),brushes:art.brushes,credit:credit.slice(0,24)
    }
   }catch{/* Keep the complete O006 sequence on partial discs. */}
   $('openingScroll').textContent=openingLabel()
@@ -6340,15 +6377,19 @@ function paintGuardianOpening(run,ticks){
  $('openingCaption').textContent=line||(index>=5&&index<=12?'原版開場 · O006':'原版開場 · 守護星')
 }
 // 11:193B–1A77 requests O007, then the top-left 448x218 masked
-// O008/M surface. GDI transition style 1 is presented here as a cut.
+// O008/M surface. 10:04FC style 1 changes the tiled brush every 10 ticks.
+const openingFinaleCreditTick=finale=>240+(finale.brushes?.length??0)*10
 function paintOpeningFinale(run,ticks){
- const index=ticks<60?0:ticks<180?1:ticks<240?2:3
+ const {image,layer,credit,brushes}=openingScene.finale
+ const count=brushes?.length??0
+ const index=ticks<60?0:ticks<180?1:ticks<180+count*10?2+Math.floor((ticks-180)/10)
+  :ticks<openingFinaleCreditTick(openingScene.finale)?2+count:3+count
+ const pattern=brushes?.[index-2],showCredit=index===3+count
  if(run.page===58+index)return
  if(!run.mutedPlayback&&(run.silent||music.src!==scenePCM.G03)){
   run.silent=false;run.last=null;music.src=scenePCM.G03;resume()
  }
  run.page=58+index
- const {image,layer,credit}=openingScene.finale
  const ctx=$('openingCanvas').getContext('2d')
  ctx.fillStyle='black';ctx.fillRect(0,0,640,480)
  if(index>=1)ctx.putImageData(image,0,40)
@@ -6356,15 +6397,19 @@ function paintOpeningFinale(run,ticks){
   const view=ctx.getImageData(0,0,448,218),stride=448*4,source=640*4
   for(let y=0;y<218;y++)for(let x=0;x<448;x++){
    const j=y*source+x*4
-   if(layer.data[j+3])view.data.set(layer.data.subarray(j,j+4),y*stride+x*4)
+   // Win16's monochrome brush selects a new pixel where the DIB bit is clear.
+   if(layer.data[j+3]&&(!pattern||!(pattern[y&7]&(0x80>>(x&7))))){
+    const at=y*stride+x*4
+    view.data[at]=layer.data[j];view.data[at+1]=layer.data[j+1];view.data[at+2]=layer.data[j+2]
+   }
   }
   ctx.putImageData(view,0,0)
  }
- if(index===3){
+ if(showCredit){
   ctx.fillStyle='white';ctx.textAlign='left';ctx.textBaseline='alphabetic'
   ctx.font='16px sans-serif';ctx.fillText(credit,64,300,572)
  }
- $('openingCaption').textContent='原版開場收尾 · '+(index>=2?'O008':index===1?'O007':'轉場')+(index===3?' · '+credit:'')
+ $('openingCaption').textContent='原版開場收尾 · '+(index>=2?'O008':index===1?'O007':'轉場')+(showCredit?' · '+credit:'')
 }
 function paintOpeningScene(run,ticks){
  if(ticks>=8620){paintOpeningFinale(run,ticks-8620);return}
@@ -6426,7 +6471,7 @@ function paintScroll(run){
    $('openingCanvas').getContext('2d').putImageData(scrollPicture,128,96-y,0,y,384,288)
   }else if(y===936&&run.elapsed>=45024){
    const ticks=Math.floor((run.elapsed-45024)/16)
-   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?9040:8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
+   if(!openingScene||ticks>=(openingScene.guardian?(openingScene.finale?8800+openingFinaleCreditTick(openingScene.finale):8620):openingScene.story?6400:openingScene.star?5730:openingScene.royal?4350:openingScene.next?2670:780)){finishScroll(true);return}
    paintOpeningScene(run,ticks)
   }
  }else run.last=null
