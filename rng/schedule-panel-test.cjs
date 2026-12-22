@@ -33,7 +33,7 @@ async function browserCheck(){
  if(!browser)return
  try{
   const page=await browser.newPage({viewport:{width:1280,height:900}})
-  await page.goto(pathToFileURL(path.join(root,'Journey.html')).href)
+  await page.goto(pathToFileURL(path.join(root,'Journey.html')).href+'?mode=legacy')
   await page.click('#new-default')
   await page.click('#cmdSchedule')
   await page.waitForSelector('#pm2SchedulePanel:not([hidden])')

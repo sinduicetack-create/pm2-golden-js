@@ -99,11 +99,11 @@
 ### 休息／外出旅遊／照料圖示
 | 項目 | 座標 [col, row] |
 |---|---|
-| `free` | `[3, 5]` |
+| `free` | `[5, 5]` |
 | `vacation-mountain` | `[4, 5]` |
-| `vacation-coast` | `[5, 5]` |
-| `surveillance` | `[6, 5]` |
-| `care-steward` | `[11, 5]` |
+| `vacation-coast` | `[3, 5]` |
+| `surveillance` | `[7, 5]` |
+| `care-steward` | `[5, 5]` |
 | `care-hospital` | `[11, 5]` |
 
 ### 武者修行四方圖示

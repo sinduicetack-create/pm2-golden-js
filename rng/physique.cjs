@@ -34,14 +34,23 @@ function appearance(s){
  // Isolated deterministic render track, does not change career/event RNG or legacy saves.
  // Current Journey only has the normal diet. Month count is part of its verified replay.
  const months=Math.min(108,Math.max(0,s.months??0))
- if(!appearanceMonths.has(months)){
+ let base
+ if(Array.isArray(s.dietHistory)&&s.dietHistory.length){
   let seed=1
   const draw=(lo,hi)=>scale(seed=next(seed),lo,hi)
   let body=startPhysique(draw)
-  for(let i=0;i<months;i++)body=growPhysique(body,10+Math.trunc(i/12),draw)
-  appearanceMonths.set(months,Object.freeze(body))
+  for(let i=0;i<months;i++)body=growPhysique(body,10+Math.trunc(i/12),draw,s.dietHistory[i]??0)
+  base=body
+ }else{
+  if(!appearanceMonths.has(months)){
+   let seed=1
+   const draw=(lo,hi)=>scale(seed=next(seed),lo,hi)
+   let body=startPhysique(draw)
+   for(let i=0;i<months;i++)body=growPhysique(body,10+Math.trunc(i/12),draw)
+   appearanceMonths.set(months,Object.freeze(body))
+  }
+  base=appearanceMonths.get(months)
  }
- const base=appearanceMonths.get(months)
  const travelWeight=s.vacationWeightDelta?Math.min(8000,Math.max(2500,base.weight+s.vacationWeightDelta)):base.weight
  const body={...base,height:base.height+(s.westHouseHeightDelta??0),weight:travelWeight+(s.itemWeightDelta??0)+(s.mealWeightDelta??0)+(s.westHouseWeightDelta??0),bust:base.bust+(s.itemBustDelta??0)}
  const h=s.healthRules?healthStatus(s):null

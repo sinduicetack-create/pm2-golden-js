@@ -9,6 +9,8 @@ const ROOT = path.resolve(__dirname, '..');
 const HOST = '127.0.0.1';
 const START_PORT = Number(process.env.PM2_PORT) || 8765;
 const OPEN = !process.argv.includes('--no-open');
+const OUTFIT51_DIR = process.env.PM2_OUTFIT51_DIR || (process.platform === 'win32' ? 'C:/Users/wuzha/pm2-hd-outfits/outfit51-stage1-orig' : '/workspace/pm2-ui/outfit51-stage1-orig');
+const OUTFIT51_FILE_RE = /^(1[0-7])_(medium|heavy)_51\.png$/;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -55,7 +57,20 @@ const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return;
   }
-  if ((req.url || '').split('?')[0] === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+  const reqPath = (req.url || '').split('?')[0];
+  if (reqPath === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+  if (reqPath.startsWith('/local-outfit51/')) {
+    const fname = reqPath.slice('/local-outfit51/'.length);
+    if (!OUTFIT51_FILE_RE.test(fname)) { res.writeHead(403); res.end('Forbidden'); return; }
+    const full = path.join(OUTFIT51_DIR, fname);
+    fs.stat(full, (err, st) => {
+      if (err || !st.isFile()) { res.writeHead(404); res.end('Not found'); return; }
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': st.size, 'Cache-Control': 'no-cache' });
+      if (req.method === 'HEAD') { res.end(); return; }
+      fs.createReadStream(full).pipe(res);
+    });
+    return;
+  }
   let target = safePath(req.url || '/');
   if (!target) { res.writeHead(403); res.end('Forbidden'); return; }
   fs.stat(target, (err, st) => {

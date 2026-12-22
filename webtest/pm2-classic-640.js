@@ -14,7 +14,7 @@
   hairdresser:[9,4],job39:[10,4],job40:[11,4],job41:[12,4],job42:[13,4],job43:[14,4],job44:[0,5],nightclub:[1,5],
   'expedition-east':[2,5],'expedition-west':[7,6],'expedition-south':[8,6],'expedition-north':[9,6],
   'shop-arms':[8,5],'shop-clothes':[9,5],'shop-restaurant':[7,4],'shop-market':[10,5],'shop-church':[10,3],'shop-hospital':[11,5],'shop-mystery':[10,5],
-  free:[3,5],'vacation-mountain':[4,5],'vacation-coast':[0,5],surveillance:[6,5],'care-steward':[11,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
+  free:[5,5],'vacation-mountain':[4,5],'vacation-coast':[3,5],surveillance:[7,5],'care-steward':[5,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
  };
  const COURSE_IDS=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance'];
  const COURSE_DESC={
@@ -193,18 +193,37 @@ let activeSpecialReply=null;
    if(wp)drawPic($('s640WallPainting'),wp);
   }
   const id=s.outfit??43;
-  // HARD SAFETY BOUNDARY: never render outfit 51 bare sprite
-  if(id===51)return;
   const app=Journey.appearance(s);
   const pose=app?.pose??'standing';
   const form=app?.form??'medium';
   const pKey=id+':'+s.age+':'+form+':'+pose;
   if(uiCache.portraitKey!==pKey){
    uiCache.portraitKey=pKey;
-   const pic=await (pose==='standing'?disc.portraitArt(id,s.age,form):disc.specialPortrait(pose,s.age)).catch(()=>null);
-   if(pic&&uiCache.disc===disc){
-    uiCache.portraitPic=pic;
-    const el=$('s640Daughter');drawPic(el,pic);el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(286-pic.width/2)+'px';
+   if(id===51&&pose==='standing'){
+    // HARD SAFETY BOUNDARY: NEVER decode/load original ISO #51 bare sprite.
+    // ONLY mount local safe Concept A ('星辰織錦') Stage 1 pixel PNGs via /local-outfit51/.
+    const clampedAge=Math.max(10,Math.min(17,s.age??10));
+    const safeForm=form==='heavy'?'heavy':'medium';
+    const url='/local-outfit51/'+clampedAge+'_'+safeForm+'_51.png';
+    const el=$('s640Daughter');
+    const img=new Image();
+    img.onload=()=>{
+     if(uiCache.portraitKey!==pKey||!el)return;
+     el.width=img.naturalWidth;el.height=img.naturalHeight;
+     const ctx=el.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,el.width,el.height);ctx.drawImage(img,0,0);
+     el.style.width=el.width+'px';el.style.height=el.height+'px';el.style.left=Math.round(286-el.width/2)+'px';
+    };
+    img.onerror=()=>{
+     if(uiCache.portraitKey!==pKey||!el)return;
+     const ctx=el.getContext('2d');ctx.clearRect(0,0,el.width,el.height);
+    };
+    img.src=url;
+   }else{
+    const pic=await (pose==='standing'?disc.portraitArt(id,s.age,form):disc.specialPortrait(pose,s.age)).catch(()=>null);
+    if(pic&&uiCache.disc===disc){
+     uiCache.portraitPic=pic;
+     const el=$('s640Daughter');drawPic(el,pic);el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(286-pic.width/2)+'px';
+    }
    }
   }
  }
@@ -720,9 +739,8 @@ let activeSpecialReply=null;
    talkBox.style.left='102px';talkBox.style.top='352px';talkBox.style.width='248px';talkBox.style.height='106px';
    faceWrap.style.left='360px';faceWrap.style.top='352px';
    const items=[];
-   if(dateInfo.officer)items.push({label:'青年武官',onClick:()=>globalThis.PM2Bridge.takeAction('castle-officer')});
-   if(guardOk){
-    for(const npc of roster)items.push({label:npc.title,onClick:()=>globalThis.PM2Bridge.takeAction(npc.action)});
+   for(const npc of roster){
+    if(npc.npcKey==='officer'||guardOk)items.push({label:npc.title,onClick:()=>globalThis.PM2Bridge.takeAction(npc.action)});
    }
    items.push({label:'離　　開',onClick:()=>globalThis.PM2Bridge.takeAction('back')});
    openGoldMenu([480,176,152,144],items,{twoCol:items.length>5});
@@ -854,7 +872,7 @@ let activeSpecialReply=null;
    hideGoldMenu();
    const curId=s.outfit??43;
    showSpeakerDialogue(s.daughter||'女兒','現在穿著：'+(outfitsMap[curId]||('服裝 #'+curId))+'。選擇行囊中的服裝即可即時換穿。',s.age<14?18:37,null);
-   const owned=[43,...new Set((s.bag??[]).filter(id=>outfitsMap[id]&&id!==51))];
+   const owned=[43,...new Set((s.bag??[]).filter(id=>outfitsMap[id]))];
    const nodes=owned.map(id=>{
     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(id===curId?' is-equipped':'');
     const l=document.createElement('span');l.textContent=outfitsMap[id];

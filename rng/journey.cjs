@@ -1,4 +1,4 @@
-const DIET_POLICIES={normal:{idx:0,cost:30,stamina:0},rich:{idx:1,cost:80,stamina:10},maintain:{idx:2,cost:10,stamina:-5},slim:{idx:3,cost:5,stamina:-20}};
+const DIET_POLICIES=Object.freeze({normal:{idx:0,cost:30,stamina:0,label:'普通飲食'},rich:{idx:1,cost:80,stamina:10,label:'增強體力'},maintain:{idx:2,cost:10,stamina:-5,label:'節約飲食'},slim:{idx:3,cost:5,stamina:-20,label:'減肥節食'}});
 'use strict'
 const defaults=require('./standard-start.cjs')
 const martialNames=require('./martial-names.json')
@@ -182,6 +182,10 @@ function finish(s,draw,resumed=false,modeledSlotResolved=false,eggSlot=false){
 }
 function settleMonth(s,draw){
  if(s.daily)Daily.refresh(s)
+ const dietSpec=DIET_POLICIES[s.diet]
+ if(dietSpec&&dietSpec.stamina!==0)s.stamina=Math.max(0,Math.min(999,add16(s.stamina??0,dietSpec.stamina)))
+ const dietIdx=Number.isInteger(s.dietPolicy)?s.dietPolicy:(dietSpec?dietSpec.idx:0)
+ if(dietIdx!==0||s.dietHistory){if(!s.dietHistory)s.dietHistory=Array(s.months??0).fill(0);s.dietHistory.push(dietIdx)}
  s=closeMonth(s,null)
  if(s.healthRules){
   const h=healthStatus(s),id=s.months>0?healthNotice(s.previousMonthHealth,h):0
@@ -234,7 +238,7 @@ function schedule(s,job,presentation,paidTrip=null){
   if(healthStatus(s).illness<90&&s.gold>=200)finishAllowanceOuting(s,draw)
  }
  snapshotWorkConditions(s,p)
- if(!paidTrip&&(s.monthClosed||!s.log.length))s.gold=debitWalletRaw(s.gold,30)
+ if(!paidTrip&&(s.monthClosed||!s.log.length))s.gold=debitWalletRaw(s.gold,DIET_POLICIES[s.diet]?.cost??30)
  const care=s.careRules&&Object.hasOwn(careKinds,job)?careStart(s,job,p.hi-p.lo+1):null
  const opening=paidTrip?s.gold+paidTrip.fee:s.gold
  const vacation=paidTrip?{...paidTrip,job}:traveling?vacationStart(s,job,dateInfo({year:p.year,month:p.month,day:p.lo}).season,appearance(s).weight):null
@@ -404,7 +408,7 @@ function departExpedition(s,region){
  check(expeditionAvailable(s,region))
  const [period]=s.queue
  snapshotWorkConditions(s,period)
- if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,30)
+ if(s.monthClosed||!s.log.length)s.gold=debitWalletRaw(s.gold,DIET_POLICIES[s.diet]?.cost??30)
  s=advanceDate(s,{year:period.year,month:period.month,day:period.lo})
  s.phase='expedition'
  s.monthClosed=false
@@ -1480,4 +1484,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

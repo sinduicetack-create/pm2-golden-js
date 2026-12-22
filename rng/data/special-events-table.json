@@ -6,44 +6,32 @@
     "trigger": {
       "phase": "plan",
       "onBirthday": true,
-      "notTriggeredThisAge": true
+      "notTriggeredThisAge": true,
+      "minAge": 11
     },
     "portraitId": 18,
     "voiceId": 1,
     "title": "女兒的生日",
-    "dialogue": "今天是女兒的生日！要送她什麼生日禮物呢？",
+    "dialogue": "今天是女兒的生日！要送她生日禮物嗎？",
     "choices": [
       {
-        "label": "精緻洋裝（100G）",
-        "cost": 100,
-        "deltas": {
-          "familyRelation": 8,
-          "charm": 10,
-          "temperament": 6,
-          "stress": -15
-        },
-        "reply": "「哇！好漂亮的禮物，謝謝爸爸！我最喜歡爸爸了！」",
-        "voiceId": 1
-      },
-      {
-        "label": "可愛飾品（50G）",
-        "cost": 50,
-        "deltas": {
-          "familyRelation": 5,
-          "charm": 5,
-          "stress": -10
-        },
-        "reply": "「謝謝爸爸記得我的生日，我會好好珍惜的！」",
-        "voiceId": 1
-      },
-      {
-        "label": "溫馨祝福（0G）",
+        "label": "送生日禮物（關係 +5）",
         "cost": 0,
         "deltas": {
-          "familyRelation": 2,
-          "stress": -4
+          "familyRelation": 5
         },
-        "reply": "「能和爸爸一起慶祝生日，我就很開心了。」",
+        "addInitialCharm": true,
+        "reply": "「謝謝爸爸記得我的生日！我好開心！」",
+        "voiceId": 1
+      },
+      {
+        "label": "今年不送禮物（關係 -5）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": -5
+        },
+        "addInitialCharm": true,
+        "reply": "「……嗯，沒關係的，爸爸平常已經很辛苦了。」",
         "voiceId": 1
       }
     ]
@@ -60,26 +48,13 @@
     "portraitId": 22,
     "voiceId": 4,
     "title": "女兒生病了",
-    "dialogue": "女兒臉色蒼白，看起來因為過度疲勞而生病了！要如何照料她？",
+    "dialogue": "女兒臉色蒼白，看起來因為過度疲勞而生病了！請安排休養或前往醫院治療。",
     "choices": [
       {
-        "label": "請醫師診治（80G）",
-        "cost": 80,
-        "deltas": {
-          "stress": -35,
-          "familyRelation": 4
-        },
-        "reply": "「吃過醫師開的藥之後舒服多了……謝謝爸爸。」",
-        "voiceId": 4
-      },
-      {
-        "label": "在家細心照料（0G）",
+        "label": "知道了",
         "cost": 0,
-        "deltas": {
-          "stress": -18,
-          "familyRelation": 3
-        },
-        "reply": "「爸爸一直陪在我身邊，我很快就會好起來的……」",
+        "deltas": {},
+        "reply": "「……好難受喔，爸爸，讓我好好休息吧……」",
         "voiceId": 4
       }
     ]
@@ -95,30 +70,14 @@
     },
     "portraitId": 25,
     "voiceId": 7,
-    "title": "女兒叛逆變壞",
-    "dialogue": "女兒最近態度叛逆、不聽管教，似乎有變壞的傾向！要怎麼處理？",
+    "title": "女兒變壞了",
+    "dialogue": "女兒最近態度叛逆、不聽管教，似乎有變壞的傾向！請透過教會或休息調整狀態。",
     "choices": [
       {
-        "label": "耐心傾聽溝通（0G）",
+        "label": "知道了",
         "cost": 0,
-        "deltas": {
-          "stress": -15,
-          "moral": 8,
-          "familyRelation": 4
-        },
-        "reply": "「……對不起，爸爸。我只是覺得最近壓力好大……」",
-        "voiceId": 7
-      },
-      {
-        "label": "嚴厲說教管束（0G）",
-        "cost": 0,
-        "deltas": {
-          "moral": 12,
-          "sin": -5,
-          "stress": 5,
-          "familyRelation": -2
-        },
-        "reply": "「哼……我知道了啦，下次會注意就是了。」",
+        "deltas": {},
+        "reply": "「哼……不要一直管我啦！」",
         "voiceId": 7
       }
     ]
@@ -134,7 +93,7 @@
     },
     "portraitId": 80,
     "title": "王城守衛",
-    "mannersMin": 0,
+    "mannersMin": 10,
     "statField": "temperament",
     "divisor": 5,
     "perVisit": 15,
@@ -290,5 +249,24 @@
     "cap": 300,
     "dialogue": "「嘻嘻嘻！能走到這裡可真不簡單，來聽我說個王國的秘密笑話吧！」",
     "refusedDialogue": "「還不夠格聽我的段子呢，多練練禮儀再來吧！」"
+  },
+  {
+    "id": "palace_officer",
+    "category": "palace",
+    "priority": 41,
+    "npcKey": "officer",
+    "trigger": {
+      "phase": "castle",
+      "npc": "officer"
+    },
+    "portraitId": 88,
+    "title": "青年武官",
+    "mannersMin": 0,
+    "statField": null,
+    "divisor": 1,
+    "perVisit": 12,
+    "cap": 100,
+    "dialogue": "「一年一度的見面……很高興今天又在王城遇見妳。」",
+    "refusedDialogue": "「今天似乎無緣在城中相見。」"
   }
 ]

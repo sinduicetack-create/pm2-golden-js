@@ -66,9 +66,9 @@ async function browserCheck(){
    unlockSceneAudio()
   },[...wavBytes()])
   await page.waitForFunction(()=>sceneEnabled&&wanted==='scene'&&music.getAttribute('src')===scenePCM.G07&&!music.paused&&!music.muted&&music.volume>0)
-  await page.click('#cmdOut')
+  await page.click('#s640BtnTown')
   await page.waitForFunction(()=>current.phase==='town'&&music.getAttribute('src')===scenePCM.G10&&!music.paused)
-  await page.click('#back')
+  await page.click('#s640TownLeave')
   await page.waitForFunction(()=>current.phase==='plan'&&music.getAttribute('src')===scenePCM.G07&&!music.paused)
  }finally{
   await browser.close()

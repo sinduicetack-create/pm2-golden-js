@@ -304,19 +304,19 @@
 
 | 編號 | 類型 | 位置 | 現象 | 嚴重度 | 收斂方向 | 消項 |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | 生日雙軌 | `daily-events.cjs:13-15` vs `event-dispatcher.cjs:39-45`、`special-events-table.json` | 原版 55/56 只有提示；UI 另有自訂 `birthday_gift`；兩套紀錄互不知情 | P0 | 原版軌道補送禮 ±5 與魅力＋初始魅力；刪除自訂選項 | ☐ |
-| D2 | 條件繞過 | `journey.cjs:662` → `applyEventChoice` | 不檢查觸發條件；實測連送三次生日事件重複扣金加關係 | P0 | `resolve` 必驗 pending 與條件；移除直接 `special-event:` 路徑 | ☐ |
-| D3 | 生病／不良雙軌 | `health.cjs` vs 自訂 `forced_sick`／`forced_delinquent` | UI 在 plan 畫面跳出可改數值的自訂處置；健康時也可強套 | P1 | 改為只顯示原版月末通知 | ☐ |
-| D4 | 重複判定 | `health.cjs:7-13` 與 `event-dispatcher.cjs:46-50` | 健康判定重複計算 | P2 | 統一判定來源 | ☐ |
-| D5 | 王城名單覆蓋 | `getPalaceRoster` | 舊位移表覆蓋門檻，顯示錯位一格 | P1 | 改讀 `castleOriginalVisitors` | ☐ |
-| D6 | 名單缺武官 | `getPalaceRoster`、`pm2-classic-640.js` | 武官由 UI 另行加入 | P2 | 名單由 `rng/` 統一提供並含武官 | ☐ |
-| D7 | 同月雙重觸發 | `pm2-classic-640.js:583,596-598` | 生病與不良同時成立時兩個自訂處置都改數值；原版生病優先 | P1 | 依原版優先序只取第一個 | ☐ |
-| D8 | 掛畫 | `event-dispatcher.cjs:21-34,93` | 自訂門檻；事件選擇後寫死不再重算 | P1 | 只由 `s.artwork.grade` 推導，不存欄位 | ☐ |
-| D9 | 錢包 | `event-dispatcher.cjs:84` | 扣款不走 `wallet.cjs` | P2 | 一律使用 `wallet.cjs` | ☐ |
-| D10 | 屬性上限 | `event-dispatcher.cjs:9-15` | 自訂夾值與 16 位元規則不同 | P2 | 一律使用 `win16-width.cjs` | ☐ |
-| D11 | 月末順序 | `journey.cjs:74-182` | 月末事件各自判斷，缺單一優先序 | P1 | 建立 `month-end` hook 原版順序表 | ☐ |
-| D12 | 商店事件 | `shop-sale.cjs:58-71` | 恩賜之劍賣出事件不經啟動器 | P2 | 納入 `shop-sale` hook | ☐ |
-| D13 | 決定性 | `event-dispatcher.cjs` | 觸發時機由 UI 畫面狀態決定 | P2 | 時機由狀態與 hook 決定 | ☐ |
+| D1 | 生日雙軌 | `daily-events.cjs:13-15` vs `event-dispatcher.cjs:39-45`、`special-events-table.json` | 原版 55/56 只有提示；UI 另有自訂 `birthday_gift`；兩套紀錄互不知情 | P0 | 原版軌道補送禮 ±5 與魅力＋初始魅力；刪除自訂選項 | ☑ |
+| D2 | 條件繞過 | `journey.cjs:662` → `applyEventChoice` | 不檢查觸發條件；實測連送三次生日事件重複扣金加關係 | P0 | `resolve` 必驗 pending 與條件；移除直接 `special-event:` 路徑 | ☑ |
+| D3 | 生病／不良雙軌 | `health.cjs` vs 自訂 `forced_sick`／`forced_delinquent` | UI 在 plan 畫面跳出可改數值的自訂處置；健康時也可強套 | P1 | 改為只顯示原版月末通知 | ☑ |
+| D4 | 重複判定 | `health.cjs:7-13` 與 `event-dispatcher.cjs:46-50` | 健康判定重複計算 | P2 | 統一判定來源 | ☑ |
+| D5 | 王城名單覆蓋 | `getPalaceRoster` | 舊位移表覆蓋門檻，顯示錯位一格 | P1 | 改讀 `castleOriginalVisitors` | ☑ |
+| D6 | 名單缺武官 | `getPalaceRoster`、`pm2-classic-640.js` | 武官由 UI 另行加入 | P2 | 名單由 `rng/` 統一提供並含武官 | ☑ |
+| D7 | 同月雙重觸發 | `pm2-classic-640.js:583,596-598` | 生病與不良同時成立時兩個自訂處置都改數值；原版生病優先 | P1 | 依原版優先序只取第一個 | ☑ |
+| D8 | 掛畫 | `event-dispatcher.cjs:21-34,93` | 自訂門檻；事件選擇後寫死不再重算 | P1 | 只由 `s.artwork.grade` 推導，不存欄位 | ☑ |
+| D9 | 錢包 | `event-dispatcher.cjs:84` | 扣款不走 `wallet.cjs` | P2 | 一律使用 `wallet.cjs` | ☑ |
+| D10 | 屬性上限 | `event-dispatcher.cjs:9-15` | 自訂夾值與 16 位元規則不同 | P2 | 一律使用 `win16-width.cjs` | ☑ |
+| D11 | 月末順序 | `journey.cjs:74-182` | 月末事件各自判斷，缺單一優先序 | P1 | 建立 `month-end` hook 原版順序表 | ☑ |
+| D12 | 商店事件 | `shop-sale.cjs:58-71` | 恩賜之劍賣出事件不經啟動器 | P2 | 納入 `shop-sale` hook | ☑ |
+| D13 | 決定性 | `event-dispatcher.cjs` | 觸發時機由 UI 畫面狀態決定 | P2 | 時機由狀態與 hook 決定 | ☑ |
 | D14 | 地圖事件 | `journey.cjs:1003`、`webtest/journey.js` | 武者修行遭遇、拾物由 UI 時鐘抽樣 | P1 | 新增 `expedition-session` 純狀態 | ☐ |
 
 **目標架構**：單一事件登錄表（每筆含 `id`、`hook`、`trigger`、`priority`、`once`、`choices`、`effects`、`evidence`、`custom`；無原版依據者 `custom:true` 預設停用）＋單一純函式 `dispatch(state, hook, input)`；觸發點分為 `period-end`、`month-end`、`shop-sale`、`shop-buy`、`expedition-tile`、`castle-visit`；事件旗標集中於 `state.events`。

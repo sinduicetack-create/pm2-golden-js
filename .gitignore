@@ -24,3 +24,8 @@ node_modules/
 *.webm
 /webtest/Journey-QA.html
 webtest/local-iso/
+*.png
+*.webp
+*.jpg
+*.dat
+*.fon
