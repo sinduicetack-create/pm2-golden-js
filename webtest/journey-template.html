@@ -323,6 +323,34 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  white-space:pre-line;text-shadow:1px 1px 0 #000;overflow-y:auto}
 #s640EndingMeta{margin-top:6px;color:#f7d7c0;font-size:12px}
 
+
+/* === Phase C Fixes: 1:1 Native Daughter, Non-Overlapping Catalog & 2-Col Gold Menu === */
+#s640Daughter{left:206px;top:auto!important;bottom:0!important;width:auto!important;height:auto!important;object-fit:none!important;z-index:4}
+#s640GoldMenu.is-2col{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 4px;padding:6px 5px;max-height:148px;overflow-y:auto}
+#s640GoldMenu.is-2col .s640-gold-item{font-size:12px;line-height:17px;padding:2px 2px!important;white-space:nowrap}
+
+#s640CatalogPanel{position:absolute;left:20px;top:88px;width:600px;height:234px;z-index:27;padding:6px 8px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+#s640CatalogHeader{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8a890;padding-bottom:3px;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;color:#ffe868;text-shadow:1px 1px 0 #000}
+#s640CatalogSub{font-size:11px;color:#f7d7c0;font-weight:400}
+#s640CatalogClose{min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important;cursor:pointer}
+#s640CatalogBody{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:4px 6px;padding-right:2px}
+.s640-cat-btn{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 7px!important;min-height:26px!important;
+ border:1px solid #d8a890!important;border-radius:0!important;background:rgba(38,12,12,.88)!important;color:#fff!important;
+ font:700 12px/16px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:left;cursor:pointer;box-shadow:none!important}
+.s640-cat-btn:hover:not(:disabled){background:#9c2222!important;border-color:#ffe838!important;color:#ffef60!important}
+.s640-cat-btn:disabled{opacity:.45;cursor:not-allowed}
+.s640-cat-btn.is-equipped{border-color:#ffe838!important;background:rgba(92,48,18,.95)!important;color:#ffe868!important}
+.s640-cat-price{color:#f7d7c0;font-family:monospace;font-size:11px;white-space:nowrap}
+.s640-cat-section{grid-column:1 / -1;font:700 12px/16px serif;color:#ffe868;border-bottom:1px dotted #a07060;padding-top:2px}
+.s640-picker-pager{position:absolute;left:370px;top:350px;width:259px;display:flex;justify-content:space-between;gap:6px;pointer-events:auto}
+.s640-picker-pager button{flex:1;min-height:0!important;padding:2px 6px!important;font-size:12px!important;border:2px solid #f0b898!important;background:#481818!important;color:#ffe868!important;cursor:pointer}
+.s640-picker-pager button:disabled{opacity:.4;cursor:not-allowed}
+
+
+#s640GoldMenu{width:max-content!important;min-width:96px;max-width:250px;padding:7px 9px}
+#s640GoldMenu .s640-gold-item,#s640GenericActions .s640-gold-item,.s640-cat-btn{white-space:nowrap!important;word-break:keep-all}
+
+#pm2Stage640 [hidden]{display:none!important}
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
@@ -434,6 +462,15 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  </div>
  <div id="s640TalkFaceWrap" class="s640-silver-box" hidden>
   <canvas id="s640TalkFace" width="96" height="104"></canvas>
+ </div>
+
+
+ <div id="s640CatalogPanel" class="s640-silver-box" hidden>
+  <div id="s640CatalogHeader">
+   <div><span id="s640CatalogTitle"></span> <span id="s640CatalogSub"></span></div>
+   <button type="button" id="s640CatalogClose">返回</button>
+  </div>
+  <div id="s640CatalogBody"></div>
  </div>
 
  <div id="s640GoldMenu" hidden></div>

@@ -203,7 +203,7 @@ let activeSpecialReply=null;
    const pic=await (pose==='standing'?disc.portraitArt(id,s.age,form):disc.specialPortrait(pose,s.age)).catch(()=>null);
    if(pic&&uiCache.disc===disc){
     uiCache.portraitPic=pic;
-    drawPic($('s640Daughter'),pic);
+    const el=$('s640Daughter');drawPic(el,pic);el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(286-pic.width/2)+'px';
    }
   }
  }
@@ -281,13 +281,15 @@ let activeSpecialReply=null;
   ],true);
  }
 
- function openGoldMenu(rect,items){
+ function openGoldMenu(rect,items,opts={}){
   const menu=$('s640GoldMenu');
   menu.hidden=false;
+  const twoCol=!!opts.twoCol||items.length>6;
+  menu.classList.toggle('is-2col',twoCol);
   menu.style.left=rect[0]+'px';
   menu.style.top=rect[1]+'px';
   menu.style.width=rect[2]+'px';
-  menu.style.minHeight=rect[3]+'px';
+  menu.style.minHeight=(twoCol?0:rect[3])+'px';
   menu.replaceChildren(...items.map(it=>{
    const b=document.createElement('button');
    b.type='button';
@@ -297,6 +299,7 @@ let activeSpecialReply=null;
    b.onclick=it.onClick;
    return b;
   }));
+  requestAnimationFrame(()=>{const w=menu.offsetWidth||rect[2];if(rect[0]+w>632)menu.style.left=Math.max(8,632-w)+'px';});
  }
  function hideGoldMenu(){$('s640GoldMenu').hidden=true;}
 
@@ -405,7 +408,10 @@ let activeSpecialReply=null;
   grid.hidden=false;
   const rowsY=[109,157,205,253,301];
   const colsX=[370,506];
-  grid.replaceChildren(...items.slice(0,10).map((it,idx)=>{
+  const pageSize=10,maxPage=Math.max(0,Math.ceil(items.length/pageSize)-1);
+  sched.page=Math.max(0,Math.min(maxPage,sched.page||0));
+  const pageItems=items.slice(sched.page*pageSize,(sched.page+1)*pageSize);
+  const nodes=pageItems.map((it,idx)=>{
    const col=idx%2,row=startRowOffset+Math.floor(idx/2);
    const btn=document.createElement('button');
    btn.type='button';
@@ -423,7 +429,16 @@ let activeSpecialReply=null;
    btn.onmouseenter=()=>{sched.hoverDesc=it.desc||'';$('s640ButlerText').textContent=it.desc||it.name;};
    btn.onclick=()=>pickSlot(s,it.key);
    return btn;
-  }));
+  });
+  if(items.length>pageSize){
+   const pager=document.createElement('div');pager.className='s640-picker-pager';
+   const prev=document.createElement('button');prev.type='button';prev.textContent='◀ 上一頁';prev.disabled=sched.page<=0;
+   prev.onclick=()=>{sched.page--;renderScheduleLayer(s);};
+   const next=document.createElement('button');next.type='button';next.textContent='下一頁 ▶ ('+(sched.page+1)+'/'+(maxPage+1)+')';next.disabled=sched.page>=maxPage;
+   next.onclick=()=>{sched.page++;renderScheduleLayer(s);};
+   pager.append(prev,next);nodes.push(pager);
+  }
+  grid.replaceChildren(...nodes);
  }
 
  function renderScheduleLayer(s){
@@ -454,7 +469,8 @@ let activeSpecialReply=null;
    const items=COURSE_IDS.map(id=>{
     const c=Journey.course(id,s.log||[]);
     const tier=TIER_NAMES[c?.level||1]||'初級';
-    return {key:id,name:Journey.courseNames[id]||id,sub:tier+' '+(c?.fee??30)+'G',desc:COURSE_DESC[id]||'',disabled:false};
+    const cnt=(s.log||[]).filter(p=>p.job===id).length;
+    return {key:id,name:Journey.courseNames[id]||id,sub:tier+'('+cnt+'次) '+(c?.fee??30)+'G',desc:(COURSE_DESC[id]||'')+'（已上 '+cnt+' 期，目前 '+tier+'）',disabled:false};
    });
    renderPickerGrid(s,items,0);
   }else if(sched.step==='job'){
@@ -462,8 +478,9 @@ let activeSpecialReply=null;
    $('s640ButlerText').textContent=sched.hoverDesc||'要讓她做什麼工作呢？';
    const unlocked=Journey.jobMenu(s.age);
    const items=unlocked.map(row=>{
-    const rate=row.paid?Journey.jobRate(row.key,s[row.experienceKey]??0):0;
-    return {key:row.key,name:row.name,sub:rate+'G',desc:row.name+'：日薪 '+rate+'G。',disabled:false};
+    const xp=s[row.experienceKey]??0,rate=row.paid?Journey.jobRate(row.key,xp):0;
+    const grade=[10,30,60,90].filter(n=>xp>=n).length+1;
+    return {key:row.key,name:row.name,sub:row.paid?(rate+'G Lv'+grade):'無薪',desc:row.name+'（'+row.age+'歲開放）：日薪 '+rate+'G，累積 '+xp+' 次（Lv'+grade+'）。',disabled:false};
    });
    renderPickerGrid(s,items,items.length<=6?2:0);
   }else if(sched.step==='errantry'){
@@ -499,7 +516,7 @@ let activeSpecialReply=null;
 
  function renderGenericPhaseOverlay(s){
   const wrap=$('s640GenericOverlay');
-  const handled=['plan','father-talk','father-reply','castle','ending'].includes(s?.phase);
+  const handled=['plan','father-talk','father-reply','castle','castle-guard','castle-officer','castle-officer-result','town','arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','church-visit','hospital','hospital-result','mystery','mystery-upper','mystery-lower','wardrobe','home-items','home-item-offer','ending'].includes(s?.phase);
   const open=!!s&&!handled&&!activityState;
   wrap.hidden=!open;
   if(!open)return;
@@ -591,25 +608,203 @@ let activeSpecialReply=null;
   return true;
  }
 
- function renderPalaceLayer(s){
-  if(!s||s.phase!=='castle'||activityState)return false;
-  const talkBox=$('s640TalkDialogue'),faceWrap=$('s640TalkFaceWrap'),replayBtn=$('s640VoiceReplay');
-  const roster=typeof Journey.getPalaceRoster==='function'?Journey.getPalaceRoster(s):[];
-  talkBox.hidden=false;faceWrap.hidden=false;replayBtn.hidden=true;
+ const PALACE_SPEAKERS={
+  guard:{name:'王城守衛',face:60,greet:'「這裡是王城大門。若小姐舉止得體，我可以為您引薦城中要人。」'},
+  knight:{name:'近衛騎士',face:61,greet:'「能與談吐優雅的小姐交流，真是騎士的榮幸。」'},
+  general:{name:'將軍',face:62,greet:'「哈哈哈！來王城鍛鍊膽識嗎？有將門之風！」'},
+  minister:{name:'大臣',face:63,greet:'「歡迎來到王宮。國政繁忙，但樂意與有禮的小姐交談。」'},
+  bishop:{name:'主教',face:65,greet:'「願星神的祝福常伴小姐左右。」'},
+  favorite:{name:'寵妃',face:66,greet:'「哎呀，真是一位標緻的小姐，來陪我說說話吧。」'},
+  queen:{name:'王妃',face:67,greet:'「王宮歡迎優雅嫻靜的小姐前來作客。」'},
+  king:{name:'國王',face:68,greet:'「喔！勇者的女兒來了嗎？讓朕看看妳成長了多少。」'},
+  jester:{name:'宮廷小丑',face:69,greet:'「嘻嘻嘻！今天也帶了王都最有趣的話題喔！」'},
+  officer:{name:'青年武官',face:70,greet:'「一年一度的見面……很高興今天又在王城遇見妳。」'}
+ };
+ const SHOP_SPEAKERS={
+  town:{name:'王都街道',face:50,greet:'「老爺，我們來到王都商店街了。今天想去哪家店逛逛呢？」'},
+  arms:{name:'武器屋老闆',face:71,greet:'「歡迎光臨武器屋！這裡有各類武器、防具與護身符，點選即可購買。」'},
+  clothes:{name:'服裝店老闆娘',face:72,greet:'「歡迎光臨服裝店！買下的服裝會放進行囊，回房間就能隨時換穿喔。」'},
+  market:{name:'雜貨店老闆',face:73,greet:'「歡迎光臨雜貨店！生活用品、秘藥與二手收購都在這裡。」'},
+  'market-offer':{name:'雜貨店老闆',face:73},'shop-sell':{name:'雜貨店老闆',face:73},'shop-sale-offer':{name:'雜貨店老闆',face:73},'shop-sale-result':{name:'雜貨店老闆',face:73},
+  restaurant:{name:'餐廳老闆',face:64,greet:'「歡迎光臨！來點美味的料理補充體力、消除疲勞吧。」'},
+  'restaurant-offer':{name:'餐廳老闆',face:64},'restaurant-result':{name:'餐廳老闆',face:64},
+  'church-visit':{name:'教會神父',face:65,greet:'「願星神賜福於您。虔誠捐獻可以洗滌罪孽、增長信仰。」'},
+  hospital:{name:'醫師',face:77,greet:'「讓我為小姐診察一下身體狀況吧。」'},'hospital-result':{name:'醫師',face:77},
+  mystery:{name:'神秘商人',face:74,greet:'「呵呵呵……這裡只賣一般商店找不到的稀世珍品。」'},
+  'mystery-upper':{name:'神秘商人',face:74},'mystery-lower':{name:'神秘商人',face:74}
+ };
+
+ function showSpeakerDialogue(speakerName,text,faceId,onContinue){
+  const talkBox=$('s640TalkDialogue'),faceWrap=$('s640TalkFaceWrap');
+  $('s640VoiceReplay').hidden=true;
+  talkBox.hidden=false;faceWrap.hidden=false;
   talkBox.style.left='162px';talkBox.style.top='331px';talkBox.style.width='243px';talkBox.style.height='117px';
   faceWrap.style.left='417px';faceWrap.style.top='331px';faceWrap.style.width='109px';faceWrap.style.height='116px';
-  $('s640TalkText').textContent='【王城謁見】\n要拜訪哪一位王城人物？';
-  $('s640TalkContinue').hidden=true;
-  void loadFaceInto($('s640TalkFace'),60);
-  const items=roster.map(npc=>({
-   label:npc.title,
-   onClick:()=>globalThis.PM2Bridge.takeAction(npc.action)
-  }));
-  items.push({label:'離　　開',onClick:()=>globalThis.PM2Bridge.takeAction('back')});
-  openGoldMenu([466,180,162,210],items);
+  $('s640TalkText').textContent=(speakerName?'【'+speakerName+'】\n':'')+text;
+  const cont=$('s640TalkContinue');
+  if(onContinue){cont.hidden=false;cont.onclick=onContinue;}else{cont.hidden=true;}
+  if(faceId)void loadFaceInto($('s640TalkFace'),faceId);
+ }
+
+ function renderPalaceLayer(s){
+  if(!s||activityState)return false;
+  if(s.phase==='castle'){
+   const roster=typeof Journey.getPalaceRoster==='function'?Journey.getPalaceRoster(s):[];
+   const dateInfo=Journey.castleDateRoster?Journey.castleDateRoster(s.date,s.jesterHomeVisits):{officer:false};
+   const guardOk=s.castleFidelity||Journey.guardAllowed(s);
+   showSpeakerDialogue(PALACE_SPEAKERS.guard.name,guardOk?PALACE_SPEAKERS.guard.greet:'「請先換回平常衣服並卸下武器防具，再進城謁見。」',PALACE_SPEAKERS.guard.face,null);
+   const items=[];
+   if(guardOk){
+    for(const npc of roster){
+     items.push({label:npc.title,onClick:()=>globalThis.PM2Bridge.takeAction(npc.action)});
+    }
+   }
+   if(dateInfo.officer)items.push({label:'青年武官',onClick:()=>globalThis.PM2Bridge.takeAction('castle-officer')});
+   items.push({label:'離　　開',onClick:()=>globalThis.PM2Bridge.takeAction('back')});
+   openGoldMenu([426,176,206,144],items,{twoCol:items.length>5});
+   return true;
+  }
+  if(s.phase==='castle-guard'){
+   hideGoldMenu();
+   const v=s.castleVisit||{};
+   const key=v.person||'guard';
+   const sp=PALACE_SPEAKERS[key]||PALACE_SPEAKERS.guard;
+   const evText=$('event')?.textContent||'';
+   const line=v.result==='refused'?(sp.name+'婉拒了這次謁見。\n'+evText):(evText||sp.greet);
+   showSpeakerDialogue(sp.name,line,sp.face,()=>globalThis.PM2Bridge.takeAction('back'));
+   return true;
+  }
+  if(s.phase==='castle-officer'||s.phase==='castle-officer-result'){
+   const sp=PALACE_SPEAKERS.officer;
+   const evText=$('event')?.textContent||sp.greet;
+   if(s.phase==='castle-officer'){
+    showSpeakerDialogue(sp.name,evText,sp.face,null);
+    openGoldMenu([481,221,120,76],[
+     {label:'答應明年再見',onClick:()=>globalThis.PM2Bridge.takeAction('officer-accept')},
+     {label:'婉拒邀約',onClick:()=>globalThis.PM2Bridge.takeAction('officer-decline')}
+    ]);
+   }else{
+    hideGoldMenu();
+    showSpeakerDialogue(sp.name,evText,sp.face,()=>globalThis.PM2Bridge.takeAction('back'));
+   }
+   return true;
+  }
+  return false;
+ }
+
+ function renderCatalogPanel(title,sub,closeFn,nodes){
+  const panel=$('s640CatalogPanel');
+  panel.hidden=false;
+  $('s640CatalogTitle').textContent=title;
+  $('s640CatalogSub').textContent=sub||'';
+  $('s640CatalogClose').onclick=closeFn;
+  $('s640CatalogBody').replaceChildren(...nodes);
+ }
+ function hideCatalogPanel(){const p=$('s640CatalogPanel');if(p)p.hidden=true;}
+
+ function renderTownAndShopLayer(s){
+  const shopPhases=['town','arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','church-visit','hospital','hospital-result','mystery','mystery-upper','mystery-lower'];
+  if(!s||activityState||!shopPhases.includes(s.phase))return false;
+  hideGoldMenu();
+  const sp=SHOP_SPEAKERS[s.phase]||{name:'商店',face:73,greet:''};
+  const evText=$('event')?.textContent||sp.greet||'';
+  showSpeakerDialogue(sp.name,evText,sp.face,null);
+  const srcBtns=[...($('actions')?.querySelectorAll('button')||[])];
+  const nodes=[];
+  let backFn=()=>globalThis.PM2Bridge.takeAction('back');
+  for(const orig of srcBtns){
+   const txt=orig.textContent.trim();
+   if(txt==='返回'||txt==='離開'){backFn=()=>orig.click();continue;}
+   const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';btn.disabled=orig.disabled;
+   const m=/^(.+?)\s+(\d+G.*)$/.exec(txt);
+   if(m){
+    const l=document.createElement('span');l.textContent=m[1];
+    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=m[2];
+    btn.append(l,r);
+   }else{btn.textContent=txt;}
+   btn.onclick=()=>orig.click();
+   nodes.push(btn);
+  }
+  renderCatalogPanel(sp.name,'持有金 '+s.gold+'G（共 '+nodes.length+' 項）',backFn,nodes);
   return true;
  }
 
+ function renderInventoryAndWardrobeLayer(s){
+  if(!s||activityState)return false;
+  const itemsMap=globalThis.PM2Bridge?.getItems?.()||{};
+  const outfitsMap=globalThis.PM2Bridge?.getOutfits?.()||{};
+  if(s.phase==='wardrobe'){
+   hideGoldMenu();
+   const curId=s.outfit??43;
+   showSpeakerDialogue(s.daughter||'女兒','現在穿著：'+(outfitsMap[curId]||('服裝 #'+curId))+'。選擇行囊中的服裝即可即時換穿。',s.age<14?18:37,null);
+   const owned=[43,...new Set((s.bag??[]).filter(id=>outfitsMap[id]&&id!==51))];
+   const nodes=owned.map(id=>{
+    const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(id===curId?' is-equipped':'');
+    const l=document.createElement('span');l.textContent=outfitsMap[id];
+    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=id===curId?'已穿著':'換上';
+    btn.append(l,r);btn.onclick=()=>globalThis.PM2Bridge.takeAction('wear'+id);
+    return btn;
+   });
+   renderCatalogPanel('衣櫃換裝','共 '+owned.length+' 套可用服裝',()=>globalThis.PM2Bridge.takeAction('back'),nodes);
+   return true;
+  }
+  if(subMode==='inventory'||s.phase==='home-items'||s.phase==='home-item-offer'){
+   hideGoldMenu();
+   if(s.phase==='home-item-offer'){
+    const evText=$('event')?.textContent||'要使用這件物品嗎？';
+    showSpeakerDialogue(s.daughter||'女兒',evText,s.age<14?18:37,null);
+    openGoldMenu([481,221,110,72],[
+     {label:'確　　定',onClick:()=>globalThis.PM2Bridge.takeAction('home-item-use')},
+     {label:'取　　消',onClick:()=>globalThis.PM2Bridge.takeAction('back')}
+    ]);
+    hideCatalogPanel();
+    return true;
+   }
+   const g=Journey.gear(s);
+   const nodes=[];
+   const equipIds=[...new Set((s.bag??[]).filter(id=>Journey.stock?.some(([sid])=>sid===id)||(Object.hasOwn(itemsMap,id)&&!outfitsMap[id]&&!Object.hasOwn(Journey.homeItems||{},id))))];
+   const sec1=document.createElement('div');sec1.className='s640-cat-section';
+   sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 魔防 '+g.pMDef+' · 魅力 '+g.charm+'）';
+   nodes.push(sec1);
+   if(!equipIds.length&&!s.regionalAccessory4){
+    const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;font-size:12px;color:#d8b8b0';empty.textContent='目前行囊內沒有武器或防具（可到武器屋購買）。';nodes.push(empty);
+   }else{
+    for(const id of equipIds){
+     const eq=s.weapon===id||(s.armor===id&&!s.regionalAccessory4Equipped);
+     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
+     const l=document.createElement('span');l.textContent=itemsMap[id]||('裝備 #'+id);
+     const r=document.createElement('span');r.className='s640-cat-price';r.textContent=eq?'已裝備・卸下':'裝備';
+     btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear'+id);};
+     nodes.push(btn);
+    }
+    if(s.regionalAccessory4){
+     const eq=!!s.regionalAccessory4Equipped;
+     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
+     const l=document.createElement('span');l.textContent=(itemsMap[4]||'飾品')+'（遠征）';
+     const r=document.createElement('span');r.className='s640-cat-price';r.textContent=eq?'已裝備・卸下':'裝備';
+     btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear-region-accessory4');};
+     nodes.push(btn);
+    }
+   }
+   const sec2=document.createElement('div');sec2.className='s640-cat-section';sec2.textContent='可使用道具';nodes.push(sec2);
+   const usable=(s.bag??[]).map((id,i)=>({id,i})).filter(({id})=>Object.hasOwn(Journey.homeItems||{},id));
+   if(!usable.length){
+    const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;font-size:12px;color:#d8b8b0';empty.textContent='目前沒有可直接使用的消耗品（可到雜貨店購買）。';nodes.push(empty);
+   }else{
+    for(const {id,i} of usable){
+     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';
+     const l=document.createElement('span');l.textContent=itemsMap[id]||('道具 #'+id);
+     const r=document.createElement('span');r.className='s640-cat-price';r.textContent='使用';
+     btn.append(l,r);btn.onclick=()=>{subMode='hub';if(s.phase==='plan')globalThis.PM2Bridge.takeAction('home-items');globalThis.PM2Bridge.takeAction('home-item-offer:'+i);};
+     nodes.push(btn);
+    }
+   }
+   showSpeakerDialogue(s.daughter||'女兒','行囊共有 '+(s.bag?.length??0)+' 件物品。點選武器／防具可立即裝備或卸下，點選消耗品可直接使用。',s.age<14?18:37,null);
+   renderCatalogPanel('道具與裝備','武器：'+(s.weapon?(itemsMap[s.weapon]||s.weapon):'無')+' ｜ 防具：'+(s.armor?(itemsMap[s.armor]||s.armor):'無'),()=>{subMode='hub';if(s.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);},nodes);
+   return true;
+  }
+  return false;
+ }
  async function renderEndingLayer(s){
   const wrap=$('s640EndingLayer');
   const open=s?.phase==='ending';
@@ -652,7 +847,11 @@ let activeSpecialReply=null;
   renderTalkLayer(s);
   const hasSpecial=renderSpecialEventLayer(s);
   if(hasSpecial)$('s640CmdPadWrap').hidden=true;
-  renderPalaceLayer(s);
+  hideCatalogPanel();
+  const hasPalace=renderPalaceLayer(s);
+  const hasShop=renderTownAndShopLayer(s);
+  const hasInv=renderInventoryAndWardrobeLayer(s);
+  if(hasPalace||hasShop||hasInv)$('s640CmdPadWrap').hidden=true;
   void renderEndingLayer(s);
   renderGenericPhaseOverlay(s);
   renderActivityLayer();
@@ -666,7 +865,7 @@ let activeSpecialReply=null;
    s640BtnWardrobe:()=>{globalThis.PM2Bridge.takeAction('wardrobe');},
    s640BtnTown:()=>{globalThis.PM2Bridge.takeAction('town');},
    s640BtnCastle:()=>{globalThis.PM2Bridge.takeAction('castle');},
-   s640BtnItems:()=>{globalThis.PM2Bridge.takeAction('home-items');},
+   s640BtnItems:()=>{subMode=subMode==='inventory'?'hub':'inventory';renderStage(lastState);},
    s640BtnSystem:()=>{if(typeof setClassicPanel==='function')setClassicPanel('settings');},
    s640BtnSchedule:()=>{
     if(!lastState||lastState.phase!=='plan')return;
@@ -687,19 +886,31 @@ let activeSpecialReply=null;
    const el=$(id);
    if(el)el.onclick=()=>{globalThis.PM2Bridge?.unlockAudio?.();fn();};
   }
-  $('pm2Stage640')?.addEventListener('contextmenu',e=>{
-   e.preventDefault();
-   if(subMode==='status'){subMode='hub';renderStage(lastState);}
-   else if(subMode==='schedule'){
+  function handleBackOrCancel(){
+   if(!lastState||activityState)return;
+   if(activeSpecialReply){activeSpecialReply=null;renderStage(lastState);return;}
+   if(subMode==='status'){subMode='hub';renderStage(lastState);return;}
+   if(subMode==='inventory'){subMode='hub';if(lastState.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);return;}
+   if(subMode==='schedule'){
     if(sched.step!=='category'){sched.step='category';renderScheduleLayer(lastState);}
+    else if(sched.slotIndex>0){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(lastState);}
     else{subMode='hub';hideGoldMenu();renderStage(lastState);}
+    return;
    }
-  });
-  addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&subMode!=='hub'){
-    subMode='hub';hideGoldMenu();renderStage(lastState);
+   if(lastState.phase==='father-talk'){
+    if(subMode==='talk-sub'||subMode==='talk-allow'){subMode='talk-root';renderStage(lastState);}
+    else{subMode='hub';globalThis.PM2Bridge.takeAction('back');}
+    return;
    }
-  });
+   if(lastState.phase==='father-reply'){subMode='hub';lastFatherLine='';globalThis.PM2Bridge.takeAction('back');return;}
+   const cat=$('s640CatalogPanel');
+   if(cat&&!cat.hidden){$('s640CatalogClose')?.click();return;}
+   if(['castle','castle-guard','castle-officer-result','home-item-offer'].includes(lastState.phase)){
+    globalThis.PM2Bridge.takeAction('back');return;
+   }
+  }
+  $('pm2Stage640')?.addEventListener('contextmenu',e=>{e.preventDefault();handleBackOrCancel();});
+  addEventListener('keydown',e=>{if(e.key==='Escape')handleBackOrCancel();});
   const frame=$('pm2-frame');
   if(frame&&typeof ResizeObserver!=='undefined')new ResizeObserver(fitStage).observe(frame);
   addEventListener('resize',fitStage);

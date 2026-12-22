@@ -882,7 +882,7 @@ function playClassicMonthFallback(before,after){
  }
  step()
 }
-globalThis.PM2Bridge={takeAction:(a)=>takeAction(current,a),getState:()=>current,getDisc:()=>outfitDisc,getLabels:()=>labels,getOutfits:()=>outfits,getActivityNames:()=>activityNames,unlockAudio:()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio()}}
+globalThis.PM2Bridge={takeAction:(a)=>takeAction(current,a),getState:()=>current,getDisc:()=>outfitDisc,getLabels:()=>labels,getOutfits:()=>outfits,getItems:()=>items,getActivityNames:()=>activityNames,unlockAudio:()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio()}}
 function takeAction(state,action){
  if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const scene=[]
