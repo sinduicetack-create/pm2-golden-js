@@ -112,3 +112,11 @@ npm test
 ### 本機一鍵啟動與相對路徑 ISO 自動載入
 - 將自備的 `PM1&2_v10_repaired.iso` 放入本機 `webtest/local-iso/PM1&2_v10_repaired.iso`（已由 `.gitignore` 排除，不會提交進 Git）。
 - 雙擊專案根目錄的 **`Start-PM2-HTML.cmd`**（或執行 `npm run serve`），即可啟動內建支援 HTTP Range（206）分段串流的本機伺服器（`webtest/serve-local.cjs`，僅綁定 `127.0.0.1`）並自動開啟瀏覽器、免手動選檔即自動載入原版肖像、配樂與語音。
+
+---
+
+## 第一階段進度與原版事件攻略文件（`ui/original-layout`）
+
+- [第一階段進度總表、51 號原創衣裝規範、後續工作項目與 GitHub 可開源清冊](docs/stage1-progress-and-open-source.md)：開發最高原則（先以原版為唯一基準完成 Stage 1，再進入 Stage 2）、與原版逐項比較的進度總表、51 號原創安全替代衣裝「星辰織錦『國王的新衣』」規範、P0／P1／P2 工作清單與 Stage 1 驗收標準、可公開與必須留在本地的檔案清冊。
+- [PM2 原版事件條件與觸發攻略手冊（復古攻略版）](docs/pm2-events-guide.md)：116 項原版事件的觸發條件、效果、原版依據與現行實裝狀態，以及 Event Dispatcher 衝突 D1–D14 收斂對照表。
+- [PM2 原版 ISO 檔案總對照表](docs/iso-master-index.md)：純文字索引，不含任何版權素材。
