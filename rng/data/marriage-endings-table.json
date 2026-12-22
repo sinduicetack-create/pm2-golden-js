@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "key": "officer",
+    "spouse": "青年武官（王子）",
+    "marriageScore": 200,
+    "requirements": {
+      "officerRelationMin": 90,
+      "charmMin": 200,
+      "temperamentMin": 250,
+      "moralMin": 30,
+      "sinMaxExclusive": 100
+    },
+    "epilogue": "在王城邂逅的青年武官正是王國王子，兩人舉行盛大婚禮，成為舉國祝福的伴侶。"
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "key": "parent",
+    "spouse": "養父",
+    "marriageScore": 0,
+    "requirements": {
+      "familyRelationExact": 100,
+      "moralMin": 100,
+      "faithMin": 100,
+      "sinMaxExclusive": 100,
+      "statsMinTwiceMaxMoralFaith": [
+        "intelligence",
+        "temperament",
+        "charm"
+      ]
+    },
+    "epilogue": "八年相伴化作最深的羈絆，女兒選擇與最敬愛的養父攜手共度餘生。"
+  },
+  {
+    "id": 3,
+    "priority": 3,
+    "key": "butler",
+    "spouse": "管家（吉普）",
+    "marriageScore": 0,
+    "requirements": {
+      "butlerExact": 100,
+      "charmMin": 200,
+      "senseMin": 250
+    },
+    "epilogue": "多年來默默守護左右的管家吉普終於吐露心意，兩人結為甜蜜伴侶。"
+  },
+  {
+    "id": 4,
+    "priority": 4,
+    "key": "demon",
+    "spouse": "魔王路西弗",
+    "marriageScore": -200,
+    "requirements": {
+      "demonBargainsMin": 1,
+      "charmMin": 300,
+      "temperamentMin": 200,
+      "sinMinTwiceMoral": true
+    },
+    "epilogue": "魔界之王路西弗親自前來迎娶，女兒成為魔界萬魔朝拜的魔王妃。"
+  },
+  {
+    "id": 5,
+    "priority": 5,
+    "key": "dragon",
+    "spouse": "龍族青年",
+    "marriageScore": 0,
+    "requirements": {
+      "dragonBetrothed": true
+    },
+    "epilogue": "來自西方龍族的青年依約前來迎娶，女兒隨之展翅飛往壯麗的龍之谷。"
+  }
+]

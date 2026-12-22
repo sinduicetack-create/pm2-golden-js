@@ -21,6 +21,8 @@ const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation,careerPresentationCode}=require('./career-ending.cjs')
+const {resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS}=require('./ending-resolver.cjs')
+const {dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting}=require('./event-dispatcher.cjs')
 const {i16,add16,sub16}=require('./win16-width.cjs')
 const {marriageCandidates,marriageScore,marriageStyle,marriageLines,spouses,dragonProposalGate,demonBanquetGate,demonBoonStats}=require('./butler-ending.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
@@ -654,6 +656,7 @@ function act(old,a,presentation){
   if(a==='gear-region-accessory4')return equipRegionalAccessory(s,4)
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='castle-fidelity-enable'){check(!s.castleFidelity);s.castleFidelity=true;return s}
+  if(a.startsWith('special-event:')){const [,evId,idxStr]=a.split(':');const res=applyEventChoice(s,evId,Number(idxStr));res.state.lastSpecialEvent={id:evId,reply:res.reply,voiceId:res.voiceId,portraitId:res.portraitId};return res.state}
   if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='home-items'){s.phase='home-items';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
@@ -1473,4 +1476,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

@@ -1,0 +1,594 @@
+[
+  {
+    "code": 1,
+    "group": 3,
+    "tier": 1,
+    "title": "女王",
+    "baseScore": 500,
+    "epilogue": "憑藉超凡的氣質與全面才華，女兒登上王位，開創繁榮盛世。"
+  },
+  {
+    "code": 2,
+    "group": 3,
+    "tier": 1,
+    "title": "宰相",
+    "baseScore": 400,
+    "epilogue": "以卓越的治理與決斷力輔佐王國，成為萬民敬仰的宰相。"
+  },
+  {
+    "code": 3,
+    "group": 3,
+    "tier": 2,
+    "title": "大主教",
+    "baseScore": 350,
+    "epilogue": "虔誠的信仰與高潔品格感化眾人，受封為王國大主教。"
+  },
+  {
+    "code": 4,
+    "group": 3,
+    "tier": 2,
+    "title": "大臣",
+    "baseScore": 320,
+    "epilogue": "以正直與遠見主持國政，成為王國不可或缺的重臣。"
+  },
+  {
+    "code": 5,
+    "group": 3,
+    "tier": 2,
+    "title": "博士",
+    "baseScore": 300,
+    "epilogue": "博覽群書、學貫古今，成為王國最受尊崇的大學者。"
+  },
+  {
+    "code": 6,
+    "group": 3,
+    "tier": 3,
+    "title": "修女",
+    "baseScore": 150,
+    "epilogue": "將一生奉獻給教會與弱勢，在寧靜與慈愛中度過歲月。"
+  },
+  {
+    "code": 7,
+    "group": 3,
+    "tier": 3,
+    "title": "法官",
+    "baseScore": 200,
+    "epilogue": "秉持公正與律法，守護王國的正義秩序。"
+  },
+  {
+    "code": 8,
+    "group": 3,
+    "tier": 3,
+    "title": "學者",
+    "baseScore": 120,
+    "epilogue": "潛心研究自然與人文學問，留下豐富的著作。"
+  },
+  {
+    "code": 9,
+    "group": 3,
+    "tier": 4,
+    "title": "高級家政婦",
+    "baseScore": 100,
+    "epilogue": "把家務做到極致，成為王都名門爭相聘請的家政總管。"
+  },
+  {
+    "code": 10,
+    "group": 3,
+    "tier": 4,
+    "title": "旅館老闆娘",
+    "baseScore": 100,
+    "epilogue": "以親切待客與細心經營，讓旅社成為旅人最溫暖的家。"
+  },
+  {
+    "code": 11,
+    "group": 3,
+    "tier": 4,
+    "title": "大農場主",
+    "baseScore": 100,
+    "epilogue": "經營廣袤豐饒的農莊，為王國帶來年年豐收。"
+  },
+  {
+    "code": 12,
+    "group": 3,
+    "tier": 4,
+    "title": "教會神職",
+    "baseScore": 100,
+    "epilogue": "在教會盡心服事，成為地方民眾的心靈支柱。"
+  },
+  {
+    "code": 13,
+    "group": 3,
+    "tier": 4,
+    "title": "名餐廳主廚",
+    "baseScore": 100,
+    "epilogue": "憑著精湛廚藝開設名店，王公貴族皆慕名而來。"
+  },
+  {
+    "code": 14,
+    "group": 3,
+    "tier": 4,
+    "title": "林業經營者",
+    "baseScore": 100,
+    "epilogue": "熟悉山林脈動，成為受人信賴的林業領袖。"
+  },
+  {
+    "code": 15,
+    "group": 3,
+    "tier": 4,
+    "title": "首席美髮師",
+    "baseScore": 100,
+    "epilogue": "以獨到美感引領王都風潮，成為名媛指定造型師。"
+  },
+  {
+    "code": 16,
+    "group": 3,
+    "tier": 4,
+    "title": "建築大師",
+    "baseScore": 100,
+    "epilogue": "設計並建造王國重要地標，名留青史。"
+  },
+  {
+    "code": 17,
+    "group": 3,
+    "tier": 4,
+    "title": "傳奇獵人",
+    "baseScore": 100,
+    "epilogue": "足跡遍及荒野，守護邊境村落免於猛獸威脅。"
+  },
+  {
+    "code": 18,
+    "group": 3,
+    "tier": 4,
+    "title": "守墓長老",
+    "baseScore": 100,
+    "epilogue": "莊重地守護王家陵園與英靈安息之地。"
+  },
+  {
+    "code": 19,
+    "group": 3,
+    "tier": 4,
+    "title": "王家家庭教師",
+    "baseScore": 100,
+    "epilogue": "以溫柔而淵博的教導培育無數王國新星。"
+  },
+  {
+    "code": 20,
+    "group": 3,
+    "tier": 4,
+    "title": "名酒館老闆娘",
+    "baseScore": 100,
+    "epilogue": "掌管王都最熱鬧的酒館，政商名流皆是座上賓。"
+  },
+  {
+    "code": 21,
+    "group": 3,
+    "tier": 4,
+    "title": "歌劇院名伶",
+    "baseScore": 100,
+    "epilogue": "以迷人風采與歌藝征服整座王都舞台。"
+  },
+  {
+    "code": 22,
+    "group": 3,
+    "tier": 4,
+    "title": "社交沙龍女王",
+    "baseScore": 100,
+    "epilogue": "掌控夜色中的華麗社交圈，無人不識其芳名。"
+  },
+  {
+    "code": 23,
+    "group": 3,
+    "tier": 4,
+    "title": "普通市民",
+    "baseScore": 100,
+    "epilogue": "在王都過著踏實平靜的日常生活。"
+  },
+  {
+    "code": 24,
+    "group": 3,
+    "tier": 5,
+    "title": "幫傭",
+    "baseScore": 50,
+    "epilogue": "在鎮上協助打理家務，過著簡樸生活。"
+  },
+  {
+    "code": 25,
+    "group": 3,
+    "tier": 5,
+    "title": "旅社女侍",
+    "baseScore": 50,
+    "epilogue": "在旅社勤奮工作，迎接來自各地的旅人。"
+  },
+  {
+    "code": 26,
+    "group": 3,
+    "tier": 5,
+    "title": "農村少女",
+    "baseScore": 50,
+    "epilogue": "在田園間日出而作、日落而息，樸實安穩。"
+  },
+  {
+    "code": 27,
+    "group": 3,
+    "tier": 5,
+    "title": "教會義工",
+    "baseScore": 50,
+    "epilogue": "在鄉間小教堂協助雜務，心境平和。"
+  },
+  {
+    "code": 28,
+    "group": 3,
+    "tier": 5,
+    "title": "餐廳學徒",
+    "baseScore": 50,
+    "epilogue": "在廚房裡邊學邊做，為鄰里端上家常料理。"
+  },
+  {
+    "code": 29,
+    "group": 3,
+    "tier": 5,
+    "title": "伐木工",
+    "baseScore": 50,
+    "epilogue": "在林間揮灑汗水，靠雙手自食其力。"
+  },
+  {
+    "code": 30,
+    "group": 3,
+    "tier": 5,
+    "title": "美容院助手",
+    "baseScore": 50,
+    "epilogue": "在街角美容院協助修剪髮型，累積手藝。"
+  },
+  {
+    "code": 31,
+    "group": 3,
+    "tier": 5,
+    "title": "工地助手",
+    "baseScore": 50,
+    "epilogue": "參與城鎮修繕與建設，為生活打拚。"
+  },
+  {
+    "code": 32,
+    "group": 3,
+    "tier": 5,
+    "title": "見習獵人",
+    "baseScore": 50,
+    "epilogue": "在近郊森林打獵維生，自在無拘。"
+  },
+  {
+    "code": 33,
+    "group": 3,
+    "tier": 5,
+    "title": "守墓人",
+    "baseScore": 50,
+    "epilogue": "靜靜地照料墓園花木，遠離塵囂。"
+  },
+  {
+    "code": 34,
+    "group": 3,
+    "tier": 5,
+    "title": "村學助教",
+    "baseScore": 50,
+    "epilogue": "在鄉村學堂教導孩童識字算數。"
+  },
+  {
+    "code": 35,
+    "group": 3,
+    "tier": 5,
+    "title": "酒館女侍",
+    "baseScore": 50,
+    "epilogue": "在熱鬧的酒館端送酒菜，結識三教九流。"
+  },
+  {
+    "code": 36,
+    "group": 3,
+    "tier": 5,
+    "title": "舞場侍者",
+    "baseScore": 50,
+    "epilogue": "在歌廳裡穿梭忙碌，見證王都的繁華夜色。"
+  },
+  {
+    "code": 37,
+    "group": 3,
+    "tier": 5,
+    "title": "夜店公關",
+    "baseScore": 50,
+    "epilogue": "在霓虹燈影間周旋，憑手腕謀生。"
+  },
+  {
+    "code": 38,
+    "group": 3,
+    "tier": 5,
+    "title": "自由業（家裡蹲）",
+    "baseScore": 0,
+    "epilogue": "沒有固定職業，仍在家中陪伴父親度過悠閒日子。"
+  },
+  {
+    "code": 39,
+    "group": 4,
+    "tier": 1,
+    "title": "勇者",
+    "baseScore": 420,
+    "epilogue": "身懷無雙武藝與正義之心，成為傳頌百世的王國勇者。"
+  },
+  {
+    "code": 40,
+    "group": 4,
+    "tier": 1,
+    "title": "將軍",
+    "baseScore": 300,
+    "epilogue": "統帥王國精銳大軍，威名震懾四方。"
+  },
+  {
+    "code": 41,
+    "group": 4,
+    "tier": 2,
+    "title": "近衛隊長",
+    "baseScore": 200,
+    "epilogue": "受封為王宮近衛軍隊長，誓死守護王室。"
+  },
+  {
+    "code": 42,
+    "group": 4,
+    "tier": 2,
+    "title": "武術師範",
+    "baseScore": 150,
+    "epilogue": "開館授徒，將畢生武藝傳承給年輕一代。"
+  },
+  {
+    "code": 43,
+    "group": 4,
+    "tier": 3,
+    "title": "王國騎士",
+    "baseScore": 160,
+    "epilogue": "披甲執劍宣誓效忠，成為光榮的王國騎士。"
+  },
+  {
+    "code": 44,
+    "group": 4,
+    "tier": 4,
+    "title": "衛兵",
+    "baseScore": 80,
+    "epilogue": "駐守王都城門，守護市民的日常安寧。"
+  },
+  {
+    "code": 45,
+    "group": 4,
+    "tier": 1,
+    "title": "賞金獵人",
+    "baseScore": -100,
+    "epilogue": "為賞金四處征戰，成為地下世界聞風喪膽的獨行客。"
+  },
+  {
+    "code": 46,
+    "group": 4,
+    "tier": 5,
+    "title": "傭兵",
+    "baseScore": 0,
+    "epilogue": "以劍為業，遊走於各地戰場之間。"
+  },
+  {
+    "code": 47,
+    "group": 5,
+    "tier": 1,
+    "title": "魔導士（大賢者）",
+    "baseScore": 420,
+    "epilogue": "洞悉宇宙奧秘，成為王國史上最偉大的大魔導士。"
+  },
+  {
+    "code": 48,
+    "group": 5,
+    "tier": 1,
+    "title": "宮廷魔導士",
+    "baseScore": 280,
+    "epilogue": "受聘於王室，以高深魔法守護王國結界。"
+  },
+  {
+    "code": 49,
+    "group": 5,
+    "tier": 2,
+    "title": "魔法師範",
+    "baseScore": 160,
+    "epilogue": "在王立魔法學院培育無數優秀魔法師。"
+  },
+  {
+    "code": 50,
+    "group": 5,
+    "tier": 1,
+    "title": "黑魔導士",
+    "baseScore": 180,
+    "epilogue": "深入禁忌魔道，掌握令人敬畏的黑暗力量。"
+  },
+  {
+    "code": 51,
+    "group": 5,
+    "tier": 3,
+    "title": "魔導師",
+    "baseScore": 120,
+    "epilogue": "以精熟的魔法技藝活躍於王都各地。"
+  },
+  {
+    "code": 52,
+    "group": 5,
+    "tier": 4,
+    "title": "占卜師",
+    "baseScore": 40,
+    "epilogue": "在街頭為旅人占星解惑，頗具人氣。"
+  },
+  {
+    "code": 53,
+    "group": 5,
+    "tier": 5,
+    "title": "魔術師",
+    "baseScore": 20,
+    "epilogue": "以華麗的舞台魔術娛樂王都觀眾。"
+  },
+  {
+    "code": 54,
+    "group": 5,
+    "tier": 5,
+    "title": "街頭藝人",
+    "baseScore": 10,
+    "epilogue": "在廣場表演戲法與小魔術，笑聲不斷。"
+  },
+  {
+    "code": 55,
+    "group": 6,
+    "tier": 1,
+    "title": "王妃",
+    "baseScore": 170,
+    "epilogue": "以傾國魅力與高雅風姿入主後宮，成為王國王妃。"
+  },
+  {
+    "code": 56,
+    "group": 6,
+    "tier": 1,
+    "title": "伯爵夫人",
+    "baseScore": 260,
+    "epilogue": "嫁入顯赫貴族門第，成為社交界矚目的伯爵夫人。"
+  },
+  {
+    "code": 57,
+    "group": 6,
+    "tier": 3,
+    "title": "富豪夫人",
+    "baseScore": 130,
+    "epilogue": "與大商賈結為連理，過著優渥華貴的生活。"
+  },
+  {
+    "code": 58,
+    "group": 6,
+    "tier": 3,
+    "title": "王室側妃",
+    "baseScore": 100,
+    "epilogue": "憑藉迷人魅力獲得王室青睞，受封側妃。"
+  },
+  {
+    "code": 59,
+    "group": 6,
+    "tier": 4,
+    "title": "商人之妻",
+    "baseScore": 80,
+    "epilogue": "協助精明的商人丈夫打理商會，家業蒸蒸日上。"
+  },
+  {
+    "code": 60,
+    "group": 6,
+    "tier": 4,
+    "title": "農夫之妻",
+    "baseScore": 80,
+    "epilogue": "嫁作鄉間農家婦，享受純樸溫馨的家庭生活。"
+  },
+  {
+    "code": 61,
+    "group": 6,
+    "tier": 5,
+    "title": "大富翁情婦",
+    "baseScore": -40,
+    "epilogue": "受富豪寵愛而衣食無憂，卻也引來諸多議論。"
+  },
+  {
+    "code": 62,
+    "group": 6,
+    "tier": 5,
+    "title": "離婚貴婦",
+    "baseScore": 30,
+    "epilogue": "歷經婚姻波折後獨立生活，重新尋找自我。"
+  },
+  {
+    "code": 63,
+    "group": 7,
+    "tier": 5,
+    "title": "新娘修行",
+    "baseScore": 50,
+    "epilogue": "熟稔家務與待人之道，溫柔賢淑地等待良緣。"
+  },
+  {
+    "code": 64,
+    "group": 1,
+    "tier": 1,
+    "title": "小丑藝人",
+    "baseScore": 100,
+    "epilogue": "繼承宮廷小丑的幽默與機智，為王國帶來歡笑。"
+  },
+  {
+    "code": 65,
+    "group": 1,
+    "tier": 1,
+    "title": "作家",
+    "baseScore": 100,
+    "epilogue": "以動人文字寫下暢銷名作，成為王國知名作家。"
+  },
+  {
+    "code": 66,
+    "group": 1,
+    "tier": 1,
+    "title": "畫家",
+    "baseScore": 100,
+    "epilogue": "以細膩畫筆描繪世界之美，作品為王室收藏。"
+  },
+  {
+    "code": 67,
+    "group": 1,
+    "tier": 1,
+    "title": "舞者",
+    "baseScore": 100,
+    "epilogue": "在劇院舞台上翩翩起舞，傾倒無數觀眾。"
+  },
+  {
+    "code": 68,
+    "group": 2,
+    "tier": 2,
+    "title": "黑社會首領",
+    "baseScore": -150,
+    "epilogue": "憑藉手腕與氣魄統領地下勢力，呼風喚雨。"
+  },
+  {
+    "code": 69,
+    "group": 2,
+    "tier": 2,
+    "title": "強盜團首領",
+    "baseScore": -500,
+    "epilogue": "率領強盜橫行邊境，令商旅聞之色變。"
+  },
+  {
+    "code": 70,
+    "group": 2,
+    "tier": 2,
+    "title": "山賊",
+    "baseScore": -350,
+    "epilogue": "盤據山林劫富濟貧（或只顧自己），過著亡命生涯。"
+  },
+  {
+    "code": 71,
+    "group": 2,
+    "tier": 2,
+    "title": "高級交際花",
+    "baseScore": -350,
+    "epilogue": "周旋於權貴之間，以美貌與話術換取財富。"
+  },
+  {
+    "code": 72,
+    "group": 2,
+    "tier": 2,
+    "title": "詐欺師",
+    "baseScore": -350,
+    "epilogue": "靠三寸不爛之舌行騙王都，逍遙法外。"
+  },
+  {
+    "code": 73,
+    "group": 2,
+    "tier": 2,
+    "title": "風塵女子",
+    "baseScore": -350,
+    "epilogue": "在花街柳巷中討生活，看盡人間冷暖。"
+  },
+  {
+    "code": 74,
+    "group": 2,
+    "tier": 1,
+    "title": "魔王",
+    "baseScore": -1000,
+    "epilogue": "身負深重罪孽卻擁有絕世武力與魔力，登基成為統治魔界的新魔王。"
+  }
+]

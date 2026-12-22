@@ -36,7 +36,29 @@
  ];
  const TIER_NAMES=['','初級','中級','上級','專家'];
 
- const uiCache={disc:null,art:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null};
+ const ACTIVITY_STATS={
+ science:[['智力','intelligence',999],['信仰','faith',999],['抗魔能力','magicDefenseHidden',100],['疲勞','stress',100]],
+ poetry:[['氣質','temperament',999],['感受','sense',999],['藝術修養','artHidden',100],['疲勞','stress',100]],
+ theology:[['智力','intelligence',999],['信仰','faith',999],['抗魔能力','magicDefenseHidden',100],['疲勞','stress',100]],
+ strategy:[['智力','intelligence',999],['戰鬥技術','fightHidden',100],['防禦能力','defenseHidden',100],['疲勞','stress',100]],
+ sword:[['戰鬥技術','fightHidden',100],['攻擊能力','swordHidden',100],['腕力','strength',999],['疲勞','stress',100]],
+ combat:[['體力','stamina',999],['戰鬥技術','fightHidden',100],['防禦能力','defenseHidden',100],['疲勞','stress',100]],
+ magic:[['魔法技術','magicHidden',100],['魔法能力','magicPowerHidden',100],['抗魔能力','magicDefenseHidden',100],['疲勞','stress',100]],
+ etiquette:[['氣質','temperament',999],['禮儀表現','mannerHidden',100],['談話技巧','conversationHidden',100],['疲勞','stress',100]],
+ painting:[['感受','sense',999],['藝術修養','artHidden',100],['氣質','temperament',999],['疲勞','stress',100]],
+ dance:[['體力','stamina',999],['魅力','charm',999],['藝術修養','artHidden',100],['疲勞','stress',100]],
+ housework:[['掃地洗衣','cleaningHidden',100],['烹飪技巧','cookingHidden',100],['待人接物','serviceHidden',100],['疲勞','stress',100]],
+ nursery:[['道德','moral',999],['感受','sense',999],['待人接物','serviceHidden',100],['疲勞','stress',100]],
+ job34:[['掃地洗衣','cleaningHidden',100],['待人接物','serviceHidden',100],['魅力','charm',999],['疲勞','stress',100]],
+ farm:[['體力','stamina',999],['腕力','strength',999],['氣質','temperament',999],['疲勞','stress',100]],
+ church:[['信仰','faith',999],['道德','moral',999],['罪孽','sin',999],['疲勞','stress',100]],
+ job37:[['烹飪技巧','cookingHidden',100],['待人接物','serviceHidden',100],['戰鬥技術','fightHidden',100],['疲勞','stress',100]],
+ job38:[['體力','stamina',999],['腕力','strength',999],['氣質','temperament',999],['疲勞','stress',100]],
+ hairdresser:[['感受','sense',999],['魅力','charm',999],['藝術修養','artHidden',100],['疲勞','stress',100]],
+ nightclub:[['魅力','charm',999],['談話技巧','conversationHidden',100],['道德','moral',999],['疲勞','stress',100]]
+};
+const uiCache={disc:null,art:null,overlays:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null,endingKey:''};
+let activeSpecialReply=null;
  const sched={active:false,slots:[],slotIndex:0,periods:[],step:'category',page:0,hoverDesc:''};
  let subMode='hub'; // 'hub' | 'status' | 'schedule' | 'talk-root' | 'talk-sub' | 'talk-allow'
  let lastFatherLine='';
@@ -140,6 +162,10 @@
    if(art?.fxcmnd)drawPic($('s640Fxcmnd'),art.fxcmnd);
    if(art?.fxschd)drawPic($('s640Fxschd'),art.fxschd);
   }
+  if(typeof disc.roomOverlays==='function'){
+   const ov=await disc.roomOverlays().catch(()=>null);
+   if(uiCache.disc===disc)uiCache.overlays=ov;
+  }
   if(lastState)renderStage(lastState);
  }
 
@@ -154,6 +180,16 @@
     uiCache.roomPic=pic;
     drawPic($('s640Room'),pic);
    }
+  }
+  // Seasonal vase flower (H001=Spring, H002=Summer, H003=Autumn, H004=Winter) & Wall painting (P001..P006)
+  if(uiCache.overlays){
+   const m=s.date?.month||1;
+   const seasonIdx=(m>=3&&m<=5)?0:(m>=6&&m<=8)?1:(m>=9&&m<=11)?2:3;
+   const fl=uiCache.overlays.flowers?.[seasonIdx];
+   if(fl)drawPic($('s640Flower'),fl);
+   const pIdx=Math.max(1,Math.min(6,typeof Journey.computeWallPainting==='function'?Journey.computeWallPainting(s):1))-1;
+   const wp=uiCache.overlays.paintings?.[pIdx];
+   if(wp)drawPic($('s640WallPainting'),wp);
   }
   const id=s.outfit??43;
   // HARD SAFETY BOUNDARY: never render outfit 51 bare sprite
@@ -463,7 +499,7 @@
 
  function renderGenericPhaseOverlay(s){
   const wrap=$('s640GenericOverlay');
-  const handled=['plan','father-talk','father-reply'].includes(s?.phase);
+  const handled=['plan','father-talk','father-reply','castle','ending'].includes(s?.phase);
   const open=!!s&&!handled&&!activityState;
   wrap.hidden=!open;
   if(!open)return;
@@ -512,13 +548,91 @@
   const dayNum=index?index[0]:1;
   $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+($('activityResult')?.textContent||'循序漸進，便有成果。');
   const st=after||lastState||{};
-  const leftStats=isCourse?[['智力',st.intelligence,999],['信仰',st.faith,999]]:[['掃地洗衣',st.cleaningHidden,100],['戰鬥技術',st.fightHidden,100]];
-  const rightStats=isCourse?[['抗魔能力',st.magicDefenseHidden,100],['疲勞',st.stress,100]]:[['魅力',st.charm,999],['疲勞',st.stress,100]];
+  const spec=ACTIVITY_STATS[kind]||(isCourse?[['智力','intelligence',999],['信仰','faith',999],['抗魔能力','magicDefenseHidden',100],['疲勞','stress',100]]:[['掃地洗衣','cleaningHidden',100],['戰鬥技術','fightHidden',100],['魅力','charm',999],['疲勞','stress',100]]);
+  const valOf=k=>k==='artHidden'?(st.artHidden??st.art??0):(st[k]??0);
+  const leftStats=spec.slice(0,2).map(([l,k,mx])=>[l,valOf(k),mx]);
+  const rightStats=spec.slice(2,4).map(([l,k,mx])=>[l,valOf(k),mx]);
   makeStatBoxRows($('s640MiniLeft'),leftStats,false);
   makeStatBoxRows($('s640MiniRight'),rightStats,false);
   startActivityMirror();
  }
 
+ function renderSpecialEventLayer(s){
+  if(!s||s.phase!=='plan'||subMode!=='hub'||activityState)return false;
+  const talkBox=$('s640TalkDialogue'),faceWrap=$('s640TalkFaceWrap'),replayBtn=$('s640VoiceReplay');
+  if(activeSpecialReply){
+   hideGoldMenu();
+   talkBox.hidden=false;faceWrap.hidden=false;replayBtn.hidden=true;
+   talkBox.style.left='162px';talkBox.style.top='331px';talkBox.style.width='243px';talkBox.style.height='117px';
+   faceWrap.style.left='417px';faceWrap.style.top='331px';faceWrap.style.width='109px';faceWrap.style.height='116px';
+   $('s640TalkText').textContent=activeSpecialReply.reply;
+   $('s640TalkContinue').hidden=false;
+   $('s640TalkContinue').onclick=()=>{activeSpecialReply=null;renderStage(lastState);};
+   if(activeSpecialReply.portraitId)void loadFaceInto($('s640TalkFace'),activeSpecialReply.portraitId);
+   return true;
+  }
+  const evs=typeof Journey.dispatchSpecialEvents==='function'?Journey.dispatchSpecialEvents(s):[];
+  if(!evs.length)return false;
+  const ev=evs[0];
+  talkBox.hidden=false;faceWrap.hidden=false;replayBtn.hidden=true;
+  talkBox.style.left='162px';talkBox.style.top='331px';talkBox.style.width='243px';talkBox.style.height='117px';
+  faceWrap.style.left='417px';faceWrap.style.top='331px';faceWrap.style.width='109px';faceWrap.style.height='116px';
+  $('s640TalkText').textContent='【'+ev.title+'】\n'+ev.dialogue;
+  $('s640TalkContinue').hidden=true;
+  if(ev.portraitId)void loadFaceInto($('s640TalkFace'),ev.portraitId);
+  openGoldMenu([466,180,162,96],ev.choices.map(c=>({
+   label:c.label,
+   disabled:!c.affordable,
+   onClick:()=>{
+    activeSpecialReply={reply:c.reply,portraitId:ev.portraitId};
+    globalThis.PM2Bridge.takeAction('special-event:'+ev.id+':'+c.index);
+   }
+  })));
+  return true;
+ }
+
+ function renderPalaceLayer(s){
+  if(!s||s.phase!=='castle'||activityState)return false;
+  const talkBox=$('s640TalkDialogue'),faceWrap=$('s640TalkFaceWrap'),replayBtn=$('s640VoiceReplay');
+  const roster=typeof Journey.getPalaceRoster==='function'?Journey.getPalaceRoster(s):[];
+  talkBox.hidden=false;faceWrap.hidden=false;replayBtn.hidden=true;
+  talkBox.style.left='162px';talkBox.style.top='331px';talkBox.style.width='243px';talkBox.style.height='117px';
+  faceWrap.style.left='417px';faceWrap.style.top='331px';faceWrap.style.width='109px';faceWrap.style.height='116px';
+  $('s640TalkText').textContent='【王城謁見】\n要拜訪哪一位王城人物？';
+  $('s640TalkContinue').hidden=true;
+  void loadFaceInto($('s640TalkFace'),60);
+  const items=roster.map(npc=>({
+   label:npc.title,
+   onClick:()=>globalThis.PM2Bridge.takeAction(npc.action)
+  }));
+  items.push({label:'離　　開',onClick:()=>globalThis.PM2Bridge.takeAction('back')});
+  openGoldMenu([466,180,162,210],items);
+  return true;
+ }
+
+ async function renderEndingLayer(s){
+  const wrap=$('s640EndingLayer');
+  const open=s?.phase==='ending';
+  wrap.hidden=!open;
+  if(!open||!s)return;
+  const resolved=typeof Journey.resolveEnding==='function'?Journey.resolveEnding(s):null;
+  if(!resolved)return;
+  $('s640EndingTitle').textContent='職業結局：'+resolved.career.title;
+  $('s640EndingSpouse').textContent=resolved.marriage.spouse?('｜婚姻：'+resolved.marriage.spouse.spouse):'｜獨身';
+  $('s640EndingScore').textContent=resolved.score.rankLabel+'  '+resolved.score.total+' pt';
+  $('s640EndingText').textContent=resolved.epilogueLines.join('\n');
+  $('s640EndingMeta').textContent='基礎 '+resolved.score.base+' ＋ 職業 '+resolved.score.occupation+' ＋ 變體 '+resolved.score.resultVariant+' ＋ 婚姻 '+resolved.score.marriage+' ＝ 總分 '+resolved.score.total;
+  const eKey=resolved.presentationCode+':'+resolved.marriage.primary;
+  if(uiCache.endingKey!==eKey){
+   uiCache.endingKey=eKey;
+   const disc=globalThis.PM2Bridge?.getDisc?.();
+   let pic=null;
+   if(disc?.occupationArt){const oa=await disc.occupationArt(s).catch(()=>null);pic=oa?.background||oa?.picture||null;}
+   if(!pic&&disc?.marriageArt){const ma=await disc.marriageArt(s.sign??0).catch(()=>null);pic=ma?.background||null;}
+   if(pic&&pic.rgba)drawPic($('s640EndingArt'),pic);
+   else if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
+  }
+ }
  function renderStage(s){
   lastState=s;
   const stage=$('pm2Stage640');
@@ -536,6 +650,10 @@
   renderStatusOverlay(s);
   renderScheduleLayer(s);
   renderTalkLayer(s);
+  const hasSpecial=renderSpecialEventLayer(s);
+  if(hasSpecial)$('s640CmdPadWrap').hidden=true;
+  renderPalaceLayer(s);
+  void renderEndingLayer(s);
   renderGenericPhaseOverlay(s);
   renderActivityLayer();
  }

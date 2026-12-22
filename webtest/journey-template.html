@@ -304,6 +304,25 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  box-shadow:inset 0 0 0 2px #ffe838;padding:6px 5px;display:flex;flex-direction:column;gap:2px;
  background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px}
 
+
+/* === Phase B: Seasonal Vase Flowers, Wall Painting, Ending Screen === */
+#s640WallPainting{position:absolute;left:368px;top:76px;width:96px;height:104px;z-index:2;pointer-events:none;display:block}
+#s640Flower{position:absolute;left:0px;top:184px;width:136px;height:180px;z-index:3;pointer-events:none;display:block}
+#s640Daughter{z-index:4}
+
+/* 640x480 Ending Presentation Layer */
+#s640EndingLayer{position:absolute;inset:0;z-index:35;background:#120608;color:#fff}
+#s640EndingArt{position:absolute;left:0;top:0;width:640px;height:400px;object-fit:contain;background:#120608;display:block}
+#s640EndingBanner{position:absolute;left:16px;top:12px;width:608px;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;
+ background:rgba(45,16,16,.92);font:700 15px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-shadow:1px 1px 0 #000}
+#s640EndingTitle{color:#ffe868;font-size:18px}
+#s640EndingSpouse{color:#ffd0d8;font-size:14px}
+#s640EndingScore{color:#f7d7c0;font-size:13px;font-family:monospace}
+#s640EndingBox{left:16px;top:338px;width:608px;height:128px;padding:10px 14px;font:700 13px/21px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;
+ white-space:pre-line;text-shadow:1px 1px 0 #000;overflow-y:auto}
+#s640EndingMeta{margin-top:6px;color:#f7d7c0;font-size:12px}
+
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
@@ -343,6 +362,9 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 
 <div id="pm2Stage640" class="classic-only" hidden>
  <canvas id="s640Room" width="640" height="480" aria-label="原版房間背景"></canvas>
+ 
+ <canvas id="s640WallPainting" width="96" height="104" aria-label="房間掛畫"></canvas>
+ <canvas id="s640Flower" width="136" height="180" aria-label="季節花瓶"></canvas>
  <canvas id="s640Daughter" width="161" height="333" aria-label="原版女兒立繪"></canvas>
 
  <div id="s640CalWrap">
@@ -425,6 +447,19 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
   </div>
   <div id="s640MiniLeft" class="s640-silver-box s640-stat-box"></div>
   <div id="s640MiniRight" class="s640-silver-box s640-stat-box"></div>
+ </div>
+
+
+ <div id="s640EndingLayer" hidden>
+  <canvas id="s640EndingArt" width="640" height="400"></canvas>
+  <div id="s640EndingBanner">
+   <div><span id="s640EndingTitle"></span> <span id="s640EndingSpouse"></span></div>
+   <div id="s640EndingScore"></div>
+  </div>
+  <div id="s640EndingBox" class="s640-silver-box">
+   <div id="s640EndingText"></div>
+   <div id="s640EndingMeta"></div>
+  </div>
  </div>
 
  <div id="s640GenericOverlay" hidden>

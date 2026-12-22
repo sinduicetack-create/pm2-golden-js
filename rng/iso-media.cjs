@@ -986,6 +986,36 @@ function goldenMedia(asset,openingBrushes){
   }
   return null
  }
+ async function roomOverlays(){
+  const loadMasked=async stem=>{
+   for(const dir of ['MDATA/ROOM','DATA/ROOM']){
+    try{
+     const [img,mask]=await Promise.all([
+      asset(dir+'/'+stem+'.DAT','application/octet-stream',256*1024),
+      asset(dir+'/'+stem+'M.DAT','application/octet-stream',256*1024)
+     ])
+     if(img&&mask)return maskedLayer(await img.arrayBuffer(),await mask.arrayBuffer())
+    }catch{}
+   }
+   return null
+  }
+  const loadPlain=async stem=>{
+   for(const dir of ['MDATA/ROOM','DATA/ROOM']){
+    try{
+     const file=await asset(dir+'/'+stem+'.DAT','application/octet-stream',256*1024)
+     if(!file)continue
+     const pic=indexedBMP(unpackDat(await file.arrayBuffer(),256*1024),640)
+     if(pic&&pic.width>0&&pic.height>0)return pic
+    }catch{}
+   }
+   return null
+  }
+  const [h1,h2,h3,h4,h5,p1,p2,p3,p4,p5,p6]=await Promise.all([
+   loadMasked('H001'),loadMasked('H002'),loadMasked('H003'),loadMasked('H004'),loadMasked('H005'),
+   loadPlain('P001'),loadPlain('P002'),loadPlain('P003'),loadPlain('P004'),loadPlain('P005'),loadPlain('P006')
+  ])
+  return {flowers:[h1,h2,h3,h4,h5],paintings:[p1,p2,p3,p4,p5,p6]}
+ }
  async function uiArt(){
   const [fxclnd,fxprof,fxcmnd,fxschd,pm2icon]=await Promise.all([
    readUiBmp(['MDATA/ROOM/FXCLND.DAT','DATA/ROOM/FXCLND.DAT']),
@@ -1001,7 +1031,7 @@ function goldenMedia(asset,openingBrushes){
   const stem='F'+String(id).padStart(3,'0')+'.DAT'
   return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }

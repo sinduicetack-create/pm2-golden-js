@@ -1,0 +1,294 @@
+[
+  {
+    "id": "birthday_gift",
+    "category": "birthday",
+    "priority": 100,
+    "trigger": {
+      "phase": "plan",
+      "onBirthday": true,
+      "notTriggeredThisAge": true
+    },
+    "portraitId": 18,
+    "voiceId": 1,
+    "title": "女兒的生日",
+    "dialogue": "今天是女兒的生日！要送她什麼生日禮物呢？",
+    "choices": [
+      {
+        "label": "精緻洋裝（100G）",
+        "cost": 100,
+        "deltas": {
+          "familyRelation": 8,
+          "charm": 10,
+          "temperament": 6,
+          "stress": -15
+        },
+        "reply": "「哇！好漂亮的禮物，謝謝爸爸！我最喜歡爸爸了！」",
+        "voiceId": 1
+      },
+      {
+        "label": "可愛飾品（50G）",
+        "cost": 50,
+        "deltas": {
+          "familyRelation": 5,
+          "charm": 5,
+          "stress": -10
+        },
+        "reply": "「謝謝爸爸記得我的生日，我會好好珍惜的！」",
+        "voiceId": 1
+      },
+      {
+        "label": "溫馨祝福（0G）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": 2,
+          "stress": -4
+        },
+        "reply": "「能和爸爸一起慶祝生日，我就很開心了。」",
+        "voiceId": 1
+      }
+    ]
+  },
+  {
+    "id": "forced_sick",
+    "category": "health",
+    "priority": 95,
+    "trigger": {
+      "phase": "plan",
+      "sick": true,
+      "notTriggeredThisMonth": true
+    },
+    "portraitId": 22,
+    "voiceId": 4,
+    "title": "女兒生病了",
+    "dialogue": "女兒臉色蒼白，看起來因為過度疲勞而生病了！要如何照料她？",
+    "choices": [
+      {
+        "label": "請醫師診治（80G）",
+        "cost": 80,
+        "deltas": {
+          "stress": -35,
+          "familyRelation": 4
+        },
+        "reply": "「吃過醫師開的藥之後舒服多了……謝謝爸爸。」",
+        "voiceId": 4
+      },
+      {
+        "label": "在家細心照料（0G）",
+        "cost": 0,
+        "deltas": {
+          "stress": -18,
+          "familyRelation": 3
+        },
+        "reply": "「爸爸一直陪在我身邊，我很快就會好起來的……」",
+        "voiceId": 4
+      }
+    ]
+  },
+  {
+    "id": "forced_delinquent",
+    "category": "delinquent",
+    "priority": 90,
+    "trigger": {
+      "phase": "plan",
+      "bad": true,
+      "notTriggeredThisMonth": true
+    },
+    "portraitId": 25,
+    "voiceId": 7,
+    "title": "女兒叛逆變壞",
+    "dialogue": "女兒最近態度叛逆、不聽管教，似乎有變壞的傾向！要怎麼處理？",
+    "choices": [
+      {
+        "label": "耐心傾聽溝通（0G）",
+        "cost": 0,
+        "deltas": {
+          "stress": -15,
+          "moral": 8,
+          "familyRelation": 4
+        },
+        "reply": "「……對不起，爸爸。我只是覺得最近壓力好大……」",
+        "voiceId": 7
+      },
+      {
+        "label": "嚴厲說教管束（0G）",
+        "cost": 0,
+        "deltas": {
+          "moral": 12,
+          "sin": -5,
+          "stress": 5,
+          "familyRelation": -2
+        },
+        "reply": "「哼……我知道了啦，下次會注意就是了。」",
+        "voiceId": 7
+      }
+    ]
+  },
+  {
+    "id": "palace_guard",
+    "category": "palace",
+    "priority": 50,
+    "npcKey": "guard",
+    "trigger": {
+      "phase": "castle",
+      "npc": "guard"
+    },
+    "portraitId": 60,
+    "title": "王城守衛",
+    "mannersMin": 10,
+    "statField": "temperament",
+    "divisor": 5,
+    "perVisit": 15,
+    "cap": 30,
+    "dialogue": "「這裡是王城大門。若小姐舉止得體，我可以為您引薦城中要人。」",
+    "refusedDialogue": "「抱歉，小姐的禮儀還不夠周全，目前無法讓您入城謁見。」"
+  },
+  {
+    "id": "palace_knight",
+    "category": "palace",
+    "priority": 49,
+    "npcKey": "knight",
+    "trigger": {
+      "phase": "castle",
+      "npc": "knight"
+    },
+    "portraitId": 61,
+    "title": "近衛騎士",
+    "mannersMin": 0,
+    "conversationMin": 40,
+    "dialogue": "「能與談吐優雅的小姐交流，真是騎士的榮幸。」",
+    "refusedDialogue": "「嗯……小姐似乎還不太擅長交談呢。」"
+  },
+  {
+    "id": "palace_general",
+    "category": "palace",
+    "priority": 48,
+    "npcKey": "general",
+    "trigger": {
+      "phase": "castle",
+      "npc": "general"
+    },
+    "portraitId": 62,
+    "title": "將軍",
+    "mannersMin": 30,
+    "statField": "temperament",
+    "divisor": 8,
+    "perVisit": 25,
+    "cap": 50,
+    "dialogue": "「哈哈哈！真是英氣勃勃的好姑娘，很有將門之風！」",
+    "refusedDialogue": "「禮儀未熟，還不足以晉見本將軍。」"
+  },
+  {
+    "id": "palace_minister",
+    "category": "palace",
+    "priority": 47,
+    "npcKey": "minister",
+    "trigger": {
+      "phase": "castle",
+      "npc": "minister"
+    },
+    "portraitId": 63,
+    "title": "大臣",
+    "mannersMin": 50,
+    "statField": "charm",
+    "divisor": 5,
+    "perVisit": 50,
+    "cap": 100,
+    "dialogue": "「小姐儀態大方、魅力過人，將來必成王國棟樑。」",
+    "refusedDialogue": "「大臣政務繁忙，須具備足夠禮儀方能晉見。」"
+  },
+  {
+    "id": "palace_bishop",
+    "category": "palace",
+    "priority": 46,
+    "npcKey": "bishop",
+    "trigger": {
+      "phase": "castle",
+      "npc": "bishop"
+    },
+    "portraitId": 65,
+    "title": "主教",
+    "mannersMin": 70,
+    "statField": "intelligence",
+    "divisor": 10,
+    "perVisit": 60,
+    "cap": 120,
+    "dialogue": "「願星神賜福於聰慧虔誠的小姐。」",
+    "refusedDialogue": "「唯有修習深厚禮儀者，方得覲見大主教。」"
+  },
+  {
+    "id": "palace_favorite",
+    "category": "palace",
+    "priority": 45,
+    "npcKey": "favorite",
+    "trigger": {
+      "phase": "castle",
+      "npc": "favorite"
+    },
+    "portraitId": 66,
+    "title": "寵妃",
+    "mannersMin": 80,
+    "statField": "faith",
+    "divisor": 10,
+    "perVisit": 60,
+    "cap": 120,
+    "dialogue": "「哎呀，真是位可愛又虔誠的小姐，常來陪我聊聊吧。」",
+    "refusedDialogue": "「想拜訪後宮，還需要更嫻熟的宮廷禮儀喔。」"
+  },
+  {
+    "id": "palace_queen",
+    "category": "palace",
+    "priority": 44,
+    "npcKey": "queen",
+    "trigger": {
+      "phase": "castle",
+      "npc": "queen"
+    },
+    "portraitId": 67,
+    "title": "王妃",
+    "mannersMin": 85,
+    "statField": "conversationHidden",
+    "divisor": 10,
+    "perVisit": 60,
+    "cap": 120,
+    "dialogue": "「小姐的談吐十分優雅，王宮歡迎妳隨時前來作客。」",
+    "refusedDialogue": "「王妃陛下只接見禮儀出眾的淑女。」"
+  },
+  {
+    "id": "palace_king",
+    "category": "palace",
+    "priority": 43,
+    "npcKey": "king",
+    "trigger": {
+      "phase": "castle",
+      "npc": "king"
+    },
+    "portraitId": 68,
+    "title": "國王",
+    "mannersMin": 90,
+    "statField": "serviceHidden",
+    "divisor": 10,
+    "perVisit": 80,
+    "cap": 160,
+    "dialogue": "「喔！妳就是那位備受稱讚的勇者之女嗎？果然氣度不凡！」",
+    "refusedDialogue": "「謁見國王陛下需要最高水準的宮廷禮儀。」"
+  },
+  {
+    "id": "palace_jester",
+    "category": "palace",
+    "priority": 42,
+    "npcKey": "jester",
+    "trigger": {
+      "phase": "castle",
+      "npc": "jester"
+    },
+    "portraitId": 69,
+    "title": "小丑",
+    "mannersMin": 95,
+    "statField": "warrior",
+    "divisor": 10,
+    "perVisit": 150,
+    "cap": 300,
+    "dialogue": "「嘻嘻嘻！能走到這裡可真不簡單，來聽我說個王國的秘密笑話吧！」",
+    "refusedDialogue": "「還不夠格聽我的段子呢，多練練禮儀再來吧！」"
+  }
+]
