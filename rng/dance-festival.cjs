@@ -52,7 +52,8 @@ function danceScores(s,order,draw){
   const [art,charm]=entry===1?[sub16(s.artHidden??s.art,h.illness),sub16(s.charm,h.trouble)]:
    entry===5?[i16(s.rivals['8B13']),i16(s.rivals['8B11'])]:contestants[entry]
   const artistry=cookingVariation(art,draw),grace=cookingVariation(charm,draw)
-  return {entry,artistry,grace,total:add16(add16(artistry,grace),entry===1?(s.dancePartnerBonus??0):0)}
+  const ministerBonus=s.dancePartnerBonus??Math.min(100,Math.max(0,i16(s.castleOriginalRelations?.minister??0)))
+  return {entry,artistry,grace,total:add16(add16(artistry,grace),entry===1?ministerBonus:0)}
  })
 }
 function danceAwards(scores){

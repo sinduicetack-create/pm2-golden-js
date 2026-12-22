@@ -1,12 +1,13 @@
 'use strict'
 const {debitWalletFloor}=require('./wallet.cjs')
+const {effectiveDiscountWord}=require('./castle-fidelity.cjs')
 const {i16,add16,sub16,percentLong16}=require('./win16-width.cjs')
 const {healthStatus}=require('./health.cjs')
 const {travelKinds}=require('./vacation.cjs')
 function hospitalQuote(s){
  const h=healthStatus(s)
  const listPrice=2*h.illness
- const discount=Math.min(50,Math.max(0,Math.trunc(i16(s.discountWord??0)/100)*5))
+ const discount=Math.min(50,Math.max(0,Math.trunc(effectiveDiscountWord(s)/100)*5))
  const cost=listPrice-percentLong16(listPrice,discount)
  return {sick:h.sick,listPrice,cost,discount,relief:Math.min(i16(s.stress),h.illness+1)}
 }

@@ -35,7 +35,7 @@ const {dragonBountyGate,dragonBounty}=require('./dragon-bounty.cjs')
 const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
-const {castleOriginalVisitors,castleOriginalMenu,castleOriginalAudience,castleOriginalCues}=require('./castle-fidelity.cjs')
+const {castleOriginalVisitors,castleOriginalMenu,castleOriginalAudience,castleOriginalCues,connections,effectiveDiscountWord}=require('./castle-fidelity.cjs')
 const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
@@ -186,6 +186,7 @@ function settleMonth(s,draw){
  if(dietSpec&&dietSpec.stamina!==0)s.stamina=Math.max(0,Math.min(999,add16(s.stamina??0,dietSpec.stamina)))
  const dietIdx=Number.isInteger(s.dietPolicy)?s.dietPolicy:(dietSpec?dietSpec.idx:0)
  if(dietIdx!==0||s.dietHistory){if(!s.dietHistory)s.dietHistory=Array(s.months??0).fill(0);s.dietHistory.push(dietIdx)}
+ if(s.diet!==undefined&&s.diet!=='rich'&&(i16(s.stamina??0)<20||appearance(s).weight<=2800)){s.diet='rich';s.dietPolicy=1;s.stewardDietWarning={year:s.date.year,month:s.date.month,reason:i16(s.stamina??0)<20?'low-stamina':'underweight'}}
  s=closeMonth(s,null)
  if(s.healthRules){
   const h=healthStatus(s),id=s.months>0?healthNotice(s.previousMonthHealth,h):0
@@ -451,6 +452,20 @@ function forestDraw(s){
  limit.seed=draw.seed
  return limit
 }
+function applyRobberyArrest(s){
+ if(!s||!(s.attackCount>0)||s.attackCount%10!==0||(s.lastArrestAttackCount??0)>=s.attackCount)return false
+ const r=careerInput(s).ratings
+ s.warrior=Math.max(0,i16(s.warrior??0)-Math.trunc(r[0]/2))
+ s.magic=Math.max(0,i16(s.magic??0)-Math.trunc(r[1]/2))
+ s.socialRatingPenalty=(s.socialRatingPenalty??0)+Math.trunc(r[2]/2)
+ s.householdFestivalBonus=(s.householdFestivalBonus??0)-Math.trunc(r[3]/2)
+ s.temperament=0
+ s.guardRelationship=0
+ s.castleOriginalRelations={}
+ s.lastArrestAttackCount=s.attackCount
+ s.lastRobberyArrest={count:s.attackCount,date:s.date?{...s.date}:null}
+ return true
+}
 function forestAttack(s,day,id,region){
  check(s.expedition.region===region&&forestGearAllowed(s)&&day>=s.date.day&&day<=s.expedition.period.hi)
  while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
@@ -462,6 +477,7 @@ function forestAttack(s,day,id,region){
  e.vitals=v
  e.battle=trial
  Object.assign(s,{moral:trial.cost.morality,faith:trial.cost.faith,sin:trial.cost.sin,attackCount:trial.cost.count,phase:'expedition-combat'})
+ applyRobberyArrest(s)
  return concludeForestRound(s,draw)
 }
 function startGuardian(s,day){
@@ -578,7 +594,7 @@ function concludeForestRound(s,draw){
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
  {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
- return {...stats,...(s.lab?{}:gear(s)),...(s.lab||s.outfit!==53?{}:{pMDef:equippedStats(s).pMDef}),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
+ return {...stats,...(s.lab?{}:gear(s)),...(s.lab||s.outfit!==53?{}:{pMDef:equippedStats(s).pMDef}),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:Number((s.bag??[]).includes(37)),bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
 function battle(s,presentation){
@@ -1484,4 +1500,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

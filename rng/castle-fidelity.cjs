@@ -44,4 +44,17 @@ function castleOriginalCues(s){
  }
  return (rows??[]).map(([text,arg])=>({segment,text,args:arg?[arg==='number'?String(number):s[arg]]:[]}))
 }
-module.exports={castleOriginalVisitors,castleOriginalRoster,castleOriginalAudience,castleOriginalMenu,castleOriginalCues,castleOriginalSegments:data.segments}
+function connections(s){
+ if(!s)return 10
+ let sum=10+i16(s.guardRelationship??0)
+ const rels=s.castleOriginalRelations||{}
+ for(const v of Object.values(rels))sum+=i16(v??0)
+ return Math.max(0,Math.min(1000,sum))
+}
+function effectiveDiscountWord(s){
+ if(!s)return 0
+ if(s.discountWord!==undefined)return i16(s.discountWord)
+ const c=connections(s)
+ return c>=100?c:0
+}
+module.exports={castleOriginalVisitors,castleOriginalRoster,castleOriginalAudience,castleOriginalMenu,castleOriginalCues,castleOriginalSegments:data.segments,connections,effectiveDiscountWord}

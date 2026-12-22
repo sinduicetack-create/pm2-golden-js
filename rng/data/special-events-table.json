@@ -83,6 +83,229 @@
     ]
   },
   {
+    "id": "father_birthday",
+    "category": "father_birthday",
+    "priority": 98,
+    "trigger": {
+      "phase": "plan",
+      "onFatherBirthday": true,
+      "minFamilyRelation": 60,
+      "notTriggeredFatherBirthdayThisYear": true
+    },
+    "portraitId": 18,
+    "voiceId": 1,
+    "title": "父親的生日",
+    "dialogue": "今天是爸爸的生日！女兒開心地準備了祝福：「爸爸，生日快樂！謝謝你一直這麼照顧我！」",
+    "choices": [
+      {
+        "label": "收下女兒的祝福（關係 +5）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": 5
+        },
+        "reply": "「看到爸爸這麼開心，我也覺得好幸福！」",
+        "voiceId": 1
+      }
+    ]
+  },
+  {
+    "id": "fay_magic_visit",
+    "category": "visitor",
+    "priority": 88,
+    "trigger": {
+      "phase": "plan",
+      "lastMonthAllMagic": true,
+      "maxFayMagicVisits": 2,
+      "notTriggeredThisMonthKey": "fayMagicMonth"
+    },
+    "portraitId": 83,
+    "voiceId": null,
+    "title": "魔法使フェイ來訪",
+    "dialogue": "魔法使フェイ感受到女兒整個月專心研習魔法的熱忱而前來指點！要接受哪一項魔法素質的強化（+20%）？",
+    "choices": [
+      {
+        "label": "強化魔法技術（+20%）",
+        "cost": 0,
+        "pctBoost": "magicHidden",
+        "pct": 20,
+        "reply": "「很棒的專注力！妳的魔法技術更上一層樓了。」"
+      },
+      {
+        "label": "強化魔法能力（+20%）",
+        "cost": 0,
+        "pctBoost": "magicPowerHidden",
+        "pct": 20,
+        "reply": "「魔力在妳體內奔流……這份力量將成為妳的助力。」"
+      },
+      {
+        "label": "強化抗魔能力（+20%）",
+        "cost": 0,
+        "pctBoost": "magicDefenseHidden",
+        "pct": 20,
+        "reply": "「堅定心神，外來的咒術將難以撼動妳。」"
+      }
+    ]
+  },
+  {
+    "id": "demon_envoy",
+    "category": "visitor",
+    "priority": 86,
+    "trigger": {
+      "phase": "plan",
+      "moralIsHighest": true,
+      "minMonths": 12,
+      "notTriggeredThisYearKey": "demonEnvoyYear"
+    },
+    "portraitId": 87,
+    "voiceId": null,
+    "title": "魔族使者來訪",
+    "dialogue": "魔族使者帕・德・卡爾四世現身：「真是一顆純淨高尚的道德之心……願意以每點 10G 的價格賣給魔界嗎？」",
+    "choices": [
+      {
+        "label": "賣出道德（金錢 +道德×10、道德歸零）",
+        "cost": 0,
+        "sellMoral": true,
+        "reply": "「嘻嘻……成交！這份高潔的靈魂就歸我們魔界所有了！」"
+      },
+      {
+        "label": "斷然拒絕",
+        "cost": 0,
+        "deltas": {},
+        "reply": "「哼，真是固執的凡人……後會有期。」"
+      }
+    ]
+  },
+  {
+    "id": "suitor_visit",
+    "category": "visitor",
+    "priority": 84,
+    "trigger": {
+      "phase": "plan",
+      "suitorEligible": true,
+      "notTriggeredThisYearKey": "suitorYear"
+    },
+    "portraitId": 81,
+    "voiceId": null,
+    "title": "求婚者來訪",
+    "dialogue": "慕名而來的貴族求婚者帶著厚禮登門拜訪，希望能與女兒締結婚約！",
+    "choices": [
+      {
+        "label": "婉拒求婚（收下見面禮 500–1000G、關係 +10）",
+        "cost": 0,
+        "suitorRefuse": true,
+        "deltas": {
+          "familyRelation": 10
+        },
+        "reply": "「既然小姐志向遠大，這份薄禮還請笑納……告辭了。」"
+      },
+      {
+        "label": "考慮答應（關係 -20）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": -20
+        },
+        "reply": "「爸爸怎麼可以隨便答應陌生人的求婚啦！」"
+      }
+    ]
+  },
+  {
+    "id": "fortune_teller",
+    "category": "visitor",
+    "priority": 82,
+    "trigger": {
+      "phase": "plan",
+      "fortuneTellerEligible": true,
+      "notTriggeredThisYearKey": "fortuneYear"
+    },
+    "portraitId": 83,
+    "voiceId": null,
+    "title": "占卜師來訪",
+    "dialogue": "雲遊占卜師敲響家門：「只要支付 3×年齡 G，就能為您預見小姐目前的未來歸宿。」",
+    "choices": [
+      {
+        "label": "付費占卜未來（3×年齡 G）",
+        "costByAge": 3,
+        "fortuneRead": true,
+        "reply": "「水晶球顯現了小姐此刻的命運軌跡……」"
+      },
+      {
+        "label": "這次不用了（0G）",
+        "cost": 0,
+        "deltas": {},
+        "reply": "「命運掌握在自己手中，祝您順心。」"
+      }
+    ]
+  },
+  {
+    "id": "blessing_valkyrie",
+    "category": "blessing",
+    "priority": 80,
+    "blessingBranch": "warrior",
+    "rewardItem": 10,
+    "trigger": {
+      "phase": "plan",
+      "blessingBranch": "warrior"
+    },
+    "portraitId": 81,
+    "voiceId": null,
+    "title": "戰鬥精靈ヴァルキュリア的祝福",
+    "dialogue": "戰鬥精靈ヴァルキュリア降臨，讚許女兒在武道上的刻苦精進！",
+    "choices": [
+      {
+        "label": "接受戰鬥精靈的祝福",
+        "cost": 0,
+        "blessingAccept": "warrior",
+        "reply": "「願武神之光指引妳的劍鋒！」"
+      }
+    ]
+  },
+  {
+    "id": "blessing_fay",
+    "category": "blessing",
+    "priority": 79,
+    "blessingBranch": "magic",
+    "rewardItem": 37,
+    "trigger": {
+      "phase": "plan",
+      "blessingBranch": "magic"
+    },
+    "portraitId": 83,
+    "voiceId": null,
+    "title": "魔法精靈フェイ的祝福",
+    "dialogue": "魔法精靈フェイ降臨，讚許女兒在魔道上的深厚造詣！",
+    "choices": [
+      {
+        "label": "接受魔法精靈的祝福",
+        "cost": 0,
+        "blessingAccept": "magic",
+        "reply": "「願星辰魔力永伴妳身側！」"
+      }
+    ]
+  },
+  {
+    "id": "blessing_paimon",
+    "category": "blessing",
+    "priority": 78,
+    "blessingBranch": "social",
+    "rewardItem": 31,
+    "trigger": {
+      "phase": "plan",
+      "blessingBranch": "social"
+    },
+    "portraitId": 84,
+    "voiceId": null,
+    "title": "社交精靈パイモン的祝福",
+    "dialogue": "社交精靈パイモン降臨，讚許女兒在宮廷社交上的耀眼光采！",
+    "choices": [
+      {
+        "label": "接受社交精靈的祝福",
+        "cost": 0,
+        "blessingAccept": "social",
+        "reply": "「願王都的目光永遠為妳傾倒！」"
+      }
+    ]
+  },
+  {
     "id": "palace_guard",
     "category": "palace",
     "priority": 50,

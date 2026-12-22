@@ -9,14 +9,14 @@ const outfits=require('./wardrobe-catalog.json')
 // (83:0977 / 119:0F06). Unknown or ambiguous old records remain read-only.
 const {mysteryGoods}=require('./town.cjs')
 // Mystery-shop shelf prices (segment 3) also serve as the sale base price.
-const mysteryPrices=[...mysteryGoods['mystery-upper'],...mysteryGoods['mystery-lower']].map(([id,price])=>[id,price])
+const mysteryPrices=[...mysteryGoods['mystery-upper'],...mysteryGoods['mystery-lower']]
 const prices=new Map([...stock,...marketStock,...merchantStock,...mysteryPrices,
  ...outfits.filter(x=>x.id!==53&&x.id!==43).map(x=>[x.id,x.price]),
  [26,500],[27,600],[29,950],[30,800],[36,600],[42,200]])
 const removable=Object.freeze({
  18:[['sense',-5],['stress',40]],19:[['temperament',-10]],20:[['intelligence',-8]],21:[['sense',-12]],
  25:[['charm',-20],['temperament',-20]],26:[['defenseHidden',-3]],27:[['forestCrystalCount',-1]],29:[['coastalCharmCount',-1]],
- 30:[['magicDefenseHidden',-5]],36:[['stamina',-10],['stress',10]],42:[['charm',-10]]
+ 30:[['magicDefenseHidden',-5]],36:[['stamina',-10],['stress',10]],38:[['artHidden',-50]],42:[['charm',-10]]
 })
 const names=Object.freeze({26:'漆黑的鱗片',42:'妖精之蜜'})
 const basePrice=(id)=>prices.get(id)

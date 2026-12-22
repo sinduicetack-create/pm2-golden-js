@@ -2,6 +2,7 @@
 // 83:1B07 + 74*i. Only numeric shop IDs and base prices retained.
 const stock=[[1,15],[2,40],[3,130],[4,250],[5,500],[6,1200],[7,2000],[11,98],[12,498],[13,980],[14,2980],[15,4480]]
 const {debitWalletFloor}=require('./wallet.cjs')
+const {effectiveDiscountWord}=require('./castle-fidelity.cjs')
 const {add16,sub16}=require('./win16-width.cjs')
 const marketStock=Object.freeze([
  [18,120,'洋娃娃'],[19,500,'茶杯'],[20,120,'書'],[21,400,'詩集'],[16,30,'快癒丸'],[17,100,'雷火彈']
@@ -13,7 +14,7 @@ function price(id,word,shelf=stock){
  return row[1]-Math.trunc(row[1]*percent/100)
 }
 function purchase(s,id,shelf=stock){
- const cost=price(id,s.discountWord??0,shelf)
+ const cost=price(id,effectiveDiscountWord(s),shelf)
  if(s.gold<cost)throw Error('持有金額不足')
  if((s.bag?.length??0)>=50)throw Error('行囊已滿')
  return {...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,cost)}
@@ -43,7 +44,7 @@ const mysteryClothing=Object.freeze(Object.fromEntries(['mystery-upper','mystery
 function buyClothing(s,id,shop='clothes'){
  const item=(shop==='clothes'?clothingStock:mysteryClothing[shop])?.find(([key])=>key===id)
  if(!item)throw Error('服裝店沒有這件商品')
- const base=item[1], off=Math.min(50,Math.max(0,Math.trunc((s.discountWord??0)/100)*5))
+ const base=item[1], off=Math.min(50,Math.max(0,Math.trunc(effectiveDiscountWord(s)/100)*5))
  const cost=base-Math.trunc(base*off/100),bag=s.bag??[]
  if(s.gold<cost)throw Error('金錢不足')
  if(bag.length>=50)throw Error('背包已滿')
