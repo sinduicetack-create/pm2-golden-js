@@ -364,7 +364,7 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 #s640NpcFace{width:96px;height:104px;display:block}
 #s640NpcDialogue{position:absolute;left:136px;top:226px;width:262px;height:116px;z-index:25;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
 #s640NpcContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
-#s640CatalogPanel.is-shop-right{left:236px;top:88px;width:394px;height:232px}
+#s640CatalogPanel.is-shop-right{left:236px;top:88px;width:394px;height:256px}
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
@@ -1448,7 +1448,7 @@ const DIET_POLICIES={normal:{idx:0,cost:30,stamina:0},rich:{idx:1,cost:80,stamin
 'use strict'
 const defaults=require('./standard-start.cjs')
 const martialNames=require('./martial-names.json')
-const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}=require('./town.cjs')
+const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing,equippedStats,equipmentBonusLabel,outfitBonus,mysteryGoods,buyMysteryGood}=require('./town.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -2020,7 +2020,7 @@ function concludeForestRound(s,draw){
 function player(s){
  const stats=s.lab?{hp:600,mp:20,will:500,pSkill:460,pAtk:610,pDef:190,pMSkill:160,pMAtk:190,pMDef:185}:
  {hp:Math.max(0,s.stamina-s.preparedBodyBurden),mp:s.intelligence,will:Math.max(s.warrior,s.magic),pSkill:s.fightHidden,pAtk:s.swordHidden,pDef:s.defenseHidden??0,pMSkill:s.magicHidden,pMAtk:s.magicPowerHidden,pMDef:s.magicDefenseHidden}
- return {...stats,...(s.lab?{}:gear(s)),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
+ return {...stats,...(s.lab?{}:gear(s)),...(s.lab||s.outfit!==53?{}:{pMDef:equippedStats(s).pMDef}),gold:s.gold,warrior:s.warrior,magic:s.magic,pCritFlag:0,freePlayerMagic:0,bagSpace:true,butlerRelation:s.butler}
 }
 class Pause extends Error{}
 function battle(s,presentation){
@@ -2041,6 +2041,8 @@ function battle(s,presentation){
   })))
   s.awards.push({year:s.date.year,place:a.place,wins:r.wins,bonus:a.bonus,delta:a.gold-s.gold,item:a.item??null,
    champion:r.placement.champion,runnerUp:r.placement.runnerUp,bouts,stages:r.stages.map(x=>x.games.map(g=>g.winner))})
+   // Champion prize 恩賜之劍 (item 8) goes into the bag so it can be equipped or sold.
+   if(a.item&&(s.bag?.length??0)<50)s.bag=[...(s.bag??[]),8]
   Object.assign(s,{phase:'post',gold:a.gold,warrior:a.warrior,magic:a.magic,butler:a.noWinsField,seed:r.seed,prompt:null})
  }catch(e){if(!(e instanceof Pause))throw e;s.prompt=e.ctx}
  if(motion?.frames.length)presentation.push({kind:'martial',opponent:motion.opponent,frames:motion.frames})
@@ -2766,8 +2768,8 @@ function act(old,a,presentation){
  case 'mystery-upper':
  case 'mystery-lower':
   if(a==='back'){s.phase='mystery';return s}
-  check(/^buy(?:51|52|53)$/.test(a))
-  return buyClothing(s,Number(a.slice(3)),s.phase)
+  check(/^buy[0-9]{1,3}$/.test(a))
+  return buyMysteryGood(s,Number(a.slice(3)),s.phase)
  case 'mystery':
   if(a==='mystery-upper'||a==='mystery-lower'){s.phase=a;return s}
   check(['back','grant1','grant10'].includes(a))
@@ -2924,7 +2926,7 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
 
 },
 "./standard-start.cjs":function(module,exports,require){
@@ -3027,9 +3029,56 @@ module.exports={purchaseMarket,applyMarketCarry,stock,marketStock,price,purchase
 
 // Numeric modifiers from the two equipment tables in guest segment 13.
 // Recompute from base values to avoid mutating learned stats on load.
+// 8 恩賜之劍 / 9 武神之劍 / 10 威魯吉利亞劍 share the same 13:0324 table
+// (prize swords; 9 is both the 武神 reward and the mystery-shop 武神之劍).
 const modifiers={
  1:[0,3],2:[0,6],3:[0,9],4:[-2,12],5:[0,18,-4],6:[0,20],7:[10,20],
+ 8:[0,12],9:[20,30],10:[18,25,10],
  11:[0,0,8],12:[-3,0,14],13:[-15,0,18],14:[0,0,22,15],15:[0,0,2,0,50]
+}
+// Clothing effects while worn, from the same original apply/remove tables
+// 13:0324 / 13:05DF (item id -> stat deltas). 51 國王的新衣 has no original
+// effect; Joy asked (2026-12-23) that wearing it grants 氣質 +100.
+const outfitEffects=Object.freeze({
+ 46:Object.freeze({temperament:15}),
+ 47:Object.freeze({temperament:40}),
+ 48:Object.freeze({charm:50,moral:-20}),
+ 49:Object.freeze({sense:40,moral:-30}),
+ 50:Object.freeze({charm:40}),
+ 51:Object.freeze({temperament:100}),
+ 52:Object.freeze({charm:45,moral:-100}),
+ 53:Object.freeze({charm:28,magicDefenseHidden:12})
+})
+const weaponEffects=Object.freeze({8:Object.freeze({temperament:50})})
+const gearNames=Object.freeze({1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',
+ 8:'恩賜之劍',9:'武神之劍',10:'威魯吉利亞劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'})
+function outfitBonus(s){return outfitEffects[s.outfit??43]??{}}
+// Visible (effective) stats = learned base + worn weapon/armor/clothing.
+// Derived on read, so removing or swapping equipment reverts the bonus exactly.
+function equippedStats(s){
+ const g=gear(s),o=outfitBonus(s),w=weaponEffects[s.weapon]??{}
+ const add=(base,d)=>Math.max(0,(base??0)+(d||0))
+ return {
+  pSkill:g.pSkill,pAtk:g.pAtk,pDef:g.pDef,
+  pMDef:add(g.pMDef,o.magicDefenseHidden),
+  charm:add(g.charm,o.charm),
+  temperament:add(s.temperament,(o.temperament||0)+(w.temperament||0)),
+  moral:add(s.moral,o.moral),
+  sense:add(s.sense,o.sense),
+  outfitBonus:{...o}
+ }
+}
+const statLabels={pSkill:'戰鬥技術',pAtk:'攻擊',pDef:'防禦',pMDef:'抗魔',magicDefenseHidden:'抗魔',charm:'魅力',temperament:'氣質',moral:'道德',sense:'感受'}
+function bonusLabel(deltas){
+ return Object.entries(deltas).filter(([,v])=>v).map(([k,v])=>statLabels[k]+(v>0?'+':'−')+Math.abs(v)).join(' ')
+}
+// Human-readable bonus of one weapon/armor/outfit id, e.g. "攻擊+12 氣質+50".
+function equipmentBonusLabel(id){
+ if(Object.hasOwn(outfitEffects,id))return bonusLabel(outfitEffects[id])
+ const m=modifiers[id]
+ if(!m)return ''
+ const [pSkill,pAtk,pDef,pMDef,charm]=m
+ return bonusLabel({pSkill,pAtk,pDef,pMDef,charm,...(weaponEffects[id]??{})})
 }
 function gear(s){
  if(s.regionalGearHistory){const [pSkill,pAtk,pDef,pMDef,charm]=regionalGearTotals(s);return {pSkill,pAtk,pDef,pMDef,charm}}
@@ -3042,7 +3091,7 @@ function equip(s,id){
  if(id===4&&(s.regionalAccessory4Count??0)>0&&s.bag?.filter(item=>item===4).length<=s.regionalAccessory4Count)
   throw Error('Only the regional armor copy is in the bag')
  if(!s.bag?.includes(id)||!modifiers[id])throw Error('行囊沒有這件裝備')
- const slot=id<10?'weapon':'armor'
+ const slot=id<=10?'weapon':'armor'
  if(s.regionalAccessory4Equipped){
   if(slot==='armor'&&[11,14,15].includes(id))return equipRegionalAccessory(s,id)
   if(slot==='armor'||![1,2,3,6,7].includes(id))throw Error('請先卸下這件區域防具')
@@ -3094,6 +3143,40 @@ function equipRegionalAccessory(s,id=4){
  return next
 }
 Object.assign(module.exports,{forestGearAllowed,forestGear,equipRegionalAccessory})
+Object.assign(module.exports,{outfitEffects,outfitBonus,equippedStats,equipmentBonusLabel,gearNames})
+
+// Mystery shop shelves read from pm2win.exe segment 3 (3:25B0 upper, 3:2A0B lower):
+// [id, price, name]. Clothing rows keep using buyClothing.
+const mysteryGoods=Object.freeze({
+ 'mystery-upper':Object.freeze([
+  [29,950,'人魚之淚'],[8,2500,'恩賜之劍'],[25,1500,'維納斯的首飾'],[10,5000,'威魯吉利亞劍'],
+  [37,1000,'無敵的戒指'],[31,800,'誘惑的香水'],[32,10,'幸福的麵包粉'],[27,600,'貓眼石'],[36,800,'冰魂'],[30,800,'銀狼皮'],[9,5000,'武神之劍'],
+  [51,5000,'國王的新衣'],[52,3000,'惡魔的服裝']
+ ].map(Object.freeze)),
+ 'mystery-lower':Object.freeze([
+  [42,200,'魅力上昇'],[26,500,'漆黑的鱗片'],[22,1000,'精靈的戒指'],
+  [23,1000,'獨角獸之笛'],[24,1200,'惡魔的首飾'],[39,10,'營養素'],[34,1400,'天堂鳥的蛋'],
+  [105,1200,'豐乳丸'],[104,500,'古代的牛奶'],[38,500,'王家的豎琴'],[53,1200,'龍的緊身衣']
+ ].map(Object.freeze))
+})
+// Carry effects applied when an item enters the bag (13:0324), matching forestCarry.
+const mysteryCarry={25:[['charm',20],['temperament',20]],26:[['defenseHidden',3]],27:[['forestCrystalCount',1]],
+ 30:[['magicDefenseHidden',5]],36:[['stamina',10],['stress',-10]],42:[['charm',10]],38:[['artHidden',50]]}
+function buyMysteryGood(s,id,shelf){
+ const row=mysteryGoods[shelf]?.find(([key])=>key===id)
+ if(!row)throw Error(Object.hasOwn(outfitNames,id)?'服裝店沒有這件商品':'神秘商店沒有這件商品')
+ if(Object.hasOwn(outfitNames,id))return buyClothing(s,id,shelf)
+ if(s.gold<row[1])throw Error('金錢不足')
+ if((s.bag?.length??0)>=50)throw Error('背包已滿')
+ const next={...s,bag:[...(s.bag??[]),id],gold:debitWalletFloor(s.gold,row[1])}
+ for(const [key,delta] of mysteryCarry[id]??[]){
+  const v=add16(next[key]??0,delta)
+  next[key]=key==='stress'?v:Math.max(0,v)
+ }
+ if(id===29)next.coastalCharmCount=(next.coastalCharmCount??0)+1
+ return next
+}
+Object.assign(module.exports,{mysteryGoods,buyMysteryGood})
 
 },
 "./shop-sale.cjs":function(module,exports,require){
@@ -3106,7 +3189,10 @@ const {creditWallet}=require('./wallet.cjs')
 const outfits=require('./wardrobe-catalog.json')
 // Sell price uses each stored base value, not the most recent shop discount
 // (83:0977 / 119:0F06). Unknown or ambiguous old records remain read-only.
-const prices=new Map([...stock,...marketStock,...merchantStock,
+const {mysteryGoods}=require('./town.cjs')
+// Mystery-shop shelf prices (segment 3) also serve as the sale base price.
+const mysteryPrices=[...mysteryGoods['mystery-upper'],...mysteryGoods['mystery-lower']].map(([id,price])=>[id,price])
+const prices=new Map([...stock,...marketStock,...merchantStock,...mysteryPrices,
  ...outfits.filter(x=>x.id!==53&&x.id!==43).map(x=>[x.id,x.price]),
  [26,500],[27,600],[29,950],[30,800],[36,600],[42,200]])
 const removable=Object.freeze({
@@ -3120,7 +3206,7 @@ const saleValue=base=>i16(Math.trunc(i16(base)*50/100))
 function saleCatalog(s){
  const ids=s.bag??[],typed=Math.min(ids.filter(x=>x===4).length,s.regionalAccessory4Count??0)
  const ordinary4=ids.filter(x=>x===4).length-typed
- const kinds={weapon:stock.filter(([id])=>id<10).map(([id])=>id),armor:stock.filter(([id])=>id>=10).map(([id])=>id)}
+ const kinds={weapon:[...stock.filter(([id])=>id<10).map(([id])=>id),8,9,10],armor:stock.filter(([id])=>id>=10).map(([id])=>id)}
  const seen=new Set()
  let own4=0
  return ids.map((id,index)=>{
@@ -3130,7 +3216,7 @@ function saleCatalog(s){
   if(active)seen.add(slot)
   const price=basePrice(id)
   const status=id===43?'ordinary':active?'equipped':price===undefined?'unverified':'ready'
-  const name=marketStock.find(x=>x[0]===id)?.[2]??merchantStock.find(x=>x[0]===id)?.[2]??outfitNames[id]??names[id]??homeItems[id]?.name
+  const name=marketStock.find(x=>x[0]===id)?.[2]??merchantStock.find(x=>x[0]===id)?.[2]??outfitNames[id]??names[id]??homeItems[id]?.name??mysteryPrices.find(x=>x[0]===id)?.[2]??require('./town.cjs').gearNames[id]
   return {index,id,field,status,value:price===undefined?null:saleValue(price),name}
  })
 }
@@ -3151,6 +3237,20 @@ function sellItem(s,index){
   out[key]=key==='stamina'?raw:Math.max(0,raw)
  }
  out.lastSale={id,field,value,received:out.gold-s.gold}
+ // Original event 「恩賜之劍的賣出」 (segment 76, 76:1A71): selling the king's
+ // martial-tournament prize sword is discovered by the judge/king.
+ // 社交評價 -30, 戰士評價 -30 (both floored at 0), and the 國王 / 將軍
+ // relationships are each halved (toward zero).
+ if(id===8){
+  out.socialRatingPenalty=(out.socialRatingPenalty??0)+30
+  out.warrior=Math.max(0,(out.warrior??0)-30)
+  const half=v=>i16(v??0)-Math.trunc(i16(v??0)/2)
+  const before={...(out.castleOriginalRelations??{})}
+  const king=i16(before.king??0),general=i16(before.general??0)
+  const kingDrop=king-half(king),generalDrop=general-half(general)
+  out.castleOriginalRelations={...before,king:king-kingDrop,general:general-generalDrop}
+  out.lastSale={...out.lastSale,royalSwordSold:true,socialDrop:30,warriorDrop:30,relationDrop:kingDrop+generalDrop}
+ }
  return out
 }
 module.exports={saleCatalog,saleValue,sellItem}
@@ -8322,7 +8422,7 @@ const qaMode=globalThis.PM2_QA===true
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
-const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
+const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',8:'恩賜之劍',9:'武神之劍',10:'威魯吉利亞劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
@@ -8587,7 +8687,8 @@ function render(s){
  }
  case 'shop-sale-result':{
   const r=s.lastSale
-  text='已出售一件物品，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。'
+  if(r.royalSwordSold)text='恩賜之劍賣出：社交−30、戰士−30、人際−'+r.relationDrop+'。\n'
+  text=(r.royalSwordSold?text+'已出售，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。':'已出售一件物品，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。')
   options=['back'];break
  }
  case 'market-offer':{
@@ -8625,7 +8726,8 @@ function render(s){
  case 'mystery-upper':
  case 'mystery-lower':
   text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
-  options=Journey.mysteryClothing[s.phase].map(([id,cost])=>{labels['buy'+id]=outfits[id]+' '+cost+'G';return 'buy'+id}).concat('back');break
+  text=s.phase==='mystery-upper'?'神秘商店・上排貨物':'神秘商店・下排貨物'
+  options=(Journey.mysteryGoods?.[s.phase]??Journey.mysteryClothing[s.phase]).map(([id,cost,name])=>{labels['buy'+id]=(name??outfits[id]??items[id]??('道具 #'+id))+' '+cost+'G';return 'buy'+id}).concat('back');break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter',...(s.artwork?['festival-art']:[]),...(Journey.canDance(s)?['festival-dance']:[]),'festival-cooking','skip'];break
  case 'festival-dance':
@@ -12745,14 +12847,16 @@ let activeSpecialReply=null;
   wrap.hidden=!open;
   if(!open||!s)return;
   const rt=typeof Journey.ratings==='function'?Journey.ratings(s):[s.warrior??0,s.magic??0,s.social??0,s.housework??0];
+  // Original PM2 status shows effective stats: learned base + equipped weapon/armor/clothing.
+  const es=typeof Journey.equippedStats==='function'?Journey.equippedStats(s):{...Journey.gear(s),temperament:s.temperament,moral:s.moral,sense:s.sense};
   makeStatBoxRows($('s640StatBasic'),[
    ['體力',s.stamina,999],['腕力',s.strength,999],['智力',s.intelligence,999],
-   ['氣質',s.temperament,999],['魅力',s.charm,999],['道德',s.moral,999],
-   ['信仰',s.faith,999],['罪孽',s.sin,999],['感受',s.sense,999],['疲勞',s.stress,100]
+   ['氣質',es.temperament,999],['魅力',es.charm,999],['道德',es.moral,999],
+   ['信仰',s.faith,999],['罪孽',s.sin,999],['感受',es.sense,999],['疲勞',s.stress,100]
   ],false);
   makeStatBoxRows($('s640StatCombat'),[
-   ['戰鬥技術',s.fightHidden,100],['攻擊能力',s.swordHidden,100],['防禦能力',s.defenseHidden??0,100],
-   ['魔法技術',s.magicHidden,100],['魔法能力',s.magicPowerHidden,100],['抗魔能力',s.magicDefenseHidden,100]
+   ['戰鬥技術',es.pSkill,100],['攻擊能力',es.pAtk,100],['防禦能力',es.pDef,100],
+   ['魔法技術',s.magicHidden,100],['魔法能力',s.magicPowerHidden,100],['抗魔能力',es.pMDef,100]
   ],true);
   makeStatBoxRows($('s640StatRatings'),[
    ['戰士評價',rt[0],999],['魔法評價',rt[1],999],['社交評價',rt[2],999],['家事評價',rt[3],999]
@@ -13337,7 +13441,8 @@ let activeSpecialReply=null;
    const nodes=owned.map(id=>{
     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(id===curId?' is-equipped':'');
     const l=document.createElement('span');l.textContent=outfitsMap[id];
-    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=id===curId?'已穿著':'換上';
+    const r=document.createElement('span');r.className='s640-cat-price';const ob=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
+   r.textContent=(ob?ob+'・':'')+(id===curId?'已穿著':'換上');
     btn.append(l,r);btn.onclick=()=>globalThis.PM2Bridge.takeAction('wear'+id);
     return btn;
    });
@@ -13356,11 +13461,12 @@ let activeSpecialReply=null;
     hideCatalogPanel();
     return true;
    }
-   const g=Journey.gear(s);
+   const g=typeof Journey.equippedStats==='function'?Journey.equippedStats(s):Journey.gear(s);
    const nodes=[];
-   const equipIds=[...new Set((s.bag??[]).filter(id=>Journey.stock?.some(([sid])=>sid===id)||(Object.hasOwn(itemsMap,id)&&!outfitsMap[id]&&!Object.hasOwn(Journey.homeItems||{},id))))];
+   const gearIds=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+   const equipIds=[...new Set((s.bag??[]).filter(id=>gearIds.has(id)))];
    const sec1=document.createElement('div');sec1.className='s640-cat-section';
-   sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 魔防 '+g.pMDef+' · 魅力 '+g.charm+'）';
+   sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 抗魔 '+g.pMDef+' · 魅力 '+g.charm+' · 氣質 '+g.temperament+'）';
    nodes.push(sec1);
    if(!equipIds.length&&!s.regionalAccessory4){
     const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;font-size:12px;color:#d8b8b0';empty.textContent='目前行囊內沒有武器或防具（可到武器屋購買）。';nodes.push(empty);
@@ -13369,7 +13475,8 @@ let activeSpecialReply=null;
      const eq=s.weapon===id||(s.armor===id&&!s.regionalAccessory4Equipped);
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
      const l=document.createElement('span');l.textContent=itemsMap[id]||('裝備 #'+id);
-     const r=document.createElement('span');r.className='s640-cat-price';r.textContent=eq?'已裝備・卸下':'裝備';
+     const r=document.createElement('span');r.className='s640-cat-price';const gb=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
+     r.textContent=(gb?gb+'・':'')+(eq?'已裝備・卸下':'裝備');
      btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear'+id);};
      nodes.push(btn);
     }
@@ -13389,7 +13496,7 @@ let activeSpecialReply=null;
    }else{
     for(const {id,i} of usable){
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';
-     const l=document.createElement('span');l.textContent=itemsMap[id]||('道具 #'+id);
+     const l=document.createElement('span');l.textContent=itemsMap[id]||Journey.homeItems?.[id]?.name||('道具 #'+id);
      const r=document.createElement('span');r.className='s640-cat-price';r.textContent='使用';
      btn.append(l,r);btn.onclick=()=>{subMode='hub';if(s.phase==='plan')globalThis.PM2Bridge.takeAction('home-items');globalThis.PM2Bridge.takeAction('home-item-offer:'+i);};
      nodes.push(btn);

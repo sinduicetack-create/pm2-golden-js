@@ -2,7 +2,7 @@ const qaMode=globalThis.PM2_QA===true
 'use strict'
 const $=id=>document.getElementById(id)
 const key='pm2-journey-v1'
-const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
+const items={1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',8:'恩賜之劍',9:'武神之劍',10:'威魯吉利亞劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲',38:'王家的豎琴'}
 const outfits={...Journey.outfitNames,44:'夏服',45:'冬服'}
 const expeditionNames={east:'東部森林',west:'西部沙漠',south:'南部水鄉',north:'北部冰山'}
 const labels={
@@ -267,7 +267,8 @@ function render(s){
  }
  case 'shop-sale-result':{
   const r=s.lastSale
-  text='已出售一件物品，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。'
+  if(r.royalSwordSold)text='恩賜之劍賣出：社交−30、戰士−30、人際−'+r.relationDrop+'。\n'
+  text=(r.royalSwordSold?text+'已出售，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。':'已出售一件物品，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。')
   options=['back'];break
  }
  case 'market-offer':{
@@ -305,7 +306,8 @@ function render(s){
  case 'mystery-upper':
  case 'mystery-lower':
   text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
-  options=Journey.mysteryClothing[s.phase].map(([id,cost])=>{labels['buy'+id]=outfits[id]+' '+cost+'G';return 'buy'+id}).concat('back');break
+  text=s.phase==='mystery-upper'?'神秘商店・上排貨物':'神秘商店・下排貨物'
+  options=(Journey.mysteryGoods?.[s.phase]??Journey.mysteryClothing[s.phase]).map(([id,cost,name])=>{labels['buy'+id]=(name??outfits[id]??items[id]??('道具 #'+id))+' '+cost+'G';return 'buy'+id}).concat('back');break
  case 'announcement':text='收穫祭公告　明日可選擇武鬥或照常排程，尚未報名。';options=['continue'];break
  case 'choice':text='選擇十月行程';options=['enter',...(s.artwork?['festival-art']:[]),...(Journey.canDance(s)?['festival-dance']:[]),'festival-cooking','skip'];break
  case 'festival-dance':

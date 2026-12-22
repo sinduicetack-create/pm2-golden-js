@@ -264,14 +264,16 @@ let activeSpecialReply=null;
   wrap.hidden=!open;
   if(!open||!s)return;
   const rt=typeof Journey.ratings==='function'?Journey.ratings(s):[s.warrior??0,s.magic??0,s.social??0,s.housework??0];
+  // Original PM2 status shows effective stats: learned base + equipped weapon/armor/clothing.
+  const es=typeof Journey.equippedStats==='function'?Journey.equippedStats(s):{...Journey.gear(s),temperament:s.temperament,moral:s.moral,sense:s.sense};
   makeStatBoxRows($('s640StatBasic'),[
    ['體力',s.stamina,999],['腕力',s.strength,999],['智力',s.intelligence,999],
-   ['氣質',s.temperament,999],['魅力',s.charm,999],['道德',s.moral,999],
-   ['信仰',s.faith,999],['罪孽',s.sin,999],['感受',s.sense,999],['疲勞',s.stress,100]
+   ['氣質',es.temperament,999],['魅力',es.charm,999],['道德',es.moral,999],
+   ['信仰',s.faith,999],['罪孽',s.sin,999],['感受',es.sense,999],['疲勞',s.stress,100]
   ],false);
   makeStatBoxRows($('s640StatCombat'),[
-   ['戰鬥技術',s.fightHidden,100],['攻擊能力',s.swordHidden,100],['防禦能力',s.defenseHidden??0,100],
-   ['魔法技術',s.magicHidden,100],['魔法能力',s.magicPowerHidden,100],['抗魔能力',s.magicDefenseHidden,100]
+   ['戰鬥技術',es.pSkill,100],['攻擊能力',es.pAtk,100],['防禦能力',es.pDef,100],
+   ['魔法技術',s.magicHidden,100],['魔法能力',s.magicPowerHidden,100],['抗魔能力',es.pMDef,100]
   ],true);
   makeStatBoxRows($('s640StatRatings'),[
    ['戰士評價',rt[0],999],['魔法評價',rt[1],999],['社交評價',rt[2],999],['家事評價',rt[3],999]
@@ -856,7 +858,8 @@ let activeSpecialReply=null;
    const nodes=owned.map(id=>{
     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(id===curId?' is-equipped':'');
     const l=document.createElement('span');l.textContent=outfitsMap[id];
-    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=id===curId?'已穿著':'換上';
+    const r=document.createElement('span');r.className='s640-cat-price';const ob=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
+   r.textContent=(ob?ob+'・':'')+(id===curId?'已穿著':'換上');
     btn.append(l,r);btn.onclick=()=>globalThis.PM2Bridge.takeAction('wear'+id);
     return btn;
    });
@@ -875,11 +878,12 @@ let activeSpecialReply=null;
     hideCatalogPanel();
     return true;
    }
-   const g=Journey.gear(s);
+   const g=typeof Journey.equippedStats==='function'?Journey.equippedStats(s):Journey.gear(s);
    const nodes=[];
-   const equipIds=[...new Set((s.bag??[]).filter(id=>Journey.stock?.some(([sid])=>sid===id)||(Object.hasOwn(itemsMap,id)&&!outfitsMap[id]&&!Object.hasOwn(Journey.homeItems||{},id))))];
+   const gearIds=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+   const equipIds=[...new Set((s.bag??[]).filter(id=>gearIds.has(id)))];
    const sec1=document.createElement('div');sec1.className='s640-cat-section';
-   sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 魔防 '+g.pMDef+' · 魅力 '+g.charm+'）';
+   sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 抗魔 '+g.pMDef+' · 魅力 '+g.charm+' · 氣質 '+g.temperament+'）';
    nodes.push(sec1);
    if(!equipIds.length&&!s.regionalAccessory4){
     const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;font-size:12px;color:#d8b8b0';empty.textContent='目前行囊內沒有武器或防具（可到武器屋購買）。';nodes.push(empty);
@@ -888,7 +892,8 @@ let activeSpecialReply=null;
      const eq=s.weapon===id||(s.armor===id&&!s.regionalAccessory4Equipped);
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
      const l=document.createElement('span');l.textContent=itemsMap[id]||('裝備 #'+id);
-     const r=document.createElement('span');r.className='s640-cat-price';r.textContent=eq?'已裝備・卸下':'裝備';
+     const r=document.createElement('span');r.className='s640-cat-price';const gb=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
+     r.textContent=(gb?gb+'・':'')+(eq?'已裝備・卸下':'裝備');
      btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear'+id);};
      nodes.push(btn);
     }
@@ -908,7 +913,7 @@ let activeSpecialReply=null;
    }else{
     for(const {id,i} of usable){
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';
-     const l=document.createElement('span');l.textContent=itemsMap[id]||('道具 #'+id);
+     const l=document.createElement('span');l.textContent=itemsMap[id]||Journey.homeItems?.[id]?.name||('道具 #'+id);
      const r=document.createElement('span');r.className='s640-cat-price';r.textContent='使用';
      btn.append(l,r);btn.onclick=()=>{subMode='hub';if(s.phase==='plan')globalThis.PM2Bridge.takeAction('home-items');globalThis.PM2Bridge.takeAction('home-item-offer:'+i);};
      nodes.push(btn);
