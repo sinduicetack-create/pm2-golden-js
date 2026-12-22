@@ -247,4 +247,19 @@ function getPalaceRoster(s) {
   return out;
 }
 
-module.exports = { SPECIAL_EVENTS, EVENT_BY_ID, MONTH_END_PRIORITY, BLESSING_SPECS, computeWallPainting, matchesTrigger, dispatchSpecialEvents, applyEventChoice, getPalaceRoster };
+function buildRoyalSwordSoldEvent(kingDrop, generalDrop) {
+  return {
+    id: 'royal_sword_sold',
+    category: 'shop_penalty',
+    title: '恩賜之劍的賣出',
+    speaker: '國王與將軍',
+    portraitId: 87,
+    deltas: { warrior: -30, socialRatingPenalty: 30, kingRelation: -kingDrop, generalRelation: -generalDrop },
+    lines: [
+      '「竟然把陛下親賜的恩賜之劍拿去變賣……！」',
+      '國王與將軍得知此事後震怒：戰士評價 −30、社交評價 −30，國王與將軍的人脈各減半。'
+    ]
+  };
+}
+
+module.exports = { SPECIAL_EVENTS, EVENT_BY_ID, MONTH_END_PRIORITY, BLESSING_SPECS, computeWallPainting, matchesTrigger, dispatchSpecialEvents, applyEventChoice, getPalaceRoster, buildRoyalSwordSoldEvent };

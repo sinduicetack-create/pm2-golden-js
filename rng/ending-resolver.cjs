@@ -70,7 +70,7 @@ function resolveEnding(s) {
   };
   const marriage = evaluateMarriageTable(s);
   const score = originalReviewScore({
-    stats: [s.stamina, s.strength, s.intelligence, s.temperament, s.charm, s.moral, s.faith, s.sense],
+    stats: [s.stamina, s.strength, s.intelligence, (s.temperament ?? 0) + (s.weapon === 8 ? 50 : 0), s.charm, s.moral, s.faith, s.sense],
     sin: s.sin ?? 0,
     careerScore: result.occupationScore ?? careerRow.baseScore ?? 0,
     variant: result.variant ?? 2,

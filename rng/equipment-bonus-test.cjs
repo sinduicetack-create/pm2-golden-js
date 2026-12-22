@@ -6,7 +6,7 @@ const {sellItem,saleCatalog}=require('./shop-sale.cjs')
 const act=(s,actions)=>actions.reduce(j.act,s)
 
 // Outfit 51 (國王的新衣 / 星辰織錦): wearing grants 氣質 +100, derived, reverted on change.
-let s=act(j.create('Joy',false,'A'),['town-z','mystery','grant10','town-z','mystery','mystery-upper','buy51','back','back','wardrobe'])
+let s=act(j.create('Joy',false,'A'),['town-z','mystery','grant10','town-z','mystery','mystery-lower','buy51','back','back','wardrobe'])
 assert.deepEqual(s.bag,[51])
 const base=s.temperament
 assert.equal(equippedStats(s).temperament,base)

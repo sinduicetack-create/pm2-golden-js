@@ -133,7 +133,7 @@ module.exports.equip=equip
 // Pending the original equip/remove clamp history, use only nonnegative
 // shop modifiers in the forest. Keep the previous festival interface separate.
 function forestGearAllowed(s){
- return [null,1,2,3,6,7].includes(s.weapon??null)&&([null,11,14,15].includes(s.armor??null)||(s.armor===4&&s.regionalAccessory4Equipped===true))
+ return [null,1,2,3,6,7,8,9,10].includes(s.weapon??null)&&([null,11,14,15].includes(s.armor??null)||(s.armor===4&&s.regionalAccessory4Equipped===true))
 }
 function forestGear(s){
  if(!forestGearAllowed(s))throw Error('此裝備尚未完成武者修行對照。')
@@ -180,13 +180,13 @@ Object.assign(module.exports,{outfitEffects,outfitBonus,equippedStats,equipmentB
 const mysteryGoods=Object.freeze({
  'mystery-upper':Object.freeze([
   [29,950,'人魚之淚'],[8,2500,'恩賜之劍'],[25,1500,'維納斯的首飾'],[10,5000,'威魯吉利亞劍'],
-  [37,1000,'無敵的戒指'],[31,800,'誘惑的香水'],[32,10,'幸福的麵包粉'],[27,600,'貓眼石'],[36,800,'冰魂'],[30,800,'銀狼皮'],[9,5000,'武神之劍'],
-  [51,5000,'國王的新衣'],[52,3000,'惡魔的服裝']
+  [37,1000,'無敵的戒指'],[31,800,'誘惑的香水'],[32,10,'幸福的麵包粉'],[53,1200,'龍的緊身衣'],
+  [27,600,'貓眼石'],[36,600,'冰魂'],[30,800,'銀狼皮'],[9,5000,'武神之劍']
  ].map(Object.freeze)),
  'mystery-lower':Object.freeze([
-  [42,200,'魅力上昇'],[26,500,'漆黑的鱗片'],[22,1000,'精靈的戒指'],
+  [42,200,'魅力上昇'],[52,3000,'惡魔的服裝'],[26,500,'漆黑的鱗片'],[22,1000,'精靈的戒指'],
   [23,1000,'獨角獸之笛'],[24,1200,'惡魔的首飾'],[39,10,'營養素'],[34,1400,'天堂鳥的蛋'],
-  [105,1200,'豐乳丸'],[104,500,'古代的牛奶'],[38,500,'王家的豎琴'],[53,1200,'龍的緊身衣']
+  [105,1200,'豐乳丸'],[104,500,'古代的牛奶'],[51,5000,'國王的新衣'],[38,500,'王家的豎琴']
  ].map(Object.freeze))
 })
 // Carry effects applied when an item enters the bag (13:0324), matching forestCarry.

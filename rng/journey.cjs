@@ -15,7 +15,8 @@ const {updateRivalDate}=require('./monthly-rival-ratings.cjs')
 const {simulateMartialTournament}=require('./martial-tournament.cjs')
 const {westGold,ruinsResult,westSpringVisit,westSpringAnniversary,westHouseCrystalChoice,westElderVisit}=require('./adventure-motion.cjs')
 const {forestCarry}=require('./forest-carry.cjs')
-const {chestAmount,chestItem,forestPickupAward,trailFindItems}=require('./forest-events.cjs')
+const {chestAmount,chestItem,forestPickupResult,forestPickupAward,trailFindItems}=require('./forest-events.cjs')
+const {CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,westDemonDealTrial}=require('./expedition-camp.cjs')
 const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
@@ -23,7 +24,7 @@ const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
 const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation,careerPresentationCode}=require('./career-ending.cjs')
 const {resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS}=require('./ending-resolver.cjs')
-const {dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting}=require('./event-dispatcher.cjs')
+const {dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,buildRoyalSwordSoldEvent}=require('./event-dispatcher.cjs')
 const {i16,add16,sub16}=require('./win16-width.cjs')
 const {marriageCandidates,marriageScore,marriageStyle,marriageLines,spouses,dragonProposalGate,demonBanquetGate,demonBoonStats}=require('./butler-ending.cjs')
 const {secondaryChoice}=require('./secondary-opening.cjs')
@@ -519,9 +520,11 @@ function concludeEastDragon(s,status,choice,draw){
  const e=s.expedition
  const stage=e.eastDragonPending===true?1:e.eastDragonPending
  const r=eastDragonSettlement(stage,{choice,status,region:stage===1?0:stage===2?2:3,gold:s.gold,bag:s.bag?.length??0,
-  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:stage===3?4:stage===2?3:1})
+  butler:s.butler,encounters:s.eastDragonEncounters??0,direction:stage===3?4:stage===2?3:1,sin:s.sin??0,charm:s.charm??0})
  for(const n of r.draws)draw(n)
  s.eastDragonEncounters=r.encounters
+ if(r.sin!==undefined)s.sin=r.sin
+ if(r.charm!==undefined)s.charm=r.charm
  e.eastDragonSeen=r.tripLock
  delete e.eastDragonPending
  if(r.marked)s[['eastDragonWon','southDragonWon','northDragonWon'][r.marked-1]]=true
@@ -573,6 +576,7 @@ function concludeForestRound(s,draw){
  if(t.status){
   const r=t.secondary?secondaryOutcome(s,t,draw):t.guardian?guardianOutcome(s,t,draw):
    t.eastDragon?concludeEastDragon(s,t.status,'fight',draw):
+   t.demonDeal?{gold:s.gold,item:0,butler:t.status===2?Math.min(100,add16(s.butler,2)):s.butler}:
    t.dragon?dragonReward(t.status,s.butler,s.bag?.length??0,s.gold,draw):
    aftermath(e.region==='south'?2:0,t.id,t.status,s.butler,s.bag?.length??0,t.foe.amount,s.gold,draw)
   if(t.dragon&&!t.eastDragon&&(t.status===1||t.status===4)){
@@ -584,7 +588,7 @@ function concludeForestRound(s,draw){
   s.gold=r.gold;s.butler=r.butler
   if(r.item)forestCarry(s,r.item,t.secondary?secondaryDropEffect(t.specialEvent):0,!!s.regionalExpeditionRules)
   Object.assign(e.vitals,{hp:t.hero.hp,mp:t.hero.mp,resolve:t.hero.resolve})
-  e.lastBattle={status:t.status,delta,item:r.item,turn:t.turn}
+  e.lastBattle={status:t.status,delta,item:r.item,turn:t.turn,...(r.rescued?{rescued:true}:{})}
   delete e.battle
   s.phase='expedition'
  }
@@ -982,6 +986,125 @@ function act(old,a,presentation){
    }
    return s
   }
+  const camp=/^expedition-camp:([1-9][0-9]?):(stump|ruins|island-ball|island-tea|unicorn-return|unicorn-keep|rest)$/.exec(a)
+  if(camp){
+   const e=s.expedition,day=Number(camp[1]),zone=camp[2]
+   check(day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   const draw=forestDraw(s)
+   e.campNights=(e.campNights??0)+1
+   if(zone==='stump'||zone==='island-ball'){
+    const wantRegion=zone==='stump'?'east':'south'
+    check(e.region===wantRegion&&!e.fairyBallSeen)
+    const r=fairyBallResult(e.region,s.sense,draw)
+    check(r,'感受不足，無法觸發妖精的舞會。')
+    s.stamina=Math.max(0,sub16(s.stamina,r.staminaLoss))
+    s.art=add16(s.art,r.artGain)
+    s.stress=0
+    e.fairyBallSeen=true
+    s.fairyBallVisits=add16(s.fairyBallVisits??0,1)
+    s.lastCampEvent={...r,date:{...s.date}}
+   }else if(zone==='ruins'||zone==='island-tea'){
+    const wantRegion=zone==='ruins'?'east':'south'
+    check(e.region===wantRegion&&!e.fairyTeaSeen)
+    const r=fairyTeaResult(e.region,s.sense,draw)
+    check(r,'感受不足，無法觸發妖精的茶會。')
+    s.cook=add16(s.cook,r.cookGain)
+    s.stress=0
+    e.fairyTeaSeen=true
+    s.fairyTeaVisits=add16(s.fairyTeaVisits??0,1)
+    s.lastCampEvent={...r,date:{...s.date}}
+   }else if(zone==='unicorn-return'||zone==='unicorn-keep'){
+    const idx=s.bag?.indexOf(23)??-1
+    check(!e.unicornSeen&&idx>=0,'行囊內沒有獨角獸之笛。')
+    const choice=zone==='unicorn-return'?'return':'keep'
+    const r=unicornCampResult(choice,s.sense,s.temperament)
+    if(r.consumeItem)s.bag=s.bag.filter((_,i)=>i!==idx)
+    s.sense=r.sense
+    s.temperament=r.temperament
+    e.unicornSeen=true
+    s.unicornVisits=add16(s.unicornVisits??0,1)
+    s.unicornDecision={choice,date:{...s.date},temperamentLoss:r.temperamentLoss}
+    s.lastCampEvent={...r,date:{...s.date}}
+   }else{
+    s.lastCampEvent={event:'camp_rest',region:e.region,date:{...s.date}}
+   }
+   e.battleSeed=draw.seed()
+   return s
+  }
+  const demonDeal=/^west-demon-deal:([1-9][0-9]?):(power|cash|cash-haggle|refuse)$/.exec(a)
+  if(demonDeal){
+   const e=s.expedition,day=Number(demonDeal[1]),choice=demonDeal[2],idx=s.bag?.indexOf(24)??-1
+   check(e.region==='west'&&!e.westDemonDealSeen&&idx>=0&&day>=s.date.day&&day<=e.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   const r=westDemonDealResult(choice,s)
+   if(r.consumeItem)s.bag=s.bag.filter((_,i)=>i!==idx)
+   e.westDemonDealSeen=true
+   s.westDemonDealVisits=add16(s.westDemonDealVisits??0,1)
+   s.westDemonDealDecision={choice,date:{...s.date},goldGain:r.goldGain}
+   if(r.battle){
+    check(forestGearAllowed(s),'這組裝備的原版效果尚未核對。')
+    const v=e.vitals??expeditionVitals(s.stamina,s.preparedBodyBurden,s.intelligence,s.warrior,s.magic)
+    check(v.hp>0,'沒有足夠生命參戰。')
+    e.vitals=v
+    e.battle=westDemonDealTrial(v,forestGear(s),s.magicHidden,s.magicPowerHidden)
+    s.phase='expedition-combat'
+    return s
+   }
+   if(r.goldGain){
+    e.loot=(e.loot??0)+r.goldGain
+    s.gold=r.gold
+   }
+   s.magicPowerHidden=r.magicPowerHidden
+   s.temperament=r.temperament
+   s.charm=r.charm
+   s.moral=r.moral
+   return s
+  }
+  const northHut=/^north-house-crystal:(grow|shrink|slim|leave)$/.exec(a)
+  if(northHut){
+   const e=s.expedition,count=s.bag?.filter(id=>id===27).length??0
+   check(e.region==='north'&&!e.northCrystalSeen&&count>0)
+   const before=appearance(s),after=westHouseCrystalChoice(northHut[1],before.height,before.weight)
+   if(after.height!==before.height)s.westHouseHeightDelta=add16(s.westHouseHeightDelta??0,after.height-before.height)
+   if(after.weight!==before.weight)s.westHouseWeightDelta=add16(s.westHouseWeightDelta??0,after.weight-before.weight)
+   s.bag=s.bag.filter(id=>id!==27)
+   if(s.forestCrystalCount!==undefined)s.forestCrystalCount=Math.max(0,sub16(s.forestCrystalCount,count))
+   e.northCrystalSeen=true
+   s.northCrystalVisits=add16(s.northCrystalVisits??0,1)
+   s.northCrystalDecision={choice:northHut[1],date:{...s.date},consumed:count}
+   return s
+  }
+  if(/^north-chest:[123]$/.test(a)){
+   const id=Number(a.at(-1)),reward=NORTH_CHESTS[id]
+   check(s.expedition.region==='north'&&!s.northChests?.includes(id))
+   if(reward.item)check((s.bag?.length??0)<50,'行囊已滿')
+   s.northChests=[...(s.northChests??[]),id]
+   if(reward.item)forestCarry(s,reward.item,reward.type)
+   else{
+    const before=s.gold
+    s.gold=creditWallet(before,reward.gold)
+    s.expedition.loot=(s.expedition.loot??0)+s.gold-before
+   }
+   return s
+  }
+  const rolledPickup=/^(east|south|north|west)-pickup:([1-9][0-9]?)$/.exec(a)
+  if(rolledPickup){
+   const region=rolledPickup[1],day=Number(rolledPickup[2])
+   check(s.expedition.region===region&&day>=s.date.day&&day<=s.expedition.period.hi)
+   while(s.date.day<day)s=advanceDate(s,nextDate(s.date))
+   const draw=forestDraw(s)
+   const pick=forestPickupResult(draw)
+   const award=forestPickupAward(s.gold,s.bag?.length??0,pick.item,pick.gold)
+   if(award.item)forestCarry(s,award.item,trailFindItems[award.item].type)
+   if(award.gold!==s.gold){
+    s.expedition.loot=(s.expedition.loot??0)+award.gold-s.gold
+    s.gold=award.gold
+   }
+   s.expedition.lastPickup={...pick,awardedItem:award.item,goldGain:award.gold-s.gold,day}
+   s.expedition.battleSeed=draw.seed()
+   return s
+  }
   if(/^south-chest:[123]$/.test(a)){
    const id=Number(a.at(-1)),reward=southAwards[id]
    check(s.expedition.region==='south'&&!s.southChests?.includes(id))
@@ -1155,7 +1278,7 @@ function act(old,a,presentation){
    check(a.startsWith('castle-')&&castleOriginalMenu(s.date,s.jesterHomeVisits).includes(person),'今日本人未在王城')
    const cap=x=>Math.max(0,Math.min(100,x??0))
    if(person==='guard'){
-    s.castleVisit=castleOriginalAudience('guard',cap(s.mannerHidden),s.temperament,s.guardRelationship??0)
+    s.castleVisit=castleOriginalAudience('guard',cap(s.mannerHidden),equippedStats(s).temperament,s.guardRelationship??0)
     s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
    }else if(person==='jester'){
     const detail=castleOriginalAudience(person,cap(s.mannerHidden),cap(s.conversationHidden),careerInput(s).ratings[2])
@@ -1192,7 +1315,7 @@ function act(old,a,presentation){
    s.phase='castle-guard'
    return s
   }
-  s.castleVisit=castleGuard(Math.max(0,Math.min(100,s.mannerHidden)),s.temperament,s.guardRelationship??0)
+  s.castleVisit=castleGuard(Math.max(0,Math.min(100,s.mannerHidden)),equippedStats(s).temperament,s.guardRelationship??0)
   s.guardRelationship=(s.guardRelationship??0)+s.castleVisit.gain
   s.phase='castle-guard'
   return s
@@ -1500,4 +1623,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

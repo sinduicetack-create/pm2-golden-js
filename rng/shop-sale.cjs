@@ -67,7 +67,10 @@ function sellItem(s,index){
   const king=i16(before.king??0),general=i16(before.general??0)
   const kingDrop=king-half(king),generalDrop=general-half(general)
   out.castleOriginalRelations={...before,king:king-kingDrop,general:general-generalDrop}
-  out.lastSale={...out.lastSale,royalSwordSold:true,eventId:'royal_sword_sold',socialDrop:30,warriorDrop:30,relationDrop:kingDrop+generalDrop}
+  const {buildRoyalSwordSoldEvent}=require('./event-dispatcher.cjs')
+  const event=buildRoyalSwordSoldEvent(kingDrop,generalDrop)
+  out.lastEvent=event
+  out.lastSale={...out.lastSale,royalSwordSold:true,eventId:'royal_sword_sold',event,socialDrop:30,warriorDrop:30,relationDrop:kingDrop+generalDrop}
  }
  return out
 }
