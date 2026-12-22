@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "node webtest/build-nursery.cjs",
-    "test": "node rng/run-regression.cjs"
+    "test": "node rng/run-regression.cjs",
+    "serve": "node webtest/serve-local.cjs"
   },
   "engines": {
     "node": ">=20"

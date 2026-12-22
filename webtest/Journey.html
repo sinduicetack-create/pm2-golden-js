@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data: https: http://localhost:* http://127.0.0.1:*; media-src blob: https: http://localhost:* http://127.0.0.1:*; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data: https: http://localhost:* http://127.0.0.1:*; media-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <title>美少女夢工場 2 · 黃金合輯</title>
 <style>
 #adventureCanvas{cursor:crosshair;touch-action:manipulation}#tapWalkStatus:empty{display:none}
@@ -9295,9 +9295,9 @@ function prepareEndingAssessment(snapshot){
   const file=await disc.endingAssessmentVoice(id)
   if(!file||!await DiscMedia.waveOK(file))throw Error('原盤缺少成年評語')
   return file
- })).then(files=>{
+ })).then(async files=>{
   if(endingReview!==review||current!==snapshot||outfitDisc!==disc)return
-  review.urls=files.map(f=>URL.createObjectURL(f))
+  review.urls=await Promise.all(files.map(f=>discObjectURL(f)))
   const play=(fromPause=false)=>{
    if(endingReview!==review)return
    const index=review.index,url=review.urls[index]
@@ -9341,7 +9341,7 @@ function prepareFatherVoice(snapshot,button){
   if(!file||!await DiscMedia.waveOK(file))throw Error('光碟沒有可播放的這句語音')
   if(ticket!==fatherVoiceTicket||current!==snapshot||outfitDisc!==disc)return
   if(fatherVoiceURL)URL.revokeObjectURL(fatherVoiceURL)
-  fatherVoiceURL=URL.createObjectURL(file)
+  fatherVoiceURL=await discObjectURL(file)
   button.disabled=false;button.textContent=labels['father-voice']
   globalThis.PM2Classic640?.onVoiceReady?.(snapshot,true)
   if(fatherVoiceAutoPlay){fatherVoiceAutoPlay=false;playVoice(fatherVoiceURL)}
@@ -11654,6 +11654,53 @@ function loadSelectedDisc(){
 }
 $('discFile').onchange=loadSelectedDisc
 $('discReload').onclick=loadSelectedDisc
+
+// === Auto-load the local ISO by relative path (HTTP Range streaming) ===
+const LOCAL_ISO_REL='./local-iso/PM1&2_v10_repaired.iso'
+async function discObjectURL(blob){
+ if(blob instanceof Blob)return URL.createObjectURL(blob)
+ return URL.createObjectURL(new Blob([await blob.arrayBuffer()],{type:blob.type||'application/octet-stream'}))
+}
+function httpRangeBlob(url,size){
+ const make=(lo,hi,type)=>({
+  size:hi-lo,
+  type:type||'',
+  slice(start,end,mime){
+   const norm=(v,d)=>{if(v==null)return d;v=Math.trunc(v);return v<0?Math.max(0,hi-lo+v):Math.min(hi-lo,v)}
+   const a=lo+norm(start,0),b=lo+norm(end,hi-lo)
+   return make(a,Math.max(a,b),mime)
+  },
+  async arrayBuffer(){
+   if(hi===lo)return new ArrayBuffer(0)
+   const res=await fetch(url,{headers:{Range:'bytes='+lo+'-'+(hi-1)},cache:'no-store'})
+   if(res.status!==206)throw Error('本機伺服器未支援分段讀取 ISO')
+   const buf=await res.arrayBuffer()
+   if(buf.byteLength!==hi-lo)throw Error('ISO 分段長度不符')
+   return buf
+  }
+ })
+ return {size,slice(start,end,mime){return make(0,size).slice(start,end,mime)}}
+}
+async function autoLoadLocalIso(){
+ const status=$('discStatus')
+ if(location.protocol!=='http:'&&location.protocol!=='https:'){
+  status.dataset.localIsoNote='若直接以 file:// 開啟，瀏覽器會阻擋自動讀取本機 ISO。請改用 Start-PM2-HTML.cmd 開啟，或手動選擇 ISO。'
+  if(!status.textContent.includes('Start-PM2-HTML'))status.textContent=(status.textContent?status.textContent+' ':'')+status.dataset.localIsoNote
+  return
+ }
+ const url=new URL(encodeURI('./local-iso/')+encodeURIComponent('PM1&2_v10_repaired.iso'),location.href).href
+ try{
+  const head=await fetch(url,{method:'HEAD',cache:'no-store'})
+  if(!head.ok)return
+  const size=Number(head.headers.get('Content-Length'))
+  const ranges=(head.headers.get('Accept-Ranges')||'').toLowerCase()
+  if(!Number.isFinite(size)||size<=0||!ranges.includes('bytes'))return
+  if($('discFile').files?.length)return
+  await loadGolden(()=>DiscMedia.openGoldenISO(httpRangeBlob(url,size)))
+  status.dataset.localIso='loaded'
+ }catch{}
+}
+void autoLoadLocalIso()
 async function loadGolden(open){
  const ticket=++discLoad
  const status=$('discStatus')
@@ -11691,19 +11738,19 @@ async function loadGolden(open){
   if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
  else if(current)void renderCityService(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshRoomArt();void refreshFestivalArt();$('animationGallery').hidden=false
-  function add(select,name,blob){
-   const url=URL.createObjectURL(blob),opt=new Option(name,url)
+  async function add(select,name,blob){
+   const url=await discObjectURL(blob),opt=new Option(name,url)
    opt.dataset.disc='true';discURLs.push(url);$(select).add(opt);return url
   }
   for(const {id,blob} of tracks){
-   const url=add('tracks','光碟 PCM · '+id,blob)
+   const url=await add('tracks','光碟 PCM · '+id,blob)
    scenePCM[id]=url
   }
   if(scenePCM.G07)$('tracks').value=scenePCM.G07
   void showOpeningArt(0);void prepareScroll(disc)
   if(typeof unlockSceneAudio==='function')unlockSceneAudio()
   else refreshSceneAudio()
-  if(hasVoice)add('voices','光碟語音 · T001',line)
+  if(hasVoice)await add('voices','光碟語音 · T001',line)
   if(document.getElementById('privateGoldenPack')&&!qaMode)$('discTools').hidden=true
   status.textContent='原版肖像已載入。'+(hasMusic?' G07 配樂可試播。':' G07 在此映像無可用 WAV。')
    +(hasVoice?' T001 語音可試播。':' T001 語音不是可播放 WAV；可在素材檢查區選擇已備份的語音。')

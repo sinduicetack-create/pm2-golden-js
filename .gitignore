@@ -23,3 +23,4 @@ node_modules/
 *.ogg
 *.webm
 /webtest/Journey-QA.html
+webtest/local-iso/
