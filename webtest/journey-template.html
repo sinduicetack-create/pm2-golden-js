@@ -176,6 +176,134 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
  #adventureStage:not(.map-native){display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.7fr);gap:.6em;align-items:start}
  #wideMapToggle{display:inline-block}
 }
+
+/* === PM2 640x480 Original Classic Stage === */
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Hud,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Commands,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Room,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #gameCopy,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #actions{display:none!important}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2-frame{display:block;border:0;box-shadow:0 18px 60px #000c;background:#000}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Stage{width:100%;height:100%;overflow:hidden}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #game{display:block;width:100%;height:100%;background:#000}
+body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #pm2Stage640{display:none!important}
+
+#pm2Stage640{position:absolute;left:0;top:0;width:640px;height:480px;transform-origin:0 0;background:#000;overflow:hidden;user-select:none;
+ font-family:"MingLiU","PMingLiU","Noto Serif CJK TC","Microsoft JhengHei",serif;color:#fff;image-rendering:pixelated}
+#pm2Stage640 canvas{image-rendering:pixelated}
+#s640Room{position:absolute;left:0;top:0;width:640px;height:480px;z-index:1;display:block}
+#s640Daughter{position:absolute;left:206px;top:144px;width:161px;height:333px;z-index:2;object-fit:contain;object-position:bottom center;background:transparent!important;pointer-events:none}
+
+/* Top-left Calendar Fxclnd [0,0,144,80] */
+#s640CalWrap{position:absolute;left:0;top:0;width:144px;height:80px;z-index:10;background:#200808}
+#s640Fxclnd{position:absolute;left:0;top:0;width:144px;height:80px;display:block}
+#s640Year{position:absolute;left:42px;top:5px;width:60px;text-align:center;font:700 13px/14px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Month{position:absolute;left:7px;top:30px;width:54px;text-align:center;font:700 13px/16px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Week{position:absolute;left:7px;top:53px;width:54px;text-align:center;font:700 13px/16px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Day{position:absolute;left:66px;top:27px;width:70px;height:46px;text-align:center;font:700 38px/46px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+
+/* Top-right Profile Fxprof [480,0,160,174] */
+#s640ProfWrap{position:absolute;left:480px;top:0;width:160px;height:174px;z-index:10;background:#200808}
+#s640Fxprof{position:absolute;left:0;top:0;width:160px;height:174px;display:block}
+#s640ParentName{position:absolute;left:8px;top:8px;width:144px;height:15px;text-align:center;font:700 12px/15px serif;color:#fff;overflow:hidden}
+#s640DaughterName{position:absolute;left:8px;top:25px;width:144px;height:15px;text-align:center;font:700 12px/15px serif;color:#fff;overflow:hidden}
+#s640Age{position:absolute;left:8px;top:60px;width:32px;text-align:center;font:700 20px/24px serif;color:#f7d7c0}
+#s640Star{position:absolute;left:41px;top:54px;width:30px;height:30px}
+#s640Gold{position:absolute;left:84px;top:66px;width:54px;text-align:right;font:700 16px/20px serif;color:#f7d7c0}
+.s640-gem{position:absolute;top:96px;width:29px;height:25px;padding:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+.s640-gem:hover{outline:1px solid #ffef78;background:rgba(255,255,180,.18)!important}
+#s640DietLabel{position:absolute;left:10px;top:131px;width:140px;height:16px;font:700 13px/16px serif;color:#fff;letter-spacing:1px}
+#s640Height{position:absolute;left:10px;top:150px;width:28px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Weight{position:absolute;left:46px;top:150px;width:24px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Bust{position:absolute;left:80px;top:150px;width:22px;text-align:right;font:700 13px/16px serif;color:#f7d7c0}
+#s640Waist{position:absolute;left:108px;top:150px;width:18px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Hip{position:absolute;left:133px;top:150px;width:20px;text-align:left;font:700 13px/16px serif;color:#f7d7c0}
+
+/* Bottom-right Command Pad Fxcmnd [480,175,160,96] */
+#s640CmdPadWrap{position:absolute;left:480px;top:175px;width:160px;height:96px;z-index:11}
+#s640Fxcmnd{position:absolute;left:0;top:0;width:160px;height:96px;display:block}
+.s640-cmd-btn{position:absolute;padding:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+.s640-cmd-btn:hover{outline:2px solid #ffef55;background:rgba(255,245,140,.22)!important}
+
+/* Silver bevel box (original PM2 maroon checker + crisp silver border) */
+.s640-silver-box{position:absolute;box-sizing:border-box;border:3px ridge #e8e8e8;outline:1px solid #000;
+ background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px;
+ color:#fff;box-shadow:inset 0 0 0 1px #111}
+
+/* Gold framed menu [481,221,...] */
+#s640GoldMenu{position:absolute;z-index:30;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838,inset 0 0 0 3px #000;padding:8px 5px;display:flex;flex-direction:column;justify-content:center;gap:2px;
+ background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px}
+#s640GoldMenu .s640-gold-item,#s640GenericActions .s640-gold-item{
+ width:100%;min-height:0!important;padding:2px 3px!important;margin:0;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:#fff!important;
+ font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:center;letter-spacing:1px;cursor:pointer}
+#s640GoldMenu .s640-gold-item:hover:not(:disabled),#s640GenericActions .s640-gold-item:hover:not(:disabled){
+ background:#a82020!important;color:#ffef60!important}
+#s640GoldMenu .s640-gold-item:disabled{opacity:.42;cursor:not-allowed}
+
+/* 4-Box 26-Stat Status Overlay */
+#s640StatusLayer{position:absolute;inset:0;z-index:20;pointer-events:auto}
+#s640StatusTab{position:absolute;left:0;top:96px;width:9px;height:330px;padding:0!important;min-height:0!important;
+ border:1px solid #d0d0d0!important;background:#3a1818!important;box-shadow:none!important;cursor:pointer}
+.s640-stat-box{padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between}
+.s640-stat-row{display:grid;grid-template-columns:66px 26px 1fr;align-items:center;height:16px;font:700 12px/15px "MingLiU","PMingLiU",serif;color:#fff}
+.s640-stat-name{background:#5f1c1c;padding:0 3px;height:14px;line-height:14px;overflow:hidden;white-space:nowrap;text-shadow:1px 1px 0 #000}
+.s640-stat-row.is-blue .s640-stat-name{background:#1c3d8c}
+.s640-stat-num{background:#000;color:#fff;text-align:right;padding:0 3px;height:14px;line-height:14px;font-family:monospace;font-size:12px}
+.s640-stat-bar{position:relative;height:13px;background:#360909;border-top:1px solid #000;border-bottom:1px dotted #d8a0a0;overflow:hidden}
+.s640-stat-fill{display:block;height:9px;margin-top:2px;background:linear-gradient(#ff6060,#e00000 50%,#900000)}
+
+/* Talk Dialogue & Face Portrait */
+#s640TalkDialogue{z-index:25;padding:7px 9px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640TalkFaceWrap{z-index:25;padding:3px;display:grid;place-items:center}
+#s640TalkFace{width:96px;height:104px;display:block}
+#s640TalkContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640VoiceReplay{position:absolute;left:6px;bottom:5px;min-height:0!important;padding:1px 7px!important;font-size:11px!important;border:1px solid #ffe838!important;background:#401818!important;color:#ffe838!important}
+
+/* Schedule Calendar Fxschd [9,91,238,236] + Illustrated Picker */
+#s640ScheduleLayer{position:absolute;inset:0;z-index:22}
+#s640CalPanel{position:absolute;left:8px;top:90px;width:240px;height:240px}
+#s640Fxschd{position:absolute;left:0;top:0;width:240px;height:240px;display:block}
+#s640CalHeader{position:absolute;left:10px;top:6px;width:220px;text-align:center;font:700 14px/18px serif;color:#f7d7c0}
+#s640CalCells{position:absolute;left:9px;top:41px;width:224px;height:192px;display:grid;grid-template-columns:repeat(7,32px);grid-template-rows:repeat(6,32px)}
+.s640-cal-cell{position:relative;width:32px;height:32px;overflow:hidden}
+.s640-cal-icon{position:absolute;left:0;top:0;width:32px;height:32px;display:block}
+.s640-cal-num{position:absolute;right:2px;bottom:1px;font:700 12px/13px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+#s640ButlerBox{left:10px;top:341px;width:243px;height:117px;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640ButlerFaceWrap{left:265px;top:341px;width:109px;height:116px;padding:3px;display:grid;place-items:center}
+#s640ButlerFace{width:96px;height:104px;display:block}
+#s640PickerGrid{position:absolute;inset:0;pointer-events:none;z-index:26}
+.s640-pick-btn{position:absolute;width:123px;height:39px;pointer-events:auto;display:flex;align-items:center;gap:4px;
+ padding:2px 4px!important;min-height:0!important;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;
+ background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;
+ box-shadow:none!important;color:#fff!important;text-align:left;cursor:pointer}
+.s640-pick-btn:hover:not(:disabled){border-color:#ffe838!important;filter:brightness(1.15)}
+.s640-pick-icon{width:32px;height:32px;flex:0 0 32px;display:block}
+.s640-pick-txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.s640-pick-txt b{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 #000}
+.s640-pick-txt small{font-size:11px;color:#f7d7c0;white-space:nowrap;text-shadow:1px 1px 0 #000}
+
+/* Live Activity Playback [05_anim_job_inn_start.png] */
+#s640ActivityLayer{position:absolute;inset:0;z-index:28}
+#s640CostBanner{position:absolute;left:33px;top:181px;width:157px;height:31px;box-sizing:border-box;border:2px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 1px #ffe838;background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px;
+ display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:700 13px/1 serif;color:#fff;text-shadow:1px 1px 0 #000}
+#s640BannerAmount{background:#000;color:#f7d7c0;padding:2px 8px;min-width:68px;text-align:right;font-family:monospace;font-size:14px}
+#s640AnimBox{left:26px;top:233px;width:331px;height:141px;padding:3px;display:grid;place-items:center;background:#000}
+#s640AnimCanvas{width:320px;height:128px;display:block;background:#000}
+#s640AnimDialogue{left:370px;top:233px;width:243px;height:141px;padding:8px 10px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640AnimSkip{position:absolute;right:6px;bottom:6px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640MiniLeft{left:34px;top:381px;width:187px;height:45px;padding:4px}
+#s640MiniRight{left:226px;top:381px;width:187px;height:45px;padding:4px}
+
+/* Generic Non-Hub Phase Overlay inside 640x480 */
+#s640GenericOverlay{position:absolute;inset:0;z-index:24}
+#s640GenericDialogue{left:24px;top:331px;width:430px;height:126px;padding:8px 10px;overflow-y:auto;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640GenericActions{position:absolute;left:466px;top:185px;width:162px;max-height:272px;overflow-y:auto;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838;padding:6px 5px;display:flex;flex-direction:column;gap:2px;
+ background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px}
+
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
@@ -212,6 +340,99 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
 <div id="titleTools" class="classic-only"></div>
 </div></div>
 <section id="game" hidden>
+
+<div id="pm2Stage640" class="classic-only" hidden>
+ <canvas id="s640Room" width="640" height="480" aria-label="原版房間背景"></canvas>
+ <canvas id="s640Daughter" width="161" height="333" aria-label="原版女兒立繪"></canvas>
+
+ <div id="s640CalWrap">
+  <canvas id="s640Fxclnd" width="144" height="80"></canvas>
+  <span id="s640Year">1210</span>
+  <span id="s640Month">Jan 1</span>
+  <span id="s640Week">sat 土</span>
+  <span id="s640Day">2</span>
+ </div>
+
+ <div id="s640ProfWrap">
+  <canvas id="s640Fxprof" width="160" height="174"></canvas>
+  <span id="s640ParentName"></span>
+  <span id="s640DaughterName"></span>
+  <span id="s640Age">10</span>
+  <canvas id="s640Star" width="32" height="32"></canvas>
+  <span id="s640Gold">500</span>
+  <button type="button" id="s640Gem0" class="s640-gem" style="left:4px" title="能力值"></button>
+  <button type="button" id="s640Gem1" class="s640-gem" style="left:36px" title="父女談話"></button>
+  <button type="button" id="s640Gem2" class="s640-gem" style="left:68px" title="存檔／讀檔"></button>
+  <button type="button" id="s640Gem3" class="s640-gem" style="left:100px" title="系統設定"></button>
+  <button type="button" id="s640Gem4" class="s640-gem" style="left:132px" title="飲食方針"></button>
+  <span id="s640DietLabel">普通飲食</span>
+  <span id="s640Height">144</span>
+  <span id="s640Weight">36</span>
+  <span id="s640Bust">72</span>
+  <span id="s640Waist">52</span>
+  <span id="s640Hip">74</span>
+ </div>
+
+ <div id="s640CmdPadWrap">
+  <canvas id="s640Fxcmnd" width="160" height="96"></canvas>
+  <button type="button" id="s640BtnStatus" class="s640-cmd-btn" style="left:2px;top:2px;width:38px;height:31px" title="能力值（素質）"></button>
+  <button type="button" id="s640BtnTalk" class="s640-cmd-btn" style="left:42px;top:2px;width:38px;height:31px" title="父女談話"></button>
+  <button type="button" id="s640BtnDiet" class="s640-cmd-btn" style="left:82px;top:2px;width:38px;height:31px" title="飲食方針"></button>
+  <button type="button" id="s640BtnWardrobe" class="s640-cmd-btn" style="left:122px;top:2px;width:38px;height:31px" title="換裝"></button>
+  <button type="button" id="s640BtnTown" class="s640-cmd-btn" style="left:2px;top:34px;width:38px;height:31px" title="上街（商店街）"></button>
+  <button type="button" id="s640BtnCastle" class="s640-cmd-btn" style="left:42px;top:34px;width:38px;height:31px" title="王城"></button>
+  <button type="button" id="s640BtnItems" class="s640-cmd-btn" style="left:82px;top:34px;width:38px;height:31px" title="道具與裝備"></button>
+  <button type="button" id="s640BtnSystem" class="s640-cmd-btn" style="left:122px;top:34px;width:38px;height:31px" title="系統與設定"></button>
+  <button type="button" id="s640BtnSchedule" class="s640-cmd-btn" style="left:1px;top:66px;width:155px;height:29px" title="行程安排（SCHEDULE）"></button>
+ </div>
+
+ <div id="s640StatusLayer" hidden>
+  <button type="button" id="s640StatusTab" title="關閉素質頁"></button>
+  <div id="s640StatBasic" class="s640-silver-box s640-stat-box" style="left:9px;top:125px;width:189px;height:173px"></div>
+  <div id="s640StatCombat" class="s640-silver-box s640-stat-box" style="left:9px;top:296px;width:189px;height:122px"></div>
+  <div id="s640StatRatings" class="s640-silver-box s640-stat-box" style="left:433px;top:221px;width:188px;height:77px"></div>
+  <div id="s640StatSkills" class="s640-silver-box s640-stat-box" style="left:433px;top:309px;width:188px;height:109px"></div>
+ </div>
+
+ <div id="s640ScheduleLayer" hidden>
+  <div id="s640CalPanel">
+   <canvas id="s640Fxschd" width="240" height="240"></canvas>
+   <div id="s640CalHeader">1210   Jan 1</div>
+   <div id="s640CalCells"></div>
+  </div>
+  <div id="s640ButlerBox" class="s640-silver-box"><div id="s640ButlerText"></div></div>
+  <div id="s640ButlerFaceWrap" class="s640-silver-box"><canvas id="s640ButlerFace" width="96" height="104"></canvas></div>
+  <div id="s640PickerGrid" hidden></div>
+ </div>
+
+ <div id="s640TalkDialogue" class="s640-silver-box" hidden>
+  <div id="s640TalkText"></div>
+  <button type="button" id="s640VoiceReplay" hidden>🔊 重播</button>
+  <button type="button" id="s640TalkContinue" hidden>繼續 ▼</button>
+ </div>
+ <div id="s640TalkFaceWrap" class="s640-silver-box" hidden>
+  <canvas id="s640TalkFace" width="96" height="104"></canvas>
+ </div>
+
+ <div id="s640GoldMenu" hidden></div>
+
+ <div id="s640ActivityLayer" hidden>
+  <div id="s640CostBanner"><span id="s640BannerLabel">學費</span><span id="s640BannerAmount">0G</span></div>
+  <div id="s640AnimBox" class="s640-silver-box"><canvas id="s640AnimCanvas" width="320" height="128"></canvas></div>
+  <div id="s640AnimDialogue" class="s640-silver-box">
+   <div id="s640AnimText"></div>
+   <button type="button" id="s640AnimSkip">略過</button>
+  </div>
+  <div id="s640MiniLeft" class="s640-silver-box s640-stat-box"></div>
+  <div id="s640MiniRight" class="s640-silver-box s640-stat-box"></div>
+ </div>
+
+ <div id="s640GenericOverlay" hidden>
+  <div id="s640GenericDialogue" class="s640-silver-box"><div id="s640GenericText"></div></div>
+  <div id="s640GenericActions"></div>
+ </div>
+</div>
+
 <div id="pm2Room">
  <canvas id="roomCanvas" aria-label="原版女兒房間" hidden></canvas>
  <div id="pm2Standin" class="classic-only" aria-hidden="true"></div>

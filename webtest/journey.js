@@ -103,7 +103,7 @@ function render(s){
   const disc=outfitDisc
   if(disc&&Journey.voiceCue(r))options.unshift('father-voice')
   if(disc&&r.text!=null)void disc.fatherTalkLine(r).then(line=>{
-   if(current===s&&outfitDisc===disc)$('event').textContent=line+'\n'+detail
+   if(current===s&&outfitDisc===disc){$('event').textContent=line+'\n'+detail;globalThis.PM2Classic640?.onFatherLine?.(s,line,detail)}
   }).catch(()=>{})
   break
  }
@@ -484,9 +484,9 @@ function render(s){
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
- b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+ b.onclick=()=>{if(['father-recent','father-study','father-other','father-allowance','father-reprimand'].includes(a))armFatherVoiceAutoPlay();return a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
   a==='mystery'&&s.phase==='town'&&!s.special?enterMysteryShop(s):
-  takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
+  takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a)};return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -609,6 +609,7 @@ function render(s){
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
  if(typeof syncClassicWindow==='function')syncClassicWindow(s)
+ globalThis.PM2Classic640?.onRender?.(s)
  if(typeof refreshRoomArt==='function')void refreshRoomArt(s)
 }
 function paintPlannerCatalog(s,fields){
@@ -787,6 +788,7 @@ function stopActivityAnimation(restoreScene=true){
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
  document.body.classList.remove('activity-playing')
+ globalThis.PM2Classic640?.onActivityEnd?.()
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
@@ -855,6 +857,7 @@ function showClassicActivityCard(scene,before,after,index){
  $('activityCaption').textContent=(scene?.date?scene.date.month+'/'+scene.date.day+' ':'')+(activityNames[scene?.kind]||labels[scene?.kind]||labels[entry?.job]||scene?.kind||'行程')
  if($('activityProgress'))$('activityProgress').textContent=index?('進度 '+index[0]+'／'+index[1]):(entry?entry.month+' 月 '+entry.lo+'–'+entry.hi+' 日':'')
  if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+ globalThis.PM2Classic640?.onActivityUpdate?.({scene,before,after,entry,index})
 }
 function playClassicMonthFallback(before,after){
  const added=(after?.log||[]).slice(before?.log?.length||0)
@@ -879,6 +882,7 @@ function playClassicMonthFallback(before,after){
  }
  step()
 }
+globalThis.PM2Bridge={takeAction:(a)=>takeAction(current,a),getState:()=>current,getDisc:()=>outfitDisc,getLabels:()=>labels,getOutfits:()=>outfits,getActivityNames:()=>activityNames,unlockAudio:()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio()}}
 function takeAction(state,action){
  if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const scene=[]
@@ -1064,7 +1068,9 @@ function prepareEndingAssessment(snapshot){
   button.disabled=false;button.textContent='播放原版成年評語'
  }).catch(()=>{if(endingReview===review){button.textContent='這份映像無法播放成年評語'}})
 }
-let fatherVoiceURL='',fatherVoiceTicket=0
+let fatherVoiceURL='',fatherVoiceTicket=0,fatherVoiceAutoPlay=false
+function armFatherVoiceAutoPlay(){fatherVoiceAutoPlay=true;try{voice.muted=false}catch{}}
+globalThis.PM2TalkVoice={arm:armFatherVoiceAutoPlay,replay:()=>playFatherVoice(current)}
 function clearFatherVoice(){
  fatherVoiceTicket++
  if(!fatherVoiceURL)return
@@ -1082,6 +1088,8 @@ function prepareFatherVoice(snapshot,button){
   if(fatherVoiceURL)URL.revokeObjectURL(fatherVoiceURL)
   fatherVoiceURL=URL.createObjectURL(file)
   button.disabled=false;button.textContent=labels['father-voice']
+  globalThis.PM2Classic640?.onVoiceReady?.(snapshot,true)
+  if(fatherVoiceAutoPlay){fatherVoiceAutoPlay=false;playVoice(fatherVoiceURL)}
  }).catch(()=>{
   if(ticket===fatherVoiceTicket)button.textContent='原版語音無法讀取'
  })
@@ -3424,6 +3432,7 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
+ globalThis.PM2Classic640?.onDiscLoaded?.(disc)
   if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
  else if(current)void renderCityService(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshRoomArt();void refreshFestivalArt();$('animationGallery').hidden=false

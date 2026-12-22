@@ -176,6 +176,134 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
  #adventureStage:not(.map-native){display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.7fr);gap:.6em;align-items:start}
  #wideMapToggle{display:inline-block}
 }
+
+/* === PM2 640x480 Original Classic Stage === */
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Hud,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Commands,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Room,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #gameCopy,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #actions{display:none!important}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2-frame{display:block;border:0;box-shadow:0 18px 60px #000c;background:#000}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Stage{width:100%;height:100%;overflow:hidden}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #game{display:block;width:100%;height:100%;background:#000}
+body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #pm2Stage640{display:none!important}
+
+#pm2Stage640{position:absolute;left:0;top:0;width:640px;height:480px;transform-origin:0 0;background:#000;overflow:hidden;user-select:none;
+ font-family:"MingLiU","PMingLiU","Noto Serif CJK TC","Microsoft JhengHei",serif;color:#fff;image-rendering:pixelated}
+#pm2Stage640 canvas{image-rendering:pixelated}
+#s640Room{position:absolute;left:0;top:0;width:640px;height:480px;z-index:1;display:block}
+#s640Daughter{position:absolute;left:206px;top:144px;width:161px;height:333px;z-index:2;object-fit:contain;object-position:bottom center;background:transparent!important;pointer-events:none}
+
+/* Top-left Calendar Fxclnd [0,0,144,80] */
+#s640CalWrap{position:absolute;left:0;top:0;width:144px;height:80px;z-index:10;background:#200808}
+#s640Fxclnd{position:absolute;left:0;top:0;width:144px;height:80px;display:block}
+#s640Year{position:absolute;left:42px;top:5px;width:60px;text-align:center;font:700 13px/14px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Month{position:absolute;left:7px;top:30px;width:54px;text-align:center;font:700 13px/16px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Week{position:absolute;left:7px;top:53px;width:54px;text-align:center;font:700 13px/16px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Day{position:absolute;left:66px;top:27px;width:70px;height:46px;text-align:center;font:700 38px/46px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+
+/* Top-right Profile Fxprof [480,0,160,174] */
+#s640ProfWrap{position:absolute;left:480px;top:0;width:160px;height:174px;z-index:10;background:#200808}
+#s640Fxprof{position:absolute;left:0;top:0;width:160px;height:174px;display:block}
+#s640ParentName{position:absolute;left:8px;top:8px;width:144px;height:15px;text-align:center;font:700 12px/15px serif;color:#fff;overflow:hidden}
+#s640DaughterName{position:absolute;left:8px;top:25px;width:144px;height:15px;text-align:center;font:700 12px/15px serif;color:#fff;overflow:hidden}
+#s640Age{position:absolute;left:8px;top:60px;width:32px;text-align:center;font:700 20px/24px serif;color:#f7d7c0}
+#s640Star{position:absolute;left:41px;top:54px;width:30px;height:30px}
+#s640Gold{position:absolute;left:84px;top:66px;width:54px;text-align:right;font:700 16px/20px serif;color:#f7d7c0}
+.s640-gem{position:absolute;top:96px;width:29px;height:25px;padding:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+.s640-gem:hover{outline:1px solid #ffef78;background:rgba(255,255,180,.18)!important}
+#s640DietLabel{position:absolute;left:10px;top:131px;width:140px;height:16px;font:700 13px/16px serif;color:#fff;letter-spacing:1px}
+#s640Height{position:absolute;left:10px;top:150px;width:28px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Weight{position:absolute;left:46px;top:150px;width:24px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Bust{position:absolute;left:80px;top:150px;width:22px;text-align:right;font:700 13px/16px serif;color:#f7d7c0}
+#s640Waist{position:absolute;left:108px;top:150px;width:18px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Hip{position:absolute;left:133px;top:150px;width:20px;text-align:left;font:700 13px/16px serif;color:#f7d7c0}
+
+/* Bottom-right Command Pad Fxcmnd [480,175,160,96] */
+#s640CmdPadWrap{position:absolute;left:480px;top:175px;width:160px;height:96px;z-index:11}
+#s640Fxcmnd{position:absolute;left:0;top:0;width:160px;height:96px;display:block}
+.s640-cmd-btn{position:absolute;padding:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+.s640-cmd-btn:hover{outline:2px solid #ffef55;background:rgba(255,245,140,.22)!important}
+
+/* Silver bevel box (original PM2 maroon checker + crisp silver border) */
+.s640-silver-box{position:absolute;box-sizing:border-box;border:3px ridge #e8e8e8;outline:1px solid #000;
+ background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px;
+ color:#fff;box-shadow:inset 0 0 0 1px #111}
+
+/* Gold framed menu [481,221,...] */
+#s640GoldMenu{position:absolute;z-index:30;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838,inset 0 0 0 3px #000;padding:8px 5px;display:flex;flex-direction:column;justify-content:center;gap:2px;
+ background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px}
+#s640GoldMenu .s640-gold-item,#s640GenericActions .s640-gold-item{
+ width:100%;min-height:0!important;padding:2px 3px!important;margin:0;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:#fff!important;
+ font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:center;letter-spacing:1px;cursor:pointer}
+#s640GoldMenu .s640-gold-item:hover:not(:disabled),#s640GenericActions .s640-gold-item:hover:not(:disabled){
+ background:#a82020!important;color:#ffef60!important}
+#s640GoldMenu .s640-gold-item:disabled{opacity:.42;cursor:not-allowed}
+
+/* 4-Box 26-Stat Status Overlay */
+#s640StatusLayer{position:absolute;inset:0;z-index:20;pointer-events:auto}
+#s640StatusTab{position:absolute;left:0;top:96px;width:9px;height:330px;padding:0!important;min-height:0!important;
+ border:1px solid #d0d0d0!important;background:#3a1818!important;box-shadow:none!important;cursor:pointer}
+.s640-stat-box{padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between}
+.s640-stat-row{display:grid;grid-template-columns:66px 26px 1fr;align-items:center;height:16px;font:700 12px/15px "MingLiU","PMingLiU",serif;color:#fff}
+.s640-stat-name{background:#5f1c1c;padding:0 3px;height:14px;line-height:14px;overflow:hidden;white-space:nowrap;text-shadow:1px 1px 0 #000}
+.s640-stat-row.is-blue .s640-stat-name{background:#1c3d8c}
+.s640-stat-num{background:#000;color:#fff;text-align:right;padding:0 3px;height:14px;line-height:14px;font-family:monospace;font-size:12px}
+.s640-stat-bar{position:relative;height:13px;background:#360909;border-top:1px solid #000;border-bottom:1px dotted #d8a0a0;overflow:hidden}
+.s640-stat-fill{display:block;height:9px;margin-top:2px;background:linear-gradient(#ff6060,#e00000 50%,#900000)}
+
+/* Talk Dialogue & Face Portrait */
+#s640TalkDialogue{z-index:25;padding:7px 9px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640TalkFaceWrap{z-index:25;padding:3px;display:grid;place-items:center}
+#s640TalkFace{width:96px;height:104px;display:block}
+#s640TalkContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640VoiceReplay{position:absolute;left:6px;bottom:5px;min-height:0!important;padding:1px 7px!important;font-size:11px!important;border:1px solid #ffe838!important;background:#401818!important;color:#ffe838!important}
+
+/* Schedule Calendar Fxschd [9,91,238,236] + Illustrated Picker */
+#s640ScheduleLayer{position:absolute;inset:0;z-index:22}
+#s640CalPanel{position:absolute;left:8px;top:90px;width:240px;height:240px}
+#s640Fxschd{position:absolute;left:0;top:0;width:240px;height:240px;display:block}
+#s640CalHeader{position:absolute;left:10px;top:6px;width:220px;text-align:center;font:700 14px/18px serif;color:#f7d7c0}
+#s640CalCells{position:absolute;left:9px;top:41px;width:224px;height:192px;display:grid;grid-template-columns:repeat(7,32px);grid-template-rows:repeat(6,32px)}
+.s640-cal-cell{position:relative;width:32px;height:32px;overflow:hidden}
+.s640-cal-icon{position:absolute;left:0;top:0;width:32px;height:32px;display:block}
+.s640-cal-num{position:absolute;right:2px;bottom:1px;font:700 12px/13px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+#s640ButlerBox{left:10px;top:341px;width:243px;height:117px;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640ButlerFaceWrap{left:265px;top:341px;width:109px;height:116px;padding:3px;display:grid;place-items:center}
+#s640ButlerFace{width:96px;height:104px;display:block}
+#s640PickerGrid{position:absolute;inset:0;pointer-events:none;z-index:26}
+.s640-pick-btn{position:absolute;width:123px;height:39px;pointer-events:auto;display:flex;align-items:center;gap:4px;
+ padding:2px 4px!important;min-height:0!important;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;
+ background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;
+ box-shadow:none!important;color:#fff!important;text-align:left;cursor:pointer}
+.s640-pick-btn:hover:not(:disabled){border-color:#ffe838!important;filter:brightness(1.15)}
+.s640-pick-icon{width:32px;height:32px;flex:0 0 32px;display:block}
+.s640-pick-txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.s640-pick-txt b{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 #000}
+.s640-pick-txt small{font-size:11px;color:#f7d7c0;white-space:nowrap;text-shadow:1px 1px 0 #000}
+
+/* Live Activity Playback [05_anim_job_inn_start.png] */
+#s640ActivityLayer{position:absolute;inset:0;z-index:28}
+#s640CostBanner{position:absolute;left:33px;top:181px;width:157px;height:31px;box-sizing:border-box;border:2px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 1px #ffe838;background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px;
+ display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:700 13px/1 serif;color:#fff;text-shadow:1px 1px 0 #000}
+#s640BannerAmount{background:#000;color:#f7d7c0;padding:2px 8px;min-width:68px;text-align:right;font-family:monospace;font-size:14px}
+#s640AnimBox{left:26px;top:233px;width:331px;height:141px;padding:3px;display:grid;place-items:center;background:#000}
+#s640AnimCanvas{width:320px;height:128px;display:block;background:#000}
+#s640AnimDialogue{left:370px;top:233px;width:243px;height:141px;padding:8px 10px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640AnimSkip{position:absolute;right:6px;bottom:6px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640MiniLeft{left:34px;top:381px;width:187px;height:45px;padding:4px}
+#s640MiniRight{left:226px;top:381px;width:187px;height:45px;padding:4px}
+
+/* Generic Non-Hub Phase Overlay inside 640x480 */
+#s640GenericOverlay{position:absolute;inset:0;z-index:24}
+#s640GenericDialogue{left:24px;top:331px;width:430px;height:126px;padding:8px 10px;overflow-y:auto;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640GenericActions{position:absolute;left:466px;top:185px;width:162px;max-height:272px;overflow-y:auto;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838;padding:6px 5px;display:flex;flex-direction:column;gap:2px;
+ background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px}
+
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
@@ -212,6 +340,99 @@ body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy
 <div id="titleTools" class="classic-only"></div>
 </div></div>
 <section id="game" hidden>
+
+<div id="pm2Stage640" class="classic-only" hidden>
+ <canvas id="s640Room" width="640" height="480" aria-label="原版房間背景"></canvas>
+ <canvas id="s640Daughter" width="161" height="333" aria-label="原版女兒立繪"></canvas>
+
+ <div id="s640CalWrap">
+  <canvas id="s640Fxclnd" width="144" height="80"></canvas>
+  <span id="s640Year">1210</span>
+  <span id="s640Month">Jan 1</span>
+  <span id="s640Week">sat 土</span>
+  <span id="s640Day">2</span>
+ </div>
+
+ <div id="s640ProfWrap">
+  <canvas id="s640Fxprof" width="160" height="174"></canvas>
+  <span id="s640ParentName"></span>
+  <span id="s640DaughterName"></span>
+  <span id="s640Age">10</span>
+  <canvas id="s640Star" width="32" height="32"></canvas>
+  <span id="s640Gold">500</span>
+  <button type="button" id="s640Gem0" class="s640-gem" style="left:4px" title="能力值"></button>
+  <button type="button" id="s640Gem1" class="s640-gem" style="left:36px" title="父女談話"></button>
+  <button type="button" id="s640Gem2" class="s640-gem" style="left:68px" title="存檔／讀檔"></button>
+  <button type="button" id="s640Gem3" class="s640-gem" style="left:100px" title="系統設定"></button>
+  <button type="button" id="s640Gem4" class="s640-gem" style="left:132px" title="飲食方針"></button>
+  <span id="s640DietLabel">普通飲食</span>
+  <span id="s640Height">144</span>
+  <span id="s640Weight">36</span>
+  <span id="s640Bust">72</span>
+  <span id="s640Waist">52</span>
+  <span id="s640Hip">74</span>
+ </div>
+
+ <div id="s640CmdPadWrap">
+  <canvas id="s640Fxcmnd" width="160" height="96"></canvas>
+  <button type="button" id="s640BtnStatus" class="s640-cmd-btn" style="left:2px;top:2px;width:38px;height:31px" title="能力值（素質）"></button>
+  <button type="button" id="s640BtnTalk" class="s640-cmd-btn" style="left:42px;top:2px;width:38px;height:31px" title="父女談話"></button>
+  <button type="button" id="s640BtnDiet" class="s640-cmd-btn" style="left:82px;top:2px;width:38px;height:31px" title="飲食方針"></button>
+  <button type="button" id="s640BtnWardrobe" class="s640-cmd-btn" style="left:122px;top:2px;width:38px;height:31px" title="換裝"></button>
+  <button type="button" id="s640BtnTown" class="s640-cmd-btn" style="left:2px;top:34px;width:38px;height:31px" title="上街（商店街）"></button>
+  <button type="button" id="s640BtnCastle" class="s640-cmd-btn" style="left:42px;top:34px;width:38px;height:31px" title="王城"></button>
+  <button type="button" id="s640BtnItems" class="s640-cmd-btn" style="left:82px;top:34px;width:38px;height:31px" title="道具與裝備"></button>
+  <button type="button" id="s640BtnSystem" class="s640-cmd-btn" style="left:122px;top:34px;width:38px;height:31px" title="系統與設定"></button>
+  <button type="button" id="s640BtnSchedule" class="s640-cmd-btn" style="left:1px;top:66px;width:155px;height:29px" title="行程安排（SCHEDULE）"></button>
+ </div>
+
+ <div id="s640StatusLayer" hidden>
+  <button type="button" id="s640StatusTab" title="關閉素質頁"></button>
+  <div id="s640StatBasic" class="s640-silver-box s640-stat-box" style="left:9px;top:125px;width:189px;height:173px"></div>
+  <div id="s640StatCombat" class="s640-silver-box s640-stat-box" style="left:9px;top:296px;width:189px;height:122px"></div>
+  <div id="s640StatRatings" class="s640-silver-box s640-stat-box" style="left:433px;top:221px;width:188px;height:77px"></div>
+  <div id="s640StatSkills" class="s640-silver-box s640-stat-box" style="left:433px;top:309px;width:188px;height:109px"></div>
+ </div>
+
+ <div id="s640ScheduleLayer" hidden>
+  <div id="s640CalPanel">
+   <canvas id="s640Fxschd" width="240" height="240"></canvas>
+   <div id="s640CalHeader">1210   Jan 1</div>
+   <div id="s640CalCells"></div>
+  </div>
+  <div id="s640ButlerBox" class="s640-silver-box"><div id="s640ButlerText"></div></div>
+  <div id="s640ButlerFaceWrap" class="s640-silver-box"><canvas id="s640ButlerFace" width="96" height="104"></canvas></div>
+  <div id="s640PickerGrid" hidden></div>
+ </div>
+
+ <div id="s640TalkDialogue" class="s640-silver-box" hidden>
+  <div id="s640TalkText"></div>
+  <button type="button" id="s640VoiceReplay" hidden>🔊 重播</button>
+  <button type="button" id="s640TalkContinue" hidden>繼續 ▼</button>
+ </div>
+ <div id="s640TalkFaceWrap" class="s640-silver-box" hidden>
+  <canvas id="s640TalkFace" width="96" height="104"></canvas>
+ </div>
+
+ <div id="s640GoldMenu" hidden></div>
+
+ <div id="s640ActivityLayer" hidden>
+  <div id="s640CostBanner"><span id="s640BannerLabel">學費</span><span id="s640BannerAmount">0G</span></div>
+  <div id="s640AnimBox" class="s640-silver-box"><canvas id="s640AnimCanvas" width="320" height="128"></canvas></div>
+  <div id="s640AnimDialogue" class="s640-silver-box">
+   <div id="s640AnimText"></div>
+   <button type="button" id="s640AnimSkip">略過</button>
+  </div>
+  <div id="s640MiniLeft" class="s640-silver-box s640-stat-box"></div>
+  <div id="s640MiniRight" class="s640-silver-box s640-stat-box"></div>
+ </div>
+
+ <div id="s640GenericOverlay" hidden>
+  <div id="s640GenericDialogue" class="s640-silver-box"><div id="s640GenericText"></div></div>
+  <div id="s640GenericActions"></div>
+ </div>
+</div>
+
 <div id="pm2Room">
  <canvas id="roomCanvas" aria-label="原版女兒房間" hidden></canvas>
  <div id="pm2Standin" class="classic-only" aria-hidden="true"></div>
@@ -2608,7 +2829,7 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,outfitNames,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
 
 },
 "./standard-start.cjs":function(module,exports,require){
@@ -5241,7 +5462,32 @@ function goldenMedia(asset,openingBrushes){
   const chosen=seasonal||pics[(season-1)%pics.length]
   return {...chosen.pic,path:chosen.path,season}
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function readUiBmp(paths,maxHeight=480){
+  for(const p of paths){
+   try{
+    const f=await asset(p,'application/octet-stream',900000)
+    if(!f)continue
+    return indexedBMP(unpackDat(await f.arrayBuffer(),900000),maxHeight)
+   }catch{}
+  }
+  return null
+ }
+ async function uiArt(){
+  const [fxclnd,fxprof,fxcmnd,fxschd,pm2icon]=await Promise.all([
+   readUiBmp(['MDATA/ROOM/FXCLND.DAT','DATA/ROOM/FXCLND.DAT']),
+   readUiBmp(['MDATA/ROOM/FXPROF.DAT','DATA/ROOM/FXPROF.DAT']),
+   readUiBmp(['MDATA/ROOM/FXCMND.DAT','DATA/ROOM/FXCMND.DAT']),
+   readUiBmp(['MDATA/ROOM/FXSCHD.DAT','DATA/ROOM/FXSCHD.DAT']),
+   readUiBmp(['DATA/PATTERN/PM2ICON.DAT','MDATA/PATTERN/PM2ICON.DAT'])
+  ])
+  return {fxclnd,fxprof,fxcmnd,fxschd,pm2icon}
+ }
+ async function faceById(id){
+  if(!Number.isInteger(id)||id<1||id>250)return null
+  const stem='F'+String(id).padStart(3,'0')+'.DAT'
+  return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
+ }
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -7806,7 +8052,7 @@ function render(s){
   const disc=outfitDisc
   if(disc&&Journey.voiceCue(r))options.unshift('father-voice')
   if(disc&&r.text!=null)void disc.fatherTalkLine(r).then(line=>{
-   if(current===s&&outfitDisc===disc)$('event').textContent=line+'\n'+detail
+   if(current===s&&outfitDisc===disc){$('event').textContent=line+'\n'+detail;globalThis.PM2Classic640?.onFatherLine?.(s,line,detail)}
   }).catch(()=>{})
   break
  }
@@ -8187,9 +8433,9 @@ function render(s){
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
- b.onclick=()=>a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
+ b.onclick=()=>{if(['father-recent','father-study','father-other','father-allowance','father-reprimand'].includes(a))armFatherVoiceAutoPlay();return a==='father-voice'?playFatherVoice(s):a==='scheduled-expedition'?openAdventureLab(true,s.itinerary[0].slice(11),true):
   a==='mystery'&&s.phase==='town'&&!s.special?enterMysteryShop(s):
-  takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a);return b}))
+  takeAction(s,a==='town'&&shortcut?'town-z':a==='enter'?'festival-lobby':a==='market-confirm'?'market-confirm-original':a)};return b}))
  const panel=$('planner')
  panel.replaceChildren()
  if(s.phase==='plan'&&!(s.age===18&&s.monthClosed)){
@@ -8312,6 +8558,7 @@ function render(s){
   '　'+(x.restaurantRepayment?'無薪抵餐費，':Journey.workByKey[x.job].paid?'日薪 '+x.rate+'G，':'無薪，')+'經驗 '+x.experienceBefore+'→'+x.experienceAfter+
   (!x.restaurantRepayment&&Journey.workByKey[x.job].paid&&Journey.jobRate(x.job,x.experienceAfter)>x.rate?'（下期 '+Journey.jobRate(x.job,x.experienceAfter)+'G）':'')+(Number.isInteger(x.workTrouble)&&x.workTrouble>=10?'　期初不良 '+x.workTrouble+'，本期工作成敗受影響。':''):'')).join('\n')
  if(typeof syncClassicWindow==='function')syncClassicWindow(s)
+ globalThis.PM2Classic640?.onRender?.(s)
  if(typeof refreshRoomArt==='function')void refreshRoomArt(s)
 }
 function paintPlannerCatalog(s,fields){
@@ -8490,6 +8737,7 @@ function stopActivityAnimation(restoreScene=true){
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
  document.body.classList.remove('activity-playing')
+ globalThis.PM2Classic640?.onActivityEnd?.()
 }
 $('activitySkip').onclick=stopActivityAnimation
 $('activityDaily').onchange=()=>{if(!$('activityDaily').checked)stopActivityAnimation()}
@@ -8558,6 +8806,7 @@ function showClassicActivityCard(scene,before,after,index){
  $('activityCaption').textContent=(scene?.date?scene.date.month+'/'+scene.date.day+' ':'')+(activityNames[scene?.kind]||labels[scene?.kind]||labels[entry?.job]||scene?.kind||'行程')
  if($('activityProgress'))$('activityProgress').textContent=index?('進度 '+index[0]+'／'+index[1]):(entry?entry.month+' 月 '+entry.lo+'–'+entry.hi+' 日':'')
  if($('activityResult'))$('activityResult').textContent=activityResultText(before,after,entry)
+ globalThis.PM2Classic640?.onActivityUpdate?.({scene,before,after,entry,index})
 }
 function playClassicMonthFallback(before,after){
  const added=(after?.log||[]).slice(before?.log?.length||0)
@@ -8582,6 +8831,7 @@ function playClassicMonthFallback(before,after){
  }
  step()
 }
+globalThis.PM2Bridge={takeAction:(a)=>takeAction(current,a),getState:()=>current,getDisc:()=>outfitDisc,getLabels:()=>labels,getOutfits:()=>outfits,getActivityNames:()=>activityNames,unlockAudio:()=>{if(typeof unlockSceneAudio==='function')unlockSceneAudio()}}
 function takeAction(state,action){
  if(typeof unlockSceneAudio==='function')unlockSceneAudio()
  const scene=[]
@@ -8767,7 +9017,9 @@ function prepareEndingAssessment(snapshot){
   button.disabled=false;button.textContent='播放原版成年評語'
  }).catch(()=>{if(endingReview===review){button.textContent='這份映像無法播放成年評語'}})
 }
-let fatherVoiceURL='',fatherVoiceTicket=0
+let fatherVoiceURL='',fatherVoiceTicket=0,fatherVoiceAutoPlay=false
+function armFatherVoiceAutoPlay(){fatherVoiceAutoPlay=true;try{voice.muted=false}catch{}}
+globalThis.PM2TalkVoice={arm:armFatherVoiceAutoPlay,replay:()=>playFatherVoice(current)}
 function clearFatherVoice(){
  fatherVoiceTicket++
  if(!fatherVoiceURL)return
@@ -8785,6 +9037,8 @@ function prepareFatherVoice(snapshot,button){
   if(fatherVoiceURL)URL.revokeObjectURL(fatherVoiceURL)
   fatherVoiceURL=URL.createObjectURL(file)
   button.disabled=false;button.textContent=labels['father-voice']
+  globalThis.PM2Classic640?.onVoiceReady?.(snapshot,true)
+  if(fatherVoiceAutoPlay){fatherVoiceAutoPlay=false;playVoice(fatherVoiceURL)}
  }).catch(()=>{
   if(ticket===fatherVoiceTicket)button.textContent='原版語音無法讀取'
  })
@@ -11127,6 +11381,7 @@ async function loadGolden(open){
   canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
   canvas.hidden=false
   outfitDisc=disc
+ globalThis.PM2Classic640?.onDiscLoaded?.(disc)
   if(['father-reply','ending','daily-event','daily-offer','daily-duel','duel-result','daily-missing','daily-intervention','west-spring-anniversary','dragon-proposal','dragon-proposal-result','castle','castle-guard','castle-officer','castle-officer-result','jester-home'].includes(current?.phase))render(current)
  else if(current)void renderCityService(current)
   refreshAdventureAvailability();refreshOutfitArt();void refreshRoomArt();void refreshFestivalArt();$('animationGallery').hidden=false
@@ -11805,4 +12060,621 @@ function bootClassicWindow(){
  syncClassicWindow(typeof current!=='undefined'?current:null)
 }
 bootClassicWindow()
+
+'use strict';
+(function(){
+ if(new URLSearchParams(location.search).get('mode')==='legacy'||globalThis.PM2_QA)return;
+
+ const EN_MONTHS=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const EN_WEEK=['sun','mon','tue','wed','thu','fri','sat'];
+ const ZH_WEEK=['日','一','二','三','四','五','六'];
+
+ // Pm2icon.dat (480x224 = 15 cols x 7 rows of 32x32 icons)
+ const ICON_MAP={
+  science:[8,3],poetry:[9,3],theology:[10,3],strategy:[11,3],sword:[12,3],combat:[13,3],magic:[14,3],
+  etiquette:[0,4],painting:[1,4],dance:[2,4],
+  housework:[3,4],nursery:[4,4],job34:[5,4],farm:[6,4],church:[10,3],job37:[7,4],job38:[8,4],
+  hairdresser:[9,4],job39:[10,4],job40:[11,4],job41:[12,4],job42:[13,4],job43:[14,4],job44:[0,5],nightclub:[1,5],
+  'expedition-east':[2,5],'expedition-west':[7,6],'expedition-south':[8,6],'expedition-north':[9,6],
+  free:[3,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
+ };
+ const COURSE_IDS=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance'];
+ const COURSE_DESC={
+  science:'自然科學：提升智力、學習理性思考。',
+  poetry:'詩詞：培養感受力、氣質與藝術修養。',
+  theology:'神學：以信仰為基礎，提升智力、信仰與抗魔。',
+  strategy:'軍事：學習戰術，提升戰鬥技術與智力。',
+  sword:'劍術：鍛鍊劍技，提升戰鬥技術與攻擊能力。',
+  combat:'格鬥術：徒手格鬥訓練，提升體力、戰鬥與防禦。',
+  magic:'魔法：學習魔法技術與魔法能力。',
+  etiquette:'禮儀：培養優雅氣質與禮儀表現。',
+  painting:'繪畫：磨練藝術修養與感受力。',
+  dance:'舞蹈：鍛鍊體力、魅力與藝術修養。'
+ };
+ const ERRANTRY_LIST=[
+  {key:'expedition-east',name:'東部',sub:'森林地帶',desc:'前往東部森林地帶進行武者修行。'},
+  {key:'expedition-west',name:'西部',sub:'沙漠地帶',desc:'前往西部沙漠地帶進行武者修行。'},
+  {key:'expedition-south',name:'南部',sub:'水鄉地帶',desc:'前往南部水鄉地帶進行武者修行。'},
+  {key:'expedition-north',name:'北部',sub:'冰山地帶',desc:'前往北部冰山地帶進行武者修行。'}
+ ];
+ const TIER_NAMES=['','初級','中級','上級','專家'];
+
+ const uiCache={disc:null,art:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null};
+ const sched={active:false,slots:[],slotIndex:0,periods:[],step:'category',page:0,hoverDesc:''};
+ let subMode='hub'; // 'hub' | 'status' | 'schedule' | 'talk-root' | 'talk-sub' | 'talk-allow'
+ let lastFatherLine='';
+ let lastState=null;
+ let activityState=null;
+ let rafCopy=0;
+
+ const $=id=>document.getElementById(id);
+
+ function weekdayIndex(d){
+  if(!d)return 0;
+  const prev=d.year-1;
+  const leap=y=>(y-1)%400===0||((y-1)%100!==0&&y%4===0);
+  const lens=[31,28,31,30,31,30,31,31,30,31,30,31];
+  const ord=lens.slice(0,d.month-1).reduce((a,b)=>a+b,d.day)+Number(d.month>2&&leap(d.year));
+  return (prev+Math.floor(prev/4)-Math.floor(prev/100)+Math.floor(prev/400)+ord)%7;
+ }
+ function monthDays(y,m){
+  if(m===2)return ((y%4===0&&y%100!==0)||y%400===0)?29:28;
+  return [0,31,28,31,30,31,30,31,31,30,31,30,31][m]||30;
+ }
+ function remainingPeriods(s){
+  const len=monthDays(s.date.year,s.date.month);
+  const out=[];
+  let lo=s.date.day+(s.date.day===2&&s.date.month===1&&s.date.year===1210?1:0);
+  if(lo>len)return [];
+  while(lo<=len&&out.length<3){
+   const hi=out.length===2?len:Math.min(len,lo+9);
+   out.push({lo,hi});
+   lo=hi+1;
+  }
+  return out;
+ }
+
+ function drawPic(canvas,pic){
+  if(!canvas||!pic)return;
+  if(canvas.width!==pic.width||canvas.height!==pic.height){canvas.width=pic.width;canvas.height=pic.height;}
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,pic.width,pic.height);
+  ctx.putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0);
+ }
+
+ function drawIcon(canvas,key){
+  if(!canvas)return;
+  canvas.width=32;canvas.height=32;
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  ctx.clearRect(0,0,32,32);
+  const pos=ICON_MAP[key];
+  if(!pos||!uiCache.iconCanvas){
+   ctx.fillStyle='#4a2020';ctx.fillRect(0,0,32,32);
+   ctx.strokeStyle='#c99';ctx.strokeRect(1,1,30,30);
+   return;
+  }
+  ctx.drawImage(uiCache.iconCanvas,pos[0]*32,pos[1]*32,32,32,0,0,32,32);
+ }
+
+ function drawGuardianStar(canvas,sign){
+  if(!canvas)return;
+  canvas.width=32;canvas.height=32;
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  ctx.clearRect(0,0,32,32);
+  if(!uiCache.iconCanvas)return;
+  const idx=Number.isInteger(sign)?Math.max(0,Math.min(9,sign)):0;
+  const col=idx<3?12+idx:idx-3;
+  const row=idx<3?5:6;
+  ctx.drawImage(uiCache.iconCanvas,col*32,row*32,32,32,0,0,32,32);
+ }
+
+ async function loadFaceInto(canvas,id){
+  if(!canvas)return;
+  const disc=globalThis.PM2Bridge?.getDisc?.();
+  if(!disc?.faceById)return;
+  let pic=uiCache.faces.get(id);
+  if(pic===undefined){
+   pic=await disc.faceById(id).catch(()=>null);
+   uiCache.faces.set(id,pic);
+  }
+  if(pic)drawPic(canvas,pic);
+ }
+
+ async function ensureUiArt(disc){
+  if(!disc||uiCache.disc===disc)return;
+  uiCache.disc=disc;
+  uiCache.faces.clear();
+  uiCache.roomKey='';
+  uiCache.portraitKey='';
+  if(typeof disc.uiArt==='function'){
+   const art=await disc.uiArt().catch(()=>null);
+   if(uiCache.disc!==disc)return;
+   uiCache.art=art;
+   if(art?.pm2icon){
+    const c=document.createElement('canvas');
+    c.width=art.pm2icon.width;c.height=art.pm2icon.height;
+    c.getContext('2d').putImageData(new ImageData(art.pm2icon.rgba,art.pm2icon.width,art.pm2icon.height),0,0);
+    uiCache.iconCanvas=c;
+   }
+   if(art?.fxclnd)drawPic($('s640Fxclnd'),art.fxclnd);
+   if(art?.fxprof)drawPic($('s640Fxprof'),art.fxprof);
+   if(art?.fxcmnd)drawPic($('s640Fxcmnd'),art.fxcmnd);
+   if(art?.fxschd)drawPic($('s640Fxschd'),art.fxschd);
+  }
+  if(lastState)renderStage(lastState);
+ }
+
+ async function syncRoomAndDaughter(s){
+  const disc=globalThis.PM2Bridge?.getDisc?.();
+  if(!disc||!s)return;
+  const rKey=(s.date?.month||1)+':'+(disc===uiCache.disc);
+  if(uiCache.roomKey!==rKey&&typeof disc.roomArt==='function'){
+   uiCache.roomKey=rKey;
+   const pic=await disc.roomArt(s).catch(()=>null);
+   if(pic&&uiCache.disc===disc){
+    uiCache.roomPic=pic;
+    drawPic($('s640Room'),pic);
+   }
+  }
+  const id=s.outfit??43;
+  // HARD SAFETY BOUNDARY: never render outfit 51 bare sprite
+  if(id===51)return;
+  const app=Journey.appearance(s);
+  const pose=app?.pose??'standing';
+  const form=app?.form??'medium';
+  const pKey=id+':'+s.age+':'+form+':'+pose;
+  if(uiCache.portraitKey!==pKey){
+   uiCache.portraitKey=pKey;
+   const pic=await (pose==='standing'?disc.portraitArt(id,s.age,form):disc.specialPortrait(pose,s.age)).catch(()=>null);
+   if(pic&&uiCache.disc===disc){
+    uiCache.portraitPic=pic;
+    drawPic($('s640Daughter'),pic);
+   }
+  }
+ }
+
+ function fitStage(){
+  const frame=$('pm2-frame'),stage=$('pm2Stage640');
+  if(!frame||!stage)return;
+  const r=frame.getBoundingClientRect();
+  if(r.width<=0||r.height<=0)return;
+  const scale=Math.min(r.width/640,r.height/480);
+  stage.style.transform='scale('+scale+')';
+ }
+
+ function renderCalendarAndProfile(s){
+  if(!s)return;
+  const d=s.date||{year:1210,month:1,day:2};
+  const wk=weekdayIndex(d);
+  $('s640Year').textContent=String(d.year);
+  $('s640Month').textContent=EN_MONTHS[d.month]+' '+d.month;
+  $('s640Week').textContent=EN_WEEK[wk]+' '+ZH_WEEK[wk];
+  $('s640Day').textContent=String(d.day);
+
+  $('s640ParentName').textContent=s.parent||'家長';
+  $('s640DaughterName').textContent=s.daughter||'女兒';
+  $('s640Age').textContent=String(s.age??10);
+  $('s640Gold').textContent=String(s.gold??0);
+  drawGuardianStar($('s640Star'),s.sign??0);
+
+  const app=Journey.appearance(s);
+  $('s640DietLabel').textContent='普通飲食';
+  $('s640Height').textContent=String(Math.round((app.height??14400)/100));
+  $('s640Weight').textContent=String(Math.round((app.weight??3600)/100));
+  $('s640Bust').textContent=String(Math.round((app.bust??7200)/100));
+  $('s640Waist').textContent=String(Math.round((app.waist??5200)/100));
+  $('s640Hip').textContent=String(Math.round((app.hip??7400)/100));
+ }
+
+ function makeStatBoxRows(container,rows,isBlue){
+  container.replaceChildren(...rows.map(([label,val,max])=>{
+   const v=Math.max(0,Number(val??0));
+   const pct=Math.max(0,Math.min(100,(v/(max||100))*100));
+   const row=document.createElement('div');
+   row.className='s640-stat-row'+(isBlue?' is-blue':'');
+   const name=document.createElement('span');name.className='s640-stat-name';name.textContent=label;
+   const num=document.createElement('span');num.className='s640-stat-num';num.textContent=String(Math.round(v));
+   const bar=document.createElement('span');bar.className='s640-stat-bar';
+   const fill=document.createElement('span');fill.className='s640-stat-fill';fill.style.width=pct.toFixed(1)+'%';
+   bar.append(fill);
+   row.append(name,num,bar);
+   return row;
+  }));
+ }
+
+ function renderStatusOverlay(s){
+  const wrap=$('s640StatusLayer');
+  const open=subMode==='status'&&s?.phase==='plan'&&!activityState;
+  wrap.hidden=!open;
+  if(!open||!s)return;
+  const rt=typeof Journey.ratings==='function'?Journey.ratings(s):[s.warrior??0,s.magic??0,s.social??0,s.housework??0];
+  makeStatBoxRows($('s640StatBasic'),[
+   ['體力',s.stamina,999],['腕力',s.strength,999],['智力',s.intelligence,999],
+   ['氣質',s.temperament,999],['魅力',s.charm,999],['道德',s.moral,999],
+   ['信仰',s.faith,999],['罪孽',s.sin,999],['感受',s.sense,999],['疲勞',s.stress,100]
+  ],false);
+  makeStatBoxRows($('s640StatCombat'),[
+   ['戰鬥技術',s.fightHidden,100],['攻擊能力',s.swordHidden,100],['防禦能力',s.defenseHidden??0,100],
+   ['魔法技術',s.magicHidden,100],['魔法能力',s.magicPowerHidden,100],['抗魔能力',s.magicDefenseHidden,100]
+  ],true);
+  makeStatBoxRows($('s640StatRatings'),[
+   ['戰士評價',rt[0],999],['魔法評價',rt[1],999],['社交評價',rt[2],999],['家事評價',rt[3],999]
+  ],false);
+  makeStatBoxRows($('s640StatSkills'),[
+   ['禮儀表現',s.mannerHidden,100],['藝術修養',s.artHidden??s.art,100],['談話技巧',s.conversationHidden,100],
+   ['烹飪技巧',s.cookingHidden,100],['掃地洗衣',s.cleaningHidden,100],['待人接物',s.serviceHidden,100]
+  ],true);
+ }
+
+ function openGoldMenu(rect,items){
+  const menu=$('s640GoldMenu');
+  menu.hidden=false;
+  menu.style.left=rect[0]+'px';
+  menu.style.top=rect[1]+'px';
+  menu.style.width=rect[2]+'px';
+  menu.style.minHeight=rect[3]+'px';
+  menu.replaceChildren(...items.map(it=>{
+   const b=document.createElement('button');
+   b.type='button';
+   b.className='s640-gold-item';
+   b.textContent=it.label;
+   b.disabled=!!it.disabled;
+   b.onclick=it.onClick;
+   return b;
+  }));
+ }
+ function hideGoldMenu(){$('s640GoldMenu').hidden=true;}
+
+ function renderTalkLayer(s){
+  const talkBox=$('s640TalkDialogue');
+  const faceWrap=$('s640TalkFaceWrap');
+  const replayBtn=$('s640VoiceReplay');
+  talkBox.hidden=true;faceWrap.hidden=true;replayBtn.hidden=true;
+  if(!s||activityState)return;
+
+  if(s.phase==='father-talk'){
+   if(!['talk-root','talk-sub','talk-allow'].includes(subMode))subMode='talk-root';
+   const given=s.fatherAllowanceDate===Journey.dayKey(s);
+   const amt=Journey.allowanceAmount(s.age);
+   if(subMode==='talk-root'){
+    openGoldMenu([481,221,78,90],[
+     {label:'父女談話',onClick:()=>{subMode='talk-sub';renderStage(s);}},
+     {label:'給零用錢',disabled:given||s.gold<amt,onClick:()=>{subMode='talk-allow';renderStage(s);}},
+     {label:'說　　教',onClick:()=>{globalThis.PM2TalkVoice?.arm?.();globalThis.PM2Bridge.takeAction('father-reprimand');}},
+     {label:'取　　消',onClick:()=>{subMode='hub';globalThis.PM2Bridge.takeAction('back');}}
+    ]);
+   }else if(subMode==='talk-sub'){
+    talkBox.hidden=false;
+    talkBox.style.left='34px';talkBox.style.top='331px';talkBox.style.width='307px';talkBox.style.height='97px';
+    $('s640TalkText').textContent='要談論有關什麼的話題？';
+    $('s640TalkContinue').hidden=true;
+    openGoldMenu([481,221,78,110],[
+     {label:'最近情況',onClick:()=>{globalThis.PM2TalkVoice?.arm?.();globalThis.PM2Bridge.takeAction('father-recent');}},
+     {label:'學習狀況',onClick:()=>{globalThis.PM2TalkVoice?.arm?.();globalThis.PM2Bridge.takeAction('father-study');}},
+     {label:'其他話題',onClick:()=>{globalThis.PM2TalkVoice?.arm?.();globalThis.PM2Bridge.takeAction('father-other');}},
+     {label:'取　　消',onClick:()=>{subMode='talk-root';renderStage(s);}}
+    ]);
+   }else if(subMode==='talk-allow'){
+    talkBox.hidden=false;
+    talkBox.style.left='34px';talkBox.style.top='331px';talkBox.style.width='307px';talkBox.style.height='97px';
+    $('s640TalkText').textContent='要給零用錢嗎？（'+amt+'G）';
+    $('s640TalkContinue').hidden=true;
+    openGoldMenu([481,221,78,70],[
+     {label:'給　　她',onClick:()=>{globalThis.PM2TalkVoice?.arm?.();globalThis.PM2Bridge.takeAction('father-allowance');}},
+     {label:'不　　給',onClick:()=>{subMode='talk-root';renderStage(s);}}
+    ]);
+   }
+  }else if(s.phase==='father-reply'){
+   hideGoldMenu();
+   talkBox.hidden=false;faceWrap.hidden=false;
+   talkBox.style.left='162px';talkBox.style.top='331px';talkBox.style.width='243px';talkBox.style.height='117px';
+   faceWrap.style.left='417px';faceWrap.style.top='331px';faceWrap.style.width='109px';faceWrap.style.height='116px';
+   const r=s.fatherReply||{};
+   const summary=r.kind==='allowance'?'零用錢 '+r.amount+'G，疲勞 −'+r.relief+'。':r.gain?'親子關係 '+(r.gain>0?'+':'')+r.gain+'。':'';
+   $('s640TalkText').textContent=(lastFatherLine?lastFatherLine+'\n':'')+summary;
+   $('s640TalkContinue').hidden=false;
+   $('s640TalkContinue').onclick=()=>{subMode='hub';lastFatherLine='';globalThis.PM2Bridge.takeAction('back');};
+   if(Journey.voiceCue(r)&&globalThis.PM2Bridge?.getDisc?.()){
+    replayBtn.hidden=false;
+    replayBtn.onclick=()=>globalThis.PM2TalkVoice?.replay?.();
+   }
+   void loadFaceInto($('s640TalkFace'),s.age<14?18:37);
+  }
+ }
+
+ function renderScheduleCalendarGrid(s){
+  const grid=$('s640CalCells');
+  const d=s.date||{year:1210,month:1,day:2};
+  $('s640CalHeader').textContent=d.year+'   '+EN_MONTHS[d.month]+' '+d.month;
+  const total=monthDays(d.year,d.month);
+  const firstWk=weekdayIndex({year:d.year,month:d.month,day:1});
+  const dayJob=new Map();
+  sched.periods.forEach((p,idx)=>{
+   const k=sched.slots[idx];
+   if(!k)return;
+   for(let day=p.lo;day<=p.hi;day++)dayJob.set(day,k);
+  });
+  const nodes=[];
+  for(let i=0;i<firstWk;i++){
+   const empty=document.createElement('div');empty.className='s640-cal-cell empty';nodes.push(empty);
+  }
+  for(let day=1;day<=total;day++){
+   const cell=document.createElement('div');cell.className='s640-cal-cell';
+   const job=dayJob.get(day);
+   if(job){
+    const ic=document.createElement('canvas');ic.className='s640-cal-icon';
+    drawIcon(ic,job);
+    cell.append(ic);
+   }
+   const num=document.createElement('span');num.className='s640-cal-num';num.textContent=String(day);
+   cell.append(num);
+   nodes.push(cell);
+  }
+  grid.replaceChildren(...nodes);
+ }
+
+ function pickSlot(s,key){
+  sched.slots[sched.slotIndex]=key;
+  sched.slotIndex++;
+  if(sched.slotIndex>=sched.periods.length){
+   sched.step='confirm';
+  }else{
+   sched.step='category';
+  }
+  sched.hoverDesc='';
+  renderScheduleLayer(s);
+ }
+
+ function renderPickerGrid(s,items,startRowOffset){
+  const grid=$('s640PickerGrid');
+  grid.hidden=false;
+  const rowsY=[109,157,205,253,301];
+  const colsX=[370,506];
+  grid.replaceChildren(...items.slice(0,10).map((it,idx)=>{
+   const col=idx%2,row=startRowOffset+Math.floor(idx/2);
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='s640-pick-btn'+(it.disabled?' locked':'');
+   btn.style.left=colsX[col]+'px';
+   btn.style.top=(rowsY[row]??301)+'px';
+   btn.disabled=!!it.disabled;
+   const ic=document.createElement('canvas');ic.className='s640-pick-icon';
+   drawIcon(ic,it.key);
+   const txt=document.createElement('span');txt.className='s640-pick-txt';
+   const title=document.createElement('b');title.textContent=it.name;
+   const sub=document.createElement('small');sub.textContent=it.sub||'';
+   txt.append(title,sub);
+   btn.append(ic,txt);
+   btn.onmouseenter=()=>{sched.hoverDesc=it.desc||'';$('s640ButlerText').textContent=it.desc||it.name;};
+   btn.onclick=()=>pickSlot(s,it.key);
+   return btn;
+  }));
+ }
+
+ function renderScheduleLayer(s){
+  const wrap=$('s640ScheduleLayer');
+  const open=subMode==='schedule'&&s?.phase==='plan'&&!activityState;
+  wrap.hidden=!open;
+  $('s640PickerGrid').hidden=true;
+  if(!open||!s)return;
+
+  renderScheduleCalendarGrid(s);
+  void loadFaceInto($('s640ButlerFace'),50);
+
+  if(sched.step==='category'){
+   $('s640ButlerText').textContent=sched.hoverDesc||('行程表的安排\n本月小姐的行程是？（第 '+(sched.slotIndex+1)+' 次）');
+   openGoldMenu([481,221,78,110],[
+    {label:'上課學習',onClick:()=>{sched.step='class';sched.page=0;renderScheduleLayer(s);}},
+    {label:'打工賺錢',onClick:()=>{sched.step='job';sched.page=0;renderScheduleLayer(s);}},
+    {label:'武者修行',disabled:!globalThis.PM2Bridge?.getDisc?.(),onClick:()=>{sched.step='errantry';renderScheduleLayer(s);}},
+    {label:'休　　息',onClick:()=>{sched.step='rest';renderScheduleLayer(s);}},
+    {label:'取　　消',onClick:()=>{
+     if(sched.slotIndex>0){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(s);}
+     else{subMode='hub';hideGoldMenu();renderStage(s);}
+    }}
+   ]);
+  }else if(sched.step==='class'){
+   hideGoldMenu();
+   $('s640ButlerText').textContent=sched.hoverDesc||'要讓小姐學習什麼呢？';
+   const items=COURSE_IDS.map(id=>{
+    const c=Journey.course(id,s.log||[]);
+    const tier=TIER_NAMES[c?.level||1]||'初級';
+    return {key:id,name:Journey.courseNames[id]||id,sub:tier+' '+(c?.fee??30)+'G',desc:COURSE_DESC[id]||'',disabled:false};
+   });
+   renderPickerGrid(s,items,0);
+  }else if(sched.step==='job'){
+   hideGoldMenu();
+   $('s640ButlerText').textContent=sched.hoverDesc||'要讓她做什麼工作呢？';
+   const unlocked=Journey.jobMenu(s.age);
+   const items=unlocked.map(row=>{
+    const rate=row.paid?Journey.jobRate(row.key,s[row.experienceKey]??0):0;
+    return {key:row.key,name:row.name,sub:rate+'G',desc:row.name+'：日薪 '+rate+'G。',disabled:false};
+   });
+   renderPickerGrid(s,items,items.length<=6?2:0);
+  }else if(sched.step==='errantry'){
+   hideGoldMenu();
+   $('s640ButlerText').textContent=sched.hoverDesc||'出發前去武者修行。\n「武者修行的目的地是哪裡？」';
+   renderPickerGrid(s,ERRANTRY_LIST,2);
+  }else if(sched.step==='rest'){
+   hideGoldMenu();
+   $('s640ButlerText').textContent=sched.hoverDesc||'要怎麼樣的休息呢？';
+   const rests=[{key:'free',name:'自由行動',sub:'0G',desc:'讓女兒自由行動，減輕疲勞。'}];
+   const opts=Journey.restOptions?Journey.restOptions(s):[];
+   const vac=opts.find(k=>k.startsWith('travel-'));
+   if(vac){
+    const fee=Journey.vacationFee?Journey.vacationFee(s):100;
+    rests.push({key:vac,name:'外出旅遊',sub:'10日 '+fee+'G',desc:'全家外出旅遊，大幅減輕疲勞並增進親子關係。',disabled:s.gold<fee});
+   }
+   renderPickerGrid(s,rests,2);
+  }else if(sched.step==='confirm'){
+   $('s640ButlerText').textContent='「是的，把行程排入小姐的行程表。」\n老爺，這是本月排定的行程表，‥可以嗎？';
+   openGoldMenu([481,221,94,70],[
+    {label:'實行行程表',onClick:()=>{
+     const action=(sched.slots.some(k=>k.startsWith('expedition-'))?'itinerary:':'month:')+sched.slots.join(',');
+     subMode='hub';hideGoldMenu();
+     globalThis.PM2Bridge.takeAction(action);
+    }},
+    {label:'取　　消',onClick:()=>{
+     sched.slots=[];sched.slotIndex=0;sched.step='category';
+     renderScheduleLayer(s);
+    }}
+   ]);
+  }
+ }
+
+ function renderGenericPhaseOverlay(s){
+  const wrap=$('s640GenericOverlay');
+  const handled=['plan','father-talk','father-reply'].includes(s?.phase);
+  const open=!!s&&!handled&&!activityState;
+  wrap.hidden=!open;
+  if(!open)return;
+  hideGoldMenu();
+  const srcEvent=$('event')?.textContent||'';
+  $('s640GenericText').textContent=srcEvent||('目前階段：'+s.phase);
+  const srcBtns=[...($('actions')?.querySelectorAll('button')||[])];
+  $('s640GenericActions').replaceChildren(...srcBtns.map(orig=>{
+   const b=document.createElement('button');
+   b.type='button';b.className='s640-gold-item';
+   b.textContent=orig.textContent;b.disabled=orig.disabled;
+   b.onclick=()=>orig.click();
+   return b;
+  }));
+ }
+
+ function startActivityMirror(){
+  cancelAnimationFrame(rafCopy);
+  const src=$('activityCanvas'),dst=$('s640AnimCanvas');
+  if(!src||!dst)return;
+  const ctx=dst.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  function tick(){
+   if(!activityState)return;
+   if(!src.hidden&&src.width>0&&src.height>0){
+    ctx.clearRect(0,0,dst.width,dst.height);
+    ctx.drawImage(src,0,0,dst.width,dst.height);
+   }
+   rafCopy=requestAnimationFrame(tick);
+  }
+  tick();
+ }
+
+ function renderActivityLayer(){
+  const wrap=$('s640ActivityLayer');
+  const open=!!activityState;
+  wrap.hidden=!open;
+  if(!open)return;
+  const {scene,before,after,entry,index}=activityState;
+  const kind=scene?.kind||entry?.job||'';
+  const isCourse=COURSE_IDS.includes(kind);
+  const name=globalThis.PM2Bridge?.getActivityNames?.()?.[kind]||globalThis.PM2Bridge?.getLabels?.()?.[kind]||kind;
+  const delta=entry?.delta??((after?.gold??0)-(before?.gold??0));
+  $('s640BannerLabel').textContent=isCourse?'學費':'工資';
+  $('s640BannerAmount').textContent=Math.abs(delta)+'G';
+  const dayNum=index?index[0]:1;
+  $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+($('activityResult')?.textContent||'循序漸進，便有成果。');
+  const st=after||lastState||{};
+  const leftStats=isCourse?[['智力',st.intelligence,999],['信仰',st.faith,999]]:[['掃地洗衣',st.cleaningHidden,100],['戰鬥技術',st.fightHidden,100]];
+  const rightStats=isCourse?[['抗魔能力',st.magicDefenseHidden,100],['疲勞',st.stress,100]]:[['魅力',st.charm,999],['疲勞',st.stress,100]];
+  makeStatBoxRows($('s640MiniLeft'),leftStats,false);
+  makeStatBoxRows($('s640MiniRight'),rightStats,false);
+  startActivityMirror();
+ }
+
+ function renderStage(s){
+  lastState=s;
+  const stage=$('pm2Stage640');
+  if(!stage)return;
+  if(!s){stage.hidden=true;return;}
+  stage.hidden=false;
+  fitStage();
+  renderCalendarAndProfile(s);
+  void syncRoomAndDaughter(s);
+
+  const showCmdPad=s.phase==='plan'&&subMode==='hub'&&!activityState;
+  $('s640CmdPadWrap').hidden=!showCmdPad;
+  if(showCmdPad)hideGoldMenu();
+
+  renderStatusOverlay(s);
+  renderScheduleLayer(s);
+  renderTalkLayer(s);
+  renderGenericPhaseOverlay(s);
+  renderActivityLayer();
+ }
+
+ function bindStageEvents(){
+  const map={
+   s640BtnStatus:()=>{subMode=subMode==='status'?'hub':'status';renderStage(lastState);},
+   s640BtnTalk:()=>{subMode='talk-root';globalThis.PM2Bridge.takeAction('father-talk');},
+   s640BtnDiet:()=>{if(typeof setClassicPanel==='function')setClassicPanel('diet');},
+   s640BtnWardrobe:()=>{globalThis.PM2Bridge.takeAction('wardrobe');},
+   s640BtnTown:()=>{globalThis.PM2Bridge.takeAction('town');},
+   s640BtnCastle:()=>{globalThis.PM2Bridge.takeAction('castle');},
+   s640BtnItems:()=>{globalThis.PM2Bridge.takeAction('home-items');},
+   s640BtnSystem:()=>{if(typeof setClassicPanel==='function')setClassicPanel('settings');},
+   s640BtnSchedule:()=>{
+    if(!lastState||lastState.phase!=='plan')return;
+    sched.periods=remainingPeriods(lastState);
+    sched.slots=[];sched.slotIndex=0;sched.step='category';sched.hoverDesc='';
+    subMode='schedule';
+    renderStage(lastState);
+   },
+   s640Gem0:()=>{subMode=subMode==='status'?'hub':'status';renderStage(lastState);},
+   s640Gem1:()=>{subMode='talk-root';globalThis.PM2Bridge.takeAction('father-talk');},
+   s640Gem2:()=>{if(typeof setClassicPanel==='function')setClassicPanel('files');},
+   s640Gem3:()=>{if(typeof setClassicPanel==='function')setClassicPanel('settings');},
+   s640Gem4:()=>{if(typeof setClassicPanel==='function')setClassicPanel('diet');},
+   s640StatusTab:()=>{subMode='hub';renderStage(lastState);},
+   s640AnimSkip:()=>{$('activitySkip')?.click();}
+  };
+  for(const [id,fn] of Object.entries(map)){
+   const el=$(id);
+   if(el)el.onclick=()=>{globalThis.PM2Bridge?.unlockAudio?.();fn();};
+  }
+  $('pm2Stage640')?.addEventListener('contextmenu',e=>{
+   e.preventDefault();
+   if(subMode==='status'){subMode='hub';renderStage(lastState);}
+   else if(subMode==='schedule'){
+    if(sched.step!=='category'){sched.step='category';renderScheduleLayer(lastState);}
+    else{subMode='hub';hideGoldMenu();renderStage(lastState);}
+   }
+  });
+  addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&subMode!=='hub'){
+    subMode='hub';hideGoldMenu();renderStage(lastState);
+   }
+  });
+  const frame=$('pm2-frame');
+  if(frame&&typeof ResizeObserver!=='undefined')new ResizeObserver(fitStage).observe(frame);
+  addEventListener('resize',fitStage);
+ }
+
+ globalThis.PM2Classic640={
+  onRender(s){
+   if(s?.phase==='plan'&&['talk-root','talk-sub','talk-allow'].includes(subMode))subMode='hub';
+   renderStage(s);
+  },
+  onDiscLoaded(disc){void ensureUiArt(disc);},
+  onFatherLine(s,line){
+   lastFatherLine=line||'';
+   if(lastState===s)renderTalkLayer(s);
+  },
+  onVoiceReady(){},
+  onActivityUpdate(info){
+   activityState=info;
+   if(info?.after)lastState=info.after;
+   renderStage(lastState);
+  },
+  onActivityEnd(){
+   activityState=null;
+   cancelAnimationFrame(rafCopy);
+   renderStage(lastState);
+  }
+ };
+
+ bindStageEvents();
+ if(globalThis.PM2Bridge?.getDisc?.())void ensureUiArt(globalThis.PM2Bridge.getDisc());
+ if(globalThis.PM2Bridge?.getState?.())renderStage(globalThis.PM2Bridge.getState());
+})();
 </script></html>

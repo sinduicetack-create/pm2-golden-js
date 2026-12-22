@@ -976,7 +976,32 @@ function goldenMedia(asset,openingBrushes){
   const chosen=seasonal||pics[(season-1)%pics.length]
   return {...chosen.pic,path:chosen.path,season}
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function readUiBmp(paths,maxHeight=480){
+  for(const p of paths){
+   try{
+    const f=await asset(p,'application/octet-stream',900000)
+    if(!f)continue
+    return indexedBMP(unpackDat(await f.arrayBuffer(),900000),maxHeight)
+   }catch{}
+  }
+  return null
+ }
+ async function uiArt(){
+  const [fxclnd,fxprof,fxcmnd,fxschd,pm2icon]=await Promise.all([
+   readUiBmp(['MDATA/ROOM/FXCLND.DAT','DATA/ROOM/FXCLND.DAT']),
+   readUiBmp(['MDATA/ROOM/FXPROF.DAT','DATA/ROOM/FXPROF.DAT']),
+   readUiBmp(['MDATA/ROOM/FXCMND.DAT','DATA/ROOM/FXCMND.DAT']),
+   readUiBmp(['MDATA/ROOM/FXSCHD.DAT','DATA/ROOM/FXSCHD.DAT']),
+   readUiBmp(['DATA/PATTERN/PM2ICON.DAT','MDATA/PATTERN/PM2ICON.DAT'])
+  ])
+  return {fxclnd,fxprof,fxcmnd,fxschd,pm2icon}
+ }
+ async function faceById(id){
+  if(!Number.isInteger(id)||id<1||id>250)return null
+  const stem='F'+String(id).padStart(3,'0')+'.DAT'
+  return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
+ }
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
