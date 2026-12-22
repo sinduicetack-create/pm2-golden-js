@@ -1,0 +1,508 @@
+{
+  "generatedAt": "2026-12-22",
+  "note": "Pure metadata/index table for original PM2 ISO layout. Contains ZERO copyrighted binary assets or images. Outfit #51 is permanently excluded.",
+  "totalIndexedFiles": 3178,
+  "directorySummary": {
+    "(root)": {
+      "count": 9,
+      "first": "CFGPM2.EXE",
+      "last": "UNINST.EXE"
+    },
+    "BGM": {
+      "count": 92,
+      "first": "B01.WAV",
+      "last": "SE17.WAV"
+    },
+    "DATA/BATTLE": {
+      "count": 46,
+      "first": "B001A.DAT",
+      "last": "B018M.DAT"
+    },
+    "DATA/DANCE": {
+      "count": 34,
+      "first": "S001A.DAT",
+      "last": "S013M.DAT"
+    },
+    "DATA/DRESS": {
+      "count": 205,
+      "first": "D001.DAT",
+      "last": "D113M.DAT"
+    },
+    "DATA/ENDING": {
+      "count": 8,
+      "first": "END1.DAT",
+      "last": "Z075.DAT"
+    },
+    "DATA/EVENT": {
+      "count": 40,
+      "first": "E001.DAT",
+      "last": "Z072.DAT"
+    },
+    "DATA/FACE": {
+      "count": 196,
+      "first": "F001.DAT",
+      "last": "F204.DAT"
+    },
+    "DATA/FESTIVAL": {
+      "count": 68,
+      "first": "C001A1.DAT",
+      "last": "WSS4M.DAT"
+    },
+    "DATA/GIRL": {
+      "count": 134,
+      "first": "A001.DAT",
+      "last": "A059M.DAT"
+    },
+    "DATA/JOB": {
+      "count": 49,
+      "first": "J001.DAT",
+      "last": "J015M.DAT"
+    },
+    "DATA/LAST": {
+      "count": 120,
+      "first": "Z001.DAT",
+      "last": "Z063M.DAT"
+    },
+    "DATA/MONSTER": {
+      "count": 52,
+      "first": "M001.DAT",
+      "last": "M026M.DAT"
+    },
+    "DATA/NAME_IN": {
+      "count": 17,
+      "first": "FRMNAME0.DAT",
+      "last": "WEEKNUM1.DAT"
+    },
+    "DATA/OPENING": {
+      "count": 12,
+      "first": "O001.DAT",
+      "last": "PM2TITL.DAT"
+    },
+    "DATA/PATTERN": {
+      "count": 20,
+      "first": "BAR0.DAT",
+      "last": "PM2ICON.DAT"
+    },
+    "DATA/ROOM": {
+      "count": 41,
+      "first": "BLOOD.DAT",
+      "last": "U001.DAT"
+    },
+    "DATA/RPG": {
+      "count": 25,
+      "first": "CIPBAK.DAT",
+      "last": "NIGHTRPG.DAT"
+    },
+    "DATA/SCHOOL": {
+      "count": 31,
+      "first": "T001.DAT",
+      "last": "T010M.DAT"
+    },
+    "DATA/VACANCE": {
+      "count": 32,
+      "first": "V001.DAT",
+      "last": "V032.DAT"
+    },
+    "DATA/WIN": {
+      "count": 3,
+      "first": "EUDC.EUF",
+      "last": "PM2.FON"
+    },
+    "MDATA/BATTLE": {
+      "count": 46,
+      "first": "B001A.DAT",
+      "last": "B018M.DAT"
+    },
+    "MDATA/DANCE": {
+      "count": 34,
+      "first": "S001A.DAT",
+      "last": "S013M.DAT"
+    },
+    "MDATA/DRESS": {
+      "count": 205,
+      "first": "D001.DAT",
+      "last": "D113M.DAT"
+    },
+    "MDATA/ENDING": {
+      "count": 8,
+      "first": "END1.DAT",
+      "last": "Z075.DAT"
+    },
+    "MDATA/EVENT": {
+      "count": 40,
+      "first": "E001.DAT",
+      "last": "Z072.DAT"
+    },
+    "MDATA/FACE": {
+      "count": 196,
+      "first": "F001.DAT",
+      "last": "F204.DAT"
+    },
+    "MDATA/FESTIVAL": {
+      "count": 68,
+      "first": "C001A1.DAT",
+      "last": "WSS4M.DAT"
+    },
+    "MDATA/GIRL": {
+      "count": 134,
+      "first": "A001.DAT",
+      "last": "A059M.DAT"
+    },
+    "MDATA/JOB": {
+      "count": 49,
+      "first": "J001.DAT",
+      "last": "J015M.DAT"
+    },
+    "MDATA/LAST": {
+      "count": 120,
+      "first": "Z001.DAT",
+      "last": "Z063M.DAT"
+    },
+    "MDATA/MONSTER": {
+      "count": 52,
+      "first": "M001.DAT",
+      "last": "M026M.DAT"
+    },
+    "MDATA/NAME_IN": {
+      "count": 17,
+      "first": "FRMNAME0.DAT",
+      "last": "WEEKNUM1.DAT"
+    },
+    "MDATA/OPENING": {
+      "count": 13,
+      "first": "O001.DAT",
+      "last": "SLCTBG.DAT"
+    },
+    "MDATA/PATTERN": {
+      "count": 20,
+      "first": "BAR0.DAT",
+      "last": "PM2ICON.DAT"
+    },
+    "MDATA/RES": {
+      "count": 62,
+      "first": "CHANGJEI.TAB",
+      "last": "SEA_WI.CLT"
+    },
+    "MDATA/ROOM": {
+      "count": 41,
+      "first": "BLOOD.DAT",
+      "last": "U001.DAT"
+    },
+    "MDATA/RPG": {
+      "count": 25,
+      "first": "CIPBAK.DAT",
+      "last": "NIGHTRPG.DAT"
+    },
+    "MDATA/SCHOOL": {
+      "count": 31,
+      "first": "T001.DAT",
+      "last": "T010M.DAT"
+    },
+    "MDATA/VACANCE": {
+      "count": 32,
+      "first": "V001.DAT",
+      "last": "V032.DAT"
+    },
+    "PMWIN": {
+      "count": 2,
+      "first": "PMWIN.EXE",
+      "last": "UNINST.EXE"
+    },
+    "PMWIN/DATA": {
+      "count": 370,
+      "first": "BIGNUM.PT1",
+      "last": "XOPENNAM.PT1"
+    },
+    "PMWIN/SND": {
+      "count": 30,
+      "first": "PM01.MID",
+      "last": "PM15.WAV"
+    },
+    "VOICE": {
+      "count": 349,
+      "first": "T001.WAV",
+      "last": "T349.WAV"
+    }
+  },
+  "verifiedFaces": {
+    "MDATA/FACE/F039.DAT": {
+      "id": 39,
+      "role": "吉普 (管家 Cube，日常預設)"
+    },
+    "MDATA/FACE/F053.DAT": {
+      "id": 53,
+      "role": "麗修女 (教堂修女)"
+    },
+    "MDATA/FACE/F054.DAT": {
+      "id": 54,
+      "role": "將軍 (王城)"
+    },
+    "MDATA/FACE/F064.DAT": {
+      "id": 64,
+      "role": "餐廳巴魯布 (餐廳老闆)"
+    },
+    "MDATA/FACE/F074.DAT": {
+      "id": 74,
+      "role": "武器屋傑諾 (武器屋老闆)"
+    },
+    "MDATA/FACE/F075.DAT": {
+      "id": 75,
+      "role": "服裝店瑪露 (服裝店老闆娘)"
+    },
+    "MDATA/FACE/F076.DAT": {
+      "id": 76,
+      "role": "雜貨店夏樂姆 (雜貨店老闆)"
+    },
+    "MDATA/FACE/F077.DAT": {
+      "id": 77,
+      "role": "隆巴魯迪尼醫生 (醫院醫師)"
+    },
+    "MDATA/FACE/F080.DAT": {
+      "id": 80,
+      "role": "王城守衛 (戴頭盔)"
+    },
+    "MDATA/FACE/F081.DAT": {
+      "id": 81,
+      "role": "近衛騎士 (王城)"
+    },
+    "MDATA/FACE/F082.DAT": {
+      "id": 82,
+      "role": "大臣 (王城)"
+    },
+    "MDATA/FACE/F083.DAT": {
+      "id": 83,
+      "role": "主教 (王城)"
+    },
+    "MDATA/FACE/F084.DAT": {
+      "id": 84,
+      "role": "寵妃 (王城)"
+    },
+    "MDATA/FACE/F085.DAT": {
+      "id": 85,
+      "role": "王妃 (王城)"
+    },
+    "MDATA/FACE/F086.DAT": {
+      "id": 86,
+      "role": "國王 (王城)"
+    },
+    "MDATA/FACE/F087.DAT": {
+      "id": 87,
+      "role": "宮廷小丑 (王城)"
+    },
+    "MDATA/FACE/F088.DAT": {
+      "id": 88,
+      "role": "青年武官 / 王子 (王城，F088-F092)"
+    },
+    "MDATA/FACE/F131.DAT": {
+      "id": 131,
+      "role": "神秘商店店主"
+    }
+  },
+  "verifiedEventScenes": {
+    "MDATA/EVENT/E005.DAT": {
+      "size": "200x128",
+      "role": "生日禮物盒插圖"
+    },
+    "MDATA/EVENT/E009.DAT": {
+      "size": "200x128",
+      "role": "王都街景 (上街與各商店左上角框圖)"
+    },
+    "MDATA/EVENT/E011A.DAT": {
+      "size": "200x128",
+      "role": "餐廳料理插圖 A"
+    },
+    "MDATA/EVENT/E011B.DAT": {
+      "size": "200x128",
+      "role": "餐廳料理插圖 B"
+    },
+    "MDATA/EVENT/E011C.DAT": {
+      "size": "200x128",
+      "role": "餐廳料理插圖 C"
+    },
+    "MDATA/EVENT/E012.DAT": {
+      "size": "200x128",
+      "role": "王城外觀 (進城左上角框圖)"
+    }
+  },
+  "verifiedPm2Icons": {
+    "sheet": "PM2ICON.DAT (15x7 grid of 32x32 icons)",
+    "courses": {
+      "science": [
+        8,
+        3
+      ],
+      "poetry": [
+        9,
+        3
+      ],
+      "theology": [
+        10,
+        3
+      ],
+      "strategy": [
+        11,
+        3
+      ],
+      "sword": [
+        12,
+        3
+      ],
+      "combat": [
+        13,
+        3
+      ],
+      "magic": [
+        14,
+        3
+      ],
+      "etiquette": [
+        0,
+        4
+      ],
+      "painting": [
+        1,
+        4
+      ],
+      "dance": [
+        2,
+        4
+      ]
+    },
+    "jobs": {
+      "housework": [
+        3,
+        4
+      ],
+      "nursery": [
+        4,
+        4
+      ],
+      "job34": [
+        5,
+        4
+      ],
+      "farm": [
+        6,
+        4
+      ],
+      "church": [
+        10,
+        3
+      ],
+      "job37": [
+        7,
+        4
+      ],
+      "job38": [
+        8,
+        4
+      ],
+      "hairdresser": [
+        9,
+        4
+      ],
+      "job39": [
+        10,
+        4
+      ],
+      "job40": [
+        11,
+        4
+      ],
+      "job41": [
+        12,
+        4
+      ],
+      "job42": [
+        13,
+        4
+      ],
+      "job43": [
+        14,
+        4
+      ],
+      "job44": [
+        0,
+        5
+      ],
+      "nightclub": [
+        1,
+        5
+      ]
+    },
+    "errantry": {
+      "expedition-east": [
+        2,
+        5
+      ],
+      "expedition-west": [
+        7,
+        6
+      ],
+      "expedition-south": [
+        8,
+        6
+      ],
+      "expedition-north": [
+        9,
+        6
+      ]
+    },
+    "rest": {
+      "free": [
+        3,
+        5
+      ],
+      "vacation-mountain": [
+        4,
+        5
+      ],
+      "vacation-coast": [
+        5,
+        5
+      ],
+      "surveillance": [
+        6,
+        5
+      ],
+      "care-steward": [
+        11,
+        5
+      ],
+      "care-hospital": [
+        11,
+        5
+      ]
+    },
+    "shops": {
+      "arms": [
+        8,
+        5
+      ],
+      "clothes": [
+        9,
+        5
+      ],
+      "restaurant": [
+        7,
+        4
+      ],
+      "market": [
+        10,
+        5
+      ],
+      "church": [
+        10,
+        3
+      ],
+      "hospital": [
+        11,
+        5
+      ],
+      "mystery": [
+        10,
+        5
+      ]
+    }
+  }
+}

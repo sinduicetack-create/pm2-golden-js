@@ -13,7 +13,8 @@
   housework:[3,4],nursery:[4,4],job34:[5,4],farm:[6,4],church:[10,3],job37:[7,4],job38:[8,4],
   hairdresser:[9,4],job39:[10,4],job40:[11,4],job41:[12,4],job42:[13,4],job43:[14,4],job44:[0,5],nightclub:[1,5],
   'expedition-east':[2,5],'expedition-west':[7,6],'expedition-south':[8,6],'expedition-north':[9,6],
-  free:[3,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
+  'shop-arms':[8,5],'shop-clothes':[9,5],'shop-restaurant':[7,4],'shop-market':[10,5],'shop-church':[10,3],'shop-hospital':[11,5],'shop-mystery':[10,5],
+  free:[3,5],'vacation-mountain':[4,5],'vacation-coast':[0,5],surveillance:[6,5],'care-steward':[11,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
  };
  const COURSE_IDS=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance'];
  const COURSE_DESC={
@@ -233,7 +234,7 @@ let activeSpecialReply=null;
   drawGuardianStar($('s640Star'),s.sign??0);
 
   const app=Journey.appearance(s);
-  $('s640DietLabel').textContent='普通飲食';
+  const DIET_NAMES={normal:'普通飲食',rich:'增強體力',maintain:'節約飲食',slim:'減肥節食'};$('s640DietLabel').textContent=DIET_NAMES[s.diet||'normal']||'普通飲食';
   $('s640Height').textContent=String(Math.round((app.height??14400)/100));
   $('s640Weight').textContent=String(Math.round((app.weight??3600)/100));
   $('s640Bust').textContent=String(Math.round((app.bust??7200)/100));
@@ -490,13 +491,16 @@ let activeSpecialReply=null;
   }else if(sched.step==='rest'){
    hideGoldMenu();
    $('s640ButlerText').textContent=sched.hoverDesc||'要怎麼樣的休息呢？';
-   const rests=[{key:'free',name:'自由行動',sub:'0G',desc:'讓女兒自由行動，減輕疲勞。'}];
-   const opts=Journey.restOptions?Journey.restOptions(s):[];
-   const vac=opts.find(k=>k.startsWith('travel-'));
-   if(vac){
-    const fee=Journey.vacationFee?Journey.vacationFee(s):100;
-    rests.push({key:vac,name:'外出旅遊',sub:'10日 '+fee+'G',desc:'全家外出旅遊，大幅減輕疲勞並增進親子關係。',disabled:s.gold<fee});
-   }
+   const opts=Journey.restOptions?Journey.restOptions(s):['free'];
+   const fee=Journey.vacationFee?Journey.vacationFee(s.age??10):100;
+   const seasonName=['冬','春','夏','秋'][Math.floor((((s.date?.month??1)%12)/3))]||'春';
+   const rests=[];
+   if(opts.includes('free'))rests.push({key:'free',name:'自由行動',sub:'0G',desc:'讓女兒自由行動，減輕疲勞、增進親子關係。'});
+   if(opts.includes('vacation-mountain')||s.vacationRules)rests.push({key:'vacation-mountain',name:'山上旅遊',sub:fee+'G',desc:'全家前往山上渡假（'+seasonName+'季，費用 '+fee+'G）：大幅減輕疲勞、提升感受與親子關係（秋季效果更佳）。',disabled:s.gold<fee});
+   if(opts.includes('vacation-coast')||s.vacationRules)rests.push({key:'vacation-coast',name:'海邊旅遊',sub:fee+'G',desc:'全家前往海邊渡假（'+seasonName+'季，費用 '+fee+'G）：大幅減輕疲勞、增進親子關係（夏季減疲勞最多且有助減重）。',disabled:s.gold<fee});
+   if(opts.includes('surveillance'))rests.push({key:'surveillance',name:'嚴加看管',sub:'0G',desc:'監視不良狀態的女兒，減輕疲勞但會略降親子關係。'});
+   if(opts.includes('care-steward'))rests.push({key:'care-steward',name:'管家看護',sub:'0G',desc:'生病期間由管家在家安靜休養看護。'});
+   if(opts.includes('care-hospital'))rests.push({key:'care-hospital',name:'療養住院',sub:'依病情',desc:'生病期間前往醫院接受治療與休養。'});
    renderPickerGrid(s,rests,2);
   }else if(sched.step==='confirm'){
    $('s640ButlerText').textContent='「是的，把行程排入小姐的行程表。」\n老爺，這是本月排定的行程表，‥可以嗎？';
@@ -609,106 +613,217 @@ let activeSpecialReply=null;
  }
 
  const PALACE_SPEAKERS={
-  guard:{name:'王城守衛',face:60,greet:'「這裡是王城大門。若小姐舉止得體，我可以為您引薦城中要人。」'},
-  knight:{name:'近衛騎士',face:61,greet:'「能與談吐優雅的小姐交流，真是騎士的榮幸。」'},
-  general:{name:'將軍',face:62,greet:'「哈哈哈！來王城鍛鍊膽識嗎？有將門之風！」'},
-  minister:{name:'大臣',face:63,greet:'「歡迎來到王宮。國政繁忙，但樂意與有禮的小姐交談。」'},
-  bishop:{name:'主教',face:65,greet:'「願星神的祝福常伴小姐左右。」'},
-  favorite:{name:'寵妃',face:66,greet:'「哎呀，真是一位標緻的小姐，來陪我說說話吧。」'},
-  queen:{name:'王妃',face:67,greet:'「王宮歡迎優雅嫻靜的小姐前來作客。」'},
-  king:{name:'國王',face:68,greet:'「喔！勇者的女兒來了嗎？讓朕看看妳成長了多少。」'},
-  jester:{name:'宮廷小丑',face:69,greet:'「嘻嘻嘻！今天也帶了王都最有趣的話題喔！」'},
-  officer:{name:'青年武官',face:70,greet:'「一年一度的見面……很高興今天又在王城遇見妳。」'}
+  guard:{name:'王城守衛',face:80,greet:'『給妳一個忠告，妳所面對的人都是偉大的人物，對提昇人際關係有很好的效果唷！』'},
+  knight:{name:'近衛騎士',face:81,greet:'『能與談吐優雅的小姐交流，真是騎士的榮幸。』'},
+  general:{name:'將軍',face:54,greet:'『哈哈哈！很有將門之風的好姑娘！』'},
+  minister:{name:'大臣',face:82,greet:'『歡迎來到王宮。國政繁忙，但樂意與有禮的小姐交談。』'},
+  bishop:{name:'主教',face:83,greet:'『願星神的祝福常伴小姐左右。』'},
+  favorite:{name:'寵妃',face:84,greet:'『哎呀，真是一位標緻的小姐，來陪我說說話吧。』'},
+  queen:{name:'王妃',face:85,greet:'『王宮歡迎優雅嫻靜的小姐前來作客。』'},
+  king:{name:'國王',face:86,greet:'『喔！勇者的女兒來了嗎？讓朕看看妳成長了多少。』'},
+  jester:{name:'宮廷小丑',face:87,greet:'『嘻嘻嘻！今天也帶了王都最有趣的話題喔！』'},
+  officer:{name:'青年武官',face:88,greet:'『一年一度的見面……很高興今天又在王城遇見妳。』'}
  };
  const SHOP_SPEAKERS={
-  town:{name:'王都街道',face:50,greet:'「老爺，我們來到王都商店街了。今天想去哪家店逛逛呢？」'},
-  arms:{name:'武器屋老闆',face:71,greet:'「歡迎光臨武器屋！這裡有各類武器、防具與護身符，點選即可購買。」'},
-  clothes:{name:'服裝店老闆娘',face:72,greet:'「歡迎光臨服裝店！買下的服裝會放進行囊，回房間就能隨時換穿喔。」'},
-  market:{name:'雜貨店老闆',face:73,greet:'「歡迎光臨雜貨店！生活用品、秘藥與二手收購都在這裡。」'},
-  'market-offer':{name:'雜貨店老闆',face:73},'shop-sell':{name:'雜貨店老闆',face:73},'shop-sale-offer':{name:'雜貨店老闆',face:73},'shop-sale-result':{name:'雜貨店老闆',face:73},
-  restaurant:{name:'餐廳老闆',face:64,greet:'「歡迎光臨！來點美味的料理補充體力、消除疲勞吧。」'},
+  town:{name:'',face:null,greet:'「到街上逛逛，要去那兒好呢？」'},
+  arms:{name:'武器屋傑諾',face:74,greet:'『歡迎光臨！這裡擁有齊全的武器及防具。』'},
+  clothes:{name:'服裝店老闆娘',face:75,greet:'『歡迎光臨，請問小姐喜歡什麼款式的服裝？』'},
+  market:{name:'雜貨店老闆',face:76,greet:'『妳好！這裡是雜貨店。』'},
+  'market-offer':{name:'雜貨店老闆',face:76},'shop-sell':{name:'雜貨店老闆',face:76},'shop-sale-offer':{name:'雜貨店老闆',face:76},'shop-sale-result':{name:'雜貨店老闆',face:76},
+  restaurant:{name:'餐廳老闆',face:64,greet:'『歡迎光臨！請來享用精緻的餐點。』'},
   'restaurant-offer':{name:'餐廳老闆',face:64},'restaurant-result':{name:'餐廳老闆',face:64},
-  'church-visit':{name:'教會神父',face:65,greet:'「願星神賜福於您。虔誠捐獻可以洗滌罪孽、增長信仰。」'},
-  hospital:{name:'醫師',face:77,greet:'「讓我為小姐診察一下身體狀況吧。」'},'hospital-result':{name:'醫師',face:77},
-  mystery:{name:'神秘商人',face:74,greet:'「呵呵呵……這裡只賣一般商店找不到的稀世珍品。」'},
-  'mystery-upper':{name:'神秘商人',face:74},'mystery-lower':{name:'神秘商人',face:74}
+  'church-visit':{name:'麗修女',face:53,greet:'『歡迎妳到教堂來，請問妳是否願意捐贈１００Ｇ幫助教會呢？』'},
+  hospital:{name:'醫師',face:77,greet:'『讓我為小姐診察一下身體狀況吧。』'},'hospital-result':{name:'醫師',face:77},
+  mystery:{name:'神秘商店',face:131,greet:'『呵呵呵……這裡只賣一般商店找不到的稀世珍品。』'},
+  'mystery-upper':{name:'神秘商店',face:131},'mystery-lower':{name:'神秘商店',face:131}
  };
+ const sceneCache=new Map();
+
+ async function showSceneFrame(relPath){
+  const wrap=$('s640SceneFrame');
+  if(!wrap)return;
+  wrap.hidden=false;
+  const disc=globalThis.PM2Bridge?.getDisc?.();
+  if(!disc?.sceneArt)return;
+  let pic=sceneCache.get(relPath);
+  if(pic===undefined){
+   pic=await disc.sceneArt(relPath).catch(()=>null);
+   sceneCache.set(relPath,pic);
+  }
+  if(pic)drawPic($('s640SceneCanvas'),pic);
+ }
+ function hideSceneAndNpcLayers(){
+  const sf=$('s640SceneFrame');if(sf)sf.hidden=true;
+  const th=$('s640TownHub');if(th)th.hidden=true;
+  const nf=$('s640NpcFaceWrap');if(nf)nf.hidden=true;
+  const nd=$('s640NpcDialogue');if(nd)nd.hidden=true;
+ }
+
+ function showNpcLeftDialogue(speakerName,text,faceId,pos,onContinue){
+  const fw=$('s640NpcFaceWrap'),db=$('s640NpcDialogue'),cont=$('s640NpcContinue');
+  fw.hidden=!faceId;db.hidden=false;
+  if(pos){
+   fw.style.left=pos.fx+'px';fw.style.top=pos.fy+'px';
+   db.style.left=pos.dx+'px';db.style.top=pos.dy+'px';db.style.width=pos.dw+'px';db.style.height=pos.dh+'px';
+  }else{
+   fw.style.left='20px';fw.style.top='226px';
+   db.style.left='136px';db.style.top='226px';db.style.width='262px';db.style.height='116px';
+  }
+  $('s640NpcText').textContent=(speakerName?(speakerName+'\n'):'')+text;
+  if(onContinue){cont.hidden=false;cont.onclick=onContinue;}else{cont.hidden=true;}
+  if(faceId)void loadFaceInto($('s640NpcFace'),faceId);
+ }
 
  function showSpeakerDialogue(speakerName,text,faceId,onContinue){
   const talkBox=$('s640TalkDialogue'),faceWrap=$('s640TalkFaceWrap');
   $('s640VoiceReplay').hidden=true;
-  talkBox.hidden=false;faceWrap.hidden=false;
+  talkBox.hidden=false;faceWrap.hidden=!faceId;
   talkBox.style.left='162px';talkBox.style.top='331px';talkBox.style.width='243px';talkBox.style.height='117px';
   faceWrap.style.left='417px';faceWrap.style.top='331px';faceWrap.style.width='109px';faceWrap.style.height='116px';
-  $('s640TalkText').textContent=(speakerName?'【'+speakerName+'】\n':'')+text;
+  $('s640TalkText').textContent=(speakerName?('【'+speakerName+'】\n'):'')+text;
   const cont=$('s640TalkContinue');
   if(onContinue){cont.hidden=false;cont.onclick=onContinue;}else{cont.hidden=true;}
   if(faceId)void loadFaceInto($('s640TalkFace'),faceId);
  }
 
+ function renderDietLayer(s){
+  if(subMode!=='diet'||s.phase!=='plan')return false;
+  const cur=s.diet||'normal';
+  const opts=[
+   {key:'normal',label:'普通飲食',cost:30},
+   {key:'rich',label:'增強體力',cost:80},
+   {key:'maintain',label:'節約飲食',cost:10},
+   {key:'slim',label:'減肥節食',cost:5}
+  ];
+  const curObj=opts.find(o=>o.key===cur)||opts[0];
+  showSpeakerDialogue('吉普','『老爺，'+(s.daughter||'小姐')+'的健康管理要採用那一種方法呢？』\n目前：'+curObj.label+'（'+curObj.cost+'G）',39,null);
+  openGoldMenu([481,186,118,136],[
+   ...opts.map(o=>({label:(o.key===cur?'▶ ':'')+o.label,onClick:()=>{subMode='hub';hideGoldMenu();globalThis.PM2Bridge.takeAction('diet:'+o.key);}})),
+   {label:'延用舊方法',onClick:()=>{subMode='hub';hideGoldMenu();renderStage(s);}}
+  ]);
+  return true;
+ }
+
  function renderPalaceLayer(s){
   if(!s||activityState)return false;
   if(s.phase==='castle'){
+   void showSceneFrame('MDATA/EVENT/E012.DAT');
    const roster=typeof Journey.getPalaceRoster==='function'?Journey.getPalaceRoster(s):[];
    const dateInfo=Journey.castleDateRoster?Journey.castleDateRoster(s.date,s.jesterHomeVisits):{officer:false};
    const guardOk=s.castleFidelity||Journey.guardAllowed(s);
-   showSpeakerDialogue(PALACE_SPEAKERS.guard.name,guardOk?PALACE_SPEAKERS.guard.greet:'「請先換回平常衣服並卸下武器防具，再進城謁見。」',PALACE_SPEAKERS.guard.face,null);
+   const hint=dateInfo.officer?'\n（今天可在城中遇見青年武官！）':'';
+   showNpcLeftDialogue('王城守衛',guardOk?(PALACE_SPEAKERS.guard.greet+hint):'『請先換回平常衣服並卸下武器防具，再進城謁見。』',80,{fx:102,fy:224,dx:218,dy:224,dw:252,dh:116},null);
+   showSpeakerDialogue('','『我到城裡來與各位見面。』',s.age<14?18:37,null);
+   const talkBox=$('s640TalkDialogue'),faceWrap=$('s640TalkFaceWrap');
+   talkBox.style.left='102px';talkBox.style.top='352px';talkBox.style.width='248px';talkBox.style.height='106px';
+   faceWrap.style.left='360px';faceWrap.style.top='352px';
    const items=[];
-   if(guardOk){
-    for(const npc of roster){
-     items.push({label:npc.title,onClick:()=>globalThis.PM2Bridge.takeAction(npc.action)});
-    }
-   }
    if(dateInfo.officer)items.push({label:'青年武官',onClick:()=>globalThis.PM2Bridge.takeAction('castle-officer')});
+   if(guardOk){
+    for(const npc of roster)items.push({label:npc.title,onClick:()=>globalThis.PM2Bridge.takeAction(npc.action)});
+   }
    items.push({label:'離　　開',onClick:()=>globalThis.PM2Bridge.takeAction('back')});
-   openGoldMenu([426,176,206,144],items,{twoCol:items.length>5});
+   openGoldMenu([480,176,152,144],items,{twoCol:items.length>5});
    return true;
   }
   if(s.phase==='castle-guard'){
    hideGoldMenu();
+   void showSceneFrame('MDATA/EVENT/E012.DAT');
    const v=s.castleVisit||{};
    const key=v.person||'guard';
    const sp=PALACE_SPEAKERS[key]||PALACE_SPEAKERS.guard;
    const evText=$('event')?.textContent||'';
-   const line=v.result==='refused'?(sp.name+'婉拒了這次謁見。\n'+evText):(evText||sp.greet);
-   showSpeakerDialogue(sp.name,line,sp.face,()=>globalThis.PM2Bridge.takeAction('back'));
+   const line=v.result==='refused'?(sp.name+'婉拒了這次謁見。\n'+evText):(sp.greet+'\n'+evText);
+   showNpcLeftDialogue(sp.name,line,sp.face,{fx:102,fy:224,dx:218,dy:224,dw:264,dh:124},()=>globalThis.PM2Bridge.takeAction('back'));
    return true;
   }
   if(s.phase==='castle-officer'||s.phase==='castle-officer-result'){
+   void showSceneFrame('MDATA/EVENT/E012.DAT');
    const sp=PALACE_SPEAKERS.officer;
    const evText=$('event')?.textContent||sp.greet;
    if(s.phase==='castle-officer'){
-    showSpeakerDialogue(sp.name,evText,sp.face,null);
-    openGoldMenu([481,221,120,76],[
+    showNpcLeftDialogue(sp.name,evText,sp.face,{fx:102,fy:224,dx:218,dy:224,dw:252,dh:116},null);
+    openGoldMenu([481,221,132,76],[
      {label:'答應明年再見',onClick:()=>globalThis.PM2Bridge.takeAction('officer-accept')},
      {label:'婉拒邀約',onClick:()=>globalThis.PM2Bridge.takeAction('officer-decline')}
     ]);
    }else{
     hideGoldMenu();
-    showSpeakerDialogue(sp.name,evText,sp.face,()=>globalThis.PM2Bridge.takeAction('back'));
+    showNpcLeftDialogue(sp.name,evText,sp.face,{fx:102,fy:224,dx:218,dy:224,dw:264,dh:124},()=>globalThis.PM2Bridge.takeAction('back'));
    }
    return true;
   }
   return false;
  }
 
- function renderCatalogPanel(title,sub,closeFn,nodes){
+ function renderCatalogPanel(title,sub,closeFn,nodes,rightOfScene){
   const panel=$('s640CatalogPanel');
   panel.hidden=false;
+  panel.classList.toggle('is-shop-right',!!rightOfScene);
   $('s640CatalogTitle').textContent=title;
   $('s640CatalogSub').textContent=sub||'';
   $('s640CatalogClose').onclick=closeFn;
   $('s640CatalogBody').replaceChildren(...nodes);
  }
- function hideCatalogPanel(){const p=$('s640CatalogPanel');if(p)p.hidden=true;}
+ function hideCatalogPanel(){const p=$('s640CatalogPanel');if(p){p.hidden=true;p.classList.remove('is-shop-right');}}
 
  function renderTownAndShopLayer(s){
-  const shopPhases=['town','arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','church-visit','hospital','hospital-result','mystery','mystery-upper','mystery-lower'];
-  if(!s||activityState||!shopPhases.includes(s.phase))return false;
+  if(!s||activityState)return false;
+  // 1. Original PM2 Town Hub: top-left framed E009 street + right 2x3 illustrated shop icons + bottom-left prompt
+  if(s.phase==='town'){
+   hideGoldMenu();
+   void showSceneFrame('MDATA/EVENT/E009.DAT');
+   const talkBox=$('s640TalkDialogue');
+   $('s640TalkFaceWrap').hidden=true;$('s640VoiceReplay').hidden=true;$('s640TalkContinue').hidden=true;
+   talkBox.hidden=false;
+   talkBox.style.left='10px';talkBox.style.top='341px';talkBox.style.width='268px';talkBox.style.height='116px';
+   $('s640TalkText').textContent='上街逛逛，要去那兒好呢？';
+   const hub=$('s640TownHub');hub.hidden=false;
+   const defs=[
+    {act:'arms',label:'武器屋',ic:'shop-arms',x:372,y:196},
+    {act:'clothes',label:'服裝店',ic:'shop-clothes',x:500,y:196},
+    {act:'restaurant',label:'餐廳',ic:'shop-restaurant',x:372,y:242},
+    {act:'market',label:'雜貨店',ic:'shop-market',x:500,y:242},
+    {act:'church-visit',label:'教堂',ic:'shop-church',x:372,y:288},
+    {act:'hospital',label:'醫院',ic:'shop-hospital',x:500,y:288,cond:!!s.careRules},
+    {act:'mystery',label:'神秘商店',ic:'shop-mystery',x:372,y:334}
+   ];
+   const nodes=[];
+   for(const d of defs){
+    if(d.cond===false)continue;
+    const b=document.createElement('button');b.type='button';b.className='s640-town-btn';
+    b.style.left=d.x+'px';b.style.top=d.y+'px';
+    const cv=document.createElement('canvas');drawIcon(cv,d.ic);
+    const sp=document.createElement('span');sp.textContent=d.label;
+    b.append(cv,sp);b.onclick=()=>globalThis.PM2Bridge.takeAction(d.act);
+    nodes.push(b);
+   }
+   const leave=document.createElement('button');leave.type='button';leave.id='s640TownLeave';if(nodes.length<=6){leave.style.left='452px';leave.style.width='92px';leave.style.height='30px';leave.style.top='344px';}leave.className='s640-town-btn';
+   leave.textContent='離開';leave.onclick=()=>globalThis.PM2Bridge.takeAction('back');
+   nodes.push(leave);
+   hub.replaceChildren(...nodes);
+   return true;
+  }
+
+  // 2. Original PM2 Church: top-left framed E009 + Nun (F053) on left + dialogue + gold 捐贈/不要 menu
+  if(s.phase==='church-visit'){
+   void showSceneFrame('MDATA/EVENT/E009.DAT');
+   showNpcLeftDialogue('麗修女','『歡迎妳到教堂來，請問妳是否願意捐贈100G幫助教會呢？』\n（目前罪孽 '+(s.sin??0)+' · 已捐獻 '+(s.donations??0)+' 次）',53,{fx:20,fy:226,dx:136,dy:226,dw:262,dh:116},null);
+   openGoldMenu([481,221,98,74],[
+    {label:'捐　　贈',disabled:s.gold<100,onClick:()=>globalThis.PM2Bridge.takeAction('donate')},
+    {label:'不　　要',onClick:()=>globalThis.PM2Bridge.takeAction('back')}
+   ]);
+   return true;
+  }
+
+  // 3. Other Shops: keep top-left framed E009 visible + compact right-side catalog + verified shopkeeper portrait & dialogue below
+  const shopPhases=['arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','hospital','hospital-result','mystery','mystery-upper','mystery-lower'];
+  if(!shopPhases.includes(s.phase))return false;
   hideGoldMenu();
-  const sp=SHOP_SPEAKERS[s.phase]||{name:'商店',face:73,greet:''};
+  void showSceneFrame('MDATA/EVENT/E009.DAT');
+  const sp=SHOP_SPEAKERS[s.phase]||{name:'商店',face:76,greet:''};
   const evText=$('event')?.textContent||sp.greet||'';
-  showSpeakerDialogue(sp.name,evText,sp.face,null);
+  showSpeakerDialogue(sp.name,sp.greet&&!evText.includes('『')?(sp.greet+'\n'+evText):evText,sp.face,null);
   const srcBtns=[...($('actions')?.querySelectorAll('button')||[])];
   const nodes=[];
   let backFn=()=>globalThis.PM2Bridge.takeAction('back');
@@ -725,7 +840,7 @@ let activeSpecialReply=null;
    btn.onclick=()=>orig.click();
    nodes.push(btn);
   }
-  renderCatalogPanel(sp.name,'持有金 '+s.gold+'G（共 '+nodes.length+' 項）',backFn,nodes);
+  renderCatalogPanel(sp.name,'持有金 '+s.gold+'G（共 '+nodes.length+' 項）',backFn,nodes,true);
   return true;
  }
 
@@ -828,7 +943,20 @@ let activeSpecialReply=null;
    else if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
   }
  }
- function renderStage(s){
+ function renderSystemOverlay(s){
+  if(subMode!=='system'||s.phase!=='plan')return false;
+  showSpeakerDialogue('吉普','『老爺，請問需要進行哪一項系統操作？』',39,null);
+  openGoldMenu([481,186,118,154],[
+   {label:'儲存進度',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('saveBtn')?.click();}},
+   {label:'讀取進度',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('loadBtn')?.click();}},
+   {label:'音樂與音效',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
+   {label:'顯示與設定',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
+   {label:'重新開始',onClick:()=>{subMode='hub';hideGoldMenu();$('newBtn')?.click();renderStage(lastState);}},
+   {label:'取　　消',onClick:()=>{subMode='hub';hideGoldMenu();renderStage(lastState);}}
+  ]);
+  return true;
+ }
+function renderStage(s){
   lastState=s;
   const stage=$('pm2Stage640');
   if(!stage)return;
@@ -847,11 +975,13 @@ let activeSpecialReply=null;
   renderTalkLayer(s);
   const hasSpecial=renderSpecialEventLayer(s);
   if(hasSpecial)$('s640CmdPadWrap').hidden=true;
-  hideCatalogPanel();
+  hideCatalogPanel();hideSceneAndNpcLayers();
+  const hasDiet=renderDietLayer(s);
   const hasPalace=renderPalaceLayer(s);
   const hasShop=renderTownAndShopLayer(s);
   const hasInv=renderInventoryAndWardrobeLayer(s);
-  if(hasPalace||hasShop||hasInv)$('s640CmdPadWrap').hidden=true;
+  const hasSystem=renderSystemOverlay(s);
+  if(hasDiet||hasSystem||hasPalace||hasShop||hasInv)$('s640CmdPadWrap').hidden=true;
   void renderEndingLayer(s);
   renderGenericPhaseOverlay(s);
   renderActivityLayer();
@@ -861,12 +991,12 @@ let activeSpecialReply=null;
   const map={
    s640BtnStatus:()=>{subMode=subMode==='status'?'hub':'status';renderStage(lastState);},
    s640BtnTalk:()=>{subMode='talk-root';globalThis.PM2Bridge.takeAction('father-talk');},
-   s640BtnDiet:()=>{if(typeof setClassicPanel==='function')setClassicPanel('diet');},
+   s640BtnDiet:()=>{subMode=subMode==='diet'?'hub':'diet';renderStage(lastState);},
    s640BtnWardrobe:()=>{globalThis.PM2Bridge.takeAction('wardrobe');},
    s640BtnTown:()=>{globalThis.PM2Bridge.takeAction('town');},
    s640BtnCastle:()=>{globalThis.PM2Bridge.takeAction('castle');},
    s640BtnItems:()=>{subMode=subMode==='inventory'?'hub':'inventory';renderStage(lastState);},
-   s640BtnSystem:()=>{if(typeof setClassicPanel==='function')setClassicPanel('settings');},
+   s640BtnSystem:()=>{subMode=subMode==='system'?'hub':'system';renderStage(lastState);},
    s640BtnSchedule:()=>{
     if(!lastState||lastState.phase!=='plan')return;
     sched.periods=remainingPeriods(lastState);
@@ -878,7 +1008,7 @@ let activeSpecialReply=null;
    s640Gem1:()=>{subMode='talk-root';globalThis.PM2Bridge.takeAction('father-talk');},
    s640Gem2:()=>{if(typeof setClassicPanel==='function')setClassicPanel('files');},
    s640Gem3:()=>{if(typeof setClassicPanel==='function')setClassicPanel('settings');},
-   s640Gem4:()=>{if(typeof setClassicPanel==='function')setClassicPanel('diet');},
+   s640Gem4:()=>{subMode=subMode==='diet'?'hub':'diet';renderStage(lastState);},
    s640StatusTab:()=>{subMode='hub';renderStage(lastState);},
    s640AnimSkip:()=>{$('activitySkip')?.click();}
   };
@@ -889,7 +1019,7 @@ let activeSpecialReply=null;
   function handleBackOrCancel(){
    if(!lastState||activityState)return;
    if(activeSpecialReply){activeSpecialReply=null;renderStage(lastState);return;}
-   if(subMode==='status'){subMode='hub';renderStage(lastState);return;}
+   if(subMode==='status'||subMode==='diet'||subMode==='system'){subMode='hub';hideGoldMenu();renderStage(lastState);return;}
    if(subMode==='inventory'){subMode='hub';if(lastState.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);return;}
    if(subMode==='schedule'){
     if(sched.step!=='category'){sched.step='category';renderScheduleLayer(lastState);}
@@ -905,7 +1035,7 @@ let activeSpecialReply=null;
    if(lastState.phase==='father-reply'){subMode='hub';lastFatherLine='';globalThis.PM2Bridge.takeAction('back');return;}
    const cat=$('s640CatalogPanel');
    if(cat&&!cat.hidden){$('s640CatalogClose')?.click();return;}
-   if(['castle','castle-guard','castle-officer-result','home-item-offer'].includes(lastState.phase)){
+   if(['town','church-visit','castle','castle-guard','castle-officer-result','home-item-offer'].includes(lastState.phase)){
     globalThis.PM2Bridge.takeAction('back');return;
    }
   }

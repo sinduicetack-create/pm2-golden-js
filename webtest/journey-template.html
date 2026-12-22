@@ -351,6 +351,20 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 #s640GoldMenu .s640-gold-item,#s640GenericActions .s640-gold-item,.s640-cat-btn{white-space:nowrap!important;word-break:keep-all}
 
 #pm2Stage640 [hidden]{display:none!important}
+
+/* === Original PM2 Town / Church / Palace / Diet Layouts === */
+#s640SceneFrame{position:absolute;left:16px;top:88px;width:212px;height:140px;z-index:21;box-sizing:border-box;border:4px ridge #e8c098;outline:2px solid #281010;box-shadow:inset 0 0 0 2px #a04848,0 2px 6px #000a;background:#000;padding:2px}
+#s640SceneCanvas{width:200px;height:128px;display:block}
+#s640TownHub{position:absolute;inset:0;pointer-events:none;z-index:25}#s640TownHub[hidden]{display:none!important}
+.s640-town-btn{position:absolute;width:120px;height:39px;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:2px 6px!important;min-height:0!important;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;box-shadow:none!important;color:#fff!important;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;cursor:pointer;white-space:nowrap}
+.s640-town-btn:hover{border-color:#ffe838!important;color:#ffef60!important;filter:brightness(1.15)}
+.s640-town-btn canvas{width:32px;height:32px;flex:0 0 32px;display:block}
+#s640TownLeave{position:absolute;left:500px;top:337px;width:120px;height:39px;pointer-events:auto;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;box-shadow:none!important;color:#fff!important;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;letter-spacing:6px;padding-left:6px;cursor:pointer}#s640TownLeave:hover{border-color:#ffe838!important;color:#ffef60!important;filter:brightness(1.15)}
+#s640NpcFaceWrap{position:absolute;left:20px;top:226px;width:109px;height:116px;z-index:25;padding:3px;display:grid;place-items:center}
+#s640NpcFace{width:96px;height:104px;display:block}
+#s640NpcDialogue{position:absolute;left:136px;top:226px;width:262px;height:116px;z-index:25;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640NpcContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640CatalogPanel.is-shop-right{left:236px;top:88px;width:394px;height:232px}
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
@@ -455,6 +469,10 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
   <div id="s640PickerGrid" hidden></div>
  </div>
 
+ <div id="s640SceneFrame" hidden><canvas id="s640SceneCanvas" width="200" height="128"></canvas></div>
+ <div id="s640TownHub" hidden></div>
+ <div id="s640NpcFaceWrap" class="s640-silver-box" hidden><canvas id="s640NpcFace" width="96" height="104"></canvas></div>
+ <div id="s640NpcDialogue" class="s640-silver-box" hidden><div id="s640NpcText"></div><button type="button" id="s640NpcContinue" hidden>繼續 ▼</button></div>
  <div id="s640TalkDialogue" class="s640-silver-box" hidden>
   <div id="s640TalkText"></div>
   <button type="button" id="s640VoiceReplay" hidden>🔊 重播</button>

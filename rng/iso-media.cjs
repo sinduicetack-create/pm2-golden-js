@@ -1016,6 +1016,14 @@ function goldenMedia(asset,openingBrushes){
   ])
   return {flowers:[h1,h2,h3,h4,h5],paintings:[p1,p2,p3,p4,p5,p6]}
  }
+ async function sceneArt(relPath){
+  if(!/^(MDATA|DATA)\/(EVENT|ROOM)\/[A-Z0-9_]+\.DAT$/i.test(relPath))return null
+  try{
+   const file=await asset(relPath,'application/octet-stream',512*1024)
+   if(!file)return null
+   return indexedBMP(unpackDat(await file.arrayBuffer(),512*1024),640)
+  }catch{return null}
+ }
  async function uiArt(){
   const [fxclnd,fxprof,fxcmnd,fxschd,pm2icon]=await Promise.all([
    readUiBmp(['MDATA/ROOM/FXCLND.DAT','DATA/ROOM/FXCLND.DAT']),
@@ -1031,7 +1039,7 @@ function goldenMedia(asset,openingBrushes){
   const stem='F'+String(id).padStart(3,'0')+'.DAT'
   return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }

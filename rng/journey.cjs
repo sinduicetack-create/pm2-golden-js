@@ -1,3 +1,4 @@
+const DIET_POLICIES={normal:{idx:0,cost:30,stamina:0},rich:{idx:1,cost:80,stamina:10},maintain:{idx:2,cost:10,stamina:-5},slim:{idx:3,cost:5,stamina:-20}};
 'use strict'
 const defaults=require('./standard-start.cjs')
 const martialNames=require('./martial-names.json')
@@ -657,6 +658,7 @@ function act(old,a,presentation){
   if(/^gear[1-9][0-9]?$/.test(a))return equip(s,Number(a.slice(4)))
   if(a==='castle-fidelity-enable'){check(!s.castleFidelity);s.castleFidelity=true;return s}
   if(a.startsWith('special-event:')){const [,evId,idxStr]=a.split(':');const res=applyEventChoice(s,evId,Number(idxStr));res.state.lastSpecialEvent={id:evId,reply:res.reply,voiceId:res.voiceId,portraitId:res.portraitId};return res.state}
+  if(a.startsWith('diet:')){const k=a.slice(5);check(Object.hasOwn(DIET_POLICIES,k),'無效的飲食方針');s.diet=k;s.dietPolicy=DIET_POLICIES[k].idx;return s}
   if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='home-items'){s.phase='home-items';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
