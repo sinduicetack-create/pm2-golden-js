@@ -122,7 +122,7 @@ function runTrialRound(state,action,draw){
  const choice=draw(100)
  // Unlike ordinary forest encounters and the guardian, the ruins dragon
  // starts with MP and chooses magic from its current MP/(HP+MP) ratio.
- const enemySpell=!!t.dragon&&t.foe.mp>=10&&choice<=Math.trunc(100*t.foe.mp/(t.foe.hp+t.foe.mp))
+ const enemySpell=!!(t.dragon||t.secondary)&&t.foe.mp>=10&&choice<=Math.trunc(100*t.foe.mp/(t.foe.hp+t.foe.mp))
  if(enemySpell)t.foe.mp-=10
  const result=strike(t.foe,t.hero,enemySpell,draw)
  t.log.push({side:'player',...result})

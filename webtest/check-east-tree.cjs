@@ -1,16 +1,21 @@
 'use strict';
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
+const visible=process.argv.includes('--visible');
 if(!process.argv[2])throw Error('Pass the Golden ISO');
 (async()=>{
- const browser=await chromium.launch({channel:'msedge'});
+ const browser=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]});
  try{
-  const p=await browser.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}});
+  const p=await browser.newPage({offline:true,hasTouch:!visible,viewport:visible?null:{width:390,height:850}});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
-  await p.tap('#lab');
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href);
+   const hit=selector=>p.locator(selector)[visible?'click':'tap']();
+   const dims=await p.evaluate(()=>[screen.width,devicePixelRatio,innerWidth]);
+   if(visible)a.ok(dims[0]*dims[1]>=3000&&dims[2]>=1200);
+   else a.equal(dims[2],390);
+  await hit('#lab');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
   await p.clock.install();
@@ -22,7 +27,7 @@ if(!process.argv[2])throw Error('Pass the Golden ISO');
   const before=await p.evaluate(()=>Journey.save(current));
   const target='#adventureCanvas';
   async function go(){
-   await p.tap('#adventurePlan');
+   await hit('#adventurePlan');
    await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
    a.equal(await p.getAttribute(target,'data-position'),'4,60');
   }
@@ -66,28 +71,28 @@ if(!process.argv[2])throw Error('Pass the Golden ISO');
    const read=()=>p.evaluate(()=>[current.fightHidden,current.magicHidden,current.magicPowerHidden,current.magicDefenseHidden,current.eastTreeVisits??0]);
    const before=await read();
    a.ok(await p.isVisible('#sacredTreeChoices'));
-   await p.tap('#sacredTreeYes');
+   await hit('#sacredTreeYes');
    a.ok(await p.isVisible('#sacredTreeBack'));
    a.deepEqual(await read(),before);  // Nothing is saved before returning home.
    a.deepEqual(await p.evaluate(()=>[adventureLab.departure.expedition.treeEncounter,adventureLab.departure.eastTreeVisits]),[true,1]);
-   await p.tap('#sacredTreeBack');
+   await hit('#sacredTreeBack');
    await p.waitForFunction(()=>!adventureLab?.busy);
    await reach();
    a.ok(await p.isHidden('#sacredTree'));
-   await p.tap('#adventureClose');
+   await hit('#adventureClose');
    const accepted=[before[0]-5,before[1]+5,before[2]+5,before[3]+5,1];
    a.deepEqual(await read(),accepted);
-   await p.tap('#resume');
+   await hit('#resume');
    a.deepEqual(await read(),accepted);
    await go();
    await reach();
    a.ok(await p.isVisible('#sacredTreeChoices'));
-   await p.tap('#sacredTreeNo');await p.tap('#sacredTreeBack');
+   await hit('#sacredTreeNo');await hit('#sacredTreeBack');
    await p.waitForFunction(()=>!adventureLab?.busy);
-   await p.tap('#adventureClose');
+   await hit('#adventureClose');
    a.deepEqual(await read(),[...accepted.slice(0,4),2]);
    a.ok(await p.evaluate(()=>Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))));
-   for(const id of ['town','arms','buy3','back','back','gear3'])await p.tap('#'+id);
+   for(const id of ['town','arms','buy3','back','back','gear3'])await hit('#'+id);
    a.equal(await p.evaluate(()=>current.weapon),3);
    await go();
    await reach();
@@ -95,9 +100,9 @@ if(!process.argv[2])throw Error('Pass the Golden ISO');
    a.ok(await p.isHidden('#sacredTreeChoices'));
    a.ok(await p.evaluate(()=>document.querySelector('#sacredTree').scrollWidth<=document.querySelector('#sacredTree').clientWidth));
    a.equal(await p.evaluate(()=>adventureLab.departure.eastTreeVisits),3);
-   await p.tap('#sacredTreeBack');
+   await hit('#sacredTreeBack');
    await p.waitForFunction(()=>!adventureLab?.busy);
-   await p.tap('#adventureClose');
+   await hit('#adventureClose');
    a.deepEqual(await read(),[...accepted.slice(0,4),3]);
    a.ok(await p.evaluate(()=>Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))));
    a.deepEqual(errors,[]);
@@ -121,7 +126,7 @@ if(!process.argv[2])throw Error('Pass the Golden ISO');
   a.ok(await p.isHidden('#sacredTree'));
   a.equal(await p.evaluate(()=>Journey.save(current)),before);
   a.ok(await p.evaluate(()=>!adventureLab.encounter));
-  await p.tap('#adventureClose');
+  await hit('#adventureClose');
   a.deepEqual(await p.evaluate(()=>[
    current.log.at(-1).region,current.log.at(-1).delta,current.bag??[],
    Journey.save(current)===Journey.save(Journey.load(localStorage.getItem('pm2-journey-v1')))

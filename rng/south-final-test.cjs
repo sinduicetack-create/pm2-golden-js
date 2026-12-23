@@ -1,0 +1,18 @@
+'use strict';
+const a=require('node:assert/strict');
+const {southWetTile:w,southWaterFlag:f}=require('./south-secondary.cjs');
+const {event24Opening:m,event25Opening:g,secondaryChoice:c}=require('./secondary-opening.cjs');
+const {event1Settlement:l}=require('./secondary-settlement.cjs');
+[376,381,768,799,831+1,863].forEach(tile=>a.ok(w(tile),String(tile)));
+[375,377,380,382,772,820,864].forEach(tile=>a.ok(!w(tile),String(tile)));
+a.equal(f({region:'RPGS',width:2,height:1,tiles:[376,768]},0,0),-1);
+a.equal(f({region:'RPGS',width:2,height:1,tiles:[376,1]},0,0),0);
+a.equal(f({region:'RPGE',width:2,height:1,tiles:[376,768]},0,0),0);
+a.equal(f({region:'RPGS',width:2,height:1,tiles:[376,768]},1,0),0);
+a.deepEqual(m(400,n=>1).combat,[45,45,60,45]);a.equal(m(399,n=>n).eligible,false);
+a.deepEqual(g(200,n=>n).combat,[70,35,200,200]);a.equal(g(199,n=>1).eligible,false);
+a.equal(c(g(200,n=>1),2,0,()=>90).path,'leave');
+a.equal(c(g(200,n=>1),2,0,()=>91).path,'fight');
+const q={event:24,status:1,reward:114,gold:500,sin:0,wins:0,butler:0,bag:49};
+a.deepEqual(l(q,()=>20),{gold:614,sin:3,wins:1,butler:0,item:26,returnHome:false});
+a.equal(l({...q,event:25},()=>a.fail('Giant has no item draw')).item,0);

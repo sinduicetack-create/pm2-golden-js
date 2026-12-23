@@ -5,7 +5,7 @@ if(!process.argv[2])throw Error('Pass the original ISO path')
 ;(async()=>{
  const b=await chromium.launch({channel:'msedge'})
  try {
-  const url=pathToFileURL(path.resolve(__dirname,'Journey.html')).href
+  const url=pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href
   for(const [initial,expected] of [[2,'sick'],[8,'delinquent'],[26,'standing']]){
    const ctx=await b.newContext({offline:true,hasTouch:true,viewport:{width:390,height:850}})
    const p=await ctx.newPage()

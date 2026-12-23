@@ -20,7 +20,7 @@ function trained(n,rotation){
    const source=trained(n,rotation),p=await b.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}}),bad=[];
    p.on('pageerror',e=>bad.push(e.message));
    p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url());});
-   await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+   await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href);
    await p.locator('#read').setInputFiles({name:'ordinary-trained.json',mimeType:'application/json',buffer:Buffer.from(J.save(source))});
    await p.waitForFunction(()=>current?.phase==='plan');
    await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));

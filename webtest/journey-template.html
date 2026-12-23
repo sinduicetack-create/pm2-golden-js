@@ -1,33 +1,590 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>育成手帳 · PM2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data: https: http://localhost:* http://127.0.0.1:*; media-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<title>美少女夢工場 2 · 黃金合輯</title>
 <style>
-*{box-sizing:border-box}body{background:#f8f3e7;color:#213d38;font:17px/1.65 system-ui;margin:auto;max-width:850px;padding:clamp(14px,4vw,46px)}
-header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:2px solid;padding-bottom:12px;justify-content:space-between}
-h1,h2{font-family:serif;margin:0}h1{font-size:26px}h2{font-size:clamp(23px,4vw,32px)}small,footer{font-size:14px}main{padding:26px 0}p{white-space:pre-line;margin:12px 0}
-button,input,label,select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
-button,label{cursor:pointer;touch-action:manipulation}button:hover,label:hover,button[aria-pressed=true]{background:#e0ecdf}nav button{background:#22574e;color:white;flex:1 1 135px}nav button:hover{background:#397566}
-article{border-top:1px solid #bbb6a3;margin:22px 0;padding-top:14px}#status{color:#88422c}#info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}#name{width:10em}#read{width:1px;position:absolute;opacity:0}label:focus-within{outline:2px solid}#error{color:#a32716}
-details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:pointer;min-height:44px}#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}#decoded{overflow-wrap:anywhere}#files,#tracks{width:100%}#planner select{width:100%;margin:4px 0 10px}#planner{margin-top:20px}#notes{white-space:pre-line}#discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}#wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}#wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}#forestDialog{width:min(92vw,460px);background:#fffaf0;color:#213d38;border:2px solid #396358;border-radius:12px;padding:20px}
-#forestDialog::backdrop{background:#10261e85}
-#forestDialog button{margin:3px 0}
-#forestDialog button:disabled{opacity:.55;cursor:default}
+#adventureCanvas{cursor:crosshair;touch-action:manipulation}#tapWalkStatus:empty{display:none}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120e0b;color:#f4e6c8}
+body.legacy-notebook{background:#f8f3e7;color:#213d38;font:17px/1.65 system-ui;margin:auto;max-width:850px;padding:clamp(14px,4vw,46px);height:auto}
+body.legacy-notebook #pm2-shell,body.legacy-notebook #pm2-frame{display:contents}
+body.legacy-notebook #pm2Hud,body.legacy-notebook #pm2Commands,body.legacy-notebook #pm2StatsPanel,body.legacy-notebook #pm2SettingsPanel,body.legacy-notebook #hdPortrait,body.legacy-notebook #pm2Standin,body.legacy-notebook .classic-only{display:none!important}
+body.legacy-notebook header.legacy-head,body.legacy-notebook footer.legacy-foot{display:flex}
+body.classic-window{overflow:hidden;font-family:"Noto Serif CJK TC","Noto Sans CJK TC","WenQuanYi Micro Hei","PingFang TC","Microsoft JhengHei","Heiti TC",serif}
+body.classic-window header.legacy-head,body.classic-window footer.legacy-foot{display:none}
+#pm2-shell{min-height:100dvh;display:grid;place-items:center;background:
+ radial-gradient(ellipse at 50% 20%,#3a2a1c 0%,#1a120e 42%,#0b0908 100%)}
+#pm2-frame{position:relative;width:min(100vw,calc(100dvh * 4 / 3));height:min(100dvh,calc(100vw * 3 / 4));
+ aspect-ratio:4/3;overflow:hidden;color:#3b2714;
+ background:#c4a574;
+ border:4px solid #6b4a22;box-shadow:0 0 0 2px #e6d3a3,0 18px 60px #000a,inset 0 0 0 2px #8d6a32;
+ display:grid;grid-template-rows:auto 1fr auto;container-type:size}
+#pm2Hud{display:flex;align-items:center;gap:.35em;flex-wrap:wrap;padding:.28em .5em;
+ background:linear-gradient(#efe0b8,#d7c08a);border-bottom:3px solid #6b4a22;color:#3b2714;
+ font-size:clamp(10px,2.2cqh,15px);letter-spacing:.02em;box-shadow:inset 0 1px 0 #fff6d8,inset 0 -1px 0 #8d6a32}
+#pm2Hud b{color:#f3d48a;font-weight:700}
+#pm2Hud .hud-chip{background:#f7edd2;border:2px solid #8d6a32;border-radius:2px;padding:.08em .45em;white-space:nowrap;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #b08948}
+#pm2Hud .hud-spacer{flex:1}
+#pm2Hud button,.classic-btn,body.classic-window button,body.classic-window label,body.classic-window select,body.classic-window input{
+ font:inherit;color:inherit}
+body.classic-window button,body.classic-window label[for],body.classic-window .file-btn{
+ cursor:pointer;touch-action:manipulation;min-height:2em;padding:.28em .7em;border-radius:2px;
+ border:2px solid #6b4a22;background:linear-gradient(#f3e2b0,#d2b36a);color:#3b2714;
+ box-shadow:inset 1px 1px 0 #fff6d8,inset -1px -1px 0 #8d6a32}
+body.classic-window button:hover,body.classic-window button[aria-pressed=true]{background:linear-gradient(#fff1c4,#e0c27a)}
+body.classic-window input,body.classic-window select{background:#fff8ea;color:#2a2118;border:1px solid #8d6a32;border-radius:6px;padding:.25em .45em;min-height:2em}
+#pm2Stage{position:relative;min-height:0;overflow:hidden}
+#setup,#game,#adventureLab{height:100%;min-height:0}
+#setup{display:grid;grid-template-rows:1fr auto;padding:.6em;color:#f7edd6;background:
+ linear-gradient(#0005,#0002),radial-gradient(circle at 50% 28%,#7a5434,#2a1c12 72%)}
+#setup .title-card,#setup .title-card p,#setup .title-card small,#setup .title-card label{color:#f7edd6}
+#setup::before{content:"美少女夢工場 2";position:absolute;left:0;right:0;top:18%;text-align:center;
+ font-size:clamp(22px,6cqh,48px);color:#f3d48a;letter-spacing:.12em;text-shadow:0 2px 0 #3a2410,0 0 18px #0008;pointer-events:none}
+#pm2Stage{position:relative}
+#setup[hidden],#game[hidden],#adventureLab[hidden]{display:none!important}
+[hidden]{display:none!important}
+#openingArt{margin:0;display:grid;justify-items:center;gap:.3em}
+#openingCanvas{display:block;max-width:100%;max-height:42cqh;height:auto;object-fit:contain}
+#setup .title-card{align-self:end;background:#1b140ecc;border:1px solid #c6a15a;padding:.6em .8em;border-radius:8px}
+#setup h2{margin:0 0 .35em;color:#f3d48a;font-size:clamp(16px,4cqh,28px)}
+#game{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto auto;gap:0;padding:0;position:relative;
+ background:linear-gradient(#d8c08a,#b08948)}
+#pm2Room{grid-column:1/-1;grid-row:1;position:relative;display:grid;place-items:end center;min-height:0;overflow:hidden;
+ background:linear-gradient(#e7d3a1,#c4a574 55%,#a67c45)}
+#roomCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#pm2Room.has-room-art{background:#000}
+#pm2Room.has-room-art #pm2Standin{display:none}
+#pm2Standin{width:min(38%,150px);height:min(46cqh,230px);position:relative;z-index:1;
+ background:
+  radial-gradient(circle at 50% 16%,#f6d7b8 0 13%,transparent 13.5%),
+  radial-gradient(ellipse at 50% 18%,#5a3420 0 16%,transparent 16.5%),
+  linear-gradient(#0000 28%,#c9a27a 28% 34%,#efe2c8 34% 78%,#8d5a3a 78%);
+ clip-path:polygon(38% 8%,62% 8%,70% 22%,78% 34%,72% 36%,68% 100%,32% 100%,28% 36%,22% 34%,30% 22%);
+ filter:drop-shadow(0 8px 10px #0007)}
+body.classic-window.in-game #pm2Standin{display:block}
+body.classic-window:has(#wardrobeArt:not([hidden])) #pm2Standin,body.classic-window:has(#discPortrait:not([hidden])) #pm2Standin{display:none}
+#wardrobeArt,#discPortrait,#hdPortrait{position:relative;z-index:2;background:transparent!important;border:0;box-shadow:none}
+#discPortrait{height:auto;width:min(42%,192px);aspect-ratio:12/13;background:transparent!important}
+#wardrobeArt{width:min(58%,220px);text-align:center;margin:0;background:transparent!important}
+#wardrobeArt canvas,#hdPortrait,#outfitCanvas{display:block;width:100%;height:min(52cqh,280px);object-fit:contain;background:transparent!important;border:0;filter:drop-shadow(0 8px 10px #0006)}
+#outfitCaption{font-size:.85em;color:#f3d48a}
+#gameCopy{grid-column:1/-1;grid-row:2;min-height:0;max-height:28cqh;overflow:hidden;background:linear-gradient(#f7edd2,#ead7a4);
+ border-top:3px solid #6b4a22;padding:.4em .55em;color:#3b2714;box-shadow:inset 0 1px 0 #fff6d8}
+body.classic-window.in-game #gameCopy #activityDaily,
+body.classic-window.in-game #gameCopy label:has(#activityDaily),
+body.classic-window.in-game #activitySkip,
+body.classic-window.in-game #sceneAudio,
+body.classic-window.in-game #sceneAudioStatus,
+body.classic-window.in-game #adventureOpen,
+body.classic-window.in-game #adventurePlan,
+body.classic-window.in-game #adventureWest,
+body.classic-window.in-game #adventureSouth,
+body.classic-window.in-game #adventureNorth,
+body.classic-window.in-game #notes{display:none!important}
+body.classic-window.qa-mode.in-game #gameCopy label:has(#activityDaily),
+body.classic-window.qa-mode.in-game #sceneAudio,
+body.classic-window.qa-mode.in-game #sceneAudioStatus{display:revert!important}
+#status{color:#6b4a22}#date{margin:.15em 0;font-size:1.05em;color:#5a3a16}
+#info{background:#fff6dc;padding:.4em;border:2px solid #8d6a32;white-space:pre-line;margin:.3em 0;color:#3b2714}
+#event,#calendar,#notes{white-space:pre-line;margin:.3em 0}
+#actions{position:absolute;right:.45em;top:.45em;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:.28em;width:min(42%,220px);max-height:58cqh;overflow:auto}
+#actions button{width:100%;background:linear-gradient(#f3e2b0,#d2b36a)}
+#planner{margin:.35em 0 0;display:block!important;visibility:visible!important;color:#3b2714}
+#planner select{width:100%;margin:.15em 0 .4em}
+#plannerTabs{display:flex;gap:.25em;flex-wrap:wrap;margin:.3em 0}
+#plannerCatalog{max-height:28cqh;overflow:auto;border:2px solid #8d6a32;background:#fff6dc;padding:.35em;display:block!important}
+#plannerCatalog button{display:block;width:100%;text-align:left;margin:.12em 0}
+#plannerCatalog .locked{opacity:.72}
+#pm2SchedulePanel,#pm2StatsPanel,#pm2SettingsPanel,#pm2DietPanel,#pm2FilesPanel{position:absolute;inset:.45em;z-index:8;
+ background:linear-gradient(#f7edd2,#e6d3a3);border:4px solid #6b4a22;padding:.55em;overflow-x:hidden;overflow-y:auto;color:#3b2714;
+ box-shadow:inset 0 0 0 2px #fff6d8,0 8px 24px #0006}
+#pm2SchedulePanel{inset:.4em .4em .4em auto;left:auto;width:min(48%,360px);max-height:calc(100% - .8em);z-index:9}
+#pm2SchedulePanel #planner,#pm2SchedulePanel #plannerTabs,#pm2SchedulePanel #plannerCatalog,#pm2SchedulePanel #confirm{display:revert}
+#pm2SchedulePanel #planner{display:block!important}
+body.classic-window[data-panel=schedule] #pm2Commands{visibility:hidden}
+#activityAnimation{position:absolute;left:.45em;top:22%;z-index:7;width:min(42%,280px);margin:0;padding:.4em;
+ background:linear-gradient(#f7edd2ee,#e6d3a3ee);border:3px solid #6b4a22;color:#3b2714;
+ box-shadow:inset 1px 1px 0 #fff6d8,0 6px 16px #0005}
+#activityAnimation[hidden]{display:none!important}
+#activityAnimation canvas{display:block;width:100%;height:auto;background:#1b140e}
+#activityCaption,#activityProgress,#activityResult{margin:.2em 0;white-space:pre-line}
+body.classic-window.activity-playing #pm2Commands{visibility:hidden}
+#pm2SettingsPanel input,#pm2SettingsPanel select,#pm2SettingsPanel p,#pm2SettingsPanel fieldset{max-width:100%}
+#pm2SchedulePanel[hidden],#pm2StatsPanel[hidden],#pm2SettingsPanel[hidden],#pm2DietPanel[hidden],#pm2FilesPanel[hidden]{display:none!important}
+#pm2Tools{display:flex;flex-wrap:wrap;align-items:center;gap:.3em;padding:.2em .45em;background:#efe0b8;border-top:2px solid #6b4a22;font-size:clamp(9px,1.8cqh,12px);max-height:14cqh;overflow:auto;color:#3b2714}
+body.classic-window.in-game:not(.qa-mode)[data-phase=plan] #actions{display:none}
+body.classic-window.in-game:not(.qa-mode):not([data-phase=plan]) #actions{
+ display:grid;left:auto;right:.45em;top:auto;bottom:30cqh;width:min(46%,240px);max-height:42cqh
+}
+#pm2Tools details{margin:0;padding:.15em .35em}
+body.classic-window:not(.in-game) #pm2Commands,body.classic-window.in-adventure #pm2Commands{display:none}
+.file-btn input[type=file],#read{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#hdPackToggle,#audioMute,#activityDaily{width:1.1em;height:1.1em;accent-color:#c6a15a}
+#pm2SettingsPanel fieldset{border:1px solid #8d6a32;margin:.5em 0;padding:.5em}
+#pm2SettingsPanel label{display:inline-flex;align-items:center;gap:.4em}
+#pm2Commands{display:grid;grid-template-columns:1fr 1fr;gap:.28em;position:absolute;left:.45em;top:.45em;z-index:5;width:min(38%,200px);
+ padding:.35em;background:linear-gradient(#f7edd2,#e0c98a);border:3px solid #6b4a22;box-shadow:inset 1px 1px 0 #fff6d8,inset -1px -1px 0 #8d6a32}
+#pm2Commands button{font-size:clamp(10px,2.1cqh,14px);padding:.32em .2em}
+.stat-row{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid #8d6a3244;padding:.2em 0}
+#adventureLab{padding:.4em;overflow:auto;background:#1b140e}
+#adventureStage{display:grid;gap:.4em}
+#adventureCanvas{display:block;width:min(100%,448px);height:auto}
+#forestDialog,#martialAwardDialogue,#campaignReview{background:#fff8ea;color:#2a2118;border:2px solid #8d6a32}
+#forestDialog::backdrop,#martialAwardDialogue::backdrop,#campaignReview::backdrop{background:#10261e85}
+#wideMapToggle{display:none}
+#preview{width:100%;aspect-ratio:4/3;background:#16332f;object-fit:contain}
+#files,#tracks{width:100%}
+#name{width:10em}#read{width:1px;position:absolute;opacity:0}
+#error{color:#ffb4a8}#notice{color:#f3d48a}
+details{margin:.4em 0;padding:.4em;border:1px solid #8d6a32}
+body.scale-pixel canvas,body.scale-pixel img,body.scale-pixel #hdPortrait,body.scale-pixel #preview{
+ image-rendering:pixelated;image-rendering:crisp-edges}
+body.scale-smooth canvas,body.scale-smooth img,body.scale-smooth #hdPortrait,body.scale-smooth #preview{
+ image-rendering:auto}
+body.legacy-notebook *{box-sizing:border-box}
+body.legacy-notebook header,body.legacy-notebook nav,body.legacy-notebook footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.legacy-notebook header{border-bottom:2px solid;padding-bottom:12px;justify-content:space-between}
+body.legacy-notebook h1,body.legacy-notebook h2{font-family:serif;margin:0}
+body.legacy-notebook button,body.legacy-notebook input,body.legacy-notebook label,body.legacy-notebook select{font:inherit;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #396358;background:#fffdf6;color:inherit;max-width:100%}
+body.legacy-notebook nav button{background:#22574e;color:white;flex:1 1 135px}
+body.legacy-notebook #discPortrait{height:auto;width:min(192px,44vw);aspect-ratio:12/13;image-rendering:pixelated;border:3px double #895b44;float:right;margin:8px 0 10px 14px}
+body.legacy-notebook #wardrobeArt{float:right;clear:right;margin:4px 0 8px 12px;width:min(112px,35vw);text-align:center}
+body.legacy-notebook #wardrobeArt canvas{display:block;width:100%;height:min(228px,44vh);object-fit:contain;image-rendering:pixelated;background:#f2ead6;border:1px solid #bca78d}
+body.legacy-notebook #info{background:#e8e5d6;padding:12px;border-left:4px solid #a65a36}
+body.legacy-notebook #game{display:block;background:none;padding:0}
+body.legacy-notebook #setup{display:block;background:none;padding:0}
+body.legacy-notebook #actions{display:flex;max-height:none}
+body.legacy-notebook #pm2Stage{display:contents}
+body.legacy-notebook #save,body.legacy-notebook #resume,body.legacy-notebook #read{display:revert}
+body.legacy-notebook footer.legacy-foot #save,body.legacy-notebook footer.legacy-foot #resume{display:none}
+@media (max-width:720px){
+ body.classic-window #pm2Stage{overflow:auto}
+ body.classic-window #game{height:auto;min-height:100%;grid-template-columns:1fr;grid-template-rows:88px minmax(110px,1fr) auto;gap:.25em;padding:.25em}
+ body.classic-window #pm2Room,body.classic-window #gameCopy,body.classic-window #actions{grid-column:1;width:auto}
+ body.classic-window #pm2Room{grid-row:1;min-height:88px;overflow:hidden}
+ body.classic-window #gameCopy{grid-row:2;max-height:none;min-height:110px}
+ body.classic-window #actions{grid-row:3;max-height:22cqh}
+ body.classic-window #pm2Standin,body.classic-window #wardrobeArt canvas,body.classic-window #hdPortrait{height:78px}
+ body.classic-window #setup::before{display:none}
+ body.classic-window #pm2Hud{font-size:10px}
+ body.classic-window #pm2Commands button{font-size:10px;padding:.25em .1em}
+ body.classic-window #pm2SchedulePanel{width:min(92%,360px)}
+ body.classic-window #activityAnimation{width:min(70%,240px);top:16%}
+}
+@media (min-width:1200px) and (min-height:760px){
+ body.legacy-notebook.expedition-layout{max-width:min(1480px,96vw)}
+ #adventureStage:not(.map-native){display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.7fr);gap:.6em;align-items:start}
+ #wideMapToggle{display:inline-block}
+}
+
+/* === PM2 640x480 Original Classic Stage === */
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Hud,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Commands,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Room,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #gameCopy,
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #actions{display:none!important}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2-frame{display:block;border:0;box-shadow:0 18px 60px #000c;background:#000}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2Stage{width:100%;height:100%;overflow:hidden}
+body.classic-window.in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #game{display:block;width:100%;height:100%;background:#000}
+body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #pm2Stage640{display:none!important}
+
+#pm2Stage640{position:absolute;left:0;top:0;width:640px;height:480px;transform-origin:0 0;background:#000;overflow:hidden;user-select:none;
+ font-family:"MingLiU","PMingLiU","Noto Serif CJK TC","Microsoft JhengHei",serif;color:#fff;image-rendering:pixelated}
+#pm2Stage640 canvas{image-rendering:pixelated}
+#s640Room{position:absolute;left:0;top:0;width:640px;height:480px;z-index:1;display:block}
+#s640Daughter{position:absolute;left:206px;top:144px;width:161px;height:333px;z-index:2;object-fit:contain;object-position:bottom center;background:transparent!important;pointer-events:none}
+
+/* Top-left Calendar Fxclnd [0,0,144,80] */
+#s640CalWrap{position:absolute;left:0;top:0;width:144px;height:80px;z-index:10;background:#200808}
+#s640Fxclnd{position:absolute;left:0;top:0;width:144px;height:80px;display:block}
+#s640Year{position:absolute;left:42px;top:5px;width:60px;text-align:center;font:700 13px/14px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Month{position:absolute;left:7px;top:30px;width:54px;text-align:center;font:700 13px/16px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Week{position:absolute;left:7px;top:53px;width:54px;text-align:center;font:700 13px/16px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+#s640Day{position:absolute;left:66px;top:27px;width:70px;height:46px;text-align:center;font:700 38px/46px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000}
+
+/* Top-right Profile Fxprof [480,0,160,174] */
+#s640ProfWrap{position:absolute;left:480px;top:0;width:160px;height:174px;z-index:10;background:#200808}
+#s640Fxprof{position:absolute;left:0;top:0;width:160px;height:174px;display:block}
+#s640ParentName{position:absolute;left:8px;top:8px;width:144px;height:15px;text-align:center;font:700 12px/15px serif;color:#fff;overflow:hidden}
+#s640DaughterName{position:absolute;left:8px;top:25px;width:144px;height:15px;text-align:center;font:700 12px/15px serif;color:#fff;overflow:hidden}
+#s640Age{position:absolute;left:8px;top:60px;width:32px;text-align:center;font:700 20px/24px serif;color:#f7d7c0}
+#s640Star{position:absolute;left:41px;top:54px;width:30px;height:30px}
+#s640Gold{position:absolute;left:84px;top:66px;width:54px;text-align:right;font:700 16px/20px serif;color:#f7d7c0}
+.s640-gem{position:absolute;top:96px;width:29px;height:25px;padding:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+.s640-gem:hover{outline:1px solid #ffef78;background:rgba(255,255,180,.18)!important}
+#s640DietLabel{position:absolute;left:10px;top:131px;width:140px;height:16px;font:700 13px/16px serif;color:#fff;letter-spacing:1px}
+#s640Height{position:absolute;left:10px;top:150px;width:28px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Weight{position:absolute;left:46px;top:150px;width:24px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Bust{position:absolute;left:80px;top:150px;width:22px;text-align:right;font:700 13px/16px serif;color:#f7d7c0}
+#s640Waist{position:absolute;left:108px;top:150px;width:18px;text-align:center;font:700 13px/16px serif;color:#f7d7c0}
+#s640Hip{position:absolute;left:133px;top:150px;width:20px;text-align:left;font:700 13px/16px serif;color:#f7d7c0}
+
+/* Bottom-right Command Pad Fxcmnd [480,175,160,96] */
+#s640CmdPadWrap{position:absolute;left:480px;top:175px;width:160px;height:96px;z-index:11}
+#s640Fxcmnd{position:absolute;left:0;top:0;width:160px;height:96px;display:block}
+.s640-cmd-btn{position:absolute;padding:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+.s640-cmd-btn:hover{outline:2px solid #ffef55;background:rgba(255,245,140,.22)!important}
+
+/* Silver bevel box (original PM2 maroon checker + crisp silver border) */
+.s640-silver-box{position:absolute;box-sizing:border-box;border:3px ridge #e8e8e8;outline:1px solid #000;
+ background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px;
+ color:#fff;box-shadow:inset 0 0 0 1px #111}
+
+/* Gold framed menu [481,221,...] */
+#s640GoldMenu{position:absolute;z-index:30;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838,inset 0 0 0 3px #000;padding:8px 5px;display:flex;flex-direction:column;justify-content:center;gap:2px;
+ background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px}
+#s640GoldMenu .s640-gold-item,#s640GenericActions .s640-gold-item{
+ width:100%;min-height:0!important;padding:2px 3px!important;margin:0;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:#fff!important;
+ font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:center;letter-spacing:1px;cursor:pointer}
+#s640GoldMenu .s640-gold-item:hover:not(:disabled),#s640GenericActions .s640-gold-item:hover:not(:disabled){
+ background:#a82020!important;color:#ffef60!important}
+#s640GoldMenu .s640-gold-item:disabled{opacity:.42;cursor:not-allowed}
+
+/* 4-Box 26-Stat Status Overlay */
+#s640StatusLayer{position:absolute;inset:0;z-index:20;pointer-events:auto}
+#s640StatusTab{position:absolute;left:0;top:96px;width:9px;height:330px;padding:0!important;min-height:0!important;
+ border:1px solid #d0d0d0!important;background:#3a1818!important;box-shadow:none!important;cursor:pointer}
+.s640-stat-box{padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between}
+.s640-stat-row{display:grid;grid-template-columns:66px 26px 1fr;align-items:center;height:16px;font:700 12px/15px "MingLiU","PMingLiU",serif;color:#fff}
+.s640-stat-name{background:#5f1c1c;padding:0 3px;height:14px;line-height:14px;overflow:hidden;white-space:nowrap;text-shadow:1px 1px 0 #000}
+.s640-stat-row.is-blue .s640-stat-name{background:#1c3d8c}
+.s640-stat-num{background:#000;color:#fff;text-align:right;padding:0 3px;height:14px;line-height:14px;font-family:monospace;font-size:12px}
+.s640-stat-bar{position:relative;height:13px;background:#360909;border-top:1px solid #000;border-bottom:1px dotted #d8a0a0;overflow:hidden}
+.s640-stat-fill{display:block;height:9px;margin-top:2px;background:linear-gradient(#ff6060,#e00000 50%,#900000)}
+
+/* Talk Dialogue & Face Portrait */
+#s640TalkDialogue{z-index:25;padding:7px 9px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640TalkFaceWrap{z-index:25;padding:3px;display:grid;place-items:center}
+#s640TalkFace{width:96px;height:104px;display:block}
+#s640TalkContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640VoiceReplay{position:absolute;left:6px;bottom:5px;min-height:0!important;padding:1px 7px!important;font-size:11px!important;border:1px solid #ffe838!important;background:#401818!important;color:#ffe838!important}
+
+/* Schedule Calendar Fxschd [9,91,238,236] + Illustrated Picker */
+#s640ScheduleLayer{position:absolute;inset:0;z-index:22}
+#s640CalPanel{position:absolute;left:8px;top:90px;width:240px;height:240px}
+#s640Fxschd{position:absolute;left:0;top:0;width:240px;height:240px;display:block}
+#s640CalHeader{position:absolute;left:10px;top:6px;width:220px;text-align:center;font:700 14px/18px serif;color:#f7d7c0}
+#s640CalCells{position:absolute;left:9px;top:41px;width:224px;height:192px;display:grid;grid-template-columns:repeat(7,32px);grid-template-rows:repeat(6,32px)}
+.s640-cal-cell{position:relative;width:32px;height:32px;overflow:hidden}
+.s640-cal-icon{position:absolute;left:0;top:0;width:32px;height:32px;display:block}
+.s640-cal-num{position:absolute;right:2px;bottom:1px;font:700 12px/13px serif;color:#f7d7c0;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+#s640ButlerBox{left:10px;top:341px;width:243px;height:117px;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640ButlerFaceWrap{left:265px;top:341px;width:109px;height:116px;padding:3px;display:grid;place-items:center}
+#s640ButlerFace{width:96px;height:104px;display:block}
+#s640PickerGrid{position:absolute;inset:0;pointer-events:none;z-index:26}
+.s640-pick-btn{position:absolute;width:123px;height:39px;pointer-events:auto;display:flex;align-items:center;gap:4px;
+ padding:2px 4px!important;min-height:0!important;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;
+ background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;
+ box-shadow:none!important;color:#fff!important;text-align:left;cursor:pointer}
+.s640-pick-btn:hover:not(:disabled){border-color:#ffe838!important;filter:brightness(1.15)}
+.s640-pick-icon{width:32px;height:32px;flex:0 0 32px;display:block}
+.s640-pick-txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.s640-pick-txt b{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 #000}
+.s640-pick-txt small{font-size:11px;color:#f7d7c0;white-space:nowrap;text-shadow:1px 1px 0 #000}
+
+/* Live Activity Playback [05_anim_job_inn_start.png] */
+#s640ActivityLayer{position:absolute;inset:0;z-index:28}
+#s640CostBanner{position:absolute;left:33px;top:181px;width:157px;height:31px;box-sizing:border-box;border:2px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 1px #ffe838;background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px;
+ display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:700 13px/1 serif;color:#fff;text-shadow:1px 1px 0 #000}
+#s640BannerAmount{background:#000;color:#f7d7c0;padding:2px 8px;min-width:68px;text-align:right;font-family:monospace;font-size:14px}
+#s640AnimBox{left:26px;top:233px;width:331px;height:141px;padding:3px;display:grid;place-items:center;background:#000}
+#s640AnimCanvas{width:320px;height:128px;display:block;background:#000}
+#s640AnimDialogue{left:370px;top:233px;width:243px;height:141px;padding:8px 10px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640AnimSkip{position:absolute;right:6px;bottom:6px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640MiniLeft{left:34px;top:381px;width:187px;height:45px;padding:4px}
+#s640MiniRight{left:226px;top:381px;width:187px;height:45px;padding:4px}
+
+/* Generic Non-Hub Phase Overlay inside 640x480 */
+#s640GenericOverlay{position:absolute;inset:0;z-index:24}
+#s640GenericDialogue{left:24px;top:331px;width:430px;height:126px;padding:8px 10px;overflow-y:auto;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640GenericActions{position:absolute;left:466px;top:185px;width:162px;max-height:272px;overflow-y:auto;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838;padding:6px 5px;display:flex;flex-direction:column;gap:2px;
+ background:repeating-conic-gradient(#5a2828 0% 25%,#2d1010 0% 50%) 0 0 / 2px 2px}
+
+
+/* === Phase B: Seasonal Vase Flowers, Wall Painting, Ending Screen === */
+#s640WallPainting{position:absolute;left:368px;top:76px;width:96px;height:104px;z-index:2;pointer-events:none;display:block}
+#s640Flower{position:absolute;left:0px;top:184px;width:136px;height:180px;z-index:3;pointer-events:none;display:block}
+#s640Daughter{z-index:4}
+
+/* 640x480 Ending Presentation Layer */
+#s640EndingLayer{position:absolute;inset:0;z-index:35;background:#120608;color:#fff}
+#s640EndingArt{position:absolute;left:0;top:0;width:640px;height:400px;object-fit:contain;background:#120608;display:block}
+#s640EndingBanner{position:absolute;left:16px;top:12px;width:608px;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;
+ background:rgba(45,16,16,.92);font:700 15px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-shadow:1px 1px 0 #000}
+#s640EndingTitle{color:#ffe868;font-size:18px}
+#s640EndingSpouse{color:#ffd0d8;font-size:14px}
+#s640EndingScore{color:#f7d7c0;font-size:13px;font-family:monospace}
+#s640EndingBox{left:16px;top:338px;width:608px;height:128px;padding:10px 14px;font:700 13px/21px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;
+ white-space:pre-line;text-shadow:1px 1px 0 #000;overflow-y:auto}
+#s640EndingMeta{margin-top:6px;color:#f7d7c0;font-size:12px}
+
+
+/* === Phase C Fixes: 1:1 Native Daughter, Non-Overlapping Catalog & 2-Col Gold Menu === */
+#s640Daughter{left:206px;top:auto!important;bottom:0!important;width:auto!important;height:auto!important;object-fit:none!important;z-index:4}
+#s640GoldMenu.is-2col{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 4px;padding:6px 5px;max-height:148px;overflow-y:auto}
+#s640GoldMenu.is-2col .s640-gold-item{font-size:12px;line-height:17px;padding:2px 2px!important;white-space:nowrap}
+
+#s640CatalogPanel{position:absolute;left:20px;top:88px;width:600px;height:234px;z-index:27;padding:6px 8px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+#s640CatalogHeader{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8a890;padding-bottom:3px;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;color:#ffe868;text-shadow:1px 1px 0 #000}
+#s640CatalogSub{font-size:11px;color:#f7d7c0;font-weight:400}
+#s640CatalogClose{min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important;cursor:pointer}
+#s640CatalogBody{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:4px 6px;padding-right:2px}
+.s640-cat-btn{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 7px!important;min-height:26px!important;
+ border:1px solid #d8a890!important;border-radius:0!important;background:rgba(38,12,12,.88)!important;color:#fff!important;
+ font:700 12px/16px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:left;cursor:pointer;box-shadow:none!important}
+.s640-cat-btn:hover:not(:disabled){background:#9c2222!important;border-color:#ffe838!important;color:#ffef60!important}
+.s640-cat-btn:disabled{opacity:.45;cursor:not-allowed}
+.s640-cat-btn.is-equipped{border-color:#ffe838!important;background:rgba(92,48,18,.95)!important;color:#ffe868!important}
+.s640-cat-price{color:#f7d7c0;font-family:monospace;font-size:11px;white-space:nowrap}
+.s640-cat-section{grid-column:1 / -1;font:700 12px/16px serif;color:#ffe868;border-bottom:1px dotted #a07060;padding-top:2px}
+.s640-picker-pager{position:absolute;left:370px;top:350px;width:259px;display:flex;justify-content:space-between;gap:6px;pointer-events:auto}
+.s640-picker-pager button{flex:1;min-height:0!important;padding:2px 6px!important;font-size:12px!important;border:2px solid #f0b898!important;background:#481818!important;color:#ffe868!important;cursor:pointer}
+.s640-picker-pager button:disabled{opacity:.4;cursor:not-allowed}
+
+
+#s640GoldMenu{width:max-content!important;min-width:96px;max-width:250px;padding:7px 9px}
+#s640GoldMenu .s640-gold-item,#s640GenericActions .s640-gold-item,.s640-cat-btn{white-space:nowrap!important;word-break:keep-all}
+
+#pm2Stage640 [hidden]{display:none!important}
+
+/* === Original PM2 Town / Church / Palace / Diet Layouts === */
+#s640SceneFrame{position:absolute;left:16px;top:88px;width:212px;height:140px;z-index:21;box-sizing:border-box;border:4px ridge #e8c098;outline:2px solid #281010;box-shadow:inset 0 0 0 2px #a04848,0 2px 6px #000a;background:#000;padding:2px}
+#s640SceneCanvas{width:200px;height:128px;display:block}
+#s640TownHub{position:absolute;inset:0;pointer-events:none;z-index:25}#s640TownHub[hidden]{display:none!important}
+.s640-town-btn{position:absolute;width:120px;height:39px;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:2px 6px!important;min-height:0!important;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;box-shadow:none!important;color:#fff!important;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;cursor:pointer;white-space:nowrap}
+.s640-town-btn:hover{border-color:#ffe838!important;color:#ffef60!important;filter:brightness(1.15)}
+.s640-town-btn canvas{width:32px;height:32px;flex:0 0 32px;display:block}
+#s640TownLeave{position:absolute;left:500px;top:337px;width:120px;height:39px;pointer-events:auto;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;box-shadow:none!important;color:#fff!important;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;letter-spacing:6px;padding-left:6px;cursor:pointer}#s640TownLeave:hover{border-color:#ffe838!important;color:#ffef60!important;filter:brightness(1.15)}
+#s640NpcFaceWrap{position:absolute;left:20px;top:226px;width:109px;height:116px;z-index:25;padding:3px;display:grid;place-items:center}
+#s640NpcFace{width:96px;height:104px;display:block}
+#s640NpcDialogue{position:absolute;left:136px;top:226px;width:262px;height:116px;z-index:25;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640NpcContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
+#s640CatalogPanel.is-shop-right{left:236px;top:88px;width:394px;height:256px}
+#s640CatalogPanel.is-wardrobe-right{left:328px;top:78px;width:302px;height:268px}
+#s640CatalogPanel.is-wardrobe-right #s640CatalogBody{grid-template-columns:1fr}
+.s640-swatch-row{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:2px}
+.s640-swatch-btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 5px!important;min-height:26px!important;font:700 11px/14px "MingLiU","PMingLiU","Noto Serif CJK TC",serif!important;background:rgba(46,16,18,.94)!important;border:1px solid #d8a890!important;color:#fff!important;cursor:pointer}
+.s640-swatch-btn:hover{background:#8c2222!important;border-color:#ffe838!important;color:#ffef60!important}
+.s640-swatch-btn.is-equipped{border:2px solid #ffe838!important;background:rgba(92,48,18,.96)!important;color:#ffe868!important}
+.s640-swatch-dot{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid #d8c0b0;flex-shrink:0}
+.s640-exp-tag{display:inline-block;margin-left:4px;padding:0 3px;font-size:10px;line-height:13px;border:1px solid #ffe08a;color:#ffe868;background:rgba(120,56,16,.85);border-radius:2px}
+.s640-wardrobe-entry{grid-column:1 / -1;border:2px solid #ffe08a!important;background:rgba(96,34,26,.95)!important;color:#ffe868!important;font-weight:700}
 </style>
-<header><h1>育成手帳</h1><small>PM2　／　本機研究版</small></header>
-<main><div id="setup"><p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new">開始新局</button> <button id="lab">測試局・高戰力</button>
-<p>1210 年 1 月 2 日出發，血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select>。測試局使用人工戰鬥數值。</p></div>
-<section id="game" hidden><canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas><figure id="wardrobeArt" hidden><canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas><figcaption id="outfitCaption"></figcaption><label for="bodyPreview">體型預覽</label><select id="bodyPreview"><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select></figure><small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p><p id="event"></p><canvas id="festivalArt" aria-label="原版收穫祭插圖" style="width:min(100%,560px);height:auto;image-rendering:pixelated" hidden></canvas><figure id="activityAnimation" hidden><figcaption id="activityCaption"></figcaption><canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫" style="width:min(100%,320px);height:auto;image-rendering:pixelated"></canvas></figure><nav id="actions"></nav><label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button> <button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small><section id="planner"></section><button id="adventureOpen" hidden>東部森林（開發驗證）</button><button id="adventurePlan" hidden>排入本期：東部森林（開發驗證）</button><button id="adventureWest" hidden>排入本期：西部沙漠（開發驗證）</button><button id="adventureSouth" hidden>排入本期：南部（開發驗證）</button><button id="adventureNorth" hidden>排入本期：北部（開發驗證）</button><article id="notes"></article></section>
+<div id="pm2-shell"><div id="pm2-frame">
+<header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
+<div id="pm2Hud" class="classic-only">
+ <span class="hud-chip" id="hudDate">新的育成</span>
+ <span class="hud-chip" id="hudName">女兒</span>
+ <span class="hud-chip" id="hudAge">—</span>
+ <span class="hud-chip" id="hudGold">—</span>
+ <span class="hud-chip" id="hudStress">—</span>
+ <span class="hud-chip" id="hudHealth">—</span>
+ <span class="hud-spacer"></span>
+ <button type="button" id="hudScaleToggle" aria-pressed="false" title="切換到現代畫質 (2026)">像素原味 (1997)</button>
+ <button type="button" id="hudSettings">設定</button>
+</div>
+<div id="pm2Stage">
+<div id="setup"><figure id="openingArt" hidden>
+<canvas id="openingCanvas" aria-label="黃金合輯原版標題與開場素材"></canvas>
+<figcaption id="openingCaption" role="status"></figcaption>
+<button id="openingPrev" type="button">上一張</button> <button id="openingNext" type="button">下一張</button>
+<button id="openingScroll" type="button" hidden>播放開場第一段（G02）</button> <button type="button" id="openingSilent" hidden>繼續靜音播放</button> <button type="button" id="openingSkipBlocked" hidden>略過開場</button>
+<button id="openingMusic" type="button" hidden>試聽 G01</button></figure>
+<div class="title-card">
+<h2>美少女夢工場 2</h2>
+<p>黃金合輯 · 女兒的房間</p>
+<p>女兒姓名　<input id="name" maxlength="8" value="小晴"></p><button id="new-default" type="button">開始新遊戲</button><!--qa-start-->
+<p id="openingBirthday">女兒生日：<label>月 <select id="openingMonth"></select></label> <label>日 <select id="openingDay"></select></label></p>
+<p>血型 <select id="blood"><option>A</option><option>B</option><option>O</option><option>AB</option></select></p>
+<p class="classic-only">配樂來源　<select id="titleBgmMode" aria-label="配樂來源">
+ <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
+ <option value="original-pcm">原版 PCM 音軌</option>
+ <option value="opening-midi">開場選項 MIDI 音效</option>
+</select></p>
+<p class="classic-only"><small id="titleBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
+<div id="titleTools" class="classic-only"></div>
+</div></div>
+<section id="game" hidden>
+
+<div id="pm2Stage640" class="classic-only" hidden>
+ <canvas id="s640Room" width="640" height="480" aria-label="原版房間背景"></canvas>
+ 
+ <canvas id="s640WallPainting" width="96" height="104" aria-label="房間掛畫"></canvas>
+ <canvas id="s640Flower" width="136" height="180" aria-label="季節花瓶"></canvas>
+ <canvas id="s640Daughter" width="161" height="333" aria-label="原版女兒立繪"></canvas>
+
+ <div id="s640CalWrap">
+  <canvas id="s640Fxclnd" width="144" height="80"></canvas>
+  <span id="s640Year">1210</span>
+  <span id="s640Month">Jan 1</span>
+  <span id="s640Week">sat 土</span>
+  <span id="s640Day">2</span>
+ </div>
+
+ <div id="s640ProfWrap">
+  <canvas id="s640Fxprof" width="160" height="174"></canvas>
+  <span id="s640ParentName"></span>
+  <span id="s640DaughterName"></span>
+  <span id="s640Age">10</span>
+  <canvas id="s640Star" width="32" height="32"></canvas>
+  <span id="s640Gold">500</span>
+  <button type="button" id="s640Gem0" class="s640-gem" style="left:4px" title="能力值"></button>
+  <button type="button" id="s640Gem1" class="s640-gem" style="left:36px" title="父女談話"></button>
+  <button type="button" id="s640Gem2" class="s640-gem" style="left:68px" title="存檔／讀檔"></button>
+  <button type="button" id="s640Gem3" class="s640-gem" style="left:100px" title="系統設定"></button>
+  <button type="button" id="s640Gem4" class="s640-gem" style="left:132px" title="飲食方針"></button>
+  <span id="s640DietLabel">普通飲食</span>
+  <span id="s640Height">144</span>
+  <span id="s640Weight">36</span>
+  <span id="s640Bust">72</span>
+  <span id="s640Waist">52</span>
+  <span id="s640Hip">74</span>
+ </div>
+
+ <div id="s640CmdPadWrap">
+  <canvas id="s640Fxcmnd" width="160" height="96"></canvas>
+  <button type="button" id="s640BtnStatus" class="s640-cmd-btn" style="left:2px;top:2px;width:38px;height:31px" title="能力值（素質）"></button>
+  <button type="button" id="s640BtnTalk" class="s640-cmd-btn" style="left:42px;top:2px;width:38px;height:31px" title="父女談話"></button>
+  <button type="button" id="s640BtnDiet" class="s640-cmd-btn" style="left:82px;top:2px;width:38px;height:31px" title="飲食方針"></button>
+  <button type="button" id="s640BtnWardrobe" class="s640-cmd-btn" style="left:122px;top:2px;width:38px;height:31px" title="換裝"></button>
+  <button type="button" id="s640BtnTown" class="s640-cmd-btn" style="left:2px;top:34px;width:38px;height:31px" title="上街（商店街）"></button>
+  <button type="button" id="s640BtnCastle" class="s640-cmd-btn" style="left:42px;top:34px;width:38px;height:31px" title="王城"></button>
+  <button type="button" id="s640BtnItems" class="s640-cmd-btn" style="left:82px;top:34px;width:38px;height:31px" title="道具與裝備"></button>
+  <button type="button" id="s640BtnSystem" class="s640-cmd-btn" style="left:122px;top:34px;width:38px;height:31px" title="系統與設定"></button>
+  <button type="button" id="s640BtnSchedule" class="s640-cmd-btn" style="left:1px;top:66px;width:155px;height:29px" title="行程安排（SCHEDULE）"></button>
+ </div>
+
+ <div id="s640StatusLayer" hidden>
+  <button type="button" id="s640StatusTab" title="關閉素質頁"></button>
+  <div id="s640StatBasic" class="s640-silver-box s640-stat-box" style="left:9px;top:125px;width:189px;height:173px"></div>
+  <div id="s640StatCombat" class="s640-silver-box s640-stat-box" style="left:9px;top:296px;width:189px;height:122px"></div>
+  <div id="s640StatRatings" class="s640-silver-box s640-stat-box" style="left:433px;top:221px;width:188px;height:77px"></div>
+  <div id="s640StatSkills" class="s640-silver-box s640-stat-box" style="left:433px;top:309px;width:188px;height:109px"></div>
+ </div>
+
+ <div id="s640ScheduleLayer" hidden>
+  <div id="s640CalPanel">
+   <canvas id="s640Fxschd" width="240" height="240"></canvas>
+   <div id="s640CalHeader">1210   Jan 1</div>
+   <div id="s640CalCells"></div>
+  </div>
+  <div id="s640ButlerBox" class="s640-silver-box"><div id="s640ButlerText"></div></div>
+  <div id="s640ButlerFaceWrap" class="s640-silver-box"><canvas id="s640ButlerFace" width="96" height="104"></canvas></div>
+  <div id="s640PickerGrid" hidden></div>
+ </div>
+
+ <div id="s640SceneFrame" hidden><canvas id="s640SceneCanvas" width="200" height="128"></canvas></div>
+ <div id="s640TownHub" hidden></div>
+ <div id="s640NpcFaceWrap" class="s640-silver-box" hidden><canvas id="s640NpcFace" width="96" height="104"></canvas></div>
+ <div id="s640NpcDialogue" class="s640-silver-box" hidden><div id="s640NpcText"></div><button type="button" id="s640NpcContinue" hidden>繼續 ▼</button></div>
+ <div id="s640TalkDialogue" class="s640-silver-box" hidden>
+  <div id="s640TalkText"></div>
+  <button type="button" id="s640VoiceReplay" hidden>🔊 重播</button>
+  <button type="button" id="s640TalkContinue" hidden>繼續 ▼</button>
+ </div>
+ <div id="s640TalkFaceWrap" class="s640-silver-box" hidden>
+  <canvas id="s640TalkFace" width="96" height="104"></canvas>
+ </div>
+
+
+ <div id="s640CatalogPanel" class="s640-silver-box" hidden>
+  <div id="s640CatalogHeader">
+   <div><span id="s640CatalogTitle"></span> <span id="s640CatalogSub"></span></div>
+   <button type="button" id="s640CatalogClose">返回</button>
+  </div>
+  <div id="s640CatalogBody"></div>
+ </div>
+
+ <div id="s640GoldMenu" hidden></div>
+
+ <div id="s640ActivityLayer" hidden>
+  <div id="s640CostBanner"><span id="s640BannerLabel">學費</span><span id="s640BannerAmount">0G</span></div>
+  <div id="s640AnimBox" class="s640-silver-box"><canvas id="s640AnimCanvas" width="320" height="128"></canvas></div>
+  <div id="s640AnimDialogue" class="s640-silver-box">
+   <div id="s640AnimText"></div>
+   <button type="button" id="s640AnimSkip">略過</button>
+  </div>
+  <div id="s640MiniLeft" class="s640-silver-box s640-stat-box"></div>
+  <div id="s640MiniRight" class="s640-silver-box s640-stat-box"></div>
+ </div>
+
+
+ <div id="s640EndingLayer" hidden>
+  <canvas id="s640EndingArt" width="640" height="400"></canvas>
+  <div id="s640EndingBanner">
+   <div><span id="s640EndingTitle"></span> <span id="s640EndingSpouse"></span></div>
+   <div id="s640EndingScore"></div>
+  </div>
+  <div id="s640EndingBox" class="s640-silver-box">
+   <div id="s640EndingText"></div>
+   <div id="s640EndingMeta"></div>
+  </div>
+ </div>
+
+ <div id="s640GenericOverlay" hidden>
+  <div id="s640GenericDialogue" class="s640-silver-box"><div id="s640GenericText"></div></div>
+  <div id="s640GenericActions"></div>
+ </div>
+</div>
+
+<div id="pm2Room">
+ <canvas id="roomCanvas" aria-label="原版女兒房間" hidden></canvas>
+ <div id="pm2Standin" class="classic-only" aria-hidden="true"></div>
+ <canvas id="discPortrait" aria-label="原版女兒肖像" hidden></canvas>
+ <figure id="activityAnimation" hidden>
+  <figcaption id="activityCaption"></figcaption>
+  <canvas id="activityCanvas" width="320" height="128" aria-label="原版科學課動畫"></canvas>
+  <p id="activityProgress"></p>
+  <p id="activityResult"></p>
+ </figure>
+ <figure id="wardrobeArt" hidden>
+  <img id="hdPortrait" alt="HD 女兒立繪" hidden>
+  <canvas id="outfitCanvas" aria-label="原版換裝立繪"></canvas>
+  <figcaption id="outfitCaption"></figcaption>
+  <label for="bodyPreview" hidden>體型預覽</label>
+  <select id="bodyPreview" hidden><option value="auto">依身高體重</option><option value="medium">中</option><option value="slim">瘦</option><option value="heavy">胖</option></select>
+ </figure>
+</div>
+<div id="gameCopy">
+<small id="status"></small><h2 id="date"></h2><p id="info"></p><p id="calendar"></p>
+<figure id="careerScenes" hidden><canvas id="careerTitle" aria-label="原版成年結算序幕" hidden></canvas><canvas id="careerBackdrop" aria-label="原版職業敘事背景" hidden></canvas></figure>
+<canvas id="careerFace" hidden aria-label="成年結局表情"></canvas>
+<p id="event"></p>
+<figure id="cityServiceScene" hidden>
+<div>
+<canvas id="cityServiceFace" aria-label="原版店員或醫師"></canvas>
+<canvas id="cityServicePlate" aria-label="原版餐點插畫" hidden></canvas>
+</div><figcaption id="cityServiceLines"></figcaption></figure>
+<details id="contestBoard" hidden open><summary>查看完整賽果</summary><div id="contestTables"></div></details>
+<details id="festivalRecap" hidden><summary id="festivalRecapTitle"></summary><p id="festivalRecapAward"></p><div id="festivalRecapTables"></div></details>
+<figure id="martialMotion" hidden><canvas id="martialCanvas" width="640" height="480"></canvas><figcaption id="martialCue"></figcaption><button id="martialSkip" type="button">略過本回合演出</button></figure>
+<canvas id="festivalArt" aria-label="原版收穫祭插圖" hidden></canvas><p id="festivalCue" hidden></p><button type="button" id="cookingReveal" hidden>略過演出，查看頒獎</button>
+<label><input type="checkbox" id="activityDaily">逐日播放行程動畫</label> <button type="button" id="activitySkip" hidden>略過剩餘動畫</button>
+<button id="sceneAudio" type="button" aria-pressed="false">啟用場景配樂</button> <small id="sceneAudioStatus" role="status"></small>
+<button id="adventureOpen" hidden>東部森林</button><button id="adventurePlan" hidden>排入本期：東部森林</button><button id="adventureWest" hidden>排入本期：西部沙漠</button><button id="adventureSouth" hidden>排入本期：南部</button><button id="adventureNorth" hidden>排入本期：北部</button>
+<article id="notes"></article>
+</div>
+<nav id="actions"></nav>
+</section>
 <section id="adventureLab" hidden>
-<h2 id="adventureTitle">東部森林・移動驗證</h2>
-<p>方向鍵或點下方按鈕移動。排入行程時，返家才結算本期。</p>
-<canvas id="adventureCanvas" width="448" height="384" aria-label="東部森林地圖" style="width:min(100%,448px);height:auto;image-rendering:pixelated"></canvas>
+<h2 id="adventureTitle">東部森林・武者修行</h2>
+<p>點地圖可走到指定地磚，也可用方向鍵或下方按鈕。排入行程時，返家才結算本期。</p>
+<div id="adventureStage"><canvas id="adventureCanvas" width="448" height="384" aria-label="武者修行地圖，可點地面移動"></canvas><aside aria-label="武者修行操作"><button id="wideMapToggle" type="button" aria-pressed="true">地圖：大畫面</button>
 <p id="adventureDate" hidden></p><p id="adventureLight"></p><p id="adventureStatus" role="status"></p>
-<div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button></div>
-<p><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物（試作）</label></p>
+<button id="adventureBag" type="button" hidden>使用道具</button>
+<div id="adventureKeys"><button data-walk="north">北 ↑</button><button data-walk="west">西 ←</button><button data-walk="south">南 ↓</button><button data-walk="east">東 →</button> <button id="adventureCamp" hidden>在此紮營</button></div>
+<p id="tapWalkStatus" role="status" aria-live="polite"></p><button id="tapWalkStop" type="button" hidden>停止移動</button>
+<p hidden><label><input type="checkbox" id="forestTalk" disabled>途中遭遇與拾物</label></p>
+<p hidden id="southSpecialOption"><label><input type="checkbox" id="southSpecial" disabled><span id="southSpecialLabel">特殊遭遇</span></label> <small>需同時啟用途中遭遇。</small></p></aside></div>
+<dialog id="trailItems" aria-labelledby="trailItemTitle"><h2 id="trailItemTitle">行囊道具</h2><p id="trailItemStatus" role="status"></p><div id="trailItemChoices"></div><button id="trailItemBack" type="button">返回探索</button></dialog>
 <dialog id="forestDialog" aria-labelledby="forestPerson">
 <h2 id="forestPerson"></h2><p id="forestIntro"></p>
-<div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button><p><small id="forestAttackHint"></small></p></div>
+<div id="forestActions"><button id="forestGreet"></button> <button id="forestIgnore"></button> <button id="forestAttack" disabled></button> <button id="forestHide" hidden></button><p><small id="forestAttackHint"></small></p></div>
 <div id="forestCombat" hidden>
 <p id="forestMeters"></p><p id="forestCombatLog" role="status"></p>
 <button id="forestHit">普通攻擊</button> <button id="forestSpell">魔法（10 MP）</button>
@@ -37,34 +594,124 @@ details{margin:18px 0;padding:12px;border:1px solid #bbb6a3}summary{cursor:point
 </div>
 <div id="forestAnswer" hidden><p id="forestReply"></p><button id="forestBack">繼續探索</button></div>
 </dialog>
-<label><input type="checkbox" id="forestObserve">觀察事件候選（只記錄抽樣；不自動開戰）</label>
+<label hidden><input type="checkbox" id="forestObserve">事件觀察</label>
 <p hidden id="forestSignal"></p>
 <dialog id="northGuardian"><h2>北部第三區 · 武神</h2><p>交談也會進入戰鬥。撤退會回到第二區。</p><button id="northFight">開始戰鬥</button> <button id="northTalk">試著交談</button> <button id="northRun">拔腿就跑</button><p id="northError" role="alert"></p></dialog>
-<dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines" style="white-space:pre-line"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
-<dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine" style="white-space:pre-line"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
+<dialog id="northScene" aria-labelledby="northSceneLine"><canvas id="northSceneFace" hidden aria-label="原版角色立繪"></canvas><p id="northSceneLine"></p><button id="northSceneNext" type="button">繼續</button></dialog>
+<dialog id="eastDragon" aria-labelledby="eastDragonTitle"><h2 id="eastDragonTitle"></h2><p id="eastDragonLines"></p><button id="eastDragonSpare">放過</button> <button id="eastDragonFight">拒絕</button> <button id="eastDragonBack" hidden>繼續探索</button><p id="eastDragonError" role="alert"></p></dialog>
+<dialog id="sacredTree" aria-labelledby="sacredTreeTitle"><h2 id="sacredTreeTitle">精靈神木</h2><p id="sacredTreeScene"></p><p id="sacredTreeLine"></p><p id="sacredTreeChoices" hidden><button id="sacredTreeYes">接受交換</button> <button id="sacredTreeNo">不交換</button></p><button id="sacredTreeBack">繼續探索</button></dialog>
 <dialog id="ruins"><h2>西部遺跡</h2><p id="ruinsPrompt"></p><button id="ruinsPay">付錢進入 · 200G</button> <button id="ruinsLeave">離開遺跡</button> <button id="ruinsFight">向龍挑戰</button></dialog>
+<dialog id="demonBanquet" aria-label="西部夜間酒宴"><p id="demonMessage" role="status"></p><div id="demonActions"></div></dialog>
+<dialog id="westElder" aria-label="西部石室"><p id="westElderLine" role="status"></p><div id="westExtraChoices" hidden></div><button id="westElderNext">繼續</button><button id="westSpringReturn" hidden>歸還精靈戒指</button><button id="westSpringKeep" hidden>保留戒指</button></dialog>
 <dialog id="westExit"><p>已抵達出口，要返家並結束本期嗎？</p><button id="westReturn">返家</button> <button id="westStay">繼續探索</button></dialog>
-<button id="adventureClose">回到驗證前的行程</button>
+<button id="adventureClose">返回育成</button>
 </section>
-<div id="error" role="alert"></div></main>
-<footer><button id="save" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read" accept=".json"></label><button id="resume">讀本機進度</button></footer>
-<p id="notice"></p><small>每期結算與戰鬥選擇後自動保存。另匯出備份以免瀏覽器清除資料。部分數值與事件為試作，詳見 README。</small>
-<details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
-<p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>
-<input id="discFile" type="file" accept=".iso">
-<p id="discStatus" role="status"></p><div id="animationGallery" hidden><label for="activityPick">原版活動動畫預覽</label><select id="activityPick"></select><button type="button" id="previewActivity">播放預覽</button><p>未開放的工種只能在這裡試播，不會列入行程。</p></div>
-<label>選擇 A 音色的 G07.m4a <input id="sceneA" type="file" accept=".m4a,audio/mp4"></label>
-<p id="sceneAStatus" role="status"></p>
-<p>自備 ISO 裡的原版 PCM 可由「本機素材檢查」手動試播。育成畫面會自動切換四季的原版配樂。冬季可選本機 A 音色的 G07，其他季節直接取原盤 PCM。</p>
-</details>
-<details id="mediaTools"><summary>本機素材檢查　·　不寫入存檔</summary>
-<p>可多選 F001.bmp、Big5 文字檔、M4A 配樂及 WAV 語音。僅供手動試播，重開頁面需重新選取。</p>
-<input id="files" type="file" multiple accept=".bmp,.txt,.m4a,.wav">
-<p id="assetStatus" role="status"></p>
-<img id="preview" alt="本機預覽" hidden>
-<p id="decoded"></p>
-<select id="tracks" aria-label="配樂"></select>
-<button id="play">循環配樂</button> <button id="stop">停止</button>
-<p><select id="voices" aria-label="語音"></select> <button id="say">播放語音</button></p>
-</details>
+<div id="pm2SchedulePanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>行程安排</strong><button type="button" id="scheduleClose">關閉</button></header>
+ <section id="planner"></section>
+</div>
+<div id="pm2DietPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>飲食方針</strong><button type="button" id="dietClose">關閉</button></header>
+ <p>目前飲食方針：普通。</p>
+ <p>原版育成引擎此版固定使用普通飲食成長曲線，不會改寫存檔或亂數。</p>
+</div>
+<div id="pm2FilesPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案</strong><button type="button" id="filesClose">關閉</button></header>
+ <p>匯出、匯入與讀取本機進度。ISO 載入請到設定。</p>
+</div>
+<div id="pm2StatsPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>能力值</strong><button type="button" id="statsClose">關閉</button></header>
+ <div id="pm2StatsBody"></div>
+</div>
+<div id="pm2SettingsPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案設定</strong><button type="button" id="settingsClose">關閉</button></header>
+ <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味 (1997)</button></p>
+ <fieldset><legend>HD 素材包</legend>
+  <label><input type="checkbox" id="hdPackToggle"> HD 素材包 ON/OFF</label>
+  <p><small>「像素原味 (1997)」一律預覽原版點陣立繪，方便即時對照；已載入的 HD 素材與 Base URL 會保留，切回「現代畫質 (2026)」後立即恢復。</small></p>
+  <p id="hdPackCount">已載入 0 張 HD 立繪</p>
+  <p><label class="file-btn">選擇本機資料夾<input id="hdPackFolder" type="file" webkitdirectory multiple accept=".webp,.png,image/webp,image/png"></label></p>
+  <p><label class="file-btn">選擇多個圖檔<input id="hdPackFiles" type="file" multiple accept=".webp,.png,image/webp,image/png"></label>
+  <button type="button" id="hdPackClear">清除已載入素材</button></p>
+  <p>外部 Base URL　<input id="hdPackBaseUrl" type="url" placeholder="https://example.invalid/hd-portraits" size="36"></p>
+  <p><small>檔名格式：年齡_體型_服裝.webp，例如 10_medium_43.webp。缺少的立繪會自動改用原版合成。</small></p>
+ </fieldset>
+ <fieldset><legend>BGM 素材包（MIDI 音色 A MP3）</legend>
+  <p>配樂來源　<select id="settingBgmMode" aria-label="配樂來源">
+   <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
+   <option value="original-pcm">原版 PCM 音軌</option>
+   <option value="opening-midi">開場選項 MIDI 音效</option>
+  </select></p>
+  <p><small id="settingBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
+  <p><small>切換「像素原味 (1997)」只改畫面，不會更改或靜音目前的配樂來源。MP3 未載入或缺曲時，自動改用原版 ISO／PCM。</small></p>
+  <p id="bgmPackCount">已載入 0 首 MP3</p>
+  <p><label class="file-btn">選擇本機資料夾<input id="bgmPackFolder" type="file" webkitdirectory multiple accept=".mp3,audio/mpeg"></label></p>
+  <p><label class="file-btn">選擇多個 MP3<input id="bgmPackFiles" type="file" multiple accept=".mp3,audio/mpeg"></label>
+  <button type="button" id="bgmPackClear">清除已載入 MP3</button></p>
+  <p>外部 Base URL　<input id="bgmPackBaseUrl" type="url" placeholder="https://example.invalid/midi-a" size="36"></p>
+  <p><small>檔名格式：G01.mp3–G31.mp3，大小寫不拘。不會把任何 MP3 寫進版本庫。</small></p>
+ </fieldset>
+ <fieldset><legend>音量</legend>
+  <p>BGM　<input id="bgmVolume" type="range" min="0" max="100" value="70"></p>
+  <p>語音　<input id="voiceVolume" type="range" min="0" max="100" value="100"></p>
+  <p><label><input type="checkbox" id="audioMute"> 靜音</label></p>
+ </fieldset>
+ <div id="settingsToolsSlot"></div>
+ <p><a id="legacyLink" href="?mode=legacy">開發用舊版手帳畫面</a></p>
+</div>
+<div id="error" role="alert"></div>
+<nav id="pm2Commands" class="classic-only">
+ <button type="button" id="cmdSchedule">行程安排</button>
+ <button type="button" id="cmdStats">能力值</button>
+ <button type="button" id="cmdTalk">對話</button>
+ <button type="button" id="cmdOut">外出</button>
+ <button type="button" id="cmdWardrobe">道具換裝</button>
+ <button type="button" id="cmdDiet">飲食方針</button>
+ <button type="button" id="cmdFiles">檔案</button>
+ <button type="button" id="cmdSettings">設定</button>
+</nav>
+</div>
+<div id="pm2Tools">
+ <button id="save" disabled>匯出 JSON</button>
+ <label class="file-btn">匯入 JSON<input type="file" id="read" accept=".json"></label>
+ <button id="resume" type="button">讀本機進度</button>
+ <details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
+ <p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>
+ <input id="discFile" type="file" aria-describedby="discStatus"> <button type="button" id="discReload" hidden>重新讀取所選 ISO</button>
+ <p id="discStatus" role="status"></p><div id="animationGallery" hidden><label for="activityPick">原版活動動畫預覽</label><select id="activityPick"></select><button type="button" id="previewActivity">播放預覽</button><p>未開放的工種只能在這裡試播，不會列入行程。</p></div>
+ <label>選擇 A 音色的 G07.m4a <input id="sceneA" type="file" accept=".m4a,audio/mp4"></label>
+ <p id="sceneAStatus" role="status"></p>
+ <p>自備 ISO 裡的原版 PCM 可由「本機素材檢查」手動試播。育成畫面會自動切換四季的原版配樂。冬季可選本機 A 音色的 G07，其他季節直接取原盤 PCM。</p>
+ </details>
+ <details id="mediaTools" hidden><summary>本機素材檢查　·　不寫入存檔</summary>
+ <p>可多選 F001.bmp、Big5 文字檔、M4A 配樂及 WAV 語音。僅供手動試播，重開頁面需重新選取。</p>
+ <input id="files" type="file" multiple accept=".bmp,.txt,.m4a,.wav">
+ <p id="assetStatus" role="status"></p>
+ <img id="preview" alt="本機預覽" hidden>
+ <p id="decoded"></p>
+ <select id="tracks" aria-label="配樂"></select>
+ <button id="play">循環配樂</button> <button id="stop">停止</button>
+ <p><select id="voices" aria-label="語音"></select> <button id="say">播放語音</button></p>
+ </details>
+ <details id="surveillanceRecap" hidden><summary>查看監視活動原版對話</summary><p id="surveillanceMessage" role="status"></p><button type="button" id="surveillancePlay" hidden>逐句觀看</button><div id="surveillanceScene" hidden><p id="surveillanceSpeaker"></p><p id="surveillanceSpeech" aria-live="polite"></p><button type="button" id="surveillanceNext">下一句</button> <button type="button" id="surveillanceStop">回到完整對話</button></div><ol id="surveillanceLines"></ol></details>
+ <p id="notice"></p>
+</div>
+</div></div>
+<footer class="legacy-foot"><button id="save-legacy" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read-legacy" accept=".json"></label><button id="resume-legacy">讀本機進度</button></footer>
+<dialog id="martialAwardDialogue" aria-labelledby="martialAwardTitle">
+ <h2 id="martialAwardTitle">原版武鬥頒獎對話</h2>
+ <canvas id="martialAwardPortrait" width="96" height="104" aria-label="原版人物肖像"></canvas>
+ <p id="martialAwardSpeech" aria-live="polite"></p>
+ <button type="button" id="martialAwardNext">繼續</button>
+ <button type="button" id="martialAwardClose">回到賽果</button>
+</dialog>
+<dialog id="campaignReview" aria-labelledby="campaignReviewTitle">
+ <h2 id="campaignReviewTitle">成年回顧</h2>
+ <canvas width="640" height="480" id="campaignReviewCanvas"></canvas>
+ <p id="campaignReviewStatus" role="status"></p>
+ <p id="campaignReviewScore" hidden aria-live="polite"></p>
+ <ul id="campaignReviewStats"></ul>
+ <details id="campaignReviewNames" hidden><summary>製作名單文字</summary><ol id="campaignReviewCreditList"></ol></details>
+ <div><button type="button" id="campaignReviewContinue">繼續至製作名單</button> <button type="button" id="campaignReviewClose">回結局</button></div>
+</dialog>
 <!--bundle--></html>

@@ -8,7 +8,7 @@ if(!process.argv[2])throw Error('Pass the original Golden PM1+2 ISO')
   for(const [job,steps] of Object.entries({nursery:['0','2',null,'4'],farm:['2',null,null,'0',null,'4'],church:['0',null,'1',null,null,'2']})){
    const p=await browser.newPage({offline:true,viewport:{width:390,height:850},hasTouch:true})
    const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+   await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
    await p.tap('#new')
    await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
    await p.locator('#wardrobeArt').waitFor()

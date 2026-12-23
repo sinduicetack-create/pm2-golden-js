@@ -1,0 +1,10 @@
+# Four-region loot categories and downstream state
+
+Evidence: isolated Golden Edition instructions with scripted outcomes and presentation/text stubs. Not new original-window launches.
+
+- Inventory insert 12:0D20 calls effect routine 13:0324 only for category 4 from 12:10F7, after checking capacity. The 195-case matrix covers seven known regional passives, two battle consumables, gear ID 4 in both types, clothing #52, and home item #104, including signed boundaries and full inventory.
+- Carry #27 increments DS:8A83. West crystal-hut consumer uses all carried copies; see check-west-crystal-house-local.py (96 original decision/body/carry cases). Carry #29 increments DS:8A85. The coastal vacation consumer at 119:0940 checks seaside travel, a nonzero flag and actual ownership; it removes all copies, clears the flag, grants charm +50 and sense +20, and increments DS:8A2F. It is not a consumable button.
+- #52 is entered into the clothes/wardrobe route with no wear effect on pickup. The isolated reward routine 51:150B sets DS:8B9F only after passing the drop roll and depositing the dress; 12 branches tested. The claim flag is not synonymous with dressing or acquiring a dress from another source.
+- #104 has no carry effect. Explicit home use consumes a copy and decreases weight by 100 hundredths of a kilogram; #16 field medicine and #17 battle bomb are separate.
+- West encounter 17 reward #4 comes from a type-2000 record (armor slot), whereas shop #4 is type 1000 (weapon slot). By item ID, apply adds 12 sword and subtracts 2 technique, and remove subtracts 12 sword and adds 2 technique. The signed floor applies after each native operation. Starting from zero technique, equipping can leave zero and later removing can produce two. The oracle checks 20 slot selections, five replacements and five removals.
+- The distinct typed copy is opt-in, as regionalAccessory4Count. No provenance is inserted into old replays. Ordinary inventory entries have IDs only; no existing route sells equipment. Future sales/exports must preserve the typed distinction. Unsupported armor 12/13 cannot replace the regional copy while it is on; remove it first.

@@ -16,7 +16,7 @@ const locations={
  try{
   const p=await b.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}})
   const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})
-  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey.html')).href)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href)
   // Keep this test independent from any existing personal browser progress.
   await p.tap('#lab')
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))

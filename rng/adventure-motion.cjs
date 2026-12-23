@@ -53,7 +53,62 @@ function expeditionTerrainStep(s,direction,attributes){
  return {state:{...s,facing:heading,lastHorizontal:horizontal,lastVertical:vertical},dx:0,dy:0,
   code:pair(x,y).includes(7)?7:null,forcedDirection:null}
 }
-module.exports={beginExpedition,shiftExpeditionCamera,expeditionTerrainStep}
+// A click names the visible left-foot tile, not the sprite's top-left origin.
+// Plan only inputs, with the native movement evaluator. Scripted tiles may
+// be the destination, never a shortcut through an event or region transition.
+function expeditionTapTile(w,xf,yf){
+ if(!w||!Number.isFinite(xf)||!Number.isFinite(yf)||xf<0||xf>=1||yf<0||yf>=1)return null
+ const x=Math.floor(xf*28),y=Math.floor(yf*24)
+ if(x===27&&y<6)return null // clipped column in the first six rows of the original viewport
+ return {x:w.cameraX+x,y:w.cameraY+y}
+}
+const expeditionFoot=w=>({x:w.cameraX+w.column,y:w.cameraY+w.row+2})
+const plannerDirections=Object.freeze(Object.keys(directions))
+function expeditionTapRoute(walker,attributes,target){
+ const dims=sizes[walker?.region]
+ if(!dims||!target||!Number.isInteger(target.x)||!Number.isInteger(target.y))return null
+ const [width,height]=dims
+ if(attributes?.length!==width*height||target.x<0||target.x>=width-1||target.y<2||target.y>=height)return null
+ const start=expeditionFoot(walker)
+ if(start.x===target.x&&start.y===target.y)return []
+ const minX=Math.min(walker.cameraX,start.x,target.x)-6,maxX=Math.max(walker.cameraX+27,start.x,target.x)+6
+ const minY=Math.min(walker.cameraY,start.y,target.y)-6,maxY=Math.max(walker.cameraY+23,start.y,target.y)+6
+ if(Math.abs(target.x-start.x)>40||Math.abs(target.y-start.y)>36)return null
+ function candidate(from,dir){
+  let m
+  const forced=new Set()
+  while(true){
+   m=expeditionTerrainStep(from,dir,attributes)
+   if(m.forcedDirection===null)return m
+   from=m.state;dir=plannerDirections[m.forcedDirection]
+   const at=expeditionFoot(from),key=at.x+':'+at.y+':'+dir
+   if(forced.has(key)||forced.size>=64)return null
+   forced.add(key)
+  }
+ }
+ const key=w=>{const {x,y}=expeditionFoot(w);return x+':'+y+':'+(w.lastHorizontal===3?3:2)+':'+(w.lastVertical===1?1:0)}
+ const q=[{w:walker,prev:-1,dir:null,length:0}],seen=new Set([key(walker)])
+ for(let n=0;n<q.length&&n<9000;n++){
+  if(q[n].length>=48)continue
+  for(const dir of plannerDirections){
+   const m=candidate(q[n].w,dir)
+   if(!m)continue
+   const {x,y}=expeditionFoot(m.state)
+   if(x===target.x&&y===target.y){
+    const result=[dir]
+    for(let j=n;q[j].prev!==-1;j=q[j].prev)result.push(q[j].dir)
+    return result.reverse()
+   }
+   if(m.code===7||x<minX||x>maxX||y<minY||y>maxY)continue
+   const id=key(m.state)
+   if(seen.has(id))continue
+   seen.add(id);q.push({w:m.state,prev:n,dir,length:q[n].length+1})
+  }
+ }
+ return null
+}
+
+module.exports={beginExpedition,shiftExpeditionCamera,expeditionTerrainStep,expeditionFoot,expeditionTapTile,expeditionTapRoute}
 
 // 47:0163 and 01EE, using the foot row. Call only for event terrain.
 module.exports.eastExit=function(x,y){
@@ -157,3 +212,91 @@ function southSign(w){
  return {sign,state:{...w,column:w.column-Number(west),row:w.row+Number(!west),facing:west?3:0}}
 }
 module.exports.southSign=southSign
+
+// 47:1552–167E, left-foot coordinates. Facing north (or an actual
+// northward step) reads the sign, then the native presentation backs off.
+function westSign(w,dx,dy){
+ if(w.area!==2||w.facing!==0&&(dx!==0||dy!==-1))return null
+ const x=w.cameraX+w.column,y=w.cameraY+w.row+2
+ const signs=[[179,181,34],[136,138,20],[120,122,11],[27,29,48],[61,63,74],[105,107,82]]
+ const index=signs.findIndex(([from,to,row])=>y===row&&x>=from&&x<=to)
+ return index<0?null:{sign:index+1,state:{...w,row:w.row+1,facing:0}}
+}
+module.exports.westSign=westSign
+// 47:1157–117C and 129F. Native aligns the contact to (118,87) before dispatch.
+function westFixed16(x,y,won=false){
+ return !won&&x>=117&&x<=119&&(y===86||y===87)?{dx:118-x,dy:87-y}:null
+}
+module.exports.westFixed16=westFixed16
+
+// 47:11A6 and 134D: the chamber always claims this tile, once per outing.
+function westElderGate(x,y){return (x===97||x===98)&&y===28}
+const westElderScenes=require('./western-fixed-scenes.json').elder
+const westDragonProposalScenes=require('./western-fixed-scenes.json').proposal
+function westElderVisit(visits,age,charm,opts=null){
+ const first=(visits??0)===0
+ if(!first&&age>=15){
+  // 73:06BA → 07F7 at low charm, 0FF0/1947 at high charm.
+  if(!Number.isInteger(charm))return null
+  if(charm>=100){
+   if(!opts)return null // Legacy standalone helper and older tapes outside the new opt-in.
+   const track=[1,2,3].includes(opts.track)?opts.track:0
+   if(opts.gift)return {first:false,affinity:1,gold:track?charm:0,texts:westElderScenes.later[track]}
+   const offer=opts.space!==false
+   return {first:false,affinity:1,gold:charm,offer,texts:offer?westElderScenes.intro:[...westElderScenes.intro,...westElderScenes.decline]}
+  }
+  return {first:false,affinity:1,gold:Math.max(2,charm),texts:[0x2f4,0x350,0x718,0x749,0x774,0x785,0x7dc]}
+ }
+ return {first,affinity:Number(first&&age>=15),texts:first?
+  [0x125,0x158,0x167,0x18e,0x1d9,0x1e6,0x219,...(age<15?[0x236]:[0x27b,0x2ac,0x2c9])]:[0x2f4,0x30b]}
+}
+Object.assign(module.exports,{westElderGate,westElderVisit,westElderScenes,westDragonProposalScenes})
+// 47:1201–1273. The resident roll is made once on departure (15:0278).
+function westHouseGate(x,y){return x>=19&&x<=21&&y===45}
+function westHouseVisit(resident,visits){
+ return {text:!resident?0x10f6:visits?0x1132:0x1107,dy:2,facing:1}
+}
+// 76:0000 consumes all crystals after one body choice, including declining.
+const westHouseCrystalChoices=Object.freeze(['grow','shrink','slim','leave'])
+function westHouseCrystalChoice(choice,height,weight){
+ if(!westHouseCrystalChoices.includes(choice))throw RangeError('West hut choice')
+ return {height:choice==='grow'?height+100:choice==='shrink'?Math.max(0,height-100):height,
+  weight:choice==='slim'?Math.max(0,weight-100):weight}
+}
+const westHouseCrystalScenes=require('./western-fixed-scenes.json').hut.scenes
+Object.assign(module.exports,{westHouseGate,westHouseVisit,westHouseCrystalChoice,westHouseCrystalChoices,westHouseCrystalScenes})
+
+// First visit without the branch-specific item or previous special-event marker.
+function westSpringGate(x,y){return x>=8&&x<=16&&y===4}
+module.exports.westSpringGate=westSpringGate
+// 47:11DF–11FB, 1368: a different fixed encounter releases 8ACB;
+// 8B51 is separate and clears only when starting another expedition.
+function westSpringVisit(s){
+ if(!s.westFixedRules)return s.westSpringSeen?null:'wet'
+ if(s.expedition?.westSpringSeen||s.westLastFixedEvent===0x1c||(!s.westSpringDry&&s.westSpringKeptMonth))return null
+ return s.westSpringDry?'dry':'wet'
+}
+function westSpringAnniversary(now,since){
+ if(!since)return false
+ const {sub16,i16}=require('./win16-width.cjs')
+ return sub16(i16(now.year*12+now.month),i16(since.year*12+since.month))>=12
+}
+const westSpringSceneLines=require('./western-fixed-scenes.json').annual.lines
+// 31:35EA → 2BA3(1), only the chip layer; the source map is untouched.
+const dryPatch=[[10,2,[501,502,505,506]],[7,3,[416,417,418,423,425,423,425,480,481,482,483]],
+ [7,4,[432,433,434,439,426,426,426,496,497,498,499]]]
+function dryWestSpringMap(map){
+ if(map.region!=='RPGW')return map
+ const tiles=map.tiles.slice()
+ for(const [x,y,ids] of dryPatch)tiles.set(ids,y*map.width+x)
+ return {...map,tiles}
+}
+Object.assign(module.exports,{westSpringVisit,westSpringAnniversary,westSpringSceneLines,dryWestSpringMap})
+
+const westSpringRingLines=Object.freeze({
+ intro:[0x149,0x178,0x185,0x1b8,0x1c9,0x1e4,0x1ef,0x244,0x253,0x29a,0x2e1,0x2f4,0x345,0x360],
+ return:[0x3af,0x3d2,0x3f5,0x414,0x447,0x47b],
+ keep:[0x490,0x4cb,0x506,0x521,0x53a,0x583,0x5ad]
+})
+function westSpringRingLoss(sense){return sense===1?1:Math.trunc(sense/2)}
+Object.assign(module.exports,{westSpringRingLines,westSpringRingLoss})

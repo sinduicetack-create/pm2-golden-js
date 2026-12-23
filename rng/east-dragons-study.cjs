@@ -13,16 +13,21 @@ function eastDragonProfile(first,second,third){
  return {stage,words:dragons[stage-1]??null};
 }
 // Shared scene selection. The three map-specific gates are separate.
-function eastDragonSettlement(stage,{choice,status,region,gold,bag,butler,encounters,direction}){
+function eastDragonSettlement(stage,{choice,status,region,gold,bag,butler,encounters,direction,sin,charm}){
  const words=dragons[stage-1];
  if(!words||!['spare','fight'].includes(choice)||!Number.isInteger(region)||region<0||region>3||
    (choice==='fight'&&![1,2,3,4].includes(status)))throw RangeError('dragon scene result');
  const victory=choice==='fight'&&status===1,lost=choice==='fight'&&status===2;
  const credit=choice==='spare'?words[13]:victory?words[12]:0;
- return {gold:creditWallet(gold,credit),item:victory&&bag<50?words[15]:0,
-  draws:victory?[100]:[],butler:lost?Math.min(100,add16(butler,2)):i16(butler),
+ const rescued=lost&&charm!==undefined&&i16(charm)>=100;
+ const nextButler=rescued?Math.min(100,add16(butler,20)):lost?Math.min(100,add16(butler,2)):i16(butler);
+ const out={gold:creditWallet(gold,credit),item:victory&&bag<50?words[15]:0,
+  draws:victory?[100]:[],butler:nextButler,
   marked:victory?stage:0,encounters:add16(encounters,1),tripLock:true,
   route:lost?0xad:0x56+region,sidestep:!lost&&direction===4?2:0};
+ if(sin!==undefined)out.sin=choice==='spare'?add16(sin,50):i16(sin);
+ if(charm!==undefined){out.charm=rescued?add16(charm,25):i16(charm);out.rescued=rescued;}
+ return out;
 }
 function eastDragonTrial(stage,v,gear,magic,power){
  const row=dragons[stage-1];

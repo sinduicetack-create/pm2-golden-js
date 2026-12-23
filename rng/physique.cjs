@@ -1,5 +1,6 @@
 'use strict'
 const {next,scale}=require('./core.cjs')
+const {healthStatus}=require('./health.cjs')
 
 // Golden startup 12:1771–1825. Height and weight stored in hundredths.
 function startPhysique(draw){
@@ -33,15 +34,27 @@ function appearance(s){
  // Isolated deterministic render track, does not change career/event RNG or legacy saves.
  // Current Journey only has the normal diet. Month count is part of its verified replay.
  const months=Math.min(108,Math.max(0,s.months??0))
- if(!appearanceMonths.has(months)){
+ let base
+ if(Array.isArray(s.dietHistory)&&s.dietHistory.length){
   let seed=1
   const draw=(lo,hi)=>scale(seed=next(seed),lo,hi)
   let body=startPhysique(draw)
-  for(let i=0;i<months;i++)body=growPhysique(body,10+Math.trunc(i/12),draw)
-  appearanceMonths.set(months,Object.freeze(body))
+  for(let i=0;i<months;i++)body=growPhysique(body,10+Math.trunc(i/12),draw,s.dietHistory[i]??0)
+  base=body
+ }else{
+  if(!appearanceMonths.has(months)){
+   let seed=1
+   const draw=(lo,hi)=>scale(seed=next(seed),lo,hi)
+   let body=startPhysique(draw)
+   for(let i=0;i<months;i++)body=growPhysique(body,10+Math.trunc(i/12),draw)
+   appearanceMonths.set(months,Object.freeze(body))
+  }
+  base=appearanceMonths.get(months)
  }
- const body=appearanceMonths.get(months)
- const pose=(s.preparedBodyBurdenWord??0)>=90?'sick':s.flag90?'delinquent':'standing'
+ const travelWeight=s.vacationWeightDelta?Math.min(8000,Math.max(2500,base.weight+s.vacationWeightDelta)):base.weight
+ const body={...base,height:base.height+(s.westHouseHeightDelta??0),weight:travelWeight+(s.itemWeightDelta??0)+(s.mealWeightDelta??0)+(s.westHouseWeightDelta??0),bust:base.bust+(s.itemBustDelta??0)}
+ const h=s.healthRules?healthStatus(s):null
+ const pose=(h?h.severeSick:(s.preparedBodyBurdenWord??0)>=90)?'sick':(h?h.severeBad:s.flag90)?'delinquent':'standing'
  return {...body,form:frameBody(body,s.age),pose}
 }
 module.exports={startPhysique,growPhysique,frameBody,appearance}

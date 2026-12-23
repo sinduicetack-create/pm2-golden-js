@@ -29,3 +29,15 @@ fight=act(fight,'forest-battle-continue');
 if(fight.phase==='expedition')fight=act(fight,'expedition-return:'+day);
 a.equal(fight.log.at(-1).region,'south');a.deepEqual(load(save(fight)),fight);
 a.throws(()=>load(save({...fight,bag:[99]})));
+
+a.throws(()=>act(east,'east-special-open:3'));
+a.throws(()=>act(east,'east-special-open:3:22'));
+for(const event of [2,13]){
+ const seen=act(east,'east-special-open:3:'+event);
+ a.equal(seen.expedition.secondary.event,event);
+ a.deepEqual(load(save(seen)),seen);
+ a.throws(()=>act(seen,'south-special-choice:0'));
+ const first=act(seen,'east-special-choice:0');
+ a.equal(first.expedition.battle.specialEvent,event);
+ a.deepEqual(load(save(first)),first);
+}

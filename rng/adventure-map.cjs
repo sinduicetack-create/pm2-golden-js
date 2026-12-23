@@ -207,3 +207,38 @@ function southTerrain(map,flags={}){
  return {...map,tiles,masks}
 }
 module.exports.southTerrain=southTerrain
+
+async function southSpecialReader(exe){
+ const part=await read(exe,481792,26039)
+ const digest=await crypto.subtle.digest('SHA-256',part.buffer)
+ if(Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')!==
+  '3f72f84728fabd06cf881115adf5ccc5e38d26ab3fab496953172e4e5cc2449f')throw Error('Unsupported original special encounter segment')
+ const buf=new Uint8Array(part.buffer),dec=new TextDecoder('big5',{fatal:true}),
+  allowed=new Set([0x11,0x37,0x76,0x96,0xad,0xb4,0xc2,0xdd,0xe8,0x107,0x13f,0x158,0x163,0x17a,
+   0x1af,0x1be,0x1d7,0x24eb,0x2542,0x255b,0x2580,0x25a1,0x25be,0x25e7,0x26a7,0x26ce,0x26e1,0x31b0,0x31e4,0x3203,0x3220,0x3233,0x3246,0x3263,0x3d2e,0x3d41,0x3d56,0x3d77,0x3d94,0x3db9,0x3dd6,
+   0x3e24,0x3e47,0x3e62,0x3e7b,0x3ea2,0x3ebb,0x3f11,0x3f3a,0x3f4d,0x3f81,0x3f9e,0x3fb1,...require("./secondary-registry.cjs").secondaryQuoteOffsets()])
+ return (offset,...args)=>{
+  if(!allowed.has(offset))throw Error('Unsupported original special encounter line')
+  const end=buf.indexOf(0,offset)
+  if(end<=offset||end>offset+192)throw Error('Invalid original special encounter line')
+  let i=0
+  const text=dec.decode(buf.subarray(offset,end))
+  const line=text.replace(/%s/g,()=>String(args[i++]??''))
+  if(i!==args.length)throw Error('Invalid original special encounter format')
+  return line
+ }
+}
+module.exports.southSpecialReader=southSpecialReader
+
+async function westSignsReader(exe){
+ const part=await read(exe,430080,8052)
+ const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',part)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(actual!=='617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b')throw Error('Unsupported West sign segment')
+ const bytes=new Uint8Array(part.buffer),decoder=new TextDecoder('big5',{fatal:true})
+ return [0x1492,0x14c5,0x14e8,0x1511,0x1520,0x152f].map(at=>{
+  const end=bytes.indexOf(0,at)
+  if(end<=at||end-at>256)throw Error('Invalid original West sign')
+  return decoder.decode(bytes.subarray(at,end))
+ })
+}
+module.exports.westSignsReader=westSignsReader

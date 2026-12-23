@@ -1,0 +1,80 @@
+'use strict'
+const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path=require('node:path')
+const {pathToFileURL}=require('node:url')
+if(!process.argv[2])throw Error('Pass the original Golden ISO')
+;(async()=>{
+ const visible=process.argv.includes('--visible'),mobile=process.argv.includes('--mobile')
+ const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]})
+ try{
+  const p=await b.newPage({offline:true,hasTouch:mobile,viewport:visible?null:mobile?{width:390,height:850}:{width:1600,height:850}})
+  const failures=[]
+  p.on('pageerror',e=>failures.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))failures.push(r.url())})
+  const hit=id=>{const l=p.locator('[id="'+id+'"]');return mobile?l.tap():l.click()}
+  const state=()=>p.evaluate(()=>current)
+  const props=()=>p.evaluate(()=>[Journey.healthStatus(current),Journey.appearance(current).pose,Journey.sceneTrack(current)])
+  const played=()=>p.waitForFunction(()=>!voice.error&&voice.currentTime>0.05&&voice.duration>0.1,{},{timeout:7000})
+  const loadMedia=async()=>{
+   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]))
+   await p.waitForFunction(()=>!!outfitDisc)
+  }
+  const month=async job=>{
+   for(const l of await p.locator('#planner select').all())await l.selectOption(job)
+   await hit('confirm');a.equal(await p.locator('#error').textContent(),'')
+  }
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href)
+  await hit('new');await loadMedia();await hit('health-enable')
+  if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000&&innerWidth>=1200))
+  if(mobile)a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await month('farm')
+  let [h,pose]=await props()
+  a.deepEqual([h.sick,h.bad,h.severeSick,h.severeBad,pose],[true,true,false,false,'standing'])
+  const firstSeed=(await state()).seed
+  await hit('father-talk');await hit('father-recent')
+  let s=await state()
+  a.deepEqual([s.fatherReply.code,s.familyRelation,s.seed],[1,5,firstSeed])
+  const line=await p.evaluate(()=>outfitDisc.fatherTalkLine(current.fatherReply))
+  await p.waitForFunction(t=>document.getElementById('event').textContent.includes(t),line)
+  await hit('father-voice');await played()
+  const mid=s
+  await p.reload();await hit('resume');a.deepEqual(await state(),mid);await loadMedia()
+  await hit('back');await hit('father-recent');a.equal((await state()).familyRelation,5)
+  await hit('back');await hit('back')
+  await month('farm');[h,pose]=await props()
+  a.deepEqual([h.severeSick,h.severeBad,pose,(await state()).lastHealthNotice.id],[false,true,'delinquent',5])
+  a.match(await p.locator('#calendar').textContent(),/不良幫派/)
+  const before=await state()
+  await hit('father-talk');await hit('father-allowance');s=await state()
+  a.deepEqual([s.fatherReply.code,s.gold,s.stress],[134,before.gold-20,before.stress])
+  await hit('father-voice');await played()
+  await hit('back');await hit('back')
+  await month('farm');const severe=await state()
+  const [crit,illPose,music]=await props()
+  a.deepEqual([crit.severeSick,crit.severeBad,illPose,music,severe.lastHealthNotice.id],[true,true,'sick','G08',1])
+  a.match(await p.locator('#calendar').textContent(),/生病/)
+  await month('free');[h,pose]=await props()
+  a.deepEqual([h.sick,h.bad,pose],[false,true,'standing'])
+  await hit('father-talk');await hit('father-recent');s=await state()
+  a.deepEqual([s.fatherReply.code,s.familyRelation],[6,3])
+  await hit('father-voice');await played()
+  await hit('back');await hit('back')
+  await month('free');[h,pose]=await props()
+  s=await state()
+  a.deepEqual([h.sick,h.bad,pose,s.lastHealthNotice.id],[false,false,'standing',4])
+  a.match(await p.locator('#calendar').textContent(),/變乖/)
+  await p.reload();await hit('resume');a.deepEqual(await state(),s)
+  for(let m=6;m<=12;m++){
+   await month(m===12?'farm':'free')
+   if((await state()).phase==='announcement'){await hit('continue');await hit('skip')}
+  }
+  const december=await state()
+  a.deepEqual(december.date,{year:1210,month:12,day:31})
+  a.deepEqual([december.healthRules,december.fatherRecentCount,december.fatherAllowanceCount],[true,3,1])
+  await month('free')
+  const january=await state()
+  a.deepEqual(january.date,{year:1211,month:1,day:31})
+  a.equal(january.age,11)
+  await p.reload();await hit('resume');a.deepEqual(await state(),january)
+  a.deepEqual(failures,[])
+  console.log('One ordinary Jan–following Jan career: mild overlap, delinquency, severe illness, recovery, voice, exact replay; no network.')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

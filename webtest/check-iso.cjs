@@ -6,7 +6,7 @@ if(!process.argv[2])throw Error('Read-only path to Golden PM1+2 ISO required')
  const b=await chromium.launch({channel:'msedge'})
  try{
   const p=await b.newPage({offline:true,viewport:{width:820,height:950},hasTouch:true})
-  const url=pathToFileURL(path.resolve(__dirname,'Journey.html')).href
+  const url=pathToFileURL(path.resolve(__dirname,'Journey-QA.html')).href
   const bad=[]
   p.on('pageerror',e=>bad.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url())})

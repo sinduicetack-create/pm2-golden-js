@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "schemaNote": "Data-driven wardrobe expansion catalog. Original PM2 outfits (43-53) remain in rng/wardrobe-catalog.json untouched. Art team can add new PNGs under C:\\Users\\wuzha\\pm2-hd-outfits\\<assetDir>\\ and flip status to 'ready' + shopListed to true. Optional per-outfit 'directDissolve': true skips the base-underwear stage and uses a direct 420ms 4x4 Bayer cross-dissolve (default false when omitted; e.g. upcoming 夏裝 ver2).",
+  "defaultBaseColor": "pink",
+  "baseUnderwear": [
+    {
+      "id": "navy",
+      "name": "深藍基底內衣",
+      "shortName": "深藍",
+      "hex": "#1E3A5F",
+      "borderHex": "#7EA6E0",
+      "price": 0,
+      "unlockedByDefault": true,
+      "assetSubdir": "navy",
+      "description": "經典深藍修身基底內衣，換裝轉場時顯示。"
+    },
+    {
+      "id": "white",
+      "name": "純白基底內衣",
+      "shortName": "純白",
+      "hex": "#FFFFFF",
+      "borderHex": "#C8C8D4",
+      "price": 0,
+      "unlockedByDefault": true,
+      "assetSubdir": "white",
+      "description": "簡潔純白基底內衣，換裝轉場時顯示。"
+    },
+    {
+      "id": "pink",
+      "name": "淡粉紅基底內衣",
+      "shortName": "淡粉紅",
+      "hex": "#FFB6C1",
+      "borderHex": "#E87A90",
+      "price": 0,
+      "unlockedByDefault": true,
+      "assetSubdir": "pink",
+      "description": "柔和淡粉紅基底內衣，換裝轉場時顯示。"
+    }
+  ],
+  "outfits": [
+    {
+      "id": "outfit-gym-candidate",
+      "directDissolve": false,
+      "name": "短袖運動服",
+      "category": "casual",
+      "slot": "outer",
+      "price": 180,
+      "shop": "clothes",
+      "shopListed": true,
+      "status": "ready",
+      "bonuses": {
+        "charm": 8,
+        "sense": 5
+      },
+      "assetDir": "outfit-gym-candidate",
+      "assetRoute": "/local-outfit-exp/outfit-gym-candidate/",
+      "assetPattern": "{age}_{form}_base.png",
+      "availableSlots": [
+        "10_medium",
+        "14_medium",
+        "17_heavy"
+      ],
+      "unlockCondition": null,
+      "description": "輕便透氣的短袖運動款，日常活動格外俐落。（原創擴充服裝 v1）"
+    },
+    {
+      "id": "outfit-ribbon-onepiece",
+      "directDissolve": false,
+      "name": "蝴蝶結連身裙",
+      "category": "casual",
+      "slot": "outer",
+      "price": 680,
+      "shop": "clothes",
+      "shopListed": false,
+      "status": "coming_soon",
+      "bonuses": {
+        "charm": 18,
+        "temperament": 12
+      },
+      "assetDir": "outfit-ribbon-onepiece",
+      "assetRoute": "/local-outfit-exp/outfit-ribbon-onepiece/",
+      "assetPattern": "{age}_{form}_base.png",
+      "availableSlots": [],
+      "unlockCondition": null,
+      "description": "預留擴充服裝掛載點：待 @美術 新圖就位後將 status 改為 ready 並開啟 shopListed 即可上架。"
+    },
+    {
+      "id": "outfit-starlight-gown",
+      "directDissolve": false,
+      "name": "星夜禮服",
+      "category": "formal",
+      "slot": "outer",
+      "price": 2400,
+      "shop": "clothes",
+      "shopListed": false,
+      "status": "coming_soon",
+      "bonuses": {
+        "charm": 35,
+        "temperament": 30
+      },
+      "assetDir": "outfit-starlight-gown",
+      "assetRoute": "/local-outfit-exp/outfit-starlight-gown/",
+      "assetPattern": "{age}_{form}_base.png",
+      "availableSlots": [],
+      "unlockCondition": null,
+      "description": "預留擴充服裝掛載點：待 @美術 新圖就位後將 status 改為 ready 並開啟 shopListed 即可上架。"
+    }
+  ]
+}

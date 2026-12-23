@@ -1,0 +1,495 @@
+[
+  {
+    "id": "birthday_gift",
+    "category": "birthday",
+    "priority": 100,
+    "trigger": {
+      "phase": "plan",
+      "onBirthday": true,
+      "notTriggeredThisAge": true,
+      "minAge": 11
+    },
+    "portraitId": 18,
+    "voiceId": 1,
+    "title": "女兒的生日",
+    "dialogue": "今天是女兒的生日！要送她生日禮物嗎？",
+    "choices": [
+      {
+        "label": "送生日禮物（關係 +5）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": 5
+        },
+        "addInitialCharm": true,
+        "reply": "「謝謝爸爸記得我的生日！我好開心！」",
+        "voiceId": 1
+      },
+      {
+        "label": "今年不送禮物（關係 -5）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": -5
+        },
+        "addInitialCharm": true,
+        "reply": "「……嗯，沒關係的，爸爸平常已經很辛苦了。」",
+        "voiceId": 1
+      }
+    ]
+  },
+  {
+    "id": "forced_sick",
+    "category": "health",
+    "priority": 95,
+    "trigger": {
+      "phase": "plan",
+      "sick": true,
+      "notTriggeredThisMonth": true
+    },
+    "portraitId": 22,
+    "voiceId": 4,
+    "title": "女兒生病了",
+    "dialogue": "女兒臉色蒼白，看起來因為過度疲勞而生病了！請安排休養或前往醫院治療。",
+    "choices": [
+      {
+        "label": "知道了",
+        "cost": 0,
+        "deltas": {},
+        "reply": "「……好難受喔，爸爸，讓我好好休息吧……」",
+        "voiceId": 4
+      }
+    ]
+  },
+  {
+    "id": "forced_delinquent",
+    "category": "delinquent",
+    "priority": 90,
+    "trigger": {
+      "phase": "plan",
+      "bad": true,
+      "notTriggeredThisMonth": true
+    },
+    "portraitId": 25,
+    "voiceId": 7,
+    "title": "女兒變壞了",
+    "dialogue": "女兒最近態度叛逆、不聽管教，似乎有變壞的傾向！請透過教會或休息調整狀態。",
+    "choices": [
+      {
+        "label": "知道了",
+        "cost": 0,
+        "deltas": {},
+        "reply": "「哼……不要一直管我啦！」",
+        "voiceId": 7
+      }
+    ]
+  },
+  {
+    "id": "father_birthday",
+    "category": "father_birthday",
+    "priority": 98,
+    "trigger": {
+      "phase": "plan",
+      "onFatherBirthday": true,
+      "minFamilyRelation": 60,
+      "notTriggeredFatherBirthdayThisYear": true
+    },
+    "portraitId": 18,
+    "voiceId": 1,
+    "title": "父親的生日",
+    "dialogue": "今天是爸爸的生日！女兒開心地準備了祝福：「爸爸，生日快樂！謝謝你一直這麼照顧我！」",
+    "choices": [
+      {
+        "label": "收下女兒的祝福（關係 +5）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": 5
+        },
+        "reply": "「看到爸爸這麼開心，我也覺得好幸福！」",
+        "voiceId": 1
+      }
+    ]
+  },
+  {
+    "id": "fay_magic_visit",
+    "category": "visitor",
+    "priority": 88,
+    "trigger": {
+      "phase": "plan",
+      "lastMonthAllMagic": true,
+      "maxFayMagicVisits": 2,
+      "notTriggeredThisMonthKey": "fayMagicMonth"
+    },
+    "portraitId": 83,
+    "voiceId": null,
+    "title": "魔法使フェイ來訪",
+    "dialogue": "魔法使フェイ感受到女兒整個月專心研習魔法的熱忱而前來指點！要接受哪一項魔法素質的強化（+20%）？",
+    "choices": [
+      {
+        "label": "強化魔法技術（+20%）",
+        "cost": 0,
+        "pctBoost": "magicHidden",
+        "pct": 20,
+        "reply": "「很棒的專注力！妳的魔法技術更上一層樓了。」"
+      },
+      {
+        "label": "強化魔法能力（+20%）",
+        "cost": 0,
+        "pctBoost": "magicPowerHidden",
+        "pct": 20,
+        "reply": "「魔力在妳體內奔流……這份力量將成為妳的助力。」"
+      },
+      {
+        "label": "強化抗魔能力（+20%）",
+        "cost": 0,
+        "pctBoost": "magicDefenseHidden",
+        "pct": 20,
+        "reply": "「堅定心神，外來的咒術將難以撼動妳。」"
+      }
+    ]
+  },
+  {
+    "id": "demon_envoy",
+    "category": "visitor",
+    "priority": 86,
+    "trigger": {
+      "phase": "plan",
+      "moralIsHighest": true,
+      "minMonths": 12,
+      "notTriggeredThisYearKey": "demonEnvoyYear"
+    },
+    "portraitId": 87,
+    "voiceId": null,
+    "title": "魔族使者來訪",
+    "dialogue": "魔族使者帕・德・卡爾四世現身：「真是一顆純淨高尚的道德之心……願意以每點 10G 的價格賣給魔界嗎？」",
+    "choices": [
+      {
+        "label": "賣出道德（金錢 +道德×10、道德歸零）",
+        "cost": 0,
+        "sellMoral": true,
+        "reply": "「嘻嘻……成交！這份高潔的靈魂就歸我們魔界所有了！」"
+      },
+      {
+        "label": "斷然拒絕",
+        "cost": 0,
+        "deltas": {},
+        "reply": "「哼，真是固執的凡人……後會有期。」"
+      }
+    ]
+  },
+  {
+    "id": "suitor_visit",
+    "category": "visitor",
+    "priority": 84,
+    "trigger": {
+      "phase": "plan",
+      "suitorEligible": true,
+      "notTriggeredThisYearKey": "suitorYear"
+    },
+    "portraitId": 81,
+    "voiceId": null,
+    "title": "求婚者來訪",
+    "dialogue": "慕名而來的貴族求婚者帶著厚禮登門拜訪，希望能與女兒締結婚約！",
+    "choices": [
+      {
+        "label": "婉拒求婚（收下見面禮 500–1000G、關係 +10）",
+        "cost": 0,
+        "suitorRefuse": true,
+        "deltas": {
+          "familyRelation": 10
+        },
+        "reply": "「既然小姐志向遠大，這份薄禮還請笑納……告辭了。」"
+      },
+      {
+        "label": "考慮答應（關係 -20）",
+        "cost": 0,
+        "deltas": {
+          "familyRelation": -20
+        },
+        "reply": "「爸爸怎麼可以隨便答應陌生人的求婚啦！」"
+      }
+    ]
+  },
+  {
+    "id": "fortune_teller",
+    "category": "visitor",
+    "priority": 82,
+    "trigger": {
+      "phase": "plan",
+      "fortuneTellerEligible": true,
+      "notTriggeredThisYearKey": "fortuneYear"
+    },
+    "portraitId": 83,
+    "voiceId": null,
+    "title": "占卜師來訪",
+    "dialogue": "雲遊占卜師敲響家門：「只要支付 3×年齡 G，就能為您預見小姐目前的未來歸宿。」",
+    "choices": [
+      {
+        "label": "付費占卜未來（3×年齡 G）",
+        "costByAge": 3,
+        "fortuneRead": true,
+        "reply": "「水晶球顯現了小姐此刻的命運軌跡……」"
+      },
+      {
+        "label": "這次不用了（0G）",
+        "cost": 0,
+        "deltas": {},
+        "reply": "「命運掌握在自己手中，祝您順心。」"
+      }
+    ]
+  },
+  {
+    "id": "blessing_valkyrie",
+    "category": "blessing",
+    "priority": 80,
+    "blessingBranch": "warrior",
+    "rewardItem": 10,
+    "trigger": {
+      "phase": "plan",
+      "blessingBranch": "warrior"
+    },
+    "portraitId": 81,
+    "voiceId": null,
+    "title": "戰鬥精靈ヴァルキュリア的祝福",
+    "dialogue": "戰鬥精靈ヴァルキュリア降臨，讚許女兒在武道上的刻苦精進！",
+    "choices": [
+      {
+        "label": "接受戰鬥精靈的祝福",
+        "cost": 0,
+        "blessingAccept": "warrior",
+        "reply": "「願武神之光指引妳的劍鋒！」"
+      }
+    ]
+  },
+  {
+    "id": "blessing_fay",
+    "category": "blessing",
+    "priority": 79,
+    "blessingBranch": "magic",
+    "rewardItem": 37,
+    "trigger": {
+      "phase": "plan",
+      "blessingBranch": "magic"
+    },
+    "portraitId": 83,
+    "voiceId": null,
+    "title": "魔法精靈フェイ的祝福",
+    "dialogue": "魔法精靈フェイ降臨，讚許女兒在魔道上的深厚造詣！",
+    "choices": [
+      {
+        "label": "接受魔法精靈的祝福",
+        "cost": 0,
+        "blessingAccept": "magic",
+        "reply": "「願星辰魔力永伴妳身側！」"
+      }
+    ]
+  },
+  {
+    "id": "blessing_paimon",
+    "category": "blessing",
+    "priority": 78,
+    "blessingBranch": "social",
+    "rewardItem": 31,
+    "trigger": {
+      "phase": "plan",
+      "blessingBranch": "social"
+    },
+    "portraitId": 84,
+    "voiceId": null,
+    "title": "社交精靈パイモン的祝福",
+    "dialogue": "社交精靈パイモン降臨，讚許女兒在宮廷社交上的耀眼光采！",
+    "choices": [
+      {
+        "label": "接受社交精靈的祝福",
+        "cost": 0,
+        "blessingAccept": "social",
+        "reply": "「願王都的目光永遠為妳傾倒！」"
+      }
+    ]
+  },
+  {
+    "id": "palace_guard",
+    "category": "palace",
+    "priority": 50,
+    "npcKey": "guard",
+    "trigger": {
+      "phase": "castle",
+      "npc": "guard"
+    },
+    "portraitId": 80,
+    "title": "王城守衛",
+    "mannersMin": 10,
+    "statField": "temperament",
+    "divisor": 5,
+    "perVisit": 15,
+    "cap": 30,
+    "dialogue": "「這裡是王城大門。若小姐舉止得體，我可以為您引薦城中要人。」",
+    "refusedDialogue": "「抱歉，小姐的禮儀還不夠周全，目前無法讓您入城謁見。」"
+  },
+  {
+    "id": "palace_knight",
+    "category": "palace",
+    "priority": 49,
+    "npcKey": "knight",
+    "trigger": {
+      "phase": "castle",
+      "npc": "knight"
+    },
+    "portraitId": 81,
+    "title": "近衛騎士",
+    "mannersMin": 30,
+    "conversationMin": 40,
+    "dialogue": "「能與談吐優雅的小姐交流，真是騎士的榮幸。」",
+    "refusedDialogue": "「嗯……小姐似乎還不太擅長交談呢。」"
+  },
+  {
+    "id": "palace_general",
+    "category": "palace",
+    "priority": 48,
+    "npcKey": "general",
+    "trigger": {
+      "phase": "castle",
+      "npc": "general"
+    },
+    "portraitId": 54,
+    "title": "將軍",
+    "mannersMin": 50,
+    "statField": "temperament",
+    "divisor": 8,
+    "perVisit": 25,
+    "cap": 50,
+    "dialogue": "「哈哈哈！真是英氣勃勃的好姑娘，很有將門之風！」",
+    "refusedDialogue": "「禮儀未熟，還不足以晉見本將軍。」"
+  },
+  {
+    "id": "palace_minister",
+    "category": "palace",
+    "priority": 47,
+    "npcKey": "minister",
+    "trigger": {
+      "phase": "castle",
+      "npc": "minister"
+    },
+    "portraitId": 82,
+    "title": "大臣",
+    "mannersMin": 70,
+    "statField": "charm",
+    "divisor": 5,
+    "perVisit": 50,
+    "cap": 100,
+    "dialogue": "「小姐儀態大方、魅力過人，將來必成王國棟樑。」",
+    "refusedDialogue": "「大臣政務繁忙，須具備足夠禮儀方能晉見。」"
+  },
+  {
+    "id": "palace_bishop",
+    "category": "palace",
+    "priority": 46,
+    "npcKey": "bishop",
+    "trigger": {
+      "phase": "castle",
+      "npc": "bishop"
+    },
+    "portraitId": 83,
+    "title": "主教",
+    "mannersMin": 80,
+    "statField": "intelligence",
+    "divisor": 10,
+    "perVisit": 60,
+    "cap": 120,
+    "dialogue": "「願星神賜福於聰慧虔誠的小姐。」",
+    "refusedDialogue": "「唯有修習深厚禮儀者，方得覲見大主教。」"
+  },
+  {
+    "id": "palace_favorite",
+    "category": "palace",
+    "priority": 45,
+    "npcKey": "favorite",
+    "trigger": {
+      "phase": "castle",
+      "npc": "favorite"
+    },
+    "portraitId": 84,
+    "title": "寵妃",
+    "mannersMin": 85,
+    "statField": "faith",
+    "divisor": 10,
+    "perVisit": 60,
+    "cap": 120,
+    "dialogue": "「哎呀，真是位可愛又虔誠的小姐，常來陪我聊聊吧。」",
+    "refusedDialogue": "「想拜訪後宮，還需要更嫻熟的宮廷禮儀喔。」"
+  },
+  {
+    "id": "palace_queen",
+    "category": "palace",
+    "priority": 44,
+    "npcKey": "queen",
+    "trigger": {
+      "phase": "castle",
+      "npc": "queen"
+    },
+    "portraitId": 85,
+    "title": "王妃",
+    "mannersMin": 90,
+    "statField": "conversationHidden",
+    "divisor": 10,
+    "perVisit": 60,
+    "cap": 120,
+    "dialogue": "「小姐的談吐十分優雅，王宮歡迎妳隨時前來作客。」",
+    "refusedDialogue": "「王妃陛下只接見禮儀出眾的淑女。」"
+  },
+  {
+    "id": "palace_king",
+    "category": "palace",
+    "priority": 43,
+    "npcKey": "king",
+    "trigger": {
+      "phase": "castle",
+      "npc": "king"
+    },
+    "portraitId": 86,
+    "title": "國王",
+    "mannersMin": 95,
+    "statField": "serviceHidden",
+    "divisor": 10,
+    "perVisit": 80,
+    "cap": 160,
+    "dialogue": "「喔！妳就是那位備受稱讚的勇者之女嗎？果然氣度不凡！」",
+    "refusedDialogue": "「謁見國王陛下需要最高水準的宮廷禮儀。」"
+  },
+  {
+    "id": "palace_jester",
+    "category": "palace",
+    "priority": 42,
+    "npcKey": "jester",
+    "trigger": {
+      "phase": "castle",
+      "npc": "jester"
+    },
+    "portraitId": 87,
+    "title": "小丑",
+    "mannersMin": 0,
+    "statField": "warrior",
+    "divisor": 10,
+    "perVisit": 150,
+    "cap": 300,
+    "dialogue": "「嘻嘻嘻！能走到這裡可真不簡單，來聽我說個王國的秘密笑話吧！」",
+    "refusedDialogue": "「還不夠格聽我的段子呢，多練練禮儀再來吧！」"
+  },
+  {
+    "id": "palace_officer",
+    "category": "palace",
+    "priority": 41,
+    "npcKey": "officer",
+    "trigger": {
+      "phase": "castle",
+      "npc": "officer"
+    },
+    "portraitId": 88,
+    "title": "青年武官",
+    "mannersMin": 0,
+    "statField": null,
+    "divisor": 1,
+    "perVisit": 12,
+    "cap": 100,
+    "dialogue": "「一年一度的見面……很高興今天又在王城遇見妳。」",
+    "refusedDialogue": "「今天似乎無緣在城中相見。」"
+  }
+]

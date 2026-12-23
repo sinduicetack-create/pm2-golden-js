@@ -35,3 +35,13 @@ if __name__=='__main__':
         want=(group,code,2,xp)
         assert got == want, (rating,xp,got,want)
     print(f"{len(cases)} existing + {len(matrix['rows'])} matrix cases matched original isolated instructions")
+
+    # Use the same skills as the first ordinary combat lesson and no paid jobs.
+    for relation,variant in [(0,3),(29,3),(30,2),(79,2),(80,1),(100,1)]:
+        v=oracle.Oracle(86)
+        for i,n in enumerate([25,28,41,69,23,2,*skills[2:]]):v.set(0x7d37+2*i,n)
+        v.set(0x7d2d,329);v.set(0x7d31,0);v.set(0x8a65,relation)
+        for address in range(0x9c2f,0x9c6b,2):v.set(address,0)
+        for routine in (0x135,0x113f,0x174,0x223,0xd57):v.call(routine)
+        assert (v.get(0x9c33),v.get(0x9c35),v.get(0x9c37))==(3,38,variant)
+    print('Occupation 38: six family relation boundaries passed')

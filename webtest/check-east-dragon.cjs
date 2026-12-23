@@ -3,12 +3,14 @@ const a=require('node:assert/strict'),{chromium}=require('playwright-core'),path
 const {pathToFileURL}=require('node:url'),J=require('../rng/journey.cjs');
 if(!process.argv[2])throw Error('Pass Golden ISO');
 (async()=>{
- const b=await chromium.launch({channel:'msedge'});
+ const visible=process.argv.includes('--visible'),priority=process.argv.includes('--priority');
+ const b=await chromium.launch({channel:'msedge',headless:!visible,args:visible?['--start-maximized']:[]});
  try{
-  const p=await b.newPage({offline:true,hasTouch:true,viewport:{width:390,height:850}}),errors=[];
+  const p=await b.newPage({offline:true,hasTouch:true,viewport:visible?null:{width:390,height:850}}),errors=[];
+  if(visible)a.ok(await p.evaluate(()=>screen.width*devicePixelRatio>=3000));
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
-  await p.goto(pathToFileURL(path.join(__dirname,'Journey.html')).href);
+  await p.goto(pathToFileURL(path.join(__dirname,'Journey-QA.html')).href);
   await p.tap(process.argv.includes('--ordinary-bounty')?'#new':'#lab');
   await p.locator('#discFile').setInputFiles(path.resolve(process.argv[2]));
   await p.waitForFunction(()=>!!outfitDisc);
@@ -163,6 +165,24 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
    await p.tap('#adventureSouth');
    await p.waitForFunction(()=>!adventureLab?.busy&&adventureLab?.map);
    const south=await regionalWalk(3);
+   if(priority){
+    a.ok(await p.isHidden('#eastDragon'));
+    const gold=await p.evaluate(()=>{
+     const s=adventureLab,{cameraX,cameraY,column,row}=s.walker
+     if(!(cameraX+column>=123&&cameraX+column<=140&&cameraY+row+2>=129&&cameraY+row+2<=139&&s.southRoll&&!s.probe))
+      throw Error('not at the native South fixed-event tile with observer disabled')
+     const original=s.southRoll,rolls=[4,100,3]
+     s.priorityBounds=[]
+     s.southRoll=n=>{if(!rolls.length)return original(n);s.priorityBounds.push(n);return rolls.shift()}
+     s.clock.encounter=0;s.clock.light=Math.max(100,s.clock.light)
+     return s.departure.gold
+    })
+    await p.clock.runFor(32)
+    a.deepEqual(await p.evaluate(()=>{const s=adventureLab;return [s.departure.gold,s.priorityBounds,!!s.encounter,!!s.departure.expedition.eastDragonPending]}),
+     [gold+3,[1080,100,50],false,false])
+    a.ok(await p.isHidden('#forestDialog'))
+    console.log('South fixed-event tile: timer pickup paid once with observer off; no dragon or ordinary encounter on that tick.')
+   }
    for(let i=0;i<450&&await p.isHidden('#eastDragon');i++)await p.clock.runFor(160);
    a.ok(await p.isVisible('#eastDragon'),'No timed southern dragon');
    a.equal(await p.evaluate(()=>adventureLab.departure.expedition.eastDragonPending),2);
@@ -200,7 +220,7 @@ if(!process.argv[2])throw Error('Pass Golden ISO');
     const s=Journey.load(localStorage.getItem('pm2-journey-v1'));
     return [s.eastDragonWon,s.southDragonWon,s.northDragonWon,s.eastDragonEncounters,s.bag,
      s.log.slice(-3).map(x=>x.delta),Journey.save(current)===Journey.save(s)];
-   }),[true,true,true,3,[11,12,14],[30,286,386],true]);
+   }),[true,true,true,3,[11,12,14],[30,priority?289:286,386],true]);
    if(bounty){
     a.ok(await p.isVisible('#bounty-claim'));
     const expected=await p.evaluate(async()=>{

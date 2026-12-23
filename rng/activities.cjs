@@ -12,12 +12,20 @@ function course(id,log){
  const level=c.tierThresholdInputs.filter(n=>count>=n).length
  return {...c.tiers[level-1],level}
 }
-// Ordinary lessons only. No inferred status checks or animation draws.
-function lesson(s,t,draw){
+// 52–61 share a one-in-five failure override from 7DD9, not the job
+// delinquency roll. 7DBD and 7DBF select the failure animation only.
+function coursePass(passed,scandal,draw){
+ return scandal?draw(1,100)>20&&passed:passed
+}
+function courseClip(passed,illness,trouble){
+ return passed?0:illness<30&&trouble>=30?2:1
+}
+// Ordinary effects plus the separately verified 7DD9 branch.
+function lesson(s,t,draw,conditions){
  if(s.gold<t.fee)throw Error('學費不足，未套用這次安排')
  const half=Math.trunc(s.stamina/2)
  const bad=draw(0,s.stress),good=draw(0,half)
- const pass=half+good>=bad
+ const pass=coursePass(half+good>=bad,conditions?.scandal,draw)
  if(pass)for(const x of t.statChangeInputs){
   const key=fields[x.field]
   if(!key)throw Error('未辨識的課程欄位')
@@ -41,4 +49,4 @@ function church(s,draw){
 function freeActionDay(stress, word8a65){
  return {stress:Math.max(0,sub16(stress,5)),word8a65:Math.max(0,sub16(word8a65,1))}
 }
-module.exports={courseNames,course,lesson,church,freeActionDay}
+module.exports={courseNames,course,lesson,church,freeActionDay,coursePass,courseClip}

@@ -19,3 +19,33 @@ function buildGuardianCareer(lab=true){
  throw Error('Training target not reached')
 }
 module.exports=buildGuardianCareer
+
+// Standard preset; all stats and funds are earned with replayable public actions.
+function standardGuardianCareer(){
+ let state=Journey.fresh('QA','A')
+ const actions=[]
+ const act=key=>{state=Journey.act(state,key);actions.push(key)}
+ for(const key of ['town','clothes','buy44','buy45','back','back'])act(key)
+ for(let i=0;i<450;i++){
+  if(state.age>=18)break
+  if(state.fightHidden>=185&&state.swordHidden>=145&&state.phase==='plan'&&state.queue.length===3)
+   return {state,actions,steps:i}
+  if(state.phase!=='plan'){
+   const phase=state.phase
+   const weather=state.outfit!==state.pendingSeason?.target&&state.bag.includes(state.pendingSeason?.target)
+   const decisions={announcement:'continue',choice:'skip',seasonal:weather?'season-wear':'season-continue',
+    'visiting-merchant':'merchant-leave','daily-event':state.log.at(-1)?.dailyEvent?.id===21?'duel-refuse':'daily-continue',
+    'duel-result':'daily-continue','daily-offer':'daily-discourage','daily-intervention':'daily-continue',
+    'daily-missing':'daily-wait','dragon-proposal':'dragon-proposal-decline','jester-home':'jester-continue'}
+   if(!decisions[phase])throw Error('Training interrupted by '+phase)
+   act(decisions[phase]);continue
+  }
+  const health=Journey.healthStatus(state)
+  const studying=state.gold>=500
+  const job=health.sick?(Journey.restOptions(state).includes('care-steward')?'care-steward':'free'):
+   state.stress>Math.max(12,state.stamina*.40)?'free':state.stamina<220||!studying?'farm':state.fightHidden<185?'combat':'sword'
+  try{act(job)}catch(e){if(!['combat','sword'].includes(job)||!e.message.includes('學費不足'))throw e;act('farm')}
+ }
+ throw Error('Standard training target not reached')
+}
+module.exports.standard=standardGuardianCareer

@@ -59,29 +59,118 @@ async function openGoldenISO(file){
   const r=await find(path)
   if(!r||r.flags&(2|128)||r.unit||r.gap)return null
   if(!r.size||r.size>cap||r.start+r.size>file.size)throw Error('光碟檔案無效：'+path)
-  return file.slice(r.start,r.start+r.size,mime)
+  let start=r.start
+  // The pressed Golden image has old extent numbers for all 349 voice files.
+  // Verified byte-for-byte with the user's installed copies; this is not a generic scan.
+  if(/^VOICE\/T[0-9]{3}\.WAV$/i.test(path)&&file.size===548349952&&exe.start===265707*SECTOR&&exe.size===1978368){
+   const valid=async at=>{
+    if(at<0||at+r.size>file.size||r.size<44)return false
+    const h=await read(file,at,12)
+    return ascii(h,0,4)==='RIFF'&&ascii(h,8,4)==='WAVE'&&h.getUint32(4,true)===r.size-8
+   }
+   if(!await valid(start)){
+    start+=288*SECTOR
+    if(!await valid(start))return null
+   }
+  }
+  return file.slice(start,start+r.size,mime)
  }
- // The executable is never run. For expeditions only, read bounded map resources by alias.
- let adventure,expeditionFile
+ // Read only bounded original program ranges. Export those ranges, never the executable.
+ async function programSource(){
+  const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
+  try{await require('./adventure-map.cjs').openExpeditionResources(original);return original}
+  catch(error){
+   if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
+   const start=265995*SECTOR
+   return file.slice(start,start+exe.size)
+  }
+ }
+ async function personalMedia(out){
+  const programs=new Map(),source=await programSource()
+  const trace={size:source.size,slice(start,end){
+   const k='@NE/'+start+'-'+end,part=source.slice(start,end)
+   if(!personalSpec(k)||part.size!==end-start)throw Error('Unexpected personal resource range')
+   programs.set(k,part)
+   return part
+  }}
+  const decoder=completeGoldenMedia(asset,async()=>trace)
+  for(const name of Object.keys(require('./adventure-map.cjs').sizes))await decoder.adventureMap(name)
+  await decoder.openingFinale()
+  for(const name of ['forestReader','treeReader','eastDragonReader','dragonBountyReader','westSignsReader','southSignsReader','southSpecialReader'])await decoder[name]()
+  for(const [start,size] of Object.values(dialogueSegments()))trace.slice(start,start+size)
+  for(const [key,part] of programs)await out(key,part)
+  for(const dir of personalDirectories){
+   const parent=await find(dir)
+   if(!parent)continue
+   for(const name of (await entries(parent)).keys()){
+    const key=dir+'/'+name,spec=personalSpec(key)
+    if(spec){const f=await asset(key,...spec);if(f)await out(key,f)}
+   }
+  }
+ }
+ const disc=completeGoldenMedia(asset,programSource,async path=>{
+  const dir=await find(path)
+  if(!dir||!(dir.flags&2))return []
+  return [...(await entries(dir)).keys()]
+ })
+ return {...disc,personalMedia,listDirectory:async path=>{
+  const dir=await find(path)
+  if(!dir||!(dir.flags&2))return []
+  return [...(await entries(dir)).keys()]
+ }}
+}
+function dialogueSegments(){
+ return {
+   6:[60416,6748,'fae0020210e1303092b57f02038f33b5911986bb8c0609f6e8a31b3ade21d3e9'],
+   69:[631808,8915,'73c01f05961c92f9ebadc2b31e429e1a63ba312a0a1079f4a3f39f81f22a0b7b'],
+   77:[720896,7435,'33e99032a9200e67dac5d007d7c4d20462757b9e358dc9897b9af071bed8f74d'],
+   120:[1222144,22921,'e6714f2712bf98f559e85570e39454207e0222f1b90d1ad3f196c78c658b4b3f'],
+   68:[629760,1227,'ba4b8cf45c8963ea9d90b6cbfe9f232755125c40c7bdb7020d681bdfb4a6eb1a'],
+   113:require('./f7-career-scenes.json').source.slice(1),
+   88:(()=>{const {offset,length,sha256}=require('./final-review.cjs').source;return [offset,length,sha256]})(),
+   62:[571904,7885,'fd8f845a40a0e291291ed451a51319e2bf6cd621d3d6a0969892142ce859b032'],
+   92:[907776,18456,'f329391f7321ec711f42727f82b37b7929cb993f09af65568028b828da350111'],
+   93:[930816,18851,'97d00bbc440f58295e38c320756b4a9f6c0041b5cc845dc1e63ddfb5eaf8ac7a'],
+   94:[953856,15726,'395f1b6110a5d298c13b09cea3ec21bea89de2ce9decbfca83c8a5da4ea2134e'],
+   95:[973824,1898,'92b2882bc35839a276bcaecd8748319fc0d0c339a4cd411eca2cb015055d6d5d'],
+   24:require('./martial-presentation.cjs').martialAwardSource,
+   23:[228864,9559,'2fbdbd66f8da610bbf2b54bc464dd27485d2ad8b83c740d73056f49bfa955f89'],
+   26:[258048,11380,'c25d9f0198ca194fde600e86d1b31f64196f5f3c78863603e3ab1762de05c630'],
+   25:[247296,8678,'5f02c8cd8222aa179d0e7f314cac957cf282928fb31494e4a8f33100c4291a15'],
+   47:[430080,8052,'617524177672bd3723e4c368af60dd8ba9d8d8a947a22d440e7e630ee041af2b'],
+   67:[619520,7424,'c1552ec284ec696497d45aa26be5c94b7522a44d81cd0611e2cd4b1e75500c6f'],
+   78:[731136,4629,'4ab93d00cc7ac08a2216dc1311e3d2113487351c382051cafa1cfc2cd1155117'],
+   70:[643584,3675,'327c96a2e7fb02d862c575a303586f5b6278cbc1a6c2b22ab1e4db37dd116abc'],
+   73:[672256,7433,'f078e33e53ec9bbc5ef2c3f86c86a64fa021ad3b08c162a85294ea84c87cf2c7'],
+   124:[1274880,41292,'50d556c3a01bddadc9bf1476ce533f064828fed823ceeeec75702df400a9d282'],
+   ...require('./city-service-scenes.cjs').segmentSources,
+   118:[1208320,5649,'0546d3959344913e0d6c6d3e7d6e3d932a5b375888fa05fd6cbd1e6ffdc345ba'],
+   11:[118272,7959,'bbbd6b6696b1e770f0f61c4ad38e628e8cc7dd8f2ea06e042c4e55f6e2d9ff59'],
+   85:[790528,16176,'def7682bc81579d94d7c86128646d687f0a225d9f0a66cdbbc0e65a3504e5e4b'],
+   91:[878080,23657,'77c8593fc480643f536ddf2a6ed89ff25ae2c393652588c5d21302eba1bd8677'],
+   18:[174592,13805,'814f974683535b966b2f337838c6b21cf8ee21f964de50f8df2e8d54c004d58a'],
+   19:[189952,13981,'078c63ba297d4f5038cc92f7c9d2cab7d23d8f288604adb3ded6d06815ad0d71']
+  ,
+  ...require('./north-swim-presentation.cjs').northernSceneText,
+  ...require('./castle-fidelity.cjs').castleOriginalSegments,
+  ...require('./extended-career-scenes.json').segments,
+  76:require('./western-fixed-scenes.json').hut.segment,
+  63:require('./western-fixed-scenes.json').annual.segment
+ }
+}
+function completeGoldenMedia(asset,programSource,listDirectory){
+ let pending
+ const program=()=>pending??=programSource()
+ const adventure=()=>mapReader??=program().then(require('./adventure-map.cjs').openExpeditionResources)
+ let mapReader
  const adventureMap=async(name,flags)=>{
   const maps=require('./adventure-map.cjs')
   if(!Object.hasOwn(maps.sizes,name))return null
-  if(!adventure)adventure=(async()=>{
-   const original=await asset('PM2WIN.EXE','application/octet-stream',4*1024*1024)
-   try{expeditionFile=original;return await maps.openExpeditionResources(original)}
-   catch(error){
-    // This specific Golden ISO has a stale program extent in both directory trees.
-    // Do not scan arbitrary images, accept raw executables, or execute either slice.
-    if(file.size!==548349952||exe.start!==265707*SECTOR||exe.size!==1978368)throw error
-    const start=265995*SECTOR
-    expeditionFile=file.slice(start,start+exe.size)
-    return maps.openExpeditionResources(expeditionFile)
-   }
-  })()
-  return maps.southTerrain(maps.northTerrain(await (await adventure)(name),flags),flags)
+  return maps.southTerrain(maps.northTerrain(await (await adventure())(name),flags),flags)
  }
  const stems={RPGE:'CIPE',RPGW:'CIPW',RPGS:'CIPS',RPGN1:'CIPN1',RPGN2:'CIPN2',RPGN3:'CIPN3'}
  const terrain=new Map()
+ const northWaterArt=require('./north-swim-presentation.cjs')
  const adventureView=async(name,x,y,walker,night=false,viewMap)=>{
   const map=viewMap?.region===name?viewMap:await adventureMap(name)
   if(!map)return null
@@ -117,47 +206,384 @@ async function openGoldenISO(file){
    const {column,row,facing,stride=0}=walker
    if(!Number.isInteger(column)||!Number.isInteger(row)||!Number.isInteger(facing)||facing<0||facing>3||
       !Number.isInteger(stride)||stride<0)throw Error('Invalid expedition figure position')
-   const tile=[0x284,0x280,0x288,0x28c][facing]+2*(stride%2)
-   const sx=tile%16*16,sy=Math.floor(tile/16)*16
-   if(sx+32>256||sy+48>atlas.height)throw Error('Expedition figure outside its atlas')
-   for(let yy=0;yy<48;yy++)for(let xx=0;xx<32;xx++){
-    const px=column*16+xx,py=row*16+yy
-    if(px<0||py<0||px>=width||py>=height)continue
-    const i=((sy+yy)*256+sx+xx)*4
-    if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])continue
-    rgba.set(atlas.rgba.subarray(i,i+4),(py*width+px)*4)
+   const wet=name==='RPGS'&&require('./south-secondary.cjs').southWaterFlag(map,x+column,y+row+2)===-1
+   for(const {source:[sx,sy,w,h],position:[dx,dy]} of northWaterArt.southSwimLayers(name==='RPGS'?3:0,wet,column,row,facing,stride,walker.waterFrame??stride)){
+    if(sx+w>256||sy+h>atlas.height)throw Error('Expedition figure outside its atlas')
+    for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+     const px=dx+xx,py=dy+yy
+     if(px<0||py<0||px>=width||py>=height)continue
+     const i=((sy+yy)*256+sx+xx)*4
+     if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])continue
+     rgba.set(atlas.rgba.subarray(i,i+4),(py*width+px)*4)
+    }
    }
   }
   return {width,height,rgba}
  }
  const forestReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').encounterReader(expeditionFile)
+  return require('./adventure-map.cjs').encounterReader(await program())
  }
  const treeReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').sacredTreeReader(expeditionFile)
+  return require('./adventure-map.cjs').sacredTreeReader(await program())
  }
  const eastDragonReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').eastDragonReader(expeditionFile)
+  return require('./adventure-map.cjs').eastDragonReader(await program())
  }
  const dragonBountyReader=async()=>{
-  if(!adventure)await adventureMap('RPGE')
-  await adventure
-  return require('./adventure-map.cjs').dragonBountyReader(expeditionFile)
+  return require('./adventure-map.cjs').dragonBountyReader(await program())
+ }
+ const westSignsReader=async()=>{
+  return require('./adventure-map.cjs').westSignsReader(await program())
  }
  const southSignsReader=async()=>{
-  if(!adventure)await adventureMap('RPGS')
-  await adventure
-  return require('./adventure-map.cjs').southSignsReader(expeditionFile)
+  return require('./adventure-map.cjs').southSignsReader(await program())
  }
- return {...goldenMedia(asset),adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,southSignsReader}
+ const southSpecialReader=async()=>{
+  return require('./adventure-map.cjs').southSpecialReader(await program())
+ }
+ async function duelFace(opponent){
+  const id=require('./martial-portraits.json')[opponent]
+  if(!id)return null
+  const f=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+  if(!f)return null
+  const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
+  return pic.width===96&&pic.height===104?pic:null
+ }
+ async function openingFace(id=198){
+  if(!Number.isInteger(id)||![85,86,198].includes(id)&&!(id>=187&&id<=196))return null
+  const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
+  if(!f)return null
+  const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
+  return pic.width===96&&pic.height===(id>=187&&id<=196?140:104)?pic:null
+ }
+ const fatherTextParts=new Map()
+ async function fatherTalkLine({segment,text}){
+  const spec=dialogueSegments()[segment]
+  if(!spec||!Number.isInteger(text)||text<0||text>=spec[1])throw Error('Invalid home dialogue pointer')
+  if(!fatherTextParts.has(segment))fatherTextParts.set(segment,(async()=>{
+   const expeditionFile=await program()
+   if(spec[0]+spec[1]>expeditionFile.size)throw Error('Truncated home dialogue segment')
+   const buf=await expeditionFile.slice(spec[0],spec[0]+spec[1]).arrayBuffer()
+   const bytes=new Uint8Array(buf)
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('')
+   if(sha!==spec[2])throw Error('Unrecognized home dialogue segment')
+   return bytes
+  })())
+  const bytes=await fatherTextParts.get(segment)
+  const end=bytes.indexOf(0,text)
+  if(end<=text||end-text>512)throw Error('Invalid home dialogue')
+  return new TextDecoder('big5',{fatal:true}).decode(bytes.subarray(text,end))
+ }
+ async function fatherTalkVoice(id){
+  if(!Number.isInteger(id)||id<1||id>284)return null
+  return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
+ async function northernSequence(kind){
+  const scene=kind==='stairs'?northWaterArt.northStairsScene:kind==='bridge'?northWaterArt.northBridgeScene:null
+  if(!scene)throw Error('Unknown northern presentation')
+  const readArt=async(stem)=>{
+   const f=await asset('DATA/'+stem,'application/octet-stream',131072)
+   if(!f)throw Error('Missing northern scene art')
+   return indexedBMP(unpackDat(await f.arrayBuffer()),stem.startsWith('RPG/')?896:undefined)
+  }
+  const [lines,daughter,other,spirit,mask,restore]=await Promise.all([
+   Promise.all(scene.captions.map(p=>fatherTalkLine(p))),
+   readArt((scene.daughter??scene.portrait).asset),
+   scene.openingPortrait?readArt(scene.openingPortrait.asset):null,
+   scene.spirit?readArt(scene.spirit.asset):null,
+   scene.spirit?readArt(scene.spirit.mask):null,
+   scene.restore?readArt(scene.restore.asset):null
+  ])
+  if(spirit){
+   if(spirit.width!==mask.width||spirit.height!==mask.height)throw Error('Invalid northern sprite mask')
+   for(let i=0;i<spirit.rgba.length;i+=4)
+    if(mask.rgba[i]||mask.rgba[i+1]||mask.rgba[i+2])spirit.rgba[i+3]=0
+  }
+  return {scene,lines,daughter,other,spirit,restore}
+ }
+ async function martialAwardDialogue(award,daughter){
+  const {martialAwardCues}=require('./martial-presentation.cjs')
+  const faces=new Map()
+  const picture=id=>{
+   if(!id)return null
+   if(!faces.has(id))faces.set(id,(async()=>{
+    const blob=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+    if(!blob)throw Error('Missing original award portrait')
+    const pic=indexedBMP(unpackDat(await blob.arrayBuffer()))
+    if(pic.width!==96||pic.height!==104)throw Error('Unexpected martial award portrait')
+    return pic
+   })())
+   return faces.get(id)
+  }
+  return Promise.all(martialAwardCues(award,daughter).map(async({role,face,parts})=>{
+   const [portrait,...lines]=await Promise.all([picture(face),...parts.map(async ({offset,args})=>{
+    let i=0
+    const raw=await fatherTalkLine({segment:24,text:offset})
+    const line=raw.replace(/%s/g,()=>args[i++])
+    if(i!==args.length||/%[ds]/.test(line)||line.includes('\uFFFD'))throw Error('Unrecognized native award format')
+    return line
+   })])
+   return {role,face,portrait,text:lines.join('')}
+  }))
+ }
+ async function campaignReview(state){
+  const {source,creditRows,creditPan,recapValues,recapAssessment,scoreCaption}=require('./final-review.cjs')
+  const read=text=>fatherTalkLine({segment:source.segment,text})
+  const art=await asset('DATA/ENDING/W016.DAT','application/octet-stream',400000)
+  if(!art)throw Error('Missing original review image')
+  const portrait=indexedBMP(unpackDat(await art.arrayBuffer(),1400000))
+  const rows=await Promise.all(recapValues(state).map(async ({text,value})=>(await read(text)).replace(/%4d/,String(value)).trimEnd()))
+  const credits=await Promise.all(creditRows.map(async ({text,y})=>({y,line:(await read(text)).trim()})))
+  const {total,rank}=recapAssessment(state)
+  const [label,judgment]=await Promise.all([read(scoreCaption),read(rank)])
+  return {portrait,rows,credits,pan:creditPan,assessment:{total,label:label.replace(/%4d/,String(total)).trimEnd(),judgment:judgment.trim()}}
+ }
+ async function endingAssessmentVoice(id){
+  if(!Number.isInteger(id)||id<285||id>349)return null
+  return asset('VOICE/T'+String(id).padStart(3,'0')+'.WAV','audio/wav',2*1024*1024)
+ }
+ // Event dispatch F7 → 113:0B06; FD is the separate Western-dragon marriage.
+ async function specialCareerArt(s){
+  const scene=require('./f7-career-scenes.json'),rows=scene.cues[scene.routes[s.planet]]
+  if(!rows)throw Error('Unknown guardian for F7')
+  const read=async path=>{
+   const file=await asset((path.startsWith('FACE/')?'DATA/':'MDATA/')+path,'application/octet-stream',384*1024)
+   if(!file)throw Error('Missing original special ending image')
+   return file.arrayBuffer()
+  }
+  const images=new Map()
+  const image=key=>{
+   if(!images.has(key))images.set(key,read(key).then(b=>indexedBMP(unpackDat(b,500000))))
+   return images.get(key)
+  }
+  const compose=(background,...layers)=>{
+   const rgba=background.rgba.slice(),{width,height}=background
+   for(const [pic,x,y] of layers)for(let j=0;j<pic.height;j++)for(let i=0;i<pic.width;i++){
+    const at=4*(j*pic.width+i)
+    if(pic.rgba[at+3])rgba.set(pic.rgba.subarray(at,at+4),4*((y+j)*width+x+i))
+   }
+   return {width,height,rgba}
+  }
+  const [jobName,guardianFrame]=await Promise.all([fatherTalkLine({segment:62,text:require('./extended-career-scenes.json').specialCareerTitle}),marriageArt(s.planet)])
+  if(!guardianFrame)throw Error('Missing F7 guardian scene')
+  const {background,frame,face}=guardianFrame
+  const epilogue=compose(background,[frame,480,160],[face,488,168])
+  const stages=[],lines=[]
+  let portrait=null,isFinal=false
+  for(const [kind,_ip,...data] of rows){
+   if(kind==='face')portrait=data[1]
+   if(kind==='bitmap'){isFinal=true;portrait=null}
+   if(kind==='career-card'){
+    const [base,picture,mask]=await Promise.all([image(data[1]),read(data[2]),read(data[3])])
+    stages.push({asset:'W017C/Z060',art:compose(base,[maskedLayer(picture,mask),160,40])})
+   }
+   if(kind==='caption'){
+    const [segment,text]=data,line=(await fatherTalkLine({segment,text})).replace(/%s/g,()=>s.daughter)
+    lines.push(line)
+    stages.push({line,...(isFinal?{asset:'Z075/FRM02/F'+guardianFrame.faceId,art:epilogue}:portrait?{face:portrait.slice(5,-4),pic:await image(portrait)}:{})})
+   }
+  }
+  const first=stages.find(x=>x.pic)
+  return {pic:first?.pic??null,face:first?.face??null,lines,jobName,title:null,backdrop:null,stages,
+   finalBackdrop:epilogue,finalBackdropAsset:'Z075/FRM02/F'+guardianFrame.faceId}
+ }
+ async function occupationArt(s){
+  const {code,variant:v}=s.ending??{}
+  if(!Number.isInteger(code)||code<1||code>74||![1,2,3].includes(v))throw Error('Unknown occupation scene')
+  if(code===74)return specialCareerArt(s)
+  let lines,face,jobName
+  const extended=require('./extended-career-scenes.json').scenes[code]
+  if(extended){
+   const [segment,title,variations]=extended
+   const [id,cues]=variations[v-1]
+   face='F'+String(id).padStart(3,'0')
+   const words=await Promise.all([fatherTalkLine({segment:62,text:title}),...cues.map(async ([text,args])=>{
+    const value=await fatherTalkLine({segment,text})
+    let index=0
+    // Several original Big5 strings contain a daughter slot even when
+    // the original caller supplies none. Keep the slot usable in the browser.
+    return value.replace(/%s/g,()=>args[index++]?s.parent:s.daughter)
+   })])
+   ;[jobName,...lines]=words
+  }else if(code>=39){
+   const [segment,title,variations]=require('./dominant-career-scenes.json')[code]
+   const [id,cues]=variations[v-1]
+   face='F'+String(id).padStart(3,'0')
+   const words=await Promise.all([fatherTalkLine({segment:62,text:title}),...cues.map(async ([text,parentFirst])=>{
+    const value=await fatherTalkLine({segment,text})
+    let next=parentFirst?s.parent:s.daughter
+    return value.replace(/%s/g,()=>{const token=next;next=s.daughter;return token})
+   })])
+   ;[jobName,...lines]=words
+  }else{
+  const offsets=s.ending.code===26
+   ?[null,[0x659,0x676,0x6e7,0x738],[0x765,0x782,0x7b9,0x7fe],[0x819,0x836,0x87d,0x930,0x96b]][v]
+   :s.ending.code===24
+   ?[null,[0x76,0x8d,0x11c],[0x155,0x16c,0x1ab,0x1ec],[0x21b,0x22e,0x273,0x2e4,0x311]][v]
+   :s.ending.code===25
+   ?[null,[0x338,0x35b,0x3da,0x415],[0x432,0x455,0x496,0x4cd],[0x4de,0x501,0x53a,0x5cf,0x608]][v]
+   :s.ending.code===28
+   ?[null,[0xcd2,0xce3,0xd4c,0xd8f],[0xdae,0xdbf,0xdf2,0xe17,0xe3e],[0xe5b,0xe6c,0xec3,0xf34,0xf63]][v]
+   :s.ending.code===27
+   ?[null,[0x9a0,0x9b7,0xa30,0xa85],[0xab2,0xac9,0xb6a],[0xb97,0xbae,0xbe1,0xc6c,0xc99]][v]
+   :s.ending.code===29
+   ?[null,[0xf8e,0xfa5,0x1020,0x104b],[0x1072,0x1089,0x10be,0x10fb,0x112e],[0x114f,0x1166,0x11b1,0x11de,0x1283,0x12be]][v]
+   :s.ending.code===30
+   ?[null,[0x12e5,0x12fe,0x136b,0x139c,0x13fd],[0x1434,0x144e,0x147f,0x14c2,0x1501],[0x1540,0x1559,0x15b2,0x1621,0x166e,0x16a7]][v]
+   :s.ending.code===31
+   ?[null,[0x16da,0x16f7,0x175e,0x179f],[0x17d0,0x17ed,0x181c,0x1885],[0x18a8,0x18c5,0x190c,0x19ad,0x19e4]][v]
+   :s.ending.code===32
+   ?[null,[0x1a19,0x1a2e,0x1a9d,0x1aee],[0x1b1b,0x1b30,0x1b63,0x1bb0],[0x1be9,0x1bfe,0x1c51,0x1ce2,0x1d0f]][v]
+   :s.ending.code===33
+   ?[null,[0x1d3e,0x1d54,0x1dcf,0x1e22],[0x1e6b,0x1e80,0x1ecb,0x1f16],[0x1f49,0x1f5e,0x1fb1,0x1ffa,0x2031]][v]
+   :s.ending.code===34
+   ?[null,[0x2062,0x2087,0x20e0,0x2123],[0x2144,0x216a,0x21bf,0x21ee,0x2221],[0x2252,0x2277,0x22c0,0x232d]][v]
+   :s.ending.code===35
+   ?[null,[0x2364,0x238d,0x23de,0x243f,0x248e],[0x24c7,0x24f0,0x2541,0x256c,0x25b3,0x25dc],[0x2603,0x262c,0x267d,0x26c8,0x2735,0x276c]][v]
+   :s.ending.code===36
+   ?[null,[0x27ab,0x27d2,0x280d,0x2854,0x2893],[0x28ce,0x28f5,0x2930,0x296d,0x29a0],[0x29d1,0x29f8,0x2a45,0x2a92,0x2af3]][v]
+   :s.ending.code===37
+   ?[null,[0x2b24,0x2b4b,0x2b80,0x2bc7,0x2c26],[0x2c53,0x2c7a,0x2caf,0x2cea,0x2d39,0x2d6a],[0x2dbb,0x2de2,0x2e17,0x2e3c,0x2e8f,0x2ee6]][v]
+   :[null,[0x2f1f,0x2f48,0x2f75,0x2fa8],[0x2fd7,0x3000,0x304f],[0x308a,0x30b3,0x30ee,0x313b]][v]
+  lines=await Promise.all(offsets.map(async text=>(await fatherTalkLine({segment:91,text})).replace(/%s/g,()=>text===0x2f75?s.parent:s.daughter)))
+  face=s.ending.code===35?[null,'F030','F029','F028'][v]:s.ending.code===36?[null,'F033','F038','F032'][v]:
+   s.ending.code===37?[null,'F030','F029','F031'][v]:s.ending.code===34?[null,'F021','F029','F023'][v]:s.ending.code===32?[null,'F030','F020','F028'][v]:
+   s.ending.code===33?[null,'F020','F038','F028'][v]:[29,30].includes(s.ending.code)&&v===1?'F030':[null,'F021','F020','F031'][v]
+  }
+  const faceCache=new Map()
+  function faceArt(stem){
+   if(!faceCache.has(stem))faceCache.set(stem,(async()=>{
+    const f=await asset('DATA/FACE/'+stem+'.DAT','application/octet-stream',131072)
+    return f?indexedBMP(unpackDat(await f.arrayBuffer())):null
+   })())
+   return faceCache.get(stem)
+  }
+  const pic=await faceArt(face)
+  // 113:1782/1837 use the common occupation title and backdrop.
+  async function scene(stem){
+   const f=await asset('MDATA/ENDING/'+stem+'.DAT','application/octet-stream',192*1024)
+   return f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
+  }
+  const art=await Promise.allSettled(['Z074','W017A'].map(scene))
+  return {pic,face,lines,jobName,title:art[0].value??null,backdrop:art[1].value??null}
+ }
+ // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
+ // The validated Golden executable is read locally, never executed or bundled.
+ async function openingBrushes(){
+  const expeditionFile=await program()
+  const read=async(start,end)=>{
+   if(start<0||end>expeditionFile.size||start>=end)throw Error('Truncated NE resource')
+   return new DataView(await expeditionFile.slice(start,end).arrayBuffer())
+  }
+  const mz=await read(0,64),ne=mz.getUint32(60,true),header=await read(ne,ne+40)
+  if(mz.getUint16(0,true)!==0x5a4d||header.getUint16(0,true)!==0x454e)throw Error('Expected Golden NE')
+  const table=await read(ne+header.getUint16(36,true),ne+header.getUint16(38,true))
+  const u16=i=>table.getUint16(i,true),shift=u16(0),bitmaps=new Map()
+  if(shift>16)throw Error('Invalid NE resource alignment')
+  for(let i=2;i+2<=table.byteLength;){
+   const type=u16(i)
+   if(!type)break
+   const count=u16(i+2)
+   i+=8
+   if(i+count*12>table.byteLength)throw Error('Invalid NE resource table')
+   for(let j=0;j<count;j++,i+=12)if(type===0x8002)
+    bitmaps.set(u16(i+6),[u16(i)*2**shift,u16(i+2)*2**shift])
+  }
+  const brushes=[]
+  for(let step=2;step<=21;step++){
+   const bitmap=bitmaps.get(0x8000+step)
+   if(!bitmap||bitmap[1]<80)throw Error('Missing BRUSH bitmap')
+   const dib=await read(bitmap[0],bitmap[0]+80)
+   if(dib.getUint32(0,true)!==40||dib.getInt32(4,true)!==8||dib.getInt32(8,true)!==8||
+      dib.getUint16(12,true)!==1||dib.getUint16(14,true)!==1||dib.getUint32(16,true)!==0)
+    throw Error('Unexpected BRUSH bitmap')
+   brushes.push(Uint8Array.from({length:8},(_,y)=>dib.getUint8(48+(7-y)*4)))
+  }
+  return brushes
+ }
+ async function marriageArt(planet){
+  const faceId=187+planet
+  if(!Number.isInteger(planet)||planet<0||planet>9)throw Error('Unknown marriage guardian')
+  const read=async(path,width,height)=>{
+   const blob=await asset(path,'application/octet-stream',384*1024)
+   if(!blob)return null
+   const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+   if(pic.width!==width||pic.height!==height)throw Error('Unexpected marriage scene image')
+   return pic
+  }
+  const [background,frame,face]=await Promise.all([
+   read('MDATA/ENDING/Z075.DAT',640,480),read('MDATA/ROOM/FRM02.DAT',112,156),openingFace(faceId)])
+  if(!background||!frame||!face)return null
+  return {background,frame,face,faceId}
+ }
+ async function cityServiceArt(s){
+  const {cityServicePresentation,fillCityCue}=require('./city-service-scenes.cjs')
+  const scene=cityServicePresentation(s)
+  if(!scene)return null
+  const readArt=async(path,width,height)=>{
+   const blob=await asset(path,'application/octet-stream',131072)
+   if(!blob)throw Error('Missing original service art')
+   const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+   if(pic.width!==width||pic.height!==height)throw Error('Unexpected original service image dimensions')
+   return pic
+  }
+  const faceId='F'+String(scene.face).padStart(3,'0')
+  const [face,frame,plate,...lines]=await Promise.all([
+   readArt('DATA/FACE/'+faceId+'.DAT',96,104),readArt('MDATA/ROOM/FRM01.DAT',112,120),
+   scene.plate?readArt('MDATA/EVENT/'+scene.plate+'.DAT',200,128):null,
+   ...scene.cues.map(async cue=>fillCityCue(await fatherTalkLine(cue),cue.args))
+  ])
+  return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
+ }
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,martialAwardDialogue,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
-function goldenMedia(asset){
+// 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
+// entry (23:203A); 23:08D5 advances through another 20 frame passes.
+const artPoses=[[17,73],[5,77],[3,81],[28,79],[35,73],[49,82],[40,79],[9,89],[21,74]]
+const artFrames=['000000011111111','222223333322333333','4444555544455555','6666777766667777777',
+ '8888888889999',[10],[11],[12],[13]]
+function artContestFrame(tick){
+ return artPoses.map(([x,y],i)=>[x,y,Number(artFrames[i][tick%artFrames[i].length])])
+}
+// 25:1D88 draws the six odd roster entries and two auxiliary sprites.
+// The original normal-speed delay operands are 420 + 60 on a 12-unit draw.
+const cookingWarmupPositions=[[29,89],[40,89],[23,89],[14,89],[44,89],[1,89],[11,97],[37,97]]
+const cookingWarmupFrames=[
+ [0,1,0,1,0,1,0,1,0,1,0,1,2,3,2,3,2,3,2,3,2,3,2,3,4,4,4,4,4,4],
+ [6,7,6,7,6,7,6,7,8,9,10,9,10,9,10,8,10,9,10,9,10,9,10,9,10],
+ [20,21,20,21,22,23,22,23,22,23,22,23],
+ [16,17,16,17,16,17,16,17,18,18,18,18,16,17,16,17,16,17,16,17],
+ [25,26,25,26,25,26,25,26,25,26,27,28,27,28,27,28,27,28,27,28],
+ [12,13,12,13,12,13,12,13,12,13,12,13,12,13,12,13,14,14,14,14,12,13,12,13],
+ [0,1,2,3],
+ [4,5,6,7]
+]
+function cookingWarmupFrame(tick){
+ return cookingWarmupPositions.map(([x,y],i)=>[i<6?2:3,x,y,cookingWarmupFrames[i][tick%cookingWarmupFrames[i].length]])
+}
+// 25:1E7A / 1C3C, six independent tile loops across all 45 draws.
+const cookingServingCycles=[
+ [0,0,...Array(13).fill(1),0,2,3,2,3,2,3,2,3,2,3,2,2,2,2],
+ [4,5,4,5,4,5,4,5,4,5,4,4,4,4],
+ [6,7,6,7,6,7,6,7,6,7,7,7,7,7],
+ [8,9,8,9,8,9,8,9,8,9,8,9,8,9,8,9,10,10,10,10,10,10],
+ [11,12],
+ [14,13,14,13,14,13,14,13,14,15,13,14,13,14,15,13,14,13,14,13]
+]
+function cookingServingIntroFrame(tick){
+ return [5,18,26,32,42,47].map((x,i)=>[2,x,89,cookingServingCycles[i][tick%cookingServingCycles[i].length]])
+}
+// Judge identifiers follow the 120+60 native clocks, not the shuffled dishes.
+function cookingJudgeCue(frame){
+ return frame>=51&&frame<86&&(frame-51)%15<5?[0x1495,0x14a0,0x14ab][Math.floor((frame-51)/15)]:null
+}
+// [original numeric rank-label resource, board anchor x], in announcement order.
+const festivalAwardSpecs=Object.freeze({
+ cooking:Object.freeze([[0x16a,240],[0x17a,40],[0x17c,440]]),
+ art:Object.freeze([[0x178,440],[0x176,40],[0x174,240]]),
+ dance:Object.freeze([[0x172,40],[0x170,440],[0x16e,240]])
+})
+function goldenMedia(asset,openingBrushes){
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
    const f=await asset(path,mime,cap)
@@ -183,10 +609,13 @@ function goldenMedia(asset){
  }
  async function portraitArt(id,age=10,form='medium'){
   const row=standingPortrait(id,age,form)
-  if(!row?.dress)return null // Do not draw the body alone when no outfit layer exists.
+  if(!row)return null
+  // Original standing renderer still draws the two base layers when the
+  // native selector supplies no third (dress) layer. A missing file is different.
+  const stems=['GIRL/'+row.body,'GIRL/'+row.body+'B']
+  if(row.dress)stems.push('DRESS/'+row.dress)
   const ab=async (path)=>{const f=await asset('DATA/'+path+'.DAT','application/octet-stream',131072);return f?.arrayBuffer()}
-  const layers=await Promise.all(['GIRL/'+row.body,'GIRL/'+row.body+'B','DRESS/'+row.dress]
-   .map(stem=>Promise.all([ab(stem),ab(stem+'M')])))
+  const layers=await Promise.all(stems.map(stem=>Promise.all([ab(stem),ab(stem+'M')])))
   if(layers.some(p=>p.some(x=>!x)))return null
   return composeStanding(layers)
  }
@@ -216,6 +645,60 @@ function goldenMedia(asset){
   if(entries.some(([,v])=>!v))return null
   return composeActivity(recipe,indexedBMP(unpackDat(bg)),Object.fromEntries(entries))
  }
+ // Only bounded, named assets from the Golden disc. Opening bitmaps exceed the normal costume cap.
+ async function openingArt(index){
+  const stem=index===0?'PM2TITL':Number.isInteger(index)&&index>=1&&index<=10?'O'+String(index).padStart(3,'0'):null
+  if(!stem)return null
+  const file=await asset('MDATA/OPENING/'+stem+'.DAT','application/octet-stream',192*1024)
+  if(!file)return null
+  const cap=index===9?471094:index===0?308278:262144
+  return indexedBMP(unpackDat(await file.arrayBuffer(),cap),index===9?1224:480)
+ }
+ async function openingFinale(){
+  const [background,logo,mask]=await Promise.all([
+   openingArt(7),asset('MDATA/OPENING/O008.DAT','application/octet-stream',192*1024),
+   asset('MDATA/OPENING/O008M.DAT','application/octet-stream',192*1024)])
+  if(!background||!logo||!mask)return null
+  const layer=maskedLayer(await logo.arrayBuffer(),await mask.arrayBuffer())
+  if(background.width!==640||background.height!==400||layer.width!==640||layer.height!==400)
+   throw Error('Unexpected original ending-title dimensions')
+  // A partial resource read should not discard the otherwise playable finale.
+  const brushes=await openingBrushes?.().catch(()=>null)
+  return {background,layer,brushes}
+ }
+ // Original 26:2078 / 2212 atlas routing. Decode only the current cast.
+ async function dancePerformance(result){
+  const {danceMotion}=require('./royal-dance-motion.cjs')
+  const ids=result.scores.map(row=>row.entry)
+  if(ids.length!==8||new Set(ids).size!==8||!ids.every(id=>Number.isInteger(id)&&id>=1&&id<=11))throw Error('Invalid dance lineup')
+  const performances=Object.fromEntries(ids.map(id=>[id,danceMotion(id)]))
+  const suffix={46:'A',47:'B',48:'C',49:'D',50:'E',51:'A',52:'G',53:'H'}[result.visualDress??result.dress]
+  if(!suffix)throw Error('Invalid dancer costume')
+  const atlasNames=['S001'+suffix,'S002','S003','S004','S005','S006','S007','S008','S009','S012','S013']
+  const pairs=await Promise.all(ids.map(async id=>{
+   const stem=atlasNames[id-1],buffers=await Promise.all(['','M'].map(async mask=>
+    (await asset('MDATA/DANCE/'+stem+mask+'.DAT','application/octet-stream',131072))?.arrayBuffer()))
+   if(buffers.some(b=>!b))throw Error('Missing original dance poses')
+   const atlas=maskedLayer(...buffers)
+   if(atlas.width!==640||atlas.height!==80)throw Error('Unexpected dance atlas')
+   return [id,atlas]
+  }))
+  const cast=new Map(pairs)
+  const frame=(background,id,draws)=>{
+   const out=background.rgba.slice(),atlas=cast.get(id)
+   for(const {column,y,pose} of draws){
+    const left=8*column
+    for(let j=0;j<80&&y+j<180;j++)for(let k=0;k<80;k++){
+     const tx=left+k
+     if(tx<0||tx>=432)continue
+     const i=4*(640*j+80*pose+k),to=4*(432*(y+j)+tx)
+     if(atlas.rgba[i+3]){out[to]=atlas.rgba[i];out[to+1]=atlas.rgba[i+1];out[to+2]=atlas.rgba[i+2]}
+    }
+   }
+   return out
+  }
+  return {ids,performances,frame,suffix}
+ }
  async function musicArchive(){
   const tracks=[]
   for(let i=1;i<=31;i++){
@@ -225,15 +708,60 @@ function goldenMedia(asset){
   }
   return tracks
  }
+ const martialAtlasCache=new Map()
+ async function martialArt(opponent,equippedId,age){
+  const {martialAtlases}=require('./martial-presentation.cjs'),stems=martialAtlases(opponent,equippedId)
+  const read=async stem=>{
+   if(!martialAtlasCache.has(stem)){
+    const layer=id=>asset('DATA/BATTLE/'+id+'.DAT','application/octet-stream',131072)
+    martialAtlasCache.set(stem,Promise.all([layer(stem),layer(stem+'M')]).then(async ([img,mask])=>{
+     if(!img||!mask)throw Error('Missing local martial atlas')
+     return maskedLayer(await img.arrayBuffer(),await mask.arrayBuffer())
+    }).catch(e=>{martialAtlasCache.delete(stem);throw e}))
+   }
+   return martialAtlasCache.get(stem)
+  }
+  const [scene,player,enemy]=await Promise.all([festivalArt('battle',opponent,age,equippedId),read(stems[1]),read(stems[2])])
+  return {scene,atlases:{1:player,2:enemy}}
+ }
+ async function martialAwardArt(){
+  const read=async name=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
+  const raw=await read('U002')
+  if(!raw)return null
+  const scene=indexedBMP(unpackDat(raw)),source=require('./martial-presentation.cjs').martialAwardPresentation(null)
+  const layers=await Promise.all(source.board.map(async ({art,mask,x,y})=>{
+   const [image,cut]=await Promise.all([read(art),read(mask)])
+   return {layer:image&&cut?maskedLayer(image,cut):null,x,y}
+  }))
+  if(layers.some(l=>!l.layer))return null
+  const frames=[scene.rgba.slice()]
+  for(let cut=0;cut<2;cut++){
+   for(const {layer,x,y} of layers.slice(cut*2,cut*2+2)){
+    for(let row=0;row<layer.height;row++)for(let col=0;col<layer.width;col++){
+     const a=(row*layer.width+col)*4
+     if(layer.rgba[a+3])scene.rgba.set(layer.rgba.subarray(a,a+4),((y+row)*scene.width+x+col)*4)
+    }
+   }
+   frames.push(scene.rgba.slice())
+  }
+  return {...scene,frames}
+ }
  async function festivalArt(phase,opponent,age,weapon=null){
-  if(!['lobby','arena','battle'].includes(phase))return null
+  const awardKind=phase.endsWith('-awards')?phase.split('-')[0]:null
+  const introKind=phase.endsWith('-intro')?phase.split('-')[0]:null
+  const titleName={art:'E19ARTS',dance:'E19DANC',cooking:'E19COOK'}[introKind]
+  if(!['lobby','arena','battle','cooking','art','dance'].includes(phase)&&
+     !['cooking','art','dance'].includes(awardKind)&&!titleName)return null
   const readDat=async(name)=>(await asset('DATA/FESTIVAL/'+name+'.DAT','application/octet-stream',131072))?.arrayBuffer()
   // Measured in original 640x480 game coordinates, before browser scaling.
   // 27:0523 (registration), 27:069A (arena), 120:305F (start of the bout).
-  const [art,maskName,x0,y0,w,h]={
+  const [art,maskName,x0,y0,w,h]=awardKind?['E19','E19M',184,40,280,90]:titleName?[titleName,'E19M',184,80,280,90]:{
    lobby:['E19SYU',null,184,166,280,128],
    arena:['E19BATL','E19M',184,80,280,90],
-   battle:['WSS1','WSS1M',48,30,544,282]
+   battle:['WSS1','WSS1M',48,30,544,282],
+   dance:['WSS2','WSS2M',48,30,544,282],
+   art:['WSS3','WSS3M',48,30,544,282],
+   cooking:['WSS4','WSS4M',48,30,544,282]
   }[phase]
   const [base,picture,mask]=await Promise.all([readDat('U002'),readDat(art),maskName?readDat(maskName):null])
   if(!base||!picture||(maskName&&!mask))return null
@@ -247,13 +775,132 @@ function goldenMedia(asset){
    }
   }
   overlayAt(overlay,x0,y0)
-  if(phase==='battle'){
-   // 120:2723–2752 sets the movement viewport, then loads its original G001B background.
-   const floor=await readDat('G001B')
-   if(floor){
-    const viewport=indexedBMP(unpackDat(floor))
-    if(viewport.width!==432||viewport.height!==180)throw Error('Unexpected original martial viewport dimensions')
-    overlayAt(viewport,104,94)
+  if(awardKind){
+   const spec=festivalAwardSpecs[awardKind]
+   const rankLabels=spec.map(([id])=>String(1+(id-0x16a)/2).padStart(2,'0'))
+   const positions=spec.map(([,x])=>x)
+   const pieces=['SSSHOU','SSSHOUM',...rankLabels.flatMap(id=>['SMOJI'+id,'SMOJI'+id+'M'])]
+   const [board,boardM,first,firstM,second,secondM,third,thirdM]=await Promise.all(pieces.map(readDat))
+   if(![board,boardM,first,firstM,second,secondM,third,thirdM].every(Boolean))return null
+   const panel=maskedLayer(board,boardM)
+   if(panel.width!==192||panel.height!==134)throw Error('Invalid original cooking award board')
+   scene.awardPositions=positions
+   scene.awardFrames=[scene.rgba.slice()]
+   // Native reveal order: cooking first to third, art bronze to gold,
+   // dance technical, artistic and grand.
+   for(const [i,[pic,m]] of [[first,firstM],[second,secondM],[third,thirdM]].entries()){
+    const x=positions[i]
+    overlayAt(panel,x-8,162)
+    const sign=maskedLayer(pic,m)
+    if(sign.width!==136||sign.height!==40)throw Error('Invalid original cooking rank label')
+    overlayAt(sign,x+20,182)
+    scene.awardFrames.push(scene.rgba.slice())
+   }
+   return scene
+  }
+  // The movement/presentation rectangle is shared by the four original stages.
+  // Native setup: 120:2723, 25:2009, 23:2364, and 26:1F57 respectively.
+  const floorName={battle:'G001B',cooking:'C001B1',art:'C003B',dance:'G004'}[phase]
+  const floor=floorName?await readDat(floorName):null
+  // Existing personal packs may predate the optional stage backgrounds.
+  const viewport=floor?indexedBMP(unpackDat(floor)):null
+  if(viewport){
+   if(viewport.width!==432||viewport.height!==180)throw Error('Unexpected original festival viewport dimensions')
+   overlayAt(viewport,104,94)
+  }
+  if(floor&&phase==='dance')scene.danceFloor=viewport
+  if(floor&&(phase==='art'||phase==='cooking')){
+   // 25:1803 / 1D4D and 23:203A, with the 23:2067 judging pass for art.
+   const cooking=phase==='cooking'
+   const name=cooking?'C001A1':'C003A'
+   const [atlasData,atlasMask,foreground,foregroundMask]=await Promise.all(
+    [name,name+'M',...(cooking?['C001B2','C001B2M']:[])].map(readDat))
+   if(atlasData&&atlasMask&&(!cooking||foreground&&foregroundMask)){
+    const atlas=maskedLayer(atlasData,atlasMask)
+    const width=cooking?80:40,columns=cooking?8:13
+    const sprites=cooking?[[29,89,5],[40,89,11],[23,89,24],[14,89,19],[44,89,29],[1,89,15]]:
+     artContestFrame(0)
+    if(atlas.width!==width*columns||atlas.height!==(cooking?320:160))
+     throw Error('Unexpected original festival contestant atlas dimensions')
+    const tiles=new Map()
+    function tileFor(frame){
+     if(tiles.has(frame))return tiles.get(frame)
+     const sx=frame%columns*width,sy=Math.floor(frame/columns)*80
+     const rgba=new Uint8ClampedArray(width*80*4)
+     for(let j=0;j<80;j++){
+      const from=((sy+j)*atlas.width+sx)*4
+      rgba.set(atlas.rgba.subarray(from,from+width*4),j*width*4)
+     }
+     const tile={width,height:80,rgba}
+     tiles.set(frame,tile)
+     return tile
+    }
+    for(const [x,y,frame] of sprites)overlayAt(tileFor(frame),104+8*x,94+y)
+    if(!cooking){
+     // Redraw the full native presentation rectangle on every pass,
+     // including the uncovered background pixels, without changing scores.
+     const reuse=new Map(),frames=[]
+     for(let i=1;i<=20;i++){
+      const poses=artContestFrame(i),key=poses.map(p=>p[2]).join(',')
+      if(!reuse.has(key)){
+       const rgba=viewport.rgba.slice()
+       for(const [x,y,frame] of poses){
+        const tile=tileFor(frame)
+        for(let j=0;j<80;j++)for(let k=0;k<width;k++){
+         const src=(j*width+k)*4
+         if(tile.rgba[src+3])rgba.set(tile.rgba.subarray(src,src+4),((y+j)*432+8*x+k)*4)
+        }
+       }
+       reuse.set(key,rgba)
+      }
+      frames.push(reuse.get(key))
+     }
+     scene.judging={frames,width:432,height:180,left:104,top:94}
+    }
+    if(cooking){
+     const counter=maskedLayer(foreground,foregroundMask)
+     if(counter.width!==432||counter.height!==180)throw Error('Unexpected original cooking foreground dimensions')
+     overlayAt(counter,104,94)
+     const [aux,auxMask,nextCounter,nextMask]=await Promise.all(['C001A2','C001A2M','C001B3','C001B3M'].map(readDat))
+     if(aux&&auxMask&&nextCounter&&nextMask){
+      const smallAtlas=maskedLayer(aux,auxMask),next=maskedLayer(nextCounter,nextMask)
+      if(smallAtlas.width!==520||smallAtlas.height<80||next.width!==432||next.height!==180)
+       throw Error('Unexpected original cooking warmup asset dimensions')
+      const compose=(poses,front,servingAtlas=null,servingCounter=null)=>{
+       const rgba=viewport.rgba.slice()
+       const blend=(layer,left,top)=>{
+        for(let j=0;j<layer.height;j++)for(let k=0;k<layer.width;k++){
+         const src=(j*layer.width+k)*4
+         if(layer.rgba[src+3])rgba.set(layer.rgba.subarray(src,src+4),((top+j)*432+left+k)*4)
+        }
+       }
+       for(const [slot,x,y,frame] of poses){
+        if(slot===2&&!servingAtlas){blend(tileFor(frame),8*x,y);continue}
+        const atlas=servingAtlas??smallAtlas
+        const rgba=new Uint8ClampedArray(40*80*4)
+        const sx=frame%13*40,sy=Math.floor(frame/13)*80
+        for(let j=0;j<80;j++){
+         const from=((sy+j)*atlas.width+sx)*4
+         rgba.set(atlas.rgba.subarray(from,from+160),j*160)
+        }
+        blend({rgba,width:40,height:80},8*x,y)
+       }
+       blend(front,0,0)
+       if(servingCounter)blend(servingCounter,0,0)
+       return rgba
+      }
+      const frames=Array.from({length:40},(_,i)=>compose(cookingWarmupFrame(i),counter))
+      // 25:1E1A restores the opening figures with the next kitchen overlay.
+      frames.push(compose(sprites.map(row=>[2,...row]),next))
+      const [chef,chefMask,service,serviceMask]=await Promise.all(['C002A','C002AM','C001B4','C001B4M'].map(readDat))
+      if(chef&&chefMask&&service&&serviceMask){
+       const serviceAtlas=maskedLayer(chef,chefMask),serviceCounter=maskedLayer(service,serviceMask)
+       if(serviceAtlas.width===520&&serviceAtlas.height===160&&serviceCounter.width===432&&serviceCounter.height===180)
+        for(let i=0;i<45;i++)frames.push(compose(cookingServingIntroFrame(i),next,serviceAtlas,serviceCounter))
+      }
+      scene.judging={frames,width:432,height:180,left:104,top:94}
+     }
+    }
    }
   }
   const face=phase==='battle'&&require('./martial-portraits.json')[opponent]
@@ -299,7 +946,100 @@ function goldenMedia(asset){
   }
   return scene
  }
- return {outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ async function roomArt(state={}){
+  const dirs=['MDATA/ROOM','DATA/ROOM']
+  const names=new Set()
+  if(typeof listDirectory==='function'){
+   for(const dir of dirs){
+    try{for(const name of await listDirectory(dir))names.add(dir+'/'+name)}catch{}
+   }
+  }
+  for(const dir of dirs){
+   for(const stem of ['ROOM','ROOM1','ROOM2','ROOM3','ROOM4','R001','R002','R003','R004','HEYA','HEYA1','HEYA2','HEYA3','HEYA4','U001','BACK'])
+    names.add(dir+'/'+stem+'.DAT')
+  }
+  const pics=[]
+  for(const path of names){
+   if(!/\.DAT$/i.test(path)||/M\.DAT$/i.test(path)||/\/FRM\d/i.test(path))continue
+   try{
+    const file=await asset(path,'application/octet-stream',800000)
+    if(!file)continue
+    const pic=indexedBMP(unpackDat(await file.arrayBuffer(),900000),640)
+    if(pic.width>=320&&pic.height>=200)pics.push({path,pic})
+   }catch{}
+  }
+  if(!pics.length)return null
+  pics.sort((a,b)=>a.path.localeCompare(b.path))
+  const month=state?.date?.month??1
+  const season=month===12||month<=2?4:month<=5?1:month<=8?2:3
+  const seasonal=pics.find(row=>new RegExp('(?:ROOM|HEYA|R00)'+season+'\\.DAT$','i').test(row.path))
+  const chosen=seasonal||pics[(season-1)%pics.length]
+  return {...chosen.pic,path:chosen.path,season}
+ }
+ async function readUiBmp(paths,maxHeight=480){
+  for(const p of paths){
+   try{
+    const f=await asset(p,'application/octet-stream',900000)
+    if(!f)continue
+    return indexedBMP(unpackDat(await f.arrayBuffer(),900000),maxHeight)
+   }catch{}
+  }
+  return null
+ }
+ async function roomOverlays(){
+  const loadMasked=async stem=>{
+   for(const dir of ['MDATA/ROOM','DATA/ROOM']){
+    try{
+     const [img,mask]=await Promise.all([
+      asset(dir+'/'+stem+'.DAT','application/octet-stream',256*1024),
+      asset(dir+'/'+stem+'M.DAT','application/octet-stream',256*1024)
+     ])
+     if(img&&mask)return maskedLayer(await img.arrayBuffer(),await mask.arrayBuffer())
+    }catch{}
+   }
+   return null
+  }
+  const loadPlain=async stem=>{
+   for(const dir of ['MDATA/ROOM','DATA/ROOM']){
+    try{
+     const file=await asset(dir+'/'+stem+'.DAT','application/octet-stream',256*1024)
+     if(!file)continue
+     const pic=indexedBMP(unpackDat(await file.arrayBuffer(),256*1024),640)
+     if(pic&&pic.width>0&&pic.height>0)return pic
+    }catch{}
+   }
+   return null
+  }
+  const [h1,h2,h3,h4,h5,p1,p2,p3,p4,p5,p6]=await Promise.all([
+   loadMasked('H001'),loadMasked('H002'),loadMasked('H003'),loadMasked('H004'),loadMasked('H005'),
+   loadPlain('P001'),loadPlain('P002'),loadPlain('P003'),loadPlain('P004'),loadPlain('P005'),loadPlain('P006')
+  ])
+  return {flowers:[h1,h2,h3,h4,h5],paintings:[p1,p2,p3,p4,p5,p6]}
+ }
+ async function sceneArt(relPath){
+  if(!/^(MDATA|DATA)\/(EVENT|ROOM)\/[A-Z0-9_]+\.DAT$/i.test(relPath))return null
+  try{
+   const file=await asset(relPath,'application/octet-stream',512*1024)
+   if(!file)return null
+   return indexedBMP(unpackDat(await file.arrayBuffer(),512*1024),640)
+  }catch{return null}
+ }
+ async function uiArt(){
+  const [fxclnd,fxprof,fxcmnd,fxschd,pm2icon]=await Promise.all([
+   readUiBmp(['MDATA/ROOM/FXCLND.DAT','DATA/ROOM/FXCLND.DAT']),
+   readUiBmp(['MDATA/ROOM/FXPROF.DAT','DATA/ROOM/FXPROF.DAT']),
+   readUiBmp(['MDATA/ROOM/FXCMND.DAT','DATA/ROOM/FXCMND.DAT']),
+   readUiBmp(['MDATA/ROOM/FXSCHD.DAT','DATA/ROOM/FXSCHD.DAT']),
+   readUiBmp(['DATA/PATTERN/PM2ICON.DAT','MDATA/PATTERN/PM2ICON.DAT'])
+  ])
+  return {fxclnd,fxprof,fxcmnd,fxschd,pm2icon}
+ }
+ async function faceById(id){
+  if(!Number.isInteger(id)||id<1||id>250)return null
+  const stem='F'+String(id).padStart(3,'0')+'.DAT'
+  return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
+ }
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -356,11 +1096,11 @@ async function waveOK(blob){
  return ascii(d,0,4)==='RIFF'&&ascii(d,8,4)==='WAVE'&&d.getUint32(4,true)+8<=blob.size
 }
 // The original DAT is a size-prefixed LZSS stream; output is bounded before decode.
-function unpackDat(data){
+function unpackDat(data,maxBytes=262144){
  const d=new DataView(data)
  if(d.byteLength<5)throw Error('衣片資料不完整')
  const n=d.getUint32(0,true)
- if(n<54||n>262144)throw Error('衣片資料尺寸無效')
+ if(n<54||n>maxBytes)throw Error('衣片資料尺寸無效')
  const dst=new Uint8Array(n),ring=new Uint8Array(4096)
  let input=4,k=0,head=0xfee
  function get(){
@@ -395,7 +1135,7 @@ function maskedLayer(image,mask){
  return pic
 }
 function composeStanding(layers){
- if(layers.length!==3)throw Error('立繪需要三層')
+ if(![2,3].includes(layers.length))throw Error('立繪需要原版的底圖與表情，服裝層依原版選擇')
  const decoded=layers.map(([image,mask])=>maskedLayer(image,mask))
  const {width,height}=decoded[0]
  const pic={width,height,rgba:new Uint8ClampedArray(width*height*4)}
@@ -474,7 +1214,7 @@ function personalPaths(){
   pair('GIRL',body);pair('GIRL',body+'B')
   for(const stem of Object.values(outfits))if(stem)pair('DRESS',stem)
  }
- for(const stem of ['E19SYU','E19M','E19BATL','U002','WSS1','WSS1M','SSFACE','SSFACEM','G001B'])add('DATA/FESTIVAL/'+stem+'.DAT')
+ for(const stem of ['E19SYU','E19M','E19BATL','E19','SSSHOU','SSSHOUM','SMOJI01','SMOJI01M','SMOJI09','SMOJI09M','SMOJI10','SMOJI10M','U002','WSS1','WSS1M','WSS2','WSS2M','WSS3','WSS3M','WSS4','WSS4M','SSFACE','SSFACEM','G001B','C001B1','C001A1','C001A1M','C001B2','C001B2M','C001A2','C001A2M','C001B3','C001B3M','C002A','C002AM','C001B4','C001B4M','C003B','C003A','C003AM','G004'])add('DATA/FESTIVAL/'+stem+'.DAT')
  pair('BATTLE','B001A')
  for(const stem of ['F018','F037',...Object.values(require('./martial-portraits.json'))])add('DATA/FACE/'+stem+'.DAT')
  for(const stem of ['A006','A007','A028','A053'])pair('GIRL',stem)
@@ -485,21 +1225,64 @@ function personalPaths(){
  }
  return map
 }
-function openGoldenPack(pack){
- if(pack?.format!=='pm2-personal-media-1'||!pack.files||typeof pack.files!=='object')throw Error('個人素材包格式不符')
- const allowed=personalPaths()
- for(const [path,data] of Object.entries(pack.files)){
-  const spec=allowed.get(path)
-  if(!spec||typeof data!=='string'||data.length>Math.ceil(spec[1]/3)*4)throw Error('個人素材包含不支援欄位')
+// All disc-backed browser routes share the same decoders and bounded files.
+const personalDirectories=Object.freeze(['BGM','VOICE','DATA/BATTLE','DATA/DRESS','DATA/ENDING','DATA/FACE',
+ 'DATA/FESTIVAL','DATA/GIRL','DATA/JOB','DATA/RPG','DATA/SCHOOL','MDATA/DANCE','MDATA/ENDING',
+ 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/RES','MDATA/ROOM'])
+const personalByteLimit=224*1024*1024
+const personalProgramSize=1978368
+function personalSpec(key){
+ const range=/^@NE\/(\d{1,7})-(\d{1,7})$/.exec(key)
+ if(range){
+  const start=Number(range[1]),end=Number(range[2])
+  if(start>=0&&end>start&&end<=personalProgramSize&&end-start<=65536)return ['application/octet-stream',end-start]
+  return null
  }
- if(!pack.files['MDATA/RES/F001.BMP'])throw Error('個人素材包缺少基本肖像')
- return goldenMedia(async(path,mime,cap)=>{
-  if(!allowed.has(path)||!Object.hasOwn(pack.files,path))return null
-  const bytes=atob(pack.files[path])
-  if(!bytes.length||bytes.length>cap)throw Error('個人素材包尺寸不符')
-  const data=new Uint8Array(bytes.length)
-  for(let i=0;i<bytes.length;i++)data[i]=bytes.charCodeAt(i)
-  return new Blob([data],{type:mime})
+ const i=key.lastIndexOf('/'),dir=key.slice(0,i),name=key.slice(i+1)
+ if(!personalDirectories.includes(dir))return null
+ if(dir==='BGM')return /^G(?:0[1-9]|[12][0-9]|3[01])\.WAV$/.test(name)?['audio/wav',32*1024*1024]:null
+ if(dir==='VOICE')return /^T(?:00[1-9]|0[1-9]\d|[12]\d\d|3[0-4]\d)\.WAV$/.test(name)?['audio/wav',2097152]:null
+ if(dir==='MDATA/RES')return name==='F001.BMP'?['image/bmp',131072]:null
+ return /^[A-Z0-9_]{1,16}\.DAT$/.test(name)?['application/octet-stream',400000]:null
+}
+function openGoldenPack(pack){
+ const legacy=pack?.format==='pm2-personal-media-1'
+ if((!legacy&&pack?.format!=='pm2-personal-media-2')||!pack.files||typeof pack.files!=='object'||Array.isArray(pack.files))
+  throw Error('個人素材包格式錯誤')
+ const allowed=legacy?personalPaths():null
+ let total=0
+ for(const key of Object.keys(pack.files)){
+  const data=pack.files[key]
+  const spec=legacy?allowed.get(key):personalSpec(key)
+  if(!spec||typeof data!=='string'||data.length>Math.ceil(spec[1]/3)*4||data.length%4)
+   throw Error('個人素材包含不支援的檔案')
+  total+=data.length
+  if(total>Math.ceil(personalByteLimit/3)*4+16384)throw Error('個人素材包過大')
+ }
+ if(!Object.hasOwn(pack.files,'MDATA/RES/F001.BMP'))throw Error('個人素材包缺少基本影像')
+ const decode=(key,cap)=>{
+  const raw=atob(pack.files[key])
+  if(!raw.length||raw.length>cap)throw Error('個人素材包大小錯誤')
+  const bytes=new Uint8Array(raw.length)
+  for(let n=0;n<raw.length;n++)bytes[n]=raw.charCodeAt(n)
+  return bytes
+ }
+ const asset=async(key,mime,cap)=>Object.hasOwn(pack.files,key)?new Blob([decode(key,cap)],{type:mime}):null
+ if(legacy)return goldenMedia(asset)
+ for(const key of ['@NE/0-64','MDATA/OPENING/O008.DAT','BGM/G31.WAV'])
+  if(!Object.hasOwn(pack.files,key))throw Error('個人素材包不完整：'+key)
+ const program={size:personalProgramSize,slice(start,end){
+  const key='@NE/'+start+'-'+end
+  if(!personalSpec(key)||!Object.hasOwn(pack.files,key))throw Error('個人素材包缺少原版資料區段')
+  const bytes=decode(key,end-start)
+  if(bytes.length!==end-start)throw Error('個人素材包資料區段大小錯誤')
+  return new Blob([bytes])
+ }}
+ return completeGoldenMedia(asset,async()=>program,async path=>{
+  const prefix=path.toUpperCase().replace(/\/$/,'')+'/'
+  return Object.keys(pack.files).filter(key=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(key=>key.slice(prefix.length))
  })
 }
-module.exports={openGoldenISO,openGoldenPack,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity}
+
+module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')

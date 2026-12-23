@@ -1,7 +1,7 @@
 'use strict'
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
-const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journey.html')).href
+const url=require('url').pathToFileURL(require('path').resolve(__dirname,'Journey-QA.html')).href
 ;(async()=>{
  const b=await chromium.launch({channel:'msedge'})
  try{

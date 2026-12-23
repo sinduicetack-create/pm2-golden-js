@@ -62,3 +62,8 @@ for(let id=1;id<=9;id++){
 }
 a.throws(()=>encounterChoice(10,1,0,1))
 a.throws(()=>encounterChoice(1,1,0,0))
+
+for(const balance of [-2650,-50,-49,-1,0,1,99949,99998,99999])
+ for(const amount of [1,25,50])a.equal(forestGold(balance,amount),Math.min(99999,balance+amount))
+for(const amount of [0,-1,1.5,51])a.throws(()=>forestGold(-20,amount))
+for(const balance of [-2147483649,100000,NaN])a.throws(()=>forestGold(balance,10))
