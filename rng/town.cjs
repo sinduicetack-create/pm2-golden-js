@@ -4,6 +4,7 @@ const stock=[[1,15],[2,40],[3,130],[4,250],[5,500],[6,1200],[7,2000],[11,98],[12
 const {debitWalletFloor}=require('./wallet.cjs')
 const {effectiveDiscountWord}=require('./castle-fidelity.cjs')
 const {add16,sub16}=require('./win16-width.cjs')
+const {expansionOutfitBonus,getExpansionOutfit,clearExpansionWearState}=require('./wardrobe.cjs')
 const marketStock=Object.freeze([
  [18,120,'洋娃娃'],[19,500,'茶杯'],[20,120,'書'],[21,400,'詩集'],[16,30,'快癒丸'],[17,100,'雷火彈']
 ].map(Object.freeze))
@@ -53,7 +54,8 @@ function buyClothing(s,id,shop='clothes'){
 function wearClothing(s,id){
  if(id!==43&&(!Object.hasOwn(outfitNames,id)||!s.bag?.includes(id)))
   throw Error('背包沒有這件服裝')
- return {...s,outfit:id}
+ const next={...s,outfit:id}
+ return s.wardrobe?clearExpansionWearState(next):next
 }
 module.exports={purchaseMarket,applyMarketCarry,stock,marketStock,price,purchase,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing}
 
@@ -82,7 +84,7 @@ const outfitEffects=Object.freeze({
 const weaponEffects=Object.freeze({8:Object.freeze({temperament:50})})
 const gearNames=Object.freeze({1:'狼牙棒',2:'銅劍',3:'鐵短劍',4:'鐵長劍',5:'雙手鐵劍',6:'米斯里劍',7:'東方片刃劍',
  8:'恩賜之劍',9:'武神之劍',10:'威魯吉利亞劍',11:'皮甲',12:'鎖子甲',13:'鐵鎧甲',14:'米斯里鎧甲',15:'絲甲'})
-function outfitBonus(s){return outfitEffects[s.outfit??43]??{}}
+function outfitBonus(s){const exp=expansionOutfitBonus(s);return exp!==null?exp:(outfitEffects[s.outfit??43]??{})}
 // Visible (effective) stats = learned base + worn weapon/armor/clothing.
 // Derived on read, so removing or swapping equipment reverts the bonus exactly.
 function equippedStats(s){
@@ -104,6 +106,7 @@ function bonusLabel(deltas){
 }
 // Human-readable bonus of one weapon/armor/outfit id, e.g. "攻擊+12 氣質+50".
 function equipmentBonusLabel(id){
+ if(typeof id==='string'){const exp=getExpansionOutfit(id);return exp?bonusLabel(exp.bonuses):''}
  if(Object.hasOwn(outfitEffects,id))return bonusLabel(outfitEffects[id])
  const m=modifiers[id]
  if(!m)return ''

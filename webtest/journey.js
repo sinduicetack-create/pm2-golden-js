@@ -282,18 +282,48 @@ function render(s){
    labels['buy'+id]=items[id]+' '+Journey.price(id,s.discountWord??0)+'G'
    return 'buy'+id
   }).concat('back');break
- case 'clothes':
-  text='服裝店・選購後放入背包，不會自動換上。'
-  options=Journey.clothingStock.map(([id,cost])=>{
+ case 'clothes':{
+  text='服裝店・選購後放入背包或衣櫃，不會自動換上。'
+  const w=Journey.normalizeWardrobe?Journey.normalizeWardrobe(s):{ownedOutfits:[]}
+  const discWord=Journey.effectiveDiscountWord?Journey.effectiveDiscountWord(s):0
+  const origOpts=Journey.clothingStock.map(([id,cost])=>{
    labels['buy'+id]=outfits[id]+' '+cost+'G'
    return 'buy'+id
-  }).concat('back');break
- case 'wardrobe':
-  text='現在穿著：'+outfits[s.outfit??43]
-  options=[43,...new Set((s.bag??[]).filter(id=>outfits[id]))].map(id=>{
-   labels['wear'+id]=(id===(s.outfit??43)?'已穿著：':'換上：')+outfits[id]
-   return 'wear'+id
-  }).concat(s.seasonalWardrobe?[]:['season-enable'],'back');break
+  })
+  const expOpts=(Journey.expansionClothingStock?Journey.expansionClothingStock('clothes'):[]).map(item=>{
+   const act='buy-exp:'+item.id
+   const owned=w.ownedOutfits.includes(item.id)
+   const finalPrice=Journey.expansionOutfitPrice?Journey.expansionOutfitPrice(item.id,discWord):item.price
+   const bonus=Journey.equipmentBonusLabel?Journey.equipmentBonusLabel(item.id):''
+   labels[act]=item.name+'（擴充） '+(owned?'已擁有':(finalPrice+'G'+(bonus?'・'+bonus:'')))
+   return act
+  })
+  options=[...origOpts,...expOpts,'back'];break
+ }
+ case 'wardrobe':{
+  const sum=Journey.activeOutfitSummary?Journey.activeOutfitSummary(s):{name:outfits[s.outfit??43],baseColor:'pink',baseName:'淡粉紅',kind:'original',id:s.outfit??43}
+  const owned=Journey.listOwnedOutfits?Journey.listOwnedOutfits(s):{original:[43,...new Set((s.bag??[]).filter(id=>outfits[id]))],expansion:[],baseColor:'pink',outerRemoved:false,equippedExpansionOutfitId:null}
+  text='現在穿著：'+sum.name+'（基底內衣：'+sum.baseName+'）'
+  const origOpts=owned.original.map(id=>{
+   const act='wardrobe:equip:'+id
+   const eq=sum.kind==='original'&&sum.id===id
+   labels[act]=(eq?'已穿著：':'換上：')+outfits[id]
+   return act
+  })
+  const expOpts=owned.expansion.map(item=>{
+   const act='wardrobe:equip:'+item.id
+   const eq=sum.kind==='expansion'&&sum.id===item.id
+   labels[act]=(eq?'已穿著：':'換上：')+item.name+'（擴充）'
+   return act
+  })
+  labels['wardrobe:unequip']=owned.outerRemoved?'已脫下外衣（基底內衣）':'脫下外衣（基底內衣）'
+  const baseOpts=(Journey.BASE_UNDERWEAR_LIST||[]).map(b=>{
+   const act='wardrobe:base:'+b.id
+   labels[act]='基底內衣：'+b.shortName+(owned.baseColor===b.id?'（使用中）':'')
+   return act
+  })
+  options=[...origOpts,...expOpts,'wardrobe:unequip',...baseOpts,...(s.seasonalWardrobe?[]:['season-enable']),'back'];break
+ }
  case 'seasonal':{
   const e=s.pendingSeason,already=(s.outfit??43)===e.target,owned=s.bag?.includes(e.target)
   const weather=e.kind==='heat'?'酷暑':'寒流', garment=outfits[e.target]

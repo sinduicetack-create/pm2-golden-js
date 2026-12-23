@@ -191,17 +191,19 @@ let activeSpecialReply=null;
    img.src=url;
   });
  }
- function getBaseSpritePic(age,form){
+ function daughterStageCenterX(s){return (s&&s.phase==='wardrobe')?168:286;}
+ function getBaseSpritePic(age,form,color){
   const OD=globalThis.PM2OutfitDissolve;
-  const url=OD?OD.baseSpriteUrl(age,form):('/local-outfit-base/'+Math.max(10,Math.min(17,age??10))+'_'+(form==='heavy'?'heavy':'medium')+'_base.png');
+  const url=OD?OD.baseSpriteUrl(age,form,color):('/local-outfit-base/'+(color?(color+'/'):'')+Math.max(10,Math.min(17,age??10))+'_'+(form==='heavy'?'heavy':'medium')+'_base.png');
   if(uiCache.baseSprites.has(url))return Promise.resolve(uiCache.baseSprites.get(url));
   return loadImageAsPic(url).then(pic=>{uiCache.baseSprites.set(url,pic);return pic;});
  }
- function paintDaughterPic(el,pic){
+ function paintDaughterPic(el,pic,centerX){
   if(!el)return;
   if(!pic){const ctx=el.getContext('2d');if(ctx)ctx.clearRect(0,0,el.width,el.height);return;}
+  const cx=typeof centerX==='number'?centerX:daughterStageCenterX(lastState);
   drawPic(el,pic);
-  el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(286-pic.width/2)+'px';
+  el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(cx-pic.width/2)+'px';
  }
  function cancelOutfitDissolve(){
   if(uiCache.dissolveRaf){cancelAnimationFrame(uiCache.dissolveRaf);uiCache.dissolveRaf=0;}
@@ -220,7 +222,7 @@ let activeSpecialReply=null;
   const startTs=performance.now();
   let lastKey='';
   if(el.width!==W||el.height!==H){el.width=W;el.height=H;}
-  el.style.width=W+'px';el.style.height=H+'px';el.style.left=Math.round(286-W/2)+'px';
+  el.style.width=W+'px';el.style.height=H+'px';el.style.left=Math.round(daughterStageCenterX(lastState)-W/2)+'px';
   const ctx=el.getContext('2d');
   const imgData=ctx.createImageData(W,H);
   function tick(now){
@@ -269,20 +271,28 @@ let activeSpecialReply=null;
    if(wp)drawPic($('s640WallPainting'),wp);
   }
   const id=s.outfit??43;
+  const w=Journey.normalizeWardrobe?Journey.normalizeWardrobe(s):{baseColor:'pink',outerRemoved:false,equippedExpansionOutfitId:null};
+  const sum=Journey.activeOutfitSummary?Journey.activeOutfitSummary(s):{kind:'original',id,baseColor:w.baseColor,outfitKey:'orig:'+id};
   const app=Journey.appearance(s);
   const pose=app?.pose??'standing';
   const form=app?.form??'medium';
-  const pKey=id+':'+s.age+':'+form+':'+pose;
+  const pKey=sum.outfitKey+':'+s.age+':'+form+':'+pose;
+  const el=$('s640Daughter');
   if(uiCache.portraitKey!==pKey){
    const prevMeta=uiCache.portraitMeta;
-   const nextMeta={outfitId:id,age:s.age,form,pose,phase:s.phase};
+   const nextMeta={outfitId:id,outfitKey:sum.outfitKey,kind:sum.kind,baseColor:w.baseColor,age:s.age,form,pose,phase:s.phase};
    const prevPic=uiCache.portraitPic;
    uiCache.portraitKey=pKey;
    uiCache.portraitMeta=nextMeta;
    const seq=++uiCache.portraitSeq;
    cancelOutfitDissolve();
    let targetPic=null;
-   if(id===51&&pose==='standing'){
+   if(pose==='standing'&&w.outerRemoved){
+    targetPic=await getBaseSpritePic(s.age,form,w.baseColor);
+   }else if(pose==='standing'&&w.equippedExpansionOutfitId&&Journey.expansionSpriteUrl){
+    const expUrl=Journey.expansionSpriteUrl(w.equippedExpansionOutfitId,s.age,form);
+    targetPic=expUrl?await loadImageAsPic(expUrl):null;
+   }else if(id===51&&pose==='standing'){
     // HARD SAFETY BOUNDARY: NEVER decode/load original ISO #51 bare sprite.
     // ONLY mount local safe Concept A ('星辰織錦') Stage 1 pixel PNGs via /local-outfit51/.
     const clampedAge=Math.max(10,Math.min(17,s.age??10));
@@ -292,7 +302,6 @@ let activeSpecialReply=null;
     targetPic=await (pose==='standing'?disc.portraitArt(id,s.age,form):disc.specialPortrait(pose,s.age)).catch(()=>null);
    }
    if(uiCache.portraitSeq!==seq||uiCache.disc!==disc)return;
-   const el=$('s640Daughter');
    if(!targetPic){
     uiCache.portraitPic=null;
     paintDaughterPic(el,null);
@@ -302,13 +311,16 @@ let activeSpecialReply=null;
    const disabled=!!globalThis.PM2_DISABLE_DISSOLVE||reducedMotion;
    const OD=globalThis.PM2OutfitDissolve;
    if(OD&&prevPic&&OD.shouldTriggerDissolve(prevMeta,nextMeta,{disabled})){
-    const basePic=await getBaseSpritePic(s.age,form);
+    const directBase=(prevMeta&&prevMeta.kind==='base')||nextMeta.kind==='base';
+    const basePic=directBase?null:await getBaseSpritePic(s.age,form,w.baseColor);
     if(uiCache.portraitSeq!==seq||uiCache.disc!==disc)return;
     runOutfitDissolve(el,prevPic,targetPic,basePic,seq);
    }else{
     uiCache.portraitPic=targetPic;
-    paintDaughterPic(el,targetPic);
+    paintDaughterPic(el,targetPic,daughterStageCenterX(s));
    }
+  }else if(uiCache.portraitPic&&el&&!uiCache.dissolveRaf){
+   el.style.left=Math.round(daughterStageCenterX(s)-uiCache.portraitPic.width/2)+'px';
   }
  }
  function fitStage(){
@@ -859,16 +871,17 @@ let activeSpecialReply=null;
   return false;
  }
 
- function renderCatalogPanel(title,sub,closeFn,nodes,rightOfScene){
+ function renderCatalogPanel(title,sub,closeFn,nodes,rightOfScene,extraClass){
   const panel=$('s640CatalogPanel');
   panel.hidden=false;
   panel.classList.toggle('is-shop-right',!!rightOfScene);
+  panel.classList.toggle('is-wardrobe-right',extraClass==='is-wardrobe-right');
   $('s640CatalogTitle').textContent=title;
   $('s640CatalogSub').textContent=sub||'';
   $('s640CatalogClose').onclick=closeFn;
   $('s640CatalogBody').replaceChildren(...nodes);
  }
- function hideCatalogPanel(){const p=$('s640CatalogPanel');if(p){p.hidden=true;p.classList.remove('is-shop-right');}}
+ function hideCatalogPanel(){const p=$('s640CatalogPanel');if(p){p.hidden=true;p.classList.remove('is-shop-right','is-wardrobe-right');}}
 
  function renderTownAndShopLayer(s){
   if(!s||activityState)return false;
@@ -933,7 +946,7 @@ let activeSpecialReply=null;
   for(const orig of srcBtns){
    const txt=orig.textContent.trim();
    if(txt==='返回'||txt==='離開'){backFn=()=>orig.click();continue;}
-   const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';btn.disabled=orig.disabled;
+   const isOwnedExp=txt.includes('已擁有');const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(isOwnedExp?' is-equipped':'');btn.disabled=orig.disabled||isOwnedExp;
    const m=/^(.+?)\s+(\d+G.*)$/.exec(txt);
    if(m){
     const l=document.createElement('span');l.textContent=m[1];
@@ -953,18 +966,51 @@ let activeSpecialReply=null;
   const outfitsMap=globalThis.PM2Bridge?.getOutfits?.()||{};
   if(s.phase==='wardrobe'){
    hideGoldMenu();
-   const curId=s.outfit??43;
-   showSpeakerDialogue(s.daughter||'女兒','現在穿著：'+(outfitsMap[curId]||('服裝 #'+curId))+'。選擇行囊中的服裝即可即時換穿。',s.age<14?18:37,null);
-   const owned=[43,...new Set((s.bag??[]).filter(id=>outfitsMap[id]))];
-   const nodes=owned.map(id=>{
-    const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(id===curId?' is-equipped':'');
-    const l=document.createElement('span');l.textContent=outfitsMap[id];
+   const sum=Journey.activeOutfitSummary?Journey.activeOutfitSummary(s):{kind:'original',id:s.outfit??43,name:outfitsMap[s.outfit??43]||('服裝 #'+(s.outfit??43)),baseColor:'pink',baseName:'淡粉紅'};
+   const ownedInfo=Journey.listOwnedOutfits?Journey.listOwnedOutfits(s):{original:[43,...new Set((s.bag??[]).filter(id=>outfitsMap[id]))],expansion:[],baseColor:'pink',outerRemoved:false,equippedExpansionOutfitId:null};
+   const curBonus=sum.kind==='base'?'':(typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(sum.id):'');
+   showSpeakerDialogue(s.daughter||'女兒','【洋娃娃換裝屋】現在穿著：'+sum.name+(curBonus?'（'+curBonus+'）':'')+'。基底內衣：'+sum.baseName+'，切換時會播放點陣換裝轉場。',s.age<14?18:37,null);
+   const nodes=[];
+   const secBase=document.createElement('div');secBase.className='s640-cat-section';secBase.textContent='基底內衣（點陣換裝過場基底）';nodes.push(secBase);
+   const swatchRow=document.createElement('div');swatchRow.className='s640-swatch-row';
+   const baseList=Journey.BASE_UNDERWEAR_LIST||[{id:'navy',shortName:'深藍',hex:'#1E3A5F',borderHex:'#7EA6E0'},{id:'white',shortName:'純白',hex:'#FFFFFF',borderHex:'#C8C8D4'},{id:'pink',shortName:'淡粉紅',hex:'#FFB6C1',borderHex:'#E87A90'}];
+   for(const b of baseList){
+    const sb=document.createElement('button');sb.type='button';sb.className='s640-swatch-btn'+(ownedInfo.baseColor===b.id?' is-equipped':'');
+    const dot=document.createElement('span');dot.className='s640-swatch-dot';dot.style.background=b.hex;dot.style.borderColor=b.borderHex||'#d8c0b0';
+    const lbl=document.createElement('span');lbl.textContent=b.shortName;
+    sb.append(dot,lbl);sb.onclick=()=>globalThis.PM2Bridge.takeAction('wardrobe:base:'+b.id);
+    swatchRow.append(sb);
+   }
+   nodes.push(swatchRow);
+   const secOuter=document.createElement('div');secOuter.className='s640-cat-section';secOuter.textContent='外衣換裝（原版 '+ownedInfo.original.length+' ＋ 擴充 '+ownedInfo.expansion.length+'）';nodes.push(secOuter);
+   const unBtn=document.createElement('button');unBtn.type='button';unBtn.className='s640-cat-btn'+(ownedInfo.outerRemoved?' is-equipped':'');
+   const unL=document.createElement('span');unL.textContent='脫下外衣（僅穿基底內衣）';
+   const unR=document.createElement('span');unR.className='s640-cat-price';unR.textContent=ownedInfo.outerRemoved?'已脫下':'脫下';
+   unBtn.append(unL,unR);unBtn.onclick=()=>globalThis.PM2Bridge.takeAction('wardrobe:unequip');
+   nodes.push(unBtn);
+   for(const item of ownedInfo.expansion){
+    const eq=sum.kind==='expansion'&&sum.id===item.id;
+    const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
+    const l=document.createElement('span');l.textContent=item.name;
+    const tag=document.createElement('span');tag.className='s640-exp-tag';tag.textContent='擴充';l.append(tag);
+    const r=document.createElement('span');r.className='s640-cat-price';const ob=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(item.id):'';
+    r.textContent=(ob?ob+'・':'')+(eq?'已穿著':'穿上');
+    btn.append(l,r);btn.onclick=()=>globalThis.PM2Bridge.takeAction('wardrobe:equip:'+item.id);
+    nodes.push(btn);
+   }
+   for(const id of ownedInfo.original){
+    const eq=sum.kind==='original'&&sum.id===id;
+    const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
+    const l=document.createElement('span');l.textContent=outfitsMap[id]||('服裝 #'+id);
     const r=document.createElement('span');r.className='s640-cat-price';const ob=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
-   r.textContent=(ob?ob+'・':'')+(id===curId?'已穿著':'換上');
-    btn.append(l,r);btn.onclick=()=>globalThis.PM2Bridge.takeAction('wear'+id);
-    return btn;
-   });
-   renderCatalogPanel('衣櫃換裝','共 '+owned.length+' 套可用服裝',()=>globalThis.PM2Bridge.takeAction('back'),nodes);
+    r.textContent=(ob?ob+'・':'')+(eq?'已穿著':'穿上');
+    btn.append(l,r);btn.onclick=()=>globalThis.PM2Bridge.takeAction('wardrobe:equip:'+id);
+    nodes.push(btn);
+   }
+   if(!ownedInfo.expansion.length){
+    const hint=document.createElement('div');hint.style.cssText='font-size:11px;color:#d8b8b0;padding:2px 2px';hint.textContent='提示：可到「上街 → 服裝店」購買擴充原創服裝（如短袖運動服）。';nodes.push(hint);
+   }
+   renderCatalogPanel('洋娃娃換裝屋','共 '+(ownedInfo.original.length+ownedInfo.expansion.length)+' 套外衣・基底 '+sum.baseName,()=>globalThis.PM2Bridge.takeAction('back'),nodes,false,'is-wardrobe-right');
    return true;
   }
   if(subMode==='inventory'||s.phase==='home-items'||s.phase==='home-item-offer'){
@@ -983,6 +1029,13 @@ let activeSpecialReply=null;
    const nodes=[];
    const gearIds=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
    const equipIds=[...new Set((s.bag??[]).filter(id=>gearIds.has(id)))];
+   const secW=document.createElement('div');secW.className='s640-cat-section';secW.textContent='衣櫃（洋娃娃換裝屋）';nodes.push(secW);
+   const wSum=Journey.activeOutfitSummary?Journey.activeOutfitSummary(s):{name:outfitsMap[s.outfit??43]||'便服',baseName:'淡粉紅'};
+   const wBtn=document.createElement('button');wBtn.type='button';wBtn.className='s640-cat-btn s640-wardrobe-entry';
+   const wL=document.createElement('span');wL.textContent='衣櫃（洋娃娃換裝屋）';
+   const wR=document.createElement('span');wR.className='s640-cat-price';wR.textContent='穿著：'+wSum.name+'・基底 '+wSum.baseName+' ▶';
+   wBtn.append(wL,wR);wBtn.onclick=()=>{subMode='hub';if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('wardrobe');};
+   nodes.push(wBtn);
    const sec1=document.createElement('div');sec1.className='s640-cat-section';
    sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 抗魔 '+g.pMDef+' · 魅力 '+g.charm+' · 氣質 '+g.temperament+'）';
    nodes.push(sec1);

@@ -365,6 +365,15 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 #s640NpcDialogue{position:absolute;left:136px;top:226px;width:262px;height:116px;z-index:25;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
 #s640NpcContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
 #s640CatalogPanel.is-shop-right{left:236px;top:88px;width:394px;height:256px}
+#s640CatalogPanel.is-wardrobe-right{left:328px;top:78px;width:302px;height:268px}
+#s640CatalogPanel.is-wardrobe-right #s640CatalogBody{grid-template-columns:1fr}
+.s640-swatch-row{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:2px}
+.s640-swatch-btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 5px!important;min-height:26px!important;font:700 11px/14px "MingLiU","PMingLiU","Noto Serif CJK TC",serif!important;background:rgba(46,16,18,.94)!important;border:1px solid #d8a890!important;color:#fff!important;cursor:pointer}
+.s640-swatch-btn:hover{background:#8c2222!important;border-color:#ffe838!important;color:#ffef60!important}
+.s640-swatch-btn.is-equipped{border:2px solid #ffe838!important;background:rgba(92,48,18,.96)!important;color:#ffe868!important}
+.s640-swatch-dot{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid #d8c0b0;flex-shrink:0}
+.s640-exp-tag{display:inline-block;margin-left:4px;padding:0 3px;font-size:10px;line-height:13px;border:1px solid #ffe08a;color:#ffe868;background:rgba(120,56,16,.85);border-radius:2px}
+.s640-wardrobe-entry{grid-column:1 / -1;border:2px solid #ffe08a!important;background:rgba(96,34,26,.95)!important;color:#ffe868!important;font-weight:700}
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>

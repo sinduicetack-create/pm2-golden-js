@@ -3,6 +3,7 @@ const DIET_POLICIES=Object.freeze({normal:{idx:0,cost:30,stamina:0,label:'普通
 const defaults=require('./standard-start.cjs')
 const martialNames=require('./martial-names.json')
 const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing,equippedStats,equipmentBonusLabel,outfitBonus,mysteryGoods,buyMysteryGood}=require('./town.cjs')
+const {BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,buyExpansionOutfit,setBaseColor,equipExpansionOutfit,unequipOuterOutfit,expansionSpriteUrl,activeOutfitSummary,listOwnedOutfits}=require('./wardrobe.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
 const {step,rateFor}=require('./step.cjs')
@@ -1436,6 +1437,7 @@ function act(old,a,presentation){
   return purchase(s,Number(a.slice(3)))
  case 'clothes':
   if(a==='back'){s.phase='town';return s}
+  if(a.startsWith('buy-exp:'))return buyExpansionOutfit(s,a.slice(8))
   check(/^buy(?:44|45|46|47|48|49)$/.test(a))
   return buyClothing(s,Number(a.slice(3)))
  case 'seasonal':{
@@ -1460,6 +1462,13 @@ function act(old,a,presentation){
  case 'wardrobe':
   if(a==='season-enable'){check(!s.seasonalWardrobe);s.seasonalWardrobe=true;return s}
   if(a==='back'){s.phase='plan';return s}
+  if(a==='wardrobe:unequip')return unequipOuterOutfit(s)
+  if(a.startsWith('wardrobe:base:'))return setBaseColor(s,a.slice(14))
+  if(a.startsWith('wardrobe:equip:')){
+   const target=a.slice(15)
+   if(/^(?:4[3-9]|5[0-3])$/.test(target))return wearClothing(s,Number(target))
+   return equipExpansionOutfit(s,target)
+  }
   check(/^wear(?:4[3-9]|5[0-3])$/.test(a))
   return wearClothing(s,Number(a.slice(4)))
  case 'mystery-upper':
@@ -1575,6 +1584,7 @@ function load(raw){
  // Existing v1 saves can omit these purely derived results fields.
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
+ if(!Object.hasOwn(doc.state,'wardrobe'))delete compatible.wardrobe
  // A v1 replay made before these occupation routes were connected could only show an unresolved result.
  if(s.phase==='ending'&&s.ending.code>=1&&s.ending.code<=74&&doc.state.ending?.code===null)compatible.ending={code:null}
  // Older restaurant endings read cleaning instead of the original cooking word.
@@ -1623,4 +1633,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,expansionSpriteUrl,activeOutfitSummary:s=>activeOutfitSummary(s,outfitNames),listOwnedOutfits:s=>listOwnedOutfits(s,outfitNames),CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

@@ -4,7 +4,10 @@
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.PM2OutfitDissolve=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const BASE_COLORS=Object.freeze(['navy','white','pink']);
  const OUTFIT_BASE_FILE_RE=/^(1[0-7])_(medium|heavy)_base\.png$/;
+ const OUTFIT_BASE_COLOR_FILE_RE=/^(navy|white|pink)\/((1[0-7])_(medium|heavy)_base\.png)$/;
+ const OUTFIT_EXP_ROUTE_RE=/^([a-z0-9-]+)\/((1[0-7])_(medium|heavy)_base\.png)$/;
  // Canonical 4x4 Bayer ordered-dither threshold matrix (values 0..15).
  const BAYER_4X4=Object.freeze([
    0,  8,  2, 10,
@@ -20,14 +23,34 @@
  });
  const ROOM_PHASES=Object.freeze(['plan','wardrobe','season-wardrobe']);
 
+ function isValidBaseColor(color){
+  return typeof color==='string'&&BASE_COLORS.includes(color);
+ }
+
  function isValidBaseFilename(name){
   return typeof name==='string'&&OUTFIT_BASE_FILE_RE.test(name);
  }
 
- function baseSpriteUrl(age,form){
+ function isValidBaseRoutePath(relPath){
+  if(typeof relPath!=='string')return false;
+  return OUTFIT_BASE_FILE_RE.test(relPath)||OUTFIT_BASE_COLOR_FILE_RE.test(relPath);
+ }
+
+ function isValidExpansionRoutePath(relPath,allowedIds){
+  if(typeof relPath!=='string')return false;
+  const m=OUTFIT_EXP_ROUTE_RE.exec(relPath);
+  if(!m)return false;
+  if(allowedIds&&typeof allowedIds.has==='function')return allowedIds.has(m[1]);
+  if(Array.isArray(allowedIds))return allowedIds.includes(m[1]);
+  return true;
+ }
+
+ function baseSpriteUrl(age,form,color){
   const clampedAge=Math.max(10,Math.min(17,Math.floor(Number.isFinite(Number(age))?Number(age):10)));
   const safeForm=form==='heavy'?'heavy':'medium';
-  return '/local-outfit-base/'+clampedAge+'_'+safeForm+'_base.png';
+  const fname=clampedAge+'_'+safeForm+'_base.png';
+  if(isValidBaseColor(color))return '/local-outfit-base/'+color+'/'+fname;
+  return '/local-outfit-base/'+fname;
  }
 
  function bayerThreshold(x,y,reverse){
@@ -136,7 +159,9 @@
   if(opts&&opts.disabled)return false;
   if(!prevMeta||!nextMeta)return false;
   if(prevMeta.pose!=='standing'||nextMeta.pose!=='standing')return false;
-  if(prevMeta.outfitId===nextMeta.outfitId)return false;
+  const prevKey=prevMeta.outfitKey!==undefined?prevMeta.outfitKey:prevMeta.outfitId;
+  const nextKey=nextMeta.outfitKey!==undefined?nextMeta.outfitKey:nextMeta.outfitId;
+  if(prevKey===nextKey)return false;
   if(prevMeta.age!==nextMeta.age||prevMeta.form!==nextMeta.form)return false;
   const samePhase=prevMeta.phase===nextMeta.phase;
   const bothRoom=ROOM_PHASES.includes(prevMeta.phase)&&ROOM_PHASES.includes(nextMeta.phase);
@@ -144,11 +169,17 @@
  }
 
  return {
+  BASE_COLORS,
   OUTFIT_BASE_FILE_RE,
+  OUTFIT_BASE_COLOR_FILE_RE,
+  OUTFIT_EXP_ROUTE_RE,
   BAYER_4X4,
   DEFAULT_TIMING,
   ROOM_PHASES,
+  isValidBaseColor,
   isValidBaseFilename,
+  isValidBaseRoutePath,
+  isValidExpansionRoutePath,
   baseSpriteUrl,
   bayerThreshold,
   sampleDissolvePhase,

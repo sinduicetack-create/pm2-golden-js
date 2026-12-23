@@ -12,13 +12,13 @@ const offline=['nursery-bundle.js','martial-ui.js'].reduce((doc,name)=>
 writeFileSync(path.join(__dirname,'PM2-Martial-Offline.html'),offline);
 const modules=[...names,'journey','standard-start','opening-profile','town','shop-sale','martial-presentation','restaurant','city-service-scenes','allowance-outing','visiting-merchant','father-talk','daily-events','daily-duel','scandal-outcome','health','care','vacation','home-items','cooking-festival','art-festival','dance-festival','work-catalog','ordinary-work-day','activities','monthly-rival-ratings','farm-day','science-day','career-ending','career-ratings','iso-media','physique','job-presentation','scene-music','royal-dance-motion','castle','castle-fidelity','tavern-day','adventure-map','adventure-motion','adventure-clock','adventure-return','forest-events','forest-carry','forest-attack-study','forest-story-study','east-dragons-study','dragon-bounty','south-encounters','north-encounters','west-encounters','secondary-opening','secondary-settlement','south-secondary','secondary-registry','regional-secondary-pools']
 modules.push('north-swim-presentation')
-modules.push('ending-opening-media','final-review','ending-resolver','event-dispatcher')
+modules.push('ending-opening-media','final-review','ending-resolver','event-dispatcher','wardrobe')
 const units=modules.map(n=>JSON.stringify('./'+n+'.cjs')+':function(module,exports,require){\n'+readFileSync(path.join(__dirname,'../rng',n+'.cjs'),'utf8')+'\n}')
 for(const n of ['startup-zodiac','harvest-fixed-fighters','course-oracle','job-wages-static','wardrobe-catalog','wardrobe-portrait-oracle','martial-names','martial-portraits','father-dialogue-catalog','activity-animation-oracle','activity-variants-oracle','dominant-career-scenes','extended-career-scenes','western-fixed-scenes','f7-career-scenes','castle-dialogue-cues','martial-presentation-golden']){
  const data=JSON.parse(readFileSync(path.join(__dirname,'../rng',n+'.json'),'utf8').replace(/^\uFEFF/,''))
  units.push(JSON.stringify('./'+n+'.json')+':function(module){module.exports='+JSON.stringify(data)+'}')
 }
-for(const n of ['career-endings-table','marriage-endings-table','special-events-table']){
+for(const n of ['career-endings-table','marriage-endings-table','special-events-table','wardrobe-expansion']){
  const data=JSON.parse(readFileSync(path.join(__dirname,'../rng/data',n+'.json'),'utf8').replace(/^\uFEFF/,''))
  units.push(JSON.stringify('./data/'+n+'.json')+':function(module){module.exports='+JSON.stringify(data)+'}')
 }
