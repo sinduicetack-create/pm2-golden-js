@@ -1,0 +1,159 @@
+'use strict';
+;(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.PM2OutfitDissolve=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const OUTFIT_BASE_FILE_RE=/^(1[0-7])_(medium|heavy)_base\.png$/;
+ // Canonical 4x4 Bayer ordered-dither threshold matrix (values 0..15).
+ const BAYER_4X4=Object.freeze([
+   0,  8,  2, 10,
+  12,  4, 14,  6,
+   3, 11,  1,  9,
+  15,  7, 13,  5
+ ]);
+ const DEFAULT_TIMING=Object.freeze({
+  fadeOutMs:360,
+  holdMs:100,
+  fadeInMs:360,
+  fallbackMs:420
+ });
+ const ROOM_PHASES=Object.freeze(['plan','wardrobe','season-wardrobe']);
+
+ function isValidBaseFilename(name){
+  return typeof name==='string'&&OUTFIT_BASE_FILE_RE.test(name);
+ }
+
+ function baseSpriteUrl(age,form){
+  const clampedAge=Math.max(10,Math.min(17,Math.floor(Number.isFinite(Number(age))?Number(age):10)));
+  const safeForm=form==='heavy'?'heavy':'medium';
+  return '/local-outfit-base/'+clampedAge+'_'+safeForm+'_base.png';
+ }
+
+ function bayerThreshold(x,y,reverse){
+  const v=BAYER_4X4[((y&3)<<2)|(x&3)];
+  return reverse?(15-v):v;
+ }
+
+ function sampleDissolvePhase(elapsedMs,hasBase,timing){
+  const cfg=Object.assign({},DEFAULT_TIMING,timing||{});
+  const t=Math.max(0,Number(elapsedMs)||0);
+  if(hasBase){
+   const t1=cfg.fadeOutMs;
+   const t2=t1+cfg.holdMs;
+   const t3=t2+cfg.fadeInMs;
+   if(t<t1){
+    const progress=t1>0?Math.min(1,t/t1):1;
+    return {phase:'fade-out',from:'old',to:'base',progress,step:Math.min(15,Math.floor(progress*16)),reverse:false,done:false};
+   }
+   if(t<t2){
+    const progress=cfg.holdMs>0?Math.min(1,(t-t1)/cfg.holdMs):1;
+    return {phase:'hold',from:'base',to:'base',progress,step:16,reverse:false,done:false};
+   }
+   if(t<t3){
+    const progress=cfg.fadeInMs>0?Math.min(1,(t-t2)/cfg.fadeInMs):1;
+    return {phase:'fade-in',from:'base',to:'new',progress,step:Math.min(15,Math.floor(progress*16)),reverse:true,done:false};
+   }
+   return {phase:'done',from:'new',to:'new',progress:1,step:16,reverse:true,done:true};
+  }
+  const tf=cfg.fallbackMs;
+  if(t<tf){
+   const progress=tf>0?Math.min(1,t/tf):1;
+   return {phase:'cross-dissolve',from:'old',to:'new',progress,step:Math.min(15,Math.floor(progress*16)),reverse:false,done:false};
+  }
+  return {phase:'done',from:'new',to:'new',progress:1,step:16,reverse:false,done:true};
+ }
+
+ // Bottom-center align a sprite RGBA buffer onto target (dstW x dstH).
+ function normalizeRgba(pic,dstW,dstH){
+  if(!pic||!pic.rgba)return new Uint8ClampedArray(dstW*dstH*4);
+  if(pic.width===dstW&&pic.height===dstH)return pic.rgba;
+  const out=new Uint8ClampedArray(dstW*dstH*4);
+  const ox=Math.floor((dstW-pic.width)/2);
+  const oy=dstH-pic.height;
+  const src=pic.rgba;
+  for(let y=0;y<pic.height;y++){
+   const dy=y+oy;
+   if(dy<0||dy>=dstH)continue;
+   for(let x=0;x<pic.width;x++){
+    const dx=x+ox;
+    if(dx<0||dx>=dstW)continue;
+    const si=(y*pic.width+x)*4;
+    const di=(dy*dstW+dx)*4;
+    out[di]=src[si];out[di+1]=src[si+1];out[di+2]=src[si+2];out[di+3]=src[si+3];
+   }
+  }
+  return out;
+ }
+
+ // Composite two same-sized RGBA buffers using a 4x4 Bayer threshold step in [0..16].
+ // step=0 => 100% fromRgba; step=16 => 100% toRgba; step=k => k/16 pixels from toRgba.
+ function compositeBayerRgba(fromRgba,toRgba,width,height,step,outRgba,reverse){
+  const clampedStep=Math.max(0,Math.min(16,Math.floor(Number(step)||0)));
+  const totalBytes=width*height*4;
+  const out=outRgba&&outRgba.length===totalBytes?outRgba:new Uint8ClampedArray(totalBytes);
+  if(clampedStep<=0){
+   out.set(fromRgba.subarray(0,totalBytes));
+   return out;
+  }
+  if(clampedStep>=16){
+   out.set(toRgba.subarray(0,totalBytes));
+   return out;
+  }
+  const rev=!!reverse;
+  const canUse32=(fromRgba.byteOffset&3)===0&&(toRgba.byteOffset&3)===0&&(out.byteOffset&3)===0;
+  if(canUse32){
+   const f32=new Uint32Array(fromRgba.buffer,fromRgba.byteOffset,width*height);
+   const t32=new Uint32Array(toRgba.buffer,toRgba.byteOffset,width*height);
+   const o32=new Uint32Array(out.buffer,out.byteOffset,width*height);
+   for(let y=0;y<height;y++){
+    const rowOff=y*width;
+    const bRow=(y&3)<<2;
+    for(let x=0;x<width;x++){
+     const v=BAYER_4X4[bRow|(x&3)];
+     const thresh=rev?(15-v):v;
+     const idx=rowOff+x;
+     o32[idx]=thresh<clampedStep?t32[idx]:f32[idx];
+    }
+   }
+   return out;
+  }
+  for(let y=0;y<height;y++){
+   const rowOff=y*width;
+   const bRow=(y&3)<<2;
+   for(let x=0;x<width;x++){
+    const v=BAYER_4X4[bRow|(x&3)];
+    const thresh=rev?(15-v):v;
+    const bi=(rowOff+x)*4;
+    const src=thresh<clampedStep?toRgba:fromRgba;
+    out[bi]=src[bi];out[bi+1]=src[bi+1];out[bi+2]=src[bi+2];out[bi+3]=src[bi+3];
+   }
+  }
+  return out;
+ }
+
+ function shouldTriggerDissolve(prevMeta,nextMeta,opts){
+  if(opts&&opts.disabled)return false;
+  if(!prevMeta||!nextMeta)return false;
+  if(prevMeta.pose!=='standing'||nextMeta.pose!=='standing')return false;
+  if(prevMeta.outfitId===nextMeta.outfitId)return false;
+  if(prevMeta.age!==nextMeta.age||prevMeta.form!==nextMeta.form)return false;
+  const samePhase=prevMeta.phase===nextMeta.phase;
+  const bothRoom=ROOM_PHASES.includes(prevMeta.phase)&&ROOM_PHASES.includes(nextMeta.phase);
+  return samePhase||bothRoom;
+ }
+
+ return {
+  OUTFIT_BASE_FILE_RE,
+  BAYER_4X4,
+  DEFAULT_TIMING,
+  ROOM_PHASES,
+  isValidBaseFilename,
+  baseSpriteUrl,
+  bayerThreshold,
+  sampleDissolvePhase,
+  normalizeRgba,
+  compositeBayerRgba,
+  shouldTriggerDissolve
+ };
+});

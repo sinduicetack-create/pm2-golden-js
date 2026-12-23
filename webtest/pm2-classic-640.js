@@ -58,7 +58,7 @@
  hairdresser:[['感受','sense',999],['魅力','charm',999],['藝術修養','artHidden',100],['疲勞','stress',100]],
  nightclub:[['魅力','charm',999],['談話技巧','conversationHidden',100],['道德','moral',999],['疲勞','stress',100]]
 };
-const uiCache={disc:null,art:null,overlays:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null,endingKey:''};
+const uiCache={disc:null,art:null,overlays:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null,portraitMeta:null,portraitSeq:0,dissolveRaf:0,baseSprites:new Map(),endingKey:''};
 let activeSpecialReply=null;
  const sched={active:false,slots:[],slotIndex:0,periods:[],step:'category',page:0,hoverDesc:''};
  let subMode='hub'; // 'hub' | 'status' | 'schedule' | 'talk-root' | 'talk-sub' | 'talk-allow'
@@ -148,6 +148,9 @@ let activeSpecialReply=null;
   uiCache.faces.clear();
   uiCache.roomKey='';
   uiCache.portraitKey='';
+  uiCache.portraitMeta=null;
+  uiCache.portraitPic=null;
+  if(uiCache.dissolveRaf){cancelAnimationFrame(uiCache.dissolveRaf);uiCache.dissolveRaf=0;}
   if(typeof disc.uiArt==='function'){
    const art=await disc.uiArt().catch(()=>null);
    if(uiCache.disc!==disc)return;
@@ -170,6 +173,79 @@ let activeSpecialReply=null;
   if(lastState)renderStage(lastState);
  }
 
+ function loadImageAsPic(url){
+  return new Promise(resolve=>{
+   const img=new Image();
+   img.onload=()=>{
+    const w=img.naturalWidth,h=img.naturalHeight;
+    if(!w||!h){resolve(null);return;}
+    const off=document.createElement('canvas');
+    off.width=w;off.height=h;
+    const ctx=off.getContext('2d');
+    ctx.imageSmoothingEnabled=false;
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(img,0,0);
+    try{resolve({width:w,height:h,rgba:ctx.getImageData(0,0,w,h).data});}catch{resolve(null);}
+   };
+   img.onerror=()=>resolve(null);
+   img.src=url;
+  });
+ }
+ function getBaseSpritePic(age,form){
+  const OD=globalThis.PM2OutfitDissolve;
+  const url=OD?OD.baseSpriteUrl(age,form):('/local-outfit-base/'+Math.max(10,Math.min(17,age??10))+'_'+(form==='heavy'?'heavy':'medium')+'_base.png');
+  if(uiCache.baseSprites.has(url))return Promise.resolve(uiCache.baseSprites.get(url));
+  return loadImageAsPic(url).then(pic=>{uiCache.baseSprites.set(url,pic);return pic;});
+ }
+ function paintDaughterPic(el,pic){
+  if(!el)return;
+  if(!pic){const ctx=el.getContext('2d');if(ctx)ctx.clearRect(0,0,el.width,el.height);return;}
+  drawPic(el,pic);
+  el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(286-pic.width/2)+'px';
+ }
+ function cancelOutfitDissolve(){
+  if(uiCache.dissolveRaf){cancelAnimationFrame(uiCache.dissolveRaf);uiCache.dissolveRaf=0;}
+ }
+ function runOutfitDissolve(el,fromPic,toPic,basePic,seq){
+  const OD=globalThis.PM2OutfitDissolve;
+  if(!OD||!el||!fromPic||!toPic){paintDaughterPic(el,toPic);uiCache.portraitPic=toPic;return;}
+  cancelOutfitDissolve();
+  const hasBase=!!(basePic&&basePic.rgba&&basePic.width>0&&basePic.height>0);
+  const W=Math.max(fromPic.width,toPic.width,hasBase?basePic.width:0);
+  const H=Math.max(fromPic.height,toPic.height,hasBase?basePic.height:0);
+  const oldBuf=OD.normalizeRgba(fromPic,W,H);
+  const newBuf=OD.normalizeRgba(toPic,W,H);
+  const baseBuf=hasBase?OD.normalizeRgba(basePic,W,H):null;
+  const frameBuf=new Uint8ClampedArray(W*H*4);
+  const startTs=performance.now();
+  let lastKey='';
+  if(el.width!==W||el.height!==H){el.width=W;el.height=H;}
+  el.style.width=W+'px';el.style.height=H+'px';el.style.left=Math.round(286-W/2)+'px';
+  const ctx=el.getContext('2d');
+  const imgData=ctx.createImageData(W,H);
+  function tick(now){
+   if(uiCache.portraitSeq!==seq){uiCache.dissolveRaf=0;return;}
+   const st=OD.sampleDissolvePhase(now-startTs,hasBase);
+   if(st.done){
+    uiCache.dissolveRaf=0;
+    uiCache.portraitPic=toPic;
+    paintDaughterPic(el,toPic);
+    return;
+   }
+   const key=st.phase+':'+st.step;
+   if(key!==lastKey){
+    lastKey=key;
+    const srcA=st.from==='old'?oldBuf:(st.from==='base'?baseBuf:newBuf);
+    const srcB=st.to==='old'?oldBuf:(st.to==='base'?baseBuf:newBuf);
+    OD.compositeBayerRgba(srcA,srcB,W,H,st.step,frameBuf,st.reverse);
+    imgData.data.set(frameBuf);
+    ctx.putImageData(imgData,0,0);
+    uiCache.portraitPic={width:W,height:H,rgba:new Uint8ClampedArray(frameBuf)};
+   }
+   uiCache.dissolveRaf=requestAnimationFrame(tick);
+  }
+  uiCache.dissolveRaf=requestAnimationFrame(tick);
+ }
  async function syncRoomAndDaughter(s){
   const disc=globalThis.PM2Bridge?.getDisc?.();
   if(!disc||!s)return;
@@ -198,36 +274,43 @@ let activeSpecialReply=null;
   const form=app?.form??'medium';
   const pKey=id+':'+s.age+':'+form+':'+pose;
   if(uiCache.portraitKey!==pKey){
+   const prevMeta=uiCache.portraitMeta;
+   const nextMeta={outfitId:id,age:s.age,form,pose,phase:s.phase};
+   const prevPic=uiCache.portraitPic;
    uiCache.portraitKey=pKey;
+   uiCache.portraitMeta=nextMeta;
+   const seq=++uiCache.portraitSeq;
+   cancelOutfitDissolve();
+   let targetPic=null;
    if(id===51&&pose==='standing'){
     // HARD SAFETY BOUNDARY: NEVER decode/load original ISO #51 bare sprite.
     // ONLY mount local safe Concept A ('星辰織錦') Stage 1 pixel PNGs via /local-outfit51/.
     const clampedAge=Math.max(10,Math.min(17,s.age??10));
     const safeForm=form==='heavy'?'heavy':'medium';
-    const url='/local-outfit51/'+clampedAge+'_'+safeForm+'_51.png';
-    const el=$('s640Daughter');
-    const img=new Image();
-    img.onload=()=>{
-     if(uiCache.portraitKey!==pKey||!el)return;
-     el.width=img.naturalWidth;el.height=img.naturalHeight;
-     const ctx=el.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,el.width,el.height);ctx.drawImage(img,0,0);
-     el.style.width=el.width+'px';el.style.height=el.height+'px';el.style.left=Math.round(286-el.width/2)+'px';
-    };
-    img.onerror=()=>{
-     if(uiCache.portraitKey!==pKey||!el)return;
-     const ctx=el.getContext('2d');ctx.clearRect(0,0,el.width,el.height);
-    };
-    img.src=url;
+    targetPic=await loadImageAsPic('/local-outfit51/'+clampedAge+'_'+safeForm+'_51.png');
    }else{
-    const pic=await (pose==='standing'?disc.portraitArt(id,s.age,form):disc.specialPortrait(pose,s.age)).catch(()=>null);
-    if(pic&&uiCache.disc===disc){
-     uiCache.portraitPic=pic;
-     const el=$('s640Daughter');drawPic(el,pic);el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(286-pic.width/2)+'px';
-    }
+    targetPic=await (pose==='standing'?disc.portraitArt(id,s.age,form):disc.specialPortrait(pose,s.age)).catch(()=>null);
+   }
+   if(uiCache.portraitSeq!==seq||uiCache.disc!==disc)return;
+   const el=$('s640Daughter');
+   if(!targetPic){
+    uiCache.portraitPic=null;
+    paintDaughterPic(el,null);
+    return;
+   }
+   const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const disabled=!!globalThis.PM2_DISABLE_DISSOLVE||reducedMotion;
+   const OD=globalThis.PM2OutfitDissolve;
+   if(OD&&prevPic&&OD.shouldTriggerDissolve(prevMeta,nextMeta,{disabled})){
+    const basePic=await getBaseSpritePic(s.age,form);
+    if(uiCache.portraitSeq!==seq||uiCache.disc!==disc)return;
+    runOutfitDissolve(el,prevPic,targetPic,basePic,seq);
+   }else{
+    uiCache.portraitPic=targetPic;
+    paintDaughterPic(el,targetPic);
    }
   }
  }
-
  function fitStage(){
   const frame=$('pm2-frame'),stage=$('pm2Stage640');
   if(!frame||!stage)return;

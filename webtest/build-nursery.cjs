@@ -27,11 +27,12 @@ const ui=readFileSync(path.join(__dirname,'journey.js'),'utf8')
 const displaySettings=readFileSync(path.join(__dirname,'display-settings.cjs'),'utf8')
 const hdPack=readFileSync(path.join(__dirname,'hd-texture-pack.cjs'),'utf8')
 const bgmPack=readFileSync(path.join(__dirname,'bgm-pack.cjs'),'utf8')
+const outfitDissolve=readFileSync(path.join(__dirname,'outfit-dissolve.cjs'),'utf8')
 const classicWindow=readFileSync(path.join(__dirname,'classic-window.js'),'utf8')
 const classic640=readFileSync(path.join(__dirname,'pm2-classic-640.js'),'utf8')
 const html=readFileSync(path.join(__dirname,'journey-template.html'),'utf8')
 const production=html.replace('<!--qa-start-->','')
-function bake(doc,extras=''){return doc.replace('<!--bundle-->',()=>'<script>'+[extras,js,displaySettings,hdPack,bgmPack,ui,classicWindow,classic640].join('\n').replace(/<\/script/gi,'<\\/script')+'</script>')}
+function bake(doc,extras=''){return doc.replace('<!--bundle-->',()=>'<script>'+[extras,js,displaySettings,hdPack,bgmPack,outfitDissolve,ui,classicWindow,classic640].join('\n').replace(/<\/script/gi,'<\\/script')+'</script>')}
 writeFileSync(path.join(__dirname,'Journey.html'),bake(production))
 writeFileSync(path.join(__dirname,'Journey-QA.html'),bake(html.replace('<!--qa-start-->',
  ' <button id="new" type="button">舊版預設</button> <button id="lab">測試局</button>'),'globalThis.PM2_QA=true;'))
