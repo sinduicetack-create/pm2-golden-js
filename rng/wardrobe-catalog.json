@@ -18,6 +18,7 @@
   {
     "id": 44,
     "name": "炎夏的服裝",
+    "directDissolve": true,
     "price": 70,
     "shop": "clothes",
     "dressByAge": [
@@ -66,6 +67,7 @@
   {
     "id": 47,
     "name": "絲綢的洋裝",
+    "directDissolve": true,
     "price": 2000,
     "shop": "clothes",
     "dressByAge": [
@@ -114,6 +116,7 @@
   {
     "id": 50,
     "name": "傾國的衣服",
+    "directDissolve": true,
     "price": 4000,
     "shop": "visitor",
     "dressByAge": [

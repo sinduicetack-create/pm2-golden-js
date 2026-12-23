@@ -202,15 +202,16 @@ let activeSpecialReply=null;
   if(!el)return;
   if(!pic){const ctx=el.getContext('2d');if(ctx)ctx.clearRect(0,0,el.width,el.height);return;}
   const cx=typeof centerX==='number'?centerX:daughterStageCenterX(lastState);
+  const OD0=globalThis.PM2OutfitDissolve;
   drawPic(el,pic);
-  el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=Math.round(cx-pic.width/2)+'px';
+  el.style.width=pic.width+'px';el.style.height=pic.height+'px';el.style.left=(OD0&&OD0.stageLeft?OD0.stageLeft(cx,pic.width):Math.round(cx)-Math.floor(pic.width/2))+'px';
  }
  function cancelOutfitDissolve(){
   if(uiCache.dissolveRaf){cancelAnimationFrame(uiCache.dissolveRaf);uiCache.dissolveRaf=0;}
  }
- function runOutfitDissolve(el,fromPic,toPic,basePic,seq){
+ function runOutfitDissolve(el,fromPic,toPic,basePic,seq,settlePic){
   const OD=globalThis.PM2OutfitDissolve;
-  if(!OD||!el||!fromPic||!toPic){paintDaughterPic(el,toPic);uiCache.portraitPic=toPic;return;}
+  if(!OD||!el||!fromPic||!toPic){const fb=settlePic||toPic;paintDaughterPic(el,fb);uiCache.portraitPic=fb;return;}
   cancelOutfitDissolve();
   const hasBase=!!(basePic&&basePic.rgba&&basePic.width>0&&basePic.height>0);
   const W=Math.max(fromPic.width,toPic.width,hasBase?basePic.width:0);
@@ -222,7 +223,7 @@ let activeSpecialReply=null;
   const startTs=performance.now();
   let lastKey='';
   if(el.width!==W||el.height!==H){el.width=W;el.height=H;}
-  el.style.width=W+'px';el.style.height=H+'px';el.style.left=Math.round(daughterStageCenterX(lastState)-W/2)+'px';
+  el.style.width=W+'px';el.style.height=H+'px';el.style.left=(OD.stageLeft?OD.stageLeft(daughterStageCenterX(lastState),W):Math.round(daughterStageCenterX(lastState))-Math.floor(W/2))+'px';
   const ctx=el.getContext('2d');
   const imgData=ctx.createImageData(W,H);
   function tick(now){
@@ -230,8 +231,9 @@ let activeSpecialReply=null;
    const st=OD.sampleDissolvePhase(now-startTs,hasBase);
    if(st.done){
     uiCache.dissolveRaf=0;
-    uiCache.portraitPic=toPic;
-    paintDaughterPic(el,toPic);
+    const settled=settlePic||toPic;
+    uiCache.portraitPic=settled;
+    paintDaughterPic(el,settled);
     return;
    }
    const key=st.phase+':'+st.step;
@@ -280,7 +282,7 @@ let activeSpecialReply=null;
   const el=$('s640Daughter');
   if(uiCache.portraitKey!==pKey){
    const prevMeta=uiCache.portraitMeta;
-   const nextMeta={outfitId:id,outfitKey:sum.outfitKey,kind:sum.kind,baseColor:w.baseColor,age:s.age,form,pose,phase:s.phase};
+   const nextMeta={outfitId:id,outfitKey:sum.outfitKey,kind:sum.kind,baseColor:w.baseColor,age:s.age,form,pose,phase:s.phase,directDissolve:sum.kind!=='base'&&typeof Journey.isDirectDissolveOutfit==='function'&&Journey.isDirectDissolveOutfit(sum.outfitKey)};
    const prevPic=uiCache.portraitPic;
    uiCache.portraitKey=pKey;
    uiCache.portraitMeta=nextMeta;
@@ -311,16 +313,28 @@ let activeSpecialReply=null;
    const disabled=!!globalThis.PM2_DISABLE_DISSOLVE||reducedMotion;
    const OD=globalThis.PM2OutfitDissolve;
    if(OD&&prevPic&&OD.shouldTriggerDissolve(prevMeta,nextMeta,{disabled})){
-    const directBase=(prevMeta&&prevMeta.kind==='base')||nextMeta.kind==='base';
-    const basePic=directBase?null:await getBaseSpritePic(s.age,form,w.baseColor);
+    // Data-driven directDissolve rule (rng/wardrobe.cjs via Journey): source OR target
+    // directDissolve (#44/#47/#50 or flagged expansion), or either side is base underwear.
+    const ruleDirect=typeof Journey.shouldUseDirectDissolve==='function'
+     ?Journey.shouldUseDirectDissolve(prevMeta,nextMeta)
+     :(OD.shouldUseDirectDissolve?OD.shouldUseDirectDissolve(prevMeta,nextMeta):false);
+    let basePic=ruleDirect?null:await getBaseSpritePic(s.age,form,w.baseColor);
     if(uiCache.portraitSeq!==seq||uiCache.disc!==disc)return;
-    runOutfitDissolve(el,prevPic,targetPic,basePic,seq);
+    const hasBase=!!(basePic&&basePic.rgba&&basePic.width>0&&basePic.height>0);
+    if(!hasBase)basePic=null;
+    // Shared canvas = union of the previous settled canvas and all transition layers,
+    // so resting portraits and transition frames use one integer placement.
+    const layers=[prevPic,targetPic,basePic];
+    const settle=OD.composeSettledPic?OD.composeSettledPic(targetPic,layers):targetPic;
+    runOutfitDissolve(el,prevPic,targetPic,basePic,seq,settle);
    }else{
-    uiCache.portraitPic=targetPic;
-    paintDaughterPic(el,targetPic,daughterStageCenterX(s));
+    const settled=OD&&OD.composeSettledPic&&prevPic?OD.composeSettledPic(targetPic,[prevPic]):targetPic;
+    uiCache.portraitPic=settled;
+    paintDaughterPic(el,settled,daughterStageCenterX(s));
    }
   }else if(uiCache.portraitPic&&el&&!uiCache.dissolveRaf){
-   el.style.left=Math.round(daughterStageCenterX(s)-uiCache.portraitPic.width/2)+'px';
+   const ODr=globalThis.PM2OutfitDissolve;
+   el.style.left=(ODr&&ODr.stageLeft?ODr.stageLeft(daughterStageCenterX(s),uiCache.portraitPic.width):Math.round(daughterStageCenterX(s))-Math.floor(uiCache.portraitPic.width/2))+'px';
   }
  }
  function fitStage(){

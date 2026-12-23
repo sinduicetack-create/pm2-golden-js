@@ -87,13 +87,48 @@
   return {phase:'done',from:'new',to:'new',progress:1,step:16,reverse:false,done:true};
  }
 
- // Bottom-center align a sprite RGBA buffer onto target (dstW x dstH).
+ // Direct 420ms cross-dissolve decision for a portrait transition.
+ // ruleDirect = Journey.shouldUseDirectDissolve(prevMeta,nextMeta) (data-driven:
+ // source/target directDissolve, or either side is the base underwear).
+ // Also direct when the base underwear sprite for this slot is unavailable.
+ function shouldUseDirectDissolve(prevMeta,nextMeta,opts){
+  const o=opts||{};
+  if(o.hasBase===false)return true;
+  if(o.ruleDirect===true)return true;
+  const isBase=m=>!!m&&(m.kind==='base'||(typeof m.outfitKey==='string'&&m.outfitKey.indexOf('base:')===0));
+  if(isBase(prevMeta)||isBase(nextMeta))return true;
+  if(prevMeta&&prevMeta.directDissolve===true)return true;
+  if(nextMeta&&nextMeta.directDissolve===true)return true;
+  return false;
+ }
+
+ // Integer placement on the shared composite canvas.
+ // Horizontal: align sprite centres with floor(w/2), so the offset equals
+ // floor((dstW-srcW)/2) whenever dst and src widths share parity (Phase 2
+ // std_canvas_per_slot is parity-matched to the base) and never drifts by 1px
+ // when parity differs. Vertical: bottom aligned (oy=dstH-srcH); Phase 2 slots
+ // share the base height, so the head stays locked at y=0.
+ function alignOffsetX(dstW,srcW){
+  return Math.floor(dstW/2)-Math.floor(srcW/2);
+ }
+ function alignOffsetY(dstH,srcH){
+  return dstH-srcH;
+ }
+ // On-stage left edge for a canvas of the given width, consistent with alignOffsetX.
+ function stageLeft(centerX,width){
+  return Math.round(centerX)-Math.floor(width/2);
+ }
+ function placementOf(pic,dstW,dstH){
+  return {ox:alignOffsetX(dstW,pic.width),oy:alignOffsetY(dstH,pic.height)};
+ }
+ // Place a sprite RGBA buffer onto target (dstW x dstH): centre-x (parity safe), bottom-y.
+ // Copies exact straight-alpha (R,G,B,A) bytes, including semi-transparent 0<A<255.
  function normalizeRgba(pic,dstW,dstH){
   if(!pic||!pic.rgba)return new Uint8ClampedArray(dstW*dstH*4);
   if(pic.width===dstW&&pic.height===dstH)return pic.rgba;
   const out=new Uint8ClampedArray(dstW*dstH*4);
-  const ox=Math.floor((dstW-pic.width)/2);
-  const oy=dstH-pic.height;
+  const ox=alignOffsetX(dstW,pic.width);
+  const oy=alignOffsetY(dstH,pic.height);
   const src=pic.rgba;
   for(let y=0;y<pic.height;y++){
    const dy=y+oy;
@@ -110,6 +145,8 @@
  }
 
  // Composite two same-sized RGBA buffers using a 4x4 Bayer threshold step in [0..16].
+ // Each output pixel is an exact 4-byte copy of the winning source pixel (straight alpha,
+ // no premultiply, no alpha clamp), so sheer pixels 0<A<255 keep their original RGBA.
  // step=0 => 100% fromRgba; step=16 => 100% toRgba; step=k => k/16 pixels from toRgba.
  function compositeBayerRgba(fromRgba,toRgba,width,height,step,outRgba,reverse){
   const clampedStep=Math.max(0,Math.min(16,Math.floor(Number(step)||0)));
@@ -155,6 +192,17 @@
   return out;
  }
 
+ // Build the resting display for a portrait: when any layer of the transition used a
+ // different canvas (e.g. Phase 2 std canvas vs narrower base underwear), draw the
+ // portrait onto the shared composite canvas with the same integer placement used by
+ // the transition frames. Returns the pic itself when it already fills the canvas.
+ function composeSettledPic(pic,layers){
+  if(!pic||!pic.rgba)return pic;
+  let W=pic.width,H=pic.height;
+  for(const l of (layers||[])){if(l&&l.width>0&&l.height>0){W=Math.max(W,l.width);H=Math.max(H,l.height);}}
+  if(W===pic.width&&H===pic.height)return pic;
+  return {width:W,height:H,rgba:normalizeRgba(pic,W,H),sourceWidth:pic.width,sourceHeight:pic.height};
+ }
  function shouldTriggerDissolve(prevMeta,nextMeta,opts){
   if(opts&&opts.disabled)return false;
   if(!prevMeta||!nextMeta)return false;
@@ -182,6 +230,12 @@
   isValidExpansionRoutePath,
   baseSpriteUrl,
   bayerThreshold,
+  shouldUseDirectDissolve,
+  alignOffsetX,
+  alignOffsetY,
+  stageLeft,
+  placementOf,
+  composeSettledPic,
   sampleDissolvePhase,
   normalizeRgba,
   compositeBayerRgba,

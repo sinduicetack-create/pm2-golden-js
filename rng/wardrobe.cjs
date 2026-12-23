@@ -5,6 +5,7 @@
 // - Expansion outer outfits catalog (data-driven from rng/data/wardrobe-expansion.json)
 // - Clothing store expansion shelf & purchase via wallet.cjs
 const WARDROBE_EXPANSION = require('./data/wardrobe-expansion.json');
+const ORIGINAL_CATALOG = require('./wardrobe-catalog.json');
 const { debitWalletFloor } = require('./wallet.cjs');
 const { effectiveDiscountWord } = require('./castle-fidelity.cjs');
 
@@ -241,7 +242,59 @@ function listOwnedOutfits(s, outfitNames = {}) {
   };
 }
 
+// --- directDissolve rule -------------------------------------------------
+// Outfits flagged directDissolve: true (original #44 炎夏的服裝, #47 絲綢的洋裝,
+// #50 傾國的衣服; optional on expansion outfits, default false when omitted) skip the
+// 3-stage base-underwear transition and use a direct 420ms 4x4 Bayer cross-dissolve
+// whenever they are the source OR the target of a change.
+// Accepts: original numeric id (44), numeric string ('44'), expansion id
+// ('outfit-gym-candidate'), outfitKey ('orig:44' | 'exp:<id>' | 'base:<color>'),
+// portrait meta ({kind,id,outfitKey}) or a catalog entry ({id,directDissolve}).
+const ORIGINAL_DIRECT_DISSOLVE = Object.freeze(Object.fromEntries(
+  ORIGINAL_CATALOG.map(row => [row.id, row.directDissolve === true])
+));
+function isDirectDissolveOutfit(ref) {
+  if (ref === null || ref === undefined) return false;
+  if (typeof ref === 'object') {
+    if (ref.kind === 'base') return false;
+    if (typeof ref.outfitKey === 'string') return isDirectDissolveOutfit(ref.outfitKey);
+    if (ref.id !== undefined) return isDirectDissolveOutfit(ref.id);
+    return ref.directDissolve === true;
+  }
+  if (typeof ref === 'number') {
+    return Number.isInteger(ref) && ORIGINAL_DIRECT_DISSOLVE[ref] === true;
+  }
+  if (typeof ref !== 'string') return false;
+  if (ref.startsWith('base:')) return false;
+  if (ref.startsWith('orig:')) return isDirectDissolveOutfit(Number(ref.slice(5)));
+  const key = ref.startsWith('exp:') ? ref.slice(4) : ref;
+  if (/^\d+$/.test(key)) return isDirectDissolveOutfit(Number(key));
+  const exp = Object.hasOwn(EXPANSION_OUTFITS_BY_ID, key) ? EXPANSION_OUTFITS_BY_ID[key] : null;
+  return !!exp && exp.directDissolve === true;
+}
+function isBaseUnderwearRef(ref) {
+  if (ref === null || ref === undefined) return false;
+  if (typeof ref === 'string') return ref.startsWith('base:');
+  if (typeof ref === 'object') {
+    return ref.kind === 'base' || (typeof ref.outfitKey === 'string' && ref.outfitKey.startsWith('base:'));
+  }
+  return false;
+}
+// Pure decision shared by rng/ tests and the UI: direct 420ms cross-dissolve when
+// source OR target is directDissolve, when either side is the base underwear itself
+// (unequip / re-dress / base colour switch: a hold on the same base would be a redundant
+// flash), or when no base underwear sprite is available.
+function shouldUseDirectDissolve(fromOutfit, toOutfit, opts) {
+  if (opts && opts.hasBase === false) return true;
+  if (isBaseUnderwearRef(fromOutfit) || isBaseUnderwearRef(toOutfit)) return true;
+  return isDirectDissolveOutfit(fromOutfit) || isDirectDissolveOutfit(toOutfit);
+}
+
 module.exports = {
+  ORIGINAL_DIRECT_DISSOLVE,
+  isDirectDissolveOutfit,
+  isBaseUnderwearRef,
+  shouldUseDirectDissolve,
   WARDROBE_EXPANSION,
   BASE_COLORS,
   DEFAULT_BASE_COLOR,

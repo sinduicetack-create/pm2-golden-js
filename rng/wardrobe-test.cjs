@@ -179,4 +179,31 @@ assert.equal(dissolve.shouldTriggerDissolve(metaExp, metaBaseNavy), true);
 assert.equal(dissolve.shouldTriggerDissolve(metaBaseNavy, metaBasePink), true);
 assert.equal(dissolve.shouldTriggerDissolve(metaBasePink, metaBasePink), false);
 
+
+// ---------------------------------------------------------------------------
+// T-32: directDissolve flags (original #44/#47/#50, expansion default false)
+// ---------------------------------------------------------------------------
+{
+  const catalog = require('./wardrobe-catalog.json');
+  const direct = catalog.filter(x => x.directDissolve === true).map(x => x.id);
+  assert.deepEqual(direct, [44, 47, 50], 'only #44, #47, #50 are directDissolve');
+  for (const row of catalog) {
+    assert.equal(Wardrobe.isDirectDissolveOutfit(row.id), [44, 47, 50].includes(row.id));
+    // original ids, prices unchanged
+    assert.equal(typeof row.price, 'number');
+  }
+  assert.deepEqual(catalog.map(x => [x.id, x.price]), [[43,0],[44,70],[45,120],[46,500],[47,2000],[48,3000],[49,2800],[50,4000],[51,5000],[52,3000],[53,1200]], 'original ids/prices untouched');
+  const Journey2 = require('./journey.cjs');
+  assert.equal(typeof Journey2.shouldUseDirectDissolve, 'function', 'Journey exposes shouldUseDirectDissolve');
+  assert.equal(Journey2.isDirectDissolveOutfit('orig:44'), true);
+  assert.equal(Journey2.shouldUseDirectDissolve({kind:'original',outfitKey:'orig:43'}, {kind:'original',outfitKey:'orig:50'}), true);
+  assert.equal(Journey2.shouldUseDirectDissolve({kind:'original',outfitKey:'orig:43'}, {kind:'original',outfitKey:'orig:46'}), false);
+  assert.equal(Journey2.shouldUseDirectDissolve({kind:'original',outfitKey:'orig:43'}, {kind:'original',outfitKey:'orig:46'}, {hasBase:false}), true);
+  assert.equal(Journey2.shouldUseDirectDissolve({kind:'base',outfitKey:'base:navy'}, {kind:'base',outfitKey:'base:white'}), true);
+  const exp = require('./data/wardrobe-expansion.json');
+  for (const o of exp.outfits) assert.equal(Wardrobe.isDirectDissolveOutfit(o.id), o.directDissolve === true);
+  // omitted directDissolve defaults to false
+  assert.equal(Wardrobe.isDirectDissolveOutfit('not-in-catalog'), false);
+}
+
 console.log('wardrobe-test: all assertions passed');

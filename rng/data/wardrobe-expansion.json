@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "schemaNote": "Data-driven wardrobe expansion catalog. Original PM2 outfits (43-53) remain in rng/wardrobe-catalog.json untouched. Art team can add new PNGs under C:\\Users\\wuzha\\pm2-hd-outfits\\<assetDir>\\ and flip status to 'ready' + shopListed to true.",
+  "schemaNote": "Data-driven wardrobe expansion catalog. Original PM2 outfits (43-53) remain in rng/wardrobe-catalog.json untouched. Art team can add new PNGs under C:\\Users\\wuzha\\pm2-hd-outfits\\<assetDir>\\ and flip status to 'ready' + shopListed to true. Optional per-outfit 'directDissolve': true skips the base-underwear stage and uses a direct 420ms 4x4 Bayer cross-dissolve (default false when omitted; e.g. upcoming 夏裝 ver2).",
   "defaultBaseColor": "pink",
   "baseUnderwear": [
     {
@@ -40,6 +40,7 @@
   "outfits": [
     {
       "id": "outfit-gym-candidate",
+      "directDissolve": false,
       "name": "短袖運動服",
       "category": "casual",
       "slot": "outer",
@@ -64,6 +65,7 @@
     },
     {
       "id": "outfit-ribbon-onepiece",
+      "directDissolve": false,
       "name": "蝴蝶結連身裙",
       "category": "casual",
       "slot": "outer",
@@ -84,6 +86,7 @@
     },
     {
       "id": "outfit-starlight-gown",
+      "directDissolve": false,
       "name": "星夜禮服",
       "category": "formal",
       "slot": "outer",
