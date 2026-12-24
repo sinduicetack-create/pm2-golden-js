@@ -46,16 +46,40 @@ function applySpriteScaling(mode){
  }
  return scaling
 }
+function readShellFlag(key){
+ try{return localStorage.getItem(key)!=='0'}catch{return true}
+}
+function writeShellFlag(key,on){
+ try{localStorage.setItem(key,on?'1':'0')}catch{}
+}
+function syncIsoApplyState(){
+ const state=$('isoApplyState')
+ if(!state)return
+ const status=$('discStatus')
+ const file=$('discFile')?.files?.[0]
+ const text=(status?.textContent||'').trim()
+ let label
+ if(status?.dataset.localIso==='loaded'&&!file)label='已自動套用本機 ISO（webtest/local-iso/）'
+ else if(file)label='已選擇：'+file.name
+ else label='尚未選擇 ISO 檔'
+ if(state.textContent!==label)state.textContent=label
+}
 function applyAudioSettings(){
  const muted=classicSettings.readMuted()
  const bgm=classicSettings.readVolume('bgm')
  const voiceVol=classicSettings.readVolume('voice')
- if(typeof music!=='undefined'){music.muted=muted;music.volume=bgm}
- if(typeof voice!=='undefined'){voice.muted=muted;voice.volume=voiceVol}
+ const bgmOn=readShellFlag('pm2-shell-bgm-on'),sfxOn=readShellFlag('pm2-shell-sfx-on')
+ if(typeof music!=='undefined'){music.muted=muted||!bgmOn;music.volume=bgm}
+ if(typeof voice!=='undefined'){voice.muted=muted||!sfxOn;voice.volume=voiceVol}
  const bgmEl=$('bgmVolume'),voiceEl=$('voiceVolume'),muteEl=$('audioMute')
  if(bgmEl)bgmEl.value=String(Math.round(bgm*100))
  if(voiceEl)voiceEl.value=String(Math.round(voiceVol*100))
  if(muteEl)muteEl.checked=muted
+ const bgmToggle=$('bgmToggle'),sfxToggle=$('sfxToggle')
+ if(bgmToggle)bgmToggle.checked=bgmOn
+ if(sfxToggle)sfxToggle.checked=sfxOn
+ if($('bgmVolumeOut'))$('bgmVolumeOut').textContent=String(Math.round(bgm*100))
+ if($('voiceVolumeOut'))$('voiceVolumeOut').textContent=String(Math.round(voiceVol*100))
  syncBgmModeUi()
 }
 function currentBgmStatusText(){
@@ -92,7 +116,26 @@ function closeClassicOverlay(id){
  overlay.hidden=true
  overlay.dataset.open='false'
 }
+const shellDocked=()=>!classicLegacy&&!qaMode&&!!$('pm2Lower')
+function scrollToShellPanel(id){
+ const target=$(id)
+ if(!target)return
+ target.scrollIntoView({behavior:'smooth',block:'start'})
+ target.classList.remove('shell-flash')
+ void target.offsetWidth
+ target.classList.add('shell-flash')
+}
 function setClassicPanel(panel){
+ if(shellDocked()&&(panel==='settings'||panel==='files')){
+  // Shell settings/files live in the lower webpage section: never open an overlay over the game.
+  classicPanel='hub'
+  document.body.dataset.panel='hub'
+  for(const id of ['pm2SchedulePanel','pm2DietPanel'])closeClassicOverlay(id)
+  const stats=$('pm2StatsPanel')
+  if(stats)stats.hidden=true
+  scrollToShellPanel(panel==='files'?'pm2FilesPanel':'pm2SettingsPanel')
+  return
+ }
  classicPanel=panel
  document.body.dataset.panel=panel
  const stats=$('pm2StatsPanel')
@@ -355,6 +398,22 @@ function bindClassicSettings(){
  $('bgmVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('bgm',Number(e.target.value)/100);applyAudioSettings()})
  $('voiceVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('voice',Number(e.target.value)/100);applyAudioSettings()})
  $('audioMute')?.addEventListener('change',e=>{classicSettings.writeMuted(e.target.checked);applyAudioSettings()})
+ $('bgmToggle')?.addEventListener('change',e=>{writeShellFlag('pm2-shell-bgm-on',e.target.checked);applyAudioSettings()})
+ $('sfxToggle')?.addEventListener('change',e=>{writeShellFlag('pm2-shell-sfx-on',e.target.checked);applyAudioSettings()})
+ for(const btn of document.querySelectorAll('#pm2Lower .shell-pick')){
+  btn.addEventListener('click',()=>{const input=$(btn.dataset.pick);if(input)input.click()})
+ }
+ $('isoApplyBtn')?.addEventListener('click',()=>{
+  const input=$('discFile')
+  if(input?.files?.length){if(typeof loadSelectedDisc==='function')loadSelectedDisc()}
+  else input?.click()
+  syncIsoApplyState()
+ })
+ $('discFile')?.addEventListener('change',()=>setTimeout(syncIsoApplyState,0))
+ $('discReload')?.addEventListener('click',()=>setTimeout(syncIsoApplyState,0))
+ const discStatus=$('discStatus')
+ if(discStatus)new MutationObserver(syncIsoApplyState).observe(discStatus,{childList:true,characterData:true,subtree:true,attributes:true})
+ syncIsoApplyState()
  $('legacyLink')?.addEventListener('click',e=>{
   e.preventDefault()
   const url=new URL(location.href);url.searchParams.set('mode','legacy');location.href=url.href
@@ -493,6 +552,18 @@ function installCanvasScalingHook(){
  }
 }
 function bootClassicWindow(){
+ if(classicLegacy||qaMode){
+  // Legacy notebook / QA keep the original arrangement: tools and shell panels back inside the frame.
+  const frame=$('pm2-frame'),tools=$('pm2Tools'),slot=$('settingsToolsSlot')
+  if(tools){
+   for(const node of [$('save'),$('read')?.closest('label'),$('resume')])if(node)tools.prepend(node)
+   const resume=$('resume'),read=$('read')?.closest('label'),save=$('save')
+   if(save&&read&&resume){tools.prepend(resume);tools.prepend(read);tools.prepend(save)}
+   if(classicLegacy)frame?.append(tools)
+   else if(slot)slot.append(tools)
+  }
+  for(const id of ['pm2FilesPanel','pm2SettingsPanel']){const panel=$(id);if(panel&&frame){const err=$('error');err.parentElement.insertBefore(panel,err)}}
+ }
  if(classicLegacy){
   document.body.classList.add('legacy-notebook')
   return
@@ -501,15 +572,23 @@ function bootClassicWindow(){
  if(qaMode)document.body.classList.add('qa-mode')
  else{
   const tools=$('pm2Tools')
-  const placeTools=()=>{
-   if(!tools)return
-   const host=!$('setup')?.hidden?$('titleTools'):$('settingsToolsSlot')
-   if(host&&tools.parentElement!==host)host.append(tools)
+  // Rei-style shell: tools are statically docked in #pm2IsoPanel (lower webpage section).
+  const dockShellTools=()=>{
+   const isoHost=$('pm2IsoPanel'),filesSlot=$('pm2FilesSlot')
+   if(tools&&isoHost&&!isoHost.contains(tools))isoHost.append(tools)
+   if(filesSlot){
+    for(const node of [$('save'),$('read')?.closest('label'),$('resume')]){
+     if(node&&node.parentElement!==filesSlot)filesSlot.append(node)
+    }
+   }
+   for(const id of ['pm2SettingsPanel','pm2FilesPanel']){
+    const panel=$(id)
+    if(panel){panel.hidden=false;panel.dataset.open='false'}
+   }
+   const disc=$('discTools')
+   if(disc)disc.open=true
   }
-  placeTools()
-  const setup=$('setup'),game=$('game')
-  new MutationObserver(placeTools).observe(setup,{attributes:true,attributeFilter:['hidden']})
-  new MutationObserver(placeTools).observe(game,{attributes:true,attributeFilter:['hidden']})
+  dockShellTools()
  }
  installCanvasScalingHook()
  bindCommandBar()

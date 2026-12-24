@@ -427,8 +427,96 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 .s640-fortune-card-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .s640-fortune-card-badge{font-size:10px;color:#ffe45e;background:#4a3000;border:1px solid #ffd84d;padding:0 4px}
 .s640-fortune-card-reqs{font-size:10px;font-weight:400;color:#b8eef5;line-height:13px;white-space:normal;word-break:break-word}
+﻿
+/* === Rei-style minimal shell: first viewport = game only, lower retro settings section === */
+body.classic-window:not(.qa-mode){overflow-x:hidden;overflow-y:auto;height:auto;min-height:100%;background:#080406;color:#f1e2c4;
+ font-family:"MingLiU","PMingLiU","Noto Serif CJK TC","PMingLiU",serif}
+body.classic-window:not(.qa-mode) #pm2-shell{display:block;min-height:100dvh;background:#080406}
+body.classic-window:not(.qa-mode) #pm2StageViewport{height:100vh;height:100dvh;display:grid;place-items:center;background:#080406}
+body.classic-window:not(.qa-mode) #pm2-frame,
+body.classic-window:not(.qa-mode).in-game:not(.legacy-notebook):not(.qa-mode):not(.in-adventure) #pm2-frame{
+ width:min(100vw,calc(100dvh * 4 / 3));height:min(100dvh,calc(100vw * 3 / 4));aspect-ratio:4/3;
+ display:block;position:relative;overflow:hidden;border:0;border-radius:0;box-shadow:0 0 0 1px #2a0b12,0 0 0 2px #12060a;background:#000}
+body.classic-window:not(.qa-mode) #pm2Hud,body.classic-window:not(.qa-mode) #pm2Commands{display:none!important}
+body.classic-window:not(.qa-mode) #pm2Stage{position:relative;width:100%;height:100%;overflow:hidden}
+body.classic-window:not(.qa-mode) #setup{height:100%;overflow:auto}
+body.classic-window:not(.qa-mode) #game{width:100%;height:100%}
+body.classic-window:not(.qa-mode) #pm2StageViewport canvas{image-rendering:pixelated}
+body.classic-window:not(.qa-mode).scale-smooth #pm2StageViewport canvas{image-rendering:auto}
+/* shell panels docked below the game: never overlays */
+body.classic-window:not(.qa-mode) #pm2Lower{display:block;width:min(760px,calc(100vw - 16px));margin:0 auto;padding:18px 0 40px;color:#f1e2c4}
+body.classic-window.qa-mode #pm2Lower,body.legacy-notebook #pm2Lower{display:none}
+body.classic-window:not(.qa-mode) #pm2Lower .shell-panel,
+body.classic-window:not(.qa-mode) #pm2Lower #pm2FilesPanel,
+body.classic-window:not(.qa-mode) #pm2Lower #pm2SettingsPanel{
+ position:static!important;inset:auto!important;display:block!important;width:auto;max-height:none;overflow:visible;z-index:auto;
+ margin:0 0 18px;padding:14px 18px 12px;color:#f4e6cc;border-radius:0;
+ background-color:#2a0b12;
+ background-image:linear-gradient(45deg,#31101a 25%,transparent 25%,transparent 75%,#31101a 75%),linear-gradient(45deg,#31101a 25%,#2a0b12 25%,#2a0b12 75%,#31101a 75%);
+ background-size:4px 4px;background-position:0 0,2px 2px;
+ border:2px solid #d8b468;outline:1px solid #080406;
+ box-shadow:0 0 0 3px #080406,0 0 0 4px #d8d8e0,0 0 0 6px #080406,inset 0 0 0 1px #12060a,inset 0 0 0 2px #5a1a26;
+ font:15px/1.6 "MingLiU","PMingLiU","Noto Serif CJK TC",serif}
+body.classic-window:not(.qa-mode) #pm2Lower header{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px;padding:2px 6px 5px;border-bottom:1px solid #d8b468;box-shadow:0 2px 0 #12060a}
+body.classic-window:not(.qa-mode) #pm2Lower header strong{color:#ffe6a0;font-size:17px;letter-spacing:.08em;text-shadow:1px 1px 0 #000}
+body.classic-window:not(.qa-mode) #pm2Lower #settingsClose,body.classic-window:not(.qa-mode) #pm2Lower #filesClose{display:none!important}
+body.classic-window:not(.qa-mode) #pm2Lower fieldset{border:1px solid #b8b8c4;border-radius:0;margin:10px 0;padding:8px 12px 6px;background:rgba(18,6,10,.55);box-shadow:inset 0 0 0 1px #12060a,0 0 0 1px #12060a}
+body.classic-window:not(.qa-mode) #pm2Lower legend{color:#e8c87a;padding:0 6px;font-weight:700;letter-spacing:.04em}
+body.classic-window:not(.qa-mode) #pm2Lower p{margin:.4em 0}
+body.classic-window:not(.qa-mode) #pm2Lower small{color:#d8c8b0}
+body.classic-window:not(.qa-mode) #pm2Lower button,
+body.classic-window:not(.qa-mode) #pm2Lower label.file-btn,
+body.classic-window:not(.qa-mode) #pm2Lower summary{
+ display:inline-block;cursor:pointer;border-radius:0!important;min-height:0;padding:3px 12px;
+ color:#f8ecc8!important;background:#20080d!important;
+ border:1px solid #d8b468!important;outline:1px solid #12060a;
+ box-shadow:0 0 0 2px #12060a,0 0 0 3px #9a9aa6,inset 1px 1px 0 #5a1a26,inset -1px -1px 0 #0a0305!important;
+ font:700 14px/1.5 "MingLiU","PMingLiU","Noto Serif CJK TC",serif!important;text-shadow:1px 1px 0 #000}
+body.classic-window:not(.qa-mode) #pm2Lower button:hover,
+body.classic-window:not(.qa-mode) #pm2Lower label.file-btn:hover,
+body.classic-window:not(.qa-mode) #pm2Lower summary:hover{background:#5a1420!important;color:#fff4b0!important;border-color:#ffe6a0!important;box-shadow:0 0 0 2px #12060a,0 0 0 3px #ffffff,inset 1px 1px 0 #7a2030!important}
+body.classic-window:not(.qa-mode) #pm2Lower button:disabled{opacity:.5;cursor:default}
+body.classic-window:not(.qa-mode) #pm2Lower input[type=text],
+body.classic-window:not(.qa-mode) #pm2Lower input[type=url],
+body.classic-window:not(.qa-mode) #pm2Lower select{
+ border-radius:0!important;background:#12060a!important;color:#f8ecc8!important;border:1px solid #9a9aa6!important;
+ box-shadow:inset 1px 1px 0 #000,0 0 0 1px #3a1018;padding:2px 6px;min-height:0;max-width:100%;
+ font:14px/1.5 "MingLiU","PMingLiU","Noto Serif CJK TC",serif}
+body.classic-window:not(.qa-mode) #pm2Lower input[type=file]{color:#d8c8b0;font:13px "MingLiU","PMingLiU",serif;max-width:100%}
+body.classic-window:not(.qa-mode) #pm2Lower input[type=file]::file-selector-button{
+ border-radius:0;cursor:pointer;padding:2px 10px;margin-right:8px;color:#f8ecc8;background:#20080d;border:1px solid #d8b468;font:700 13px "MingLiU","PMingLiU",serif}
+body.classic-window:not(.qa-mode) #pm2Lower input[type=range]{accent-color:#d8b468;vertical-align:middle;width:min(220px,50%)}
+body.classic-window:not(.qa-mode) #pm2Lower input[type=checkbox]{accent-color:#d8b468;width:1.05em;height:1.05em;vertical-align:middle;border-radius:0}
+body.classic-window:not(.qa-mode) #pm2Lower output{display:inline-block;min-width:2.4em;color:#ffe6a0;text-align:right}
+body.classic-window:not(.qa-mode) #pm2Lower details{border:1px dashed #8a7a70;border-radius:0;background:transparent;padding:.35em .5em;margin:.5em 0}
+body.classic-window:not(.qa-mode) #pm2Lower details summary{margin-bottom:.3em}
+body.classic-window:not(.qa-mode) #pm2Lower #pm2Tools{display:block;max-height:none;overflow:visible;padding:0;background:transparent;border:0;color:inherit;font-size:inherit}
+body.classic-window:not(.qa-mode) #pm2Lower #pm2Tools>button,body.classic-window:not(.qa-mode) #pm2Lower #pm2Tools>label{margin:2px 6px 2px 0}
+body.classic-window:not(.qa-mode) #pm2Lower a{color:#e8c87a}
+body.classic-window:not(.qa-mode) #pm2Lower a:hover{color:#fff4b0}
+body.classic-window:not(.qa-mode) .shell-lower-title{margin:0 0 8px;text-align:center;color:#9a9aa6;letter-spacing:.2em;font-size:13px}
+body.classic-window:not(.qa-mode) #pm2LowerNav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 18px;padding:8px;border-top:1px solid #d8b468;border-bottom:1px solid #d8b468;background:#12060a}
+body.classic-window:not(.qa-mode) #pm2LowerNav a{display:inline-block;padding:2px 12px;text-decoration:none;color:#f8ecc8;background:#20080d;border:1px solid #d8b468;box-shadow:0 0 0 1px #12060a,0 0 0 2px #9a9aa6;font-weight:700}
+body.classic-window:not(.qa-mode) #pm2LowerNav a:hover{background:#5a1420;color:#fff4b0;border-color:#ffe6a0}
+body.classic-window:not(.qa-mode) #pm2HelpPanel ul{margin:.3em 0;padding-left:1.4em}
+body.classic-window:not(.qa-mode) #pm2HelpPanel li{margin:.2em 0}
+body.classic-window:not(.qa-mode) #shellNoticeMirror:empty{display:none}
+body.classic-window:not(.qa-mode) #shellNoticeMirror{color:#ffe6a0;text-align:center}
+body.classic-window:not(.qa-mode) #pm2Lower .shell-flash{animation:shellFlash 1.2s ease-out 1}
+@keyframes shellFlash{0%{box-shadow:0 0 0 3px #080406,0 0 0 4px #fff4b0,0 0 14px 4px #ffe6a0}100%{box-shadow:0 0 0 3px #080406,0 0 0 4px #d8d8e0}}
+body.classic-window:not(.qa-mode) #isoApplyState{color:#d8d8e0}
+body.classic-window:not(.qa-mode) #discStatus{color:#ffe6a0;white-space:pre-line}
+body.classic-window:not(.qa-mode) #pm2Lower #discFile,
+body.classic-window:not(.qa-mode) #pm2Lower #sceneA,
+body.classic-window:not(.qa-mode) #pm2Lower #hdPackFolder,
+body.classic-window:not(.qa-mode) #pm2Lower #hdPackFiles,
+body.classic-window:not(.qa-mode) #pm2Lower #bgmPackFolder,
+body.classic-window:not(.qa-mode) #pm2Lower #bgmPackFiles{position:absolute!important;width:1px!important;height:1px!important;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+body.classic-window:not(.qa-mode) #pm2Lower #animationGallery{border-top:1px dashed #8a7a70;margin-top:.5em;padding-top:.3em}
+
+
 </style>
-<div id="pm2-shell"><div id="pm2-frame">
+<div id="pm2-shell"><div id="pm2StageViewport"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
 <div id="pm2Hud" class="classic-only">
  <span class="hud-chip" id="hudDate">新的育成</span>
@@ -671,49 +759,9 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  <p>目前飲食方針：普通。</p>
  <p>原版育成引擎此版固定使用普通飲食成長曲線，不會改寫存檔或亂數。</p>
 </div>
-<div id="pm2FilesPanel" class="classic-only" hidden>
- <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案</strong><button type="button" id="filesClose">關閉</button></header>
- <p>匯出、匯入與讀取本機進度。ISO 載入請到設定。</p>
-</div>
 <div id="pm2StatsPanel" class="classic-only" hidden>
  <header style="display:flex;justify-content:space-between;align-items:center"><strong>能力值</strong><button type="button" id="statsClose">關閉</button></header>
  <div id="pm2StatsBody"></div>
-</div>
-<div id="pm2SettingsPanel" class="classic-only" hidden>
- <header style="display:flex;justify-content:space-between;align-items:center"><strong>檔案設定</strong><button type="button" id="settingsClose">關閉</button></header>
- <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味 (1997)</button></p>
- <fieldset><legend>HD 素材包</legend>
-  <label><input type="checkbox" id="hdPackToggle"> HD 素材包 ON/OFF</label>
-  <p><small>「像素原味 (1997)」一律預覽原版點陣立繪，方便即時對照；已載入的 HD 素材與 Base URL 會保留，切回「現代畫質 (2026)」後立即恢復。</small></p>
-  <p id="hdPackCount">已載入 0 張 HD 立繪</p>
-  <p><label class="file-btn">選擇本機資料夾<input id="hdPackFolder" type="file" webkitdirectory multiple accept=".webp,.png,image/webp,image/png"></label></p>
-  <p><label class="file-btn">選擇多個圖檔<input id="hdPackFiles" type="file" multiple accept=".webp,.png,image/webp,image/png"></label>
-  <button type="button" id="hdPackClear">清除已載入素材</button></p>
-  <p>外部 Base URL　<input id="hdPackBaseUrl" type="url" placeholder="https://example.invalid/hd-portraits" size="36"></p>
-  <p><small>檔名格式：年齡_體型_服裝.webp，例如 10_medium_43.webp。缺少的立繪會自動改用原版合成。</small></p>
- </fieldset>
- <fieldset><legend>BGM 素材包（MIDI 音色 A MP3）</legend>
-  <p>配樂來源　<select id="settingBgmMode" aria-label="配樂來源">
-   <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
-   <option value="original-pcm">原版 PCM 音軌</option>
-   <option value="opening-midi">開場選項 MIDI 音效</option>
-  </select></p>
-  <p><small id="settingBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
-  <p><small>切換「像素原味 (1997)」只改畫面，不會更改或靜音目前的配樂來源。MP3 未載入或缺曲時，自動改用原版 ISO／PCM。</small></p>
-  <p id="bgmPackCount">已載入 0 首 MP3</p>
-  <p><label class="file-btn">選擇本機資料夾<input id="bgmPackFolder" type="file" webkitdirectory multiple accept=".mp3,audio/mpeg"></label></p>
-  <p><label class="file-btn">選擇多個 MP3<input id="bgmPackFiles" type="file" multiple accept=".mp3,audio/mpeg"></label>
-  <button type="button" id="bgmPackClear">清除已載入 MP3</button></p>
-  <p>外部 Base URL　<input id="bgmPackBaseUrl" type="url" placeholder="https://example.invalid/midi-a" size="36"></p>
-  <p><small>檔名格式：G01.mp3–G31.mp3，大小寫不拘。不會把任何 MP3 寫進版本庫。</small></p>
- </fieldset>
- <fieldset><legend>音量</legend>
-  <p>BGM　<input id="bgmVolume" type="range" min="0" max="100" value="70"></p>
-  <p>語音　<input id="voiceVolume" type="range" min="0" max="100" value="100"></p>
-  <p><label><input type="checkbox" id="audioMute"> 靜音</label></p>
- </fieldset>
- <div id="settingsToolsSlot"></div>
- <p><a id="legacyLink" href="?mode=legacy">開發用舊版手帳畫面</a></p>
 </div>
 <div id="error" role="alert"></div>
 <nav id="pm2Commands" class="classic-only">
@@ -727,13 +775,27 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  <button type="button" id="cmdSettings">設定</button>
 </nav>
 </div>
+</div></div></div>
+<section id="pm2Lower" class="classic-only" aria-label="網頁下端設定區">
+ <p class="shell-lower-title">▼ 往下捲動：設定・存檔・素材 ▼</p>
+ <nav id="pm2LowerNav" aria-label="設定區捷徑">
+  <a href="#pm2FilesPanel">存檔管理</a><a href="#pm2IsoPanel">套用 ISO</a><a href="#pm2AudioPanel">音樂與音效</a><a href="#pm2SettingsPanel">顯示與素材</a><a href="#pm2HelpPanel">操作說明</a>
+ </nav>
+ <div id="pm2FilesPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>◆ 存檔管理</strong><button type="button" id="filesClose">關閉</button></header>
+ <p>匯出、匯入與讀取本機進度。所有操作都在遊戲畫面下方完成，不會遮住遊戲。</p>
+ <div id="pm2FilesSlot"></div>
+</div>
+ <div id="pm2IsoPanel" class="classic-only shell-panel">
+ <header><strong>◆ 套用 ISO 與本機素材</strong></header>
 <div id="pm2Tools">
  <button id="save" disabled>匯出 JSON</button>
  <label class="file-btn">匯入 JSON<input type="file" id="read" accept=".json"></label>
  <button id="resume" type="button">讀本機進度</button>
- <details id="discTools"><summary>載入自備的黃金合輯光碟</summary>
+ <details id="discTools" open><summary>套用 ISO：載入自備的黃金合輯光碟</summary>
  <p>選擇一、二代 ISO。瀏覽器分段讀取，原版肖像會出現在育成畫面；音樂與語音試播仍需點選。檔案不會上傳，重開頁面需重新選擇。</p>
- <input id="discFile" type="file" aria-describedby="discStatus"> <button type="button" id="discReload" hidden>重新讀取所選 ISO</button>
+ <p class="shell-row"><button type="button" id="isoApplyBtn">套用 ISO</button> <span id="isoApplyState" role="status">尚未選擇 ISO 檔</span></p>
+ <p class="shell-row"><label class="file-btn" for="discFile">選擇路徑：ISO 檔案</label> <input id="discFile" type="file" aria-describedby="discStatus"></p> <button type="button" id="discReload" hidden>重新讀取所選 ISO</button>
  <p id="discStatus" role="status"></p><div id="animationGallery" hidden><label for="activityPick">原版活動動畫預覽</label><select id="activityPick"></select><button type="button" id="previewActivity">播放預覽</button><p>未開放的工種只能在這裡試播，不會列入行程。</p></div>
  <label>選擇 A 音色的 G07.m4a <input id="sceneA" type="file" accept=".m4a,audio/mp4"></label>
  <p id="sceneAStatus" role="status"></p>
@@ -752,7 +814,58 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  <details id="surveillanceRecap" hidden><summary>查看監視活動原版對話</summary><p id="surveillanceMessage" role="status"></p><button type="button" id="surveillancePlay" hidden>逐句觀看</button><div id="surveillanceScene" hidden><p id="surveillanceSpeaker"></p><p id="surveillanceSpeech" aria-live="polite"></p><button type="button" id="surveillanceNext">下一句</button> <button type="button" id="surveillanceStop">回到完整對話</button></div><ol id="surveillanceLines"></ol></details>
  <p id="notice"></p>
 </div>
-</div></div>
+</div>
+ <div id="pm2AudioPanel" class="classic-only shell-panel">
+ <header><strong>◆ 音樂與音效</strong></header>
+ <fieldset><legend>BGM 與音效開關／音量</legend>
+  <p class="shell-row"><label><input type="checkbox" id="bgmToggle" checked> BGM 開關</label>　BGM 音量　<input id="bgmVolume" type="range" min="0" max="100" value="70"> <output id="bgmVolumeOut">70</output></p>
+  <p class="shell-row"><label><input type="checkbox" id="sfxToggle" checked> 音效／語音 開關</label>　音效／語音 音量　<input id="voiceVolume" type="range" min="0" max="100" value="100"> <output id="voiceVolumeOut">100</output></p>
+  <p class="shell-row"><label><input type="checkbox" id="audioMute"> 全部靜音</label></p>
+ </fieldset>
+</div>
+ <div id="pm2SettingsPanel" class="classic-only" hidden>
+ <header style="display:flex;justify-content:space-between;align-items:center"><strong>◆ 顯示與素材設定</strong><button type="button" id="settingsClose">關閉</button></header>
+ <p>顯示縮放　<button type="button" id="settingScaleToggle" aria-pressed="false">像素原味 (1997)</button></p>
+ <fieldset><legend>選擇路徑／素材來源：HD 素材包</legend>
+  <label><input type="checkbox" id="hdPackToggle"> HD 素材包 ON/OFF</label>
+  <p><small>「像素原味 (1997)」一律預覽原版點陣立繪，方便即時對照；已載入的 HD 素材與 Base URL 會保留，切回「現代畫質 (2026)」後立即恢復。</small></p>
+  <p id="hdPackCount">已載入 0 張 HD 立繪</p>
+  <p><button type="button" class="shell-pick" data-pick="hdPackFolder">選擇路徑：HD 素材資料夾</button> <label class="file-btn">選擇本機資料夾<input id="hdPackFolder" type="file" webkitdirectory multiple accept=".webp,.png,image/webp,image/png"></label></p>
+  <p><label class="file-btn">選擇多個圖檔<input id="hdPackFiles" type="file" multiple accept=".webp,.png,image/webp,image/png"></label>
+  <button type="button" id="hdPackClear">清除已載入素材</button></p>
+  <p>外部 Base URL　<input id="hdPackBaseUrl" type="url" placeholder="https://example.invalid/hd-portraits" size="36"></p>
+  <p><small>檔名格式：年齡_體型_服裝.webp，例如 10_medium_43.webp。缺少的立繪會自動改用原版合成。</small></p>
+ </fieldset>
+ <fieldset><legend>素材來源：BGM 素材包（MIDI 音色 A MP3）</legend>
+  <p>配樂來源　<select id="settingBgmMode" aria-label="配樂來源">
+   <option value="midi-a-mp3">MIDI 音色 A（現代預設）</option>
+   <option value="original-pcm">原版 PCM 音軌</option>
+   <option value="opening-midi">開場選項 MIDI 音效</option>
+  </select></p>
+  <p><small id="settingBgmStatus">目前配樂：MIDI 音色 A（現代預設）</small></p>
+  <p><small>切換「像素原味 (1997)」只改畫面，不會更改或靜音目前的配樂來源。MP3 未載入或缺曲時，自動改用原版 ISO／PCM。</small></p>
+  <p id="bgmPackCount">已載入 0 首 MP3</p>
+  <p><button type="button" class="shell-pick" data-pick="bgmPackFolder">選擇路徑：BGM 素材資料夾</button> <label class="file-btn">選擇本機資料夾<input id="bgmPackFolder" type="file" webkitdirectory multiple accept=".mp3,audio/mpeg"></label></p>
+  <p><label class="file-btn">選擇多個 MP3<input id="bgmPackFiles" type="file" multiple accept=".mp3,audio/mpeg"></label>
+  <button type="button" id="bgmPackClear">清除已載入 MP3</button></p>
+  <p>外部 Base URL　<input id="bgmPackBaseUrl" type="url" placeholder="https://example.invalid/midi-a" size="36"></p>
+  <p><small>檔名格式：G01.mp3–G31.mp3，大小寫不拘。不會把任何 MP3 寫進版本庫。</small></p>
+ </fieldset>
+
+ <div id="settingsToolsSlot"></div>
+ <p><a id="legacyLink" href="?mode=legacy">開發用舊版手帳畫面</a></p>
+</div>
+ <div id="pm2HelpPanel" class="classic-only shell-panel">
+  <header><strong>◆ 操作說明與本機資訊</strong></header>
+  <ul>
+   <li>遊戲內操作：滑鼠左鍵選擇，右鍵返回／取消；武者修行可用方向鍵移動，Esc 停止或返回。</li>
+   <li>系統選單的「儲存進度／讀取進度」與「音樂與音效／顯示與設定」會捲動到本區對應面板。</li>
+   <li>本機 ISO、HD 素材與 MP3 只在瀏覽器內讀取，不會上傳，也不會寫入版本庫。</li>
+   <li>請以 Start-PM2-HTML.cmd 或 npm run serve 透過 http://127.0.0.1 開啟，即可自動套用 webtest/local-iso/ 的本機 ISO。</li>
+  </ul>
+ </div>
+ <p id="shellNoticeMirror" aria-live="polite"></p>
+</section>
 <footer class="legacy-foot"><button id="save-legacy" disabled>匯出 JSON</button><label>匯入 JSON<input type="file" id="read-legacy" accept=".json"></label><button id="resume-legacy">讀本機進度</button></footer>
 <dialog id="martialAwardDialogue" aria-labelledby="martialAwardTitle">
  <h2 id="martialAwardTitle">原版武鬥頒獎對話</h2>
@@ -13813,16 +13926,40 @@ function applySpriteScaling(mode){
  }
  return scaling
 }
+function readShellFlag(key){
+ try{return localStorage.getItem(key)!=='0'}catch{return true}
+}
+function writeShellFlag(key,on){
+ try{localStorage.setItem(key,on?'1':'0')}catch{}
+}
+function syncIsoApplyState(){
+ const state=$('isoApplyState')
+ if(!state)return
+ const status=$('discStatus')
+ const file=$('discFile')?.files?.[0]
+ const text=(status?.textContent||'').trim()
+ let label
+ if(status?.dataset.localIso==='loaded'&&!file)label='已自動套用本機 ISO（webtest/local-iso/）'
+ else if(file)label='已選擇：'+file.name
+ else label='尚未選擇 ISO 檔'
+ if(state.textContent!==label)state.textContent=label
+}
 function applyAudioSettings(){
  const muted=classicSettings.readMuted()
  const bgm=classicSettings.readVolume('bgm')
  const voiceVol=classicSettings.readVolume('voice')
- if(typeof music!=='undefined'){music.muted=muted;music.volume=bgm}
- if(typeof voice!=='undefined'){voice.muted=muted;voice.volume=voiceVol}
+ const bgmOn=readShellFlag('pm2-shell-bgm-on'),sfxOn=readShellFlag('pm2-shell-sfx-on')
+ if(typeof music!=='undefined'){music.muted=muted||!bgmOn;music.volume=bgm}
+ if(typeof voice!=='undefined'){voice.muted=muted||!sfxOn;voice.volume=voiceVol}
  const bgmEl=$('bgmVolume'),voiceEl=$('voiceVolume'),muteEl=$('audioMute')
  if(bgmEl)bgmEl.value=String(Math.round(bgm*100))
  if(voiceEl)voiceEl.value=String(Math.round(voiceVol*100))
  if(muteEl)muteEl.checked=muted
+ const bgmToggle=$('bgmToggle'),sfxToggle=$('sfxToggle')
+ if(bgmToggle)bgmToggle.checked=bgmOn
+ if(sfxToggle)sfxToggle.checked=sfxOn
+ if($('bgmVolumeOut'))$('bgmVolumeOut').textContent=String(Math.round(bgm*100))
+ if($('voiceVolumeOut'))$('voiceVolumeOut').textContent=String(Math.round(voiceVol*100))
  syncBgmModeUi()
 }
 function currentBgmStatusText(){
@@ -13859,7 +13996,26 @@ function closeClassicOverlay(id){
  overlay.hidden=true
  overlay.dataset.open='false'
 }
+const shellDocked=()=>!classicLegacy&&!qaMode&&!!$('pm2Lower')
+function scrollToShellPanel(id){
+ const target=$(id)
+ if(!target)return
+ target.scrollIntoView({behavior:'smooth',block:'start'})
+ target.classList.remove('shell-flash')
+ void target.offsetWidth
+ target.classList.add('shell-flash')
+}
 function setClassicPanel(panel){
+ if(shellDocked()&&(panel==='settings'||panel==='files')){
+  // Shell settings/files live in the lower webpage section: never open an overlay over the game.
+  classicPanel='hub'
+  document.body.dataset.panel='hub'
+  for(const id of ['pm2SchedulePanel','pm2DietPanel'])closeClassicOverlay(id)
+  const stats=$('pm2StatsPanel')
+  if(stats)stats.hidden=true
+  scrollToShellPanel(panel==='files'?'pm2FilesPanel':'pm2SettingsPanel')
+  return
+ }
  classicPanel=panel
  document.body.dataset.panel=panel
  const stats=$('pm2StatsPanel')
@@ -14122,6 +14278,22 @@ function bindClassicSettings(){
  $('bgmVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('bgm',Number(e.target.value)/100);applyAudioSettings()})
  $('voiceVolume')?.addEventListener('input',e=>{classicSettings.writeVolume('voice',Number(e.target.value)/100);applyAudioSettings()})
  $('audioMute')?.addEventListener('change',e=>{classicSettings.writeMuted(e.target.checked);applyAudioSettings()})
+ $('bgmToggle')?.addEventListener('change',e=>{writeShellFlag('pm2-shell-bgm-on',e.target.checked);applyAudioSettings()})
+ $('sfxToggle')?.addEventListener('change',e=>{writeShellFlag('pm2-shell-sfx-on',e.target.checked);applyAudioSettings()})
+ for(const btn of document.querySelectorAll('#pm2Lower .shell-pick')){
+  btn.addEventListener('click',()=>{const input=$(btn.dataset.pick);if(input)input.click()})
+ }
+ $('isoApplyBtn')?.addEventListener('click',()=>{
+  const input=$('discFile')
+  if(input?.files?.length){if(typeof loadSelectedDisc==='function')loadSelectedDisc()}
+  else input?.click()
+  syncIsoApplyState()
+ })
+ $('discFile')?.addEventListener('change',()=>setTimeout(syncIsoApplyState,0))
+ $('discReload')?.addEventListener('click',()=>setTimeout(syncIsoApplyState,0))
+ const discStatus=$('discStatus')
+ if(discStatus)new MutationObserver(syncIsoApplyState).observe(discStatus,{childList:true,characterData:true,subtree:true,attributes:true})
+ syncIsoApplyState()
  $('legacyLink')?.addEventListener('click',e=>{
   e.preventDefault()
   const url=new URL(location.href);url.searchParams.set('mode','legacy');location.href=url.href
@@ -14260,6 +14432,18 @@ function installCanvasScalingHook(){
  }
 }
 function bootClassicWindow(){
+ if(classicLegacy||qaMode){
+  // Legacy notebook / QA keep the original arrangement: tools and shell panels back inside the frame.
+  const frame=$('pm2-frame'),tools=$('pm2Tools'),slot=$('settingsToolsSlot')
+  if(tools){
+   for(const node of [$('save'),$('read')?.closest('label'),$('resume')])if(node)tools.prepend(node)
+   const resume=$('resume'),read=$('read')?.closest('label'),save=$('save')
+   if(save&&read&&resume){tools.prepend(resume);tools.prepend(read);tools.prepend(save)}
+   if(classicLegacy)frame?.append(tools)
+   else if(slot)slot.append(tools)
+  }
+  for(const id of ['pm2FilesPanel','pm2SettingsPanel']){const panel=$(id);if(panel&&frame){const err=$('error');err.parentElement.insertBefore(panel,err)}}
+ }
  if(classicLegacy){
   document.body.classList.add('legacy-notebook')
   return
@@ -14268,15 +14452,23 @@ function bootClassicWindow(){
  if(qaMode)document.body.classList.add('qa-mode')
  else{
   const tools=$('pm2Tools')
-  const placeTools=()=>{
-   if(!tools)return
-   const host=!$('setup')?.hidden?$('titleTools'):$('settingsToolsSlot')
-   if(host&&tools.parentElement!==host)host.append(tools)
+  // Rei-style shell: tools are statically docked in #pm2IsoPanel (lower webpage section).
+  const dockShellTools=()=>{
+   const isoHost=$('pm2IsoPanel'),filesSlot=$('pm2FilesSlot')
+   if(tools&&isoHost&&!isoHost.contains(tools))isoHost.append(tools)
+   if(filesSlot){
+    for(const node of [$('save'),$('read')?.closest('label'),$('resume')]){
+     if(node&&node.parentElement!==filesSlot)filesSlot.append(node)
+    }
+   }
+   for(const id of ['pm2SettingsPanel','pm2FilesPanel']){
+    const panel=$(id)
+    if(panel){panel.hidden=false;panel.dataset.open='false'}
+   }
+   const disc=$('discTools')
+   if(disc)disc.open=true
   }
-  placeTools()
-  const setup=$('setup'),game=$('game')
-  new MutationObserver(placeTools).observe(setup,{attributes:true,attributeFilter:['hidden']})
-  new MutationObserver(placeTools).observe(game,{attributes:true,attributeFilter:['hidden']})
+  dockShellTools()
  }
  installCanvasScalingHook()
  bindCommandBar()
