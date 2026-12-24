@@ -626,9 +626,9 @@ let activeSpecialReply=null;
     const tier=TIER_NAMES[c?.level||1]||'初級';
     const cnt=(s.log||[]).filter(p=>p.job===id).length;
     const rInfo=rec?.courses?.[id];
-    const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':rInfo?.helpsMetOnly?'is-anchor-met':'';
-    const aDesc=rInfo?.detailText?('\n'+rInfo.detailText):'';
-    return {key:id,name:Journey.courseNames[id]||id,sub:tier+'('+cnt+'次) '+(c?.fee??30)+'G',anchorClass:aCls,anchorHint:rInfo?.hintText||'',desc:(COURSE_DESC[id]||'')+'（已上 '+cnt+' 期，目前 '+tier+'）'+aDesc,disabled:false};
+    const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':'';
+    const aDesc=(rInfo?.helpsUnmet&&rInfo.detailText?('\n'+rInfo.detailText):'')+(rInfo?.hurtsTarget&&rInfo.warningText?('\n'+rInfo.warningText):'');
+    return {key:id,name:Journey.courseNames[id]||id,sub:tier+'('+cnt+'次) '+(c?.fee??30)+'G',anchorClass:aCls,anchorHint:rInfo?.helpsUnmet?(rInfo.hintText||''):'',desc:(COURSE_DESC[id]||'')+'（已上 '+cnt+' 期，目前 '+tier+'）'+aDesc,disabled:false};
    });
    renderPickerGrid(s,items,0);
   }else if(sched.step==='job'){
@@ -640,9 +640,9 @@ let activeSpecialReply=null;
     const xp=s[row.experienceKey]??0,rate=row.paid?Journey.jobRate(row.key,xp):0;
     const grade=[10,30,60,90].filter(n=>xp>=n).length+1;
     const rInfo=rec?.jobs?.[row.key];
-    const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':rInfo?.helpsMetOnly?'is-anchor-met':'';
-    const aDesc=rInfo?.detailText?('\n'+rInfo.detailText):'';
-    return {key:row.key,name:row.name,sub:row.paid?(rate+'G Lv'+grade):'無薪',anchorClass:aCls,anchorHint:rInfo?.hintText||'',desc:row.name+'（'+row.age+'歲開放）：日薪 '+rate+'G，累積 '+xp+' 次（Lv'+grade+'）。'+aDesc,disabled:false};
+    const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':'';
+    const aDesc=(rInfo?.helpsUnmet&&rInfo.detailText?('\n'+rInfo.detailText):'')+(rInfo?.hurtsTarget&&rInfo.warningText?('\n'+rInfo.warningText):'');
+    return {key:row.key,name:row.name,sub:row.paid?(rate+'G Lv'+grade):'無薪',anchorClass:aCls,anchorHint:rInfo?.helpsUnmet?(rInfo.hintText||''):'',desc:row.name+'（'+row.age+'歲開放）：日薪 '+rate+'G，累積 '+xp+' 次（Lv'+grade+'）。'+aDesc,disabled:false};
    });
    renderPickerGrid(s,items,items.length<=6?2:0);
   }else if(sched.step==='errantry'){

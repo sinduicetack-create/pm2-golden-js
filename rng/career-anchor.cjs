@@ -422,6 +422,7 @@ function buildDesiredNeeds(evalResult) {
       unmet: !r.met,
       direction,
       baseKeys,
+      req: r,
     });
   }
   return needs;
@@ -487,12 +488,54 @@ function scoreActivity(item, kind, needs) {
   };
 }
 
+// Negative impact: lowering a stat the target wants raised (directly or via a
+// rating's base skills), or raising a stat the target wants kept under a cap.
+function harmsNeed(item, need) {
+  const r = need.req;
+  const lowers = (k) => item.down.includes(k);
+  const raises = (k) => item.up.includes(k);
+  if (r.comparator === '<' || r.comparator === '<=') return need.baseKeys.some(raises);
+  if (r.comparator === 'highest') {
+    if (lowers(r.statKey)) return true;
+    return (r.compareAgainst || []).some(raises);
+  }
+  if (r.comparator === '>=stat' || r.comparator === '>stat') {
+    return lowers(r.statKey) || (r.otherKey ? raises(r.otherKey) : false);
+  }
+  return need.baseKeys.some(lowers);
+}
+function harmActivity(item, needs, result) {
+  const harmedStats = [];
+  for (const need of needs) {
+    if (!harmsNeed(item, need)) continue;
+    harmedStats.push({
+      statKey: need.statKey,
+      label: need.label,
+      shortLabel: need.shortLabel,
+      direction: need.direction === 'down' ? 'up' : 'down',
+      met: !need.unmet,
+    });
+  }
+  harmedStats.sort((a, b) => Number(a.met) - Number(b.met));
+  const hurtsTarget = harmedStats.length > 0;
+  let warningText = '';
+  if (hurtsTarget) {
+    const down = harmedStats.filter((h) => h.direction === 'down').map((h) => h.label);
+    const up = harmedStats.filter((h) => h.direction === 'up').map((h) => h.label);
+    const parts = [];
+    if (down.length) parts.push('會降低 ' + down.join('、'));
+    if (up.length) parts.push('會增加 ' + up.join('、'));
+    warningText = '⚠ 注意：' + parts.join('；') + '（目標條件）';
+  }
+  return { ...result, hurtsTarget, harmedStats, warningText };
+}
+
 function getRecommendedActivities(state) {
   const evalResult = evaluateCareerAnchor(state);
   if (!evalResult) return null;
   const needs = buildDesiredNeeds(evalResult);
-  const courseList = COURSE_EFFECTS.map((c) => scoreActivity(c, 'course', needs));
-  const jobList = JOB_EFFECTS.map((j) => scoreActivity(j, 'job', needs));
+  const courseList = COURSE_EFFECTS.map((c) => harmActivity(c, needs, scoreActivity(c, 'course', needs)));
+  const jobList = JOB_EFFECTS.map((j) => harmActivity(j, needs, scoreActivity(j, 'job', needs)));
   return {
     careerId: evalResult.careerId,
     name: evalResult.name,

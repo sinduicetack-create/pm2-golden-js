@@ -161,3 +161,80 @@ assert.equal(evaluateCareerAnchor(cleared), null);
 assert.equal(Object.hasOwn(j.load(j.save(cleared)), 'anchoredCareerId'), false);
 
 console.log('career-anchor-test passed (74 careers, single-source thresholds, activities, save/load)');
+
+// 7. v1.1 dynamic cycle: reach target -> helpsUnmet=false -> side effect drops it -> re-highlight
+{
+  let q = j.act(j.create('晴'), 'career-anchor:set:1');
+  assert.equal(evaluateCareerAnchor(q).statMap.warriorRating.met, false);
+  assert.equal(getRecommendedActivities(q).courses.sword.helpsUnmet, true, 'initial 劍術 highlights for unmet 戰士評價');
+
+  // 戰士評價 reaches >= 421 (met) -> warrior courses stop helping unmet stats
+  const warriorMet = { ...q, warrior: 450 };
+  const evMet = evaluateCareerAnchor(warriorMet);
+  assert.equal(evMet.statMap.warriorRating.met, true);
+  assert.equal(evMet.statMap.sin.met, true);
+  const recMet = getRecommendedActivities(warriorMet);
+  for (const id of ['sword', 'combat', 'strategy']) {
+    assert.equal(recMet.courses[id].helpsUnmet, false, id + ' no longer highlights once 戰士評價 is met');
+    assert.equal(recMet.courses[id].helpsMetOnly, true, id + ' only affects already-met 戰士評價');
+  }
+  for (const id of ['magic', 'theology', 'etiquette', 'poetry', 'painting', 'dance']) {
+    assert.equal(recMet.courses[id].helpsUnmet, true, id + ' still helps an unmet Queen stat');
+  }
+  assert.equal(recMet.jobs.church.helpsUnmet, false);
+  assert.equal(recMet.jobs.church.helpsMetOnly, true, '教堂 only helps already-met 罪孽 < 100');
+  for (const id of ['housework', 'job34', 'job37']) assert.equal(recMet.jobs[id].helpsUnmet, true, id + ' still helps unmet 家事評價');
+
+  // Side effect (e.g. 旅館/餐廳 lowering 戰鬥技術, or expedition halving warrior) drops 戰士評價 below 421
+  const warriorDropped = { ...warriorMet, warrior: 0, fightHidden: 0, swordHidden: 0, defenseHidden: 0 };
+  const evDrop = evaluateCareerAnchor(warriorDropped);
+  assert.equal(evDrop.statMap.warriorRating.met, false, '戰士評價 flips back to unmet');
+  const recDrop = getRecommendedActivities(warriorDropped);
+  for (const id of ['sword', 'combat', 'strategy']) {
+    assert.equal(recDrop.courses[id].helpsUnmet, true, id + ' automatically re-highlights');
+    assert.ok(recDrop.courses[id].matchedStats.some((m) => m.statKey === 'warriorRating' && m.unmet));
+  }
+
+  // Sin cap cycle: raise 罪孽 to >= 100 -> 教堂 re-highlights; lower again -> normal
+  const sinHigh = { ...warriorMet, sin: 100 };
+  assert.equal(evaluateCareerAnchor(sinHigh).statMap.sin.met, false, '罪孽 100 is not < 100');
+  const recSinHigh = getRecommendedActivities(sinHigh);
+  assert.equal(recSinHigh.jobs.church.helpsUnmet, true, '教堂 re-highlights when 罪孽 >= 100');
+  assert.equal(recSinHigh.jobs.church.matchedStats[0].direction, 'down');
+  assert.equal(getRecommendedActivities({ ...sinHigh, sin: 99 }).jobs.church.helpsUnmet, false, '教堂 returns to normal once 罪孽 < 100 again');
+
+  // Live recomputation has no cache: same object mutated between calls reflects the new state
+  const live = { ...warriorMet };
+  assert.equal(getRecommendedActivities(live).courses.sword.helpsUnmet, false);
+  live.warrior = 0; live.fightHidden = 0; live.swordHidden = 0; live.defenseHidden = 0;
+  assert.equal(evaluateCareerAnchor(live).statMap.warriorRating.met, false);
+  assert.equal(getRecommendedActivities(live).courses.sword.helpsUnmet, true);
+}
+
+// 8. v1.1 negative impact detection (hurtsTarget / harmedStats)
+{
+  const q = { ...j.act(j.create('晴'), 'career-anchor:set:1'), warrior: 450 };
+  const rec = getRecommendedActivities(q);
+  // lowering a >= stat directly
+  assert.equal(rec.jobs.farm.hurtsTarget, true, '農場 lowers 氣質');
+  assert.deepEqual(rec.jobs.farm.harmedStats.map((h) => [h.statKey, h.direction]), [['temperament', 'down']]);
+  assert.match(rec.jobs.farm.warningText, /會降低 氣質（目標條件）/);
+  // lowering a rating via its base skill (RATING_SKILL_KEYS)
+  assert.equal(rec.jobs.job34.hurtsTarget, true, '旅館 lowers 戰鬥技術 -> 戰士評價');
+  assert.ok(rec.jobs.job34.harmedStats.some((h) => h.statKey === 'warriorRating' && h.direction === 'down'));
+  assert.equal(rec.courses.science.hurtsTarget, true, '科學 lowers 抗魔能力 -> 魔法評價');
+  assert.ok(rec.courses.science.harmedStats.some((h) => h.statKey === 'magicRating'));
+  // raising a < capped stat
+  assert.equal(rec.jobs.job40.hurtsTarget, true, '狩獵區 can raise 罪孽');
+  assert.ok(rec.jobs.job40.harmedStats.some((h) => h.statKey === 'sin' && h.direction === 'up'));
+  assert.match(rec.jobs.nightclub.warningText, /會增加 罪孽/);
+  // neutral / helpful activities carry no warning
+  assert.equal(rec.courses.sword.hurtsTarget, false);
+  assert.equal(rec.jobs.church.hurtsTarget, false);
+  assert.equal(rec.jobs.housework.hurtsTarget, false);
+  assert.equal(rec.jobs.farm.warningText.startsWith('⚠ 注意：'), true);
+  // harmed stat met flag reflects current evaluation
+  assert.equal(rec.jobs.job34.harmedStats.find((h) => h.statKey === 'warriorRating').met, true);
+}
+console.log('career-anchor v1.1 dynamic cycle + negative impact tests passed');
+
