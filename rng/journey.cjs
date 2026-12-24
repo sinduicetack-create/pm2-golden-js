@@ -3,6 +3,7 @@ const DIET_POLICIES=Object.freeze({normal:{idx:0,cost:30,stamina:0,label:'普通
 const defaults=require('./standard-start.cjs')
 const martialNames=require('./martial-names.json')
 const {stock,marketStock,price,purchase,purchaseMarket,gear,forestGearAllowed,forestGear,equip,equipRegionalAccessory,clothingStock,mysteryClothing,outfitNames,buyClothing,wearClothing,equippedStats,equipmentBonusLabel,outfitBonus,mysteryGoods,buyMysteryGood}=require('./town.cjs')
+const {CAREER_CATEGORIES,STAT_LABELS,STAT_SHORT_LABELS,listAnchorableCareers,listAnchorableCareersByCategory,getCareerSpec,evaluateCareerAnchor,getRecommendedActivities,setCareerAnchor,clearCareerAnchor}=require('./career-anchor.cjs')
 const {BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,buyExpansionOutfit,setBaseColor,equipExpansionOutfit,unequipOuterOutfit,expansionSpriteUrl,activeOutfitSummary,listOwnedOutfits}=require('./wardrobe.cjs')
 const {start,advanceDate,closeMonth}=require('./web-nursery.cjs')
 const {dateInfo,nextDate,monthlyPeriods,monthLength}=require('./calendar.cjs')
@@ -689,6 +690,9 @@ function act(old,a,presentation){
   if(a==='father-talk'){s.phase='father-talk';return s}
   if(a==='home-items'){s.phase='home-items';return s}
   if(a==='wardrobe'){s.phase='wardrobe';return s}
+  if(a==='fortune'){s.phase='fortune';s.fortuneReturn='plan';return s}
+  if(a.startsWith('career-anchor:set:'))return setCareerAnchor(s,a.slice(18))
+  if(a==='career-anchor:clear')return clearCareerAnchor(s)
   if(a==='castle'){
    if(s.castleFidelity){check(s.castleDateVisited!==dayKey(s),'今天已經拜訪過王城。');s.castleDateVisited=dayKey(s);s.castleCount=add16(s.castleCount??0,1)}
    s.phase='castle';return s
@@ -1252,6 +1256,9 @@ function act(old,a,presentation){
   if(a==='clothes'){s.phase='clothes';delete s.special;return s}
   if(a==='hospital'){check(s.careRules);s.phase='hospital';delete s.special;return s}
   if(a==='church-visit'){s.phase='church-visit';return s}
+  if(a==='fortune'){s.phase='fortune';s.fortuneReturn='town';return s}
+  if(a.startsWith('career-anchor:set:'))return setCareerAnchor(s,a.slice(18))
+  if(a==='career-anchor:clear')return clearCareerAnchor(s)
   if(a==='market'){delete s.special;s.phase='market';s.seed=next(s.seed);return s}
   if(a==='restaurant'){
    delete s.special
@@ -1459,6 +1466,11 @@ function act(old,a,presentation){
   // With the opt-in dispatcher, a selected weather branch owns this month's modeled slot.
   return finish(s,clock(s.seed),true,!!s.dailyVisitors)
  }
+ case 'fortune':
+  if(a==='back'){s.phase=s.fortuneReturn||'plan';delete s.fortuneReturn;return s}
+  if(a.startsWith('career-anchor:set:'))return setCareerAnchor(s,a.slice(18))
+  if(a==='career-anchor:clear')return clearCareerAnchor(s)
+  check(false,'無效的占卜屋指令')
  case 'wardrobe':
   if(a==='season-enable'){check(!s.seasonalWardrobe);s.seasonalWardrobe=true;return s}
   if(a==='back'){s.phase='plan';return s}
@@ -1585,6 +1597,7 @@ function load(raw){
  const awardDetail=['champion','runnerUp','bouts']
  const compatible=structuredClone(s)
  if(!Object.hasOwn(doc.state,'wardrobe'))delete compatible.wardrobe
+ if(!Object.hasOwn(doc.state,'anchoredCareerId'))delete compatible.anchoredCareerId
  // A v1 replay made before these occupation routes were connected could only show an unresolved result.
  if(s.phase==='ending'&&s.ending.code>=1&&s.ending.code<=74&&doc.state.ending?.code===null)compatible.ending={code:null}
  // Older restaurant endings read cleaning instead of the original cooking word.
@@ -1633,4 +1646,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={isDirectDissolveOutfit:require('./wardrobe.cjs').isDirectDissolveOutfit,shouldUseDirectDissolve:require('./wardrobe.cjs').shouldUseDirectDissolve,BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,expansionSpriteUrl,activeOutfitSummary:s=>activeOutfitSummary(s,outfitNames),listOwnedOutfits:s=>listOwnedOutfits(s,outfitNames),CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={CAREER_CATEGORIES,STAT_LABELS,STAT_SHORT_LABELS,listAnchorableCareers,listAnchorableCareersByCategory,getCareerSpec,evaluateCareerAnchor,getRecommendedActivities,isDirectDissolveOutfit:require('./wardrobe.cjs').isDirectDissolveOutfit,shouldUseDirectDissolve:require('./wardrobe.cjs').shouldUseDirectDissolve,BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,expansionSpriteUrl,activeOutfitSummary:s=>activeOutfitSummary(s,outfitNames),listOwnedOutfits:s=>listOwnedOutfits(s,outfitNames),CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

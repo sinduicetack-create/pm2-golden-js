@@ -40,4 +40,4 @@ function ordinaryWorkDay(s,id,draw,conditions){
  if(s.ok){s.wins=add16(s.wins,1);if(id!=='housework')s.wage=add16(s.wage,s.rate)}
  return scores
 }
-module.exports={ordinaryWorkDay,ordinaryWorkIds:Object.freeze(Object.keys(plans))}
+module.exports={ordinaryWorkDay,ordinaryWorkIds:Object.freeze(Object.keys(plans)),workPlans:Object.freeze(plans)}

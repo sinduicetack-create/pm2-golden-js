@@ -13,7 +13,7 @@
   housework:[3,4],nursery:[4,4],job34:[5,4],farm:[6,4],church:[10,3],job37:[7,4],job38:[8,4],
   hairdresser:[9,4],job39:[10,4],job40:[11,4],job41:[12,4],job42:[13,4],job43:[14,4],job44:[0,5],nightclub:[1,5],
   'expedition-east':[2,5],'expedition-west':[7,6],'expedition-south':[8,6],'expedition-north':[9,6],
-  'shop-arms':[8,5],'shop-clothes':[9,5],'shop-restaurant':[7,4],'shop-market':[10,5],'shop-church':[10,3],'shop-hospital':[11,5],'shop-mystery':[10,5],
+  'shop-arms':[8,5],'shop-clothes':[9,5],'shop-restaurant':[7,4],'shop-market':[10,5],'shop-church':[10,3],'shop-hospital':[11,5],'shop-mystery':[10,5],'shop-fortune':[6,3],
   free:[5,5],'vacation-mountain':[4,5],'vacation-coast':[3,5],surveillance:[7,5],'care-steward':[5,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
  };
  const COURSE_IDS=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance'];
@@ -61,7 +61,8 @@
 const uiCache={disc:null,art:null,overlays:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null,portraitMeta:null,portraitSeq:0,dissolveRaf:0,baseSprites:new Map(),endingKey:''};
 let activeSpecialReply=null;
  const sched={active:false,slots:[],slotIndex:0,periods:[],step:'category',page:0,hoverDesc:''};
- let subMode='hub'; // 'hub' | 'status' | 'schedule' | 'talk-root' | 'talk-sub' | 'talk-allow'
+ let subMode='hub';
+ let fortuneCategory='palace'; // 'hub' | 'status' | 'schedule' | 'talk-root' | 'talk-sub' | 'talk-allow'
  let lastFatherLine='';
  let lastState=null;
  let activityState=null;
@@ -370,18 +371,27 @@ let activeSpecialReply=null;
   $('s640Hip').textContent=String(Math.round((app.hip??7400)/100));
  }
 
- function makeStatBoxRows(container,rows,isBlue){
-  container.replaceChildren(...rows.map(([label,val,max])=>{
+ function makeStatBoxRows(container,rows,isBlue,anchorMap){
+  container.replaceChildren(...rows.map(([label,val,max,statKey])=>{
    const v=Math.max(0,Number(val??0));
    const pct=Math.max(0,Math.min(100,(v/(max||100))*100));
+   const req=statKey&&anchorMap?anchorMap[statKey]:null;
    const row=document.createElement('div');
-   row.className='s640-stat-row'+(isBlue?' is-blue':'');
+   row.className='s640-stat-row'+(isBlue?' is-blue':'')+(req?(' is-anchor-target '+(req.met?'is-anchor-met':'is-anchor-unmet')):'');
    const name=document.createElement('span');name.className='s640-stat-name';name.textContent=label;
    const num=document.createElement('span');num.className='s640-stat-num';num.textContent=String(Math.round(v));
    const bar=document.createElement('span');bar.className='s640-stat-bar';
    const fill=document.createElement('span');fill.className='s640-stat-fill';fill.style.width=pct.toFixed(1)+'%';
    bar.append(fill);
-   row.append(name,num,bar);
+   if(req){
+    const tgt=document.createElement('span');
+    tgt.className='s640-stat-target';
+    tgt.textContent=req.displayTarget;
+    tgt.title=label+' 目標：'+req.displayTarget+(req.met?'（已達標）':'（未達標）');
+    row.append(name,num,tgt,bar);
+   }else{
+    row.append(name,num,bar);
+   }
    return row;
   }));
  }
@@ -394,22 +404,35 @@ let activeSpecialReply=null;
   const rt=typeof Journey.ratings==='function'?Journey.ratings(s):[s.warrior??0,s.magic??0,s.social??0,s.housework??0];
   // Original PM2 status shows effective stats: learned base + equipped weapon/armor/clothing.
   const es=typeof Journey.equippedStats==='function'?Journey.equippedStats(s):{...Journey.gear(s),temperament:s.temperament,moral:s.moral,sense:s.sense};
+  const anchorEval=typeof Journey.evaluateCareerAnchor==='function'?Journey.evaluateCareerAnchor(s):null;
+  const aMap=anchorEval?anchorEval.statMap:null;
+  const aLbl=$('s640AnchorStatusLabel'),aBtn=$('s640AnchorStatusBtn');
+  if(aLbl&&aBtn){
+   if(anchorEval){
+    aLbl.textContent='🎯 '+anchorEval.name+' ('+anchorEval.metCount+'/'+anchorEval.totalCount+')';
+    aBtn.textContent='切換';
+   }else{
+    aLbl.textContent='🔮 占卜屋：未設定目標';
+    aBtn.textContent='選擇';
+   }
+   aBtn.onclick=()=>{subMode='hub';globalThis.PM2Bridge.takeAction('fortune');};
+  }
   makeStatBoxRows($('s640StatBasic'),[
-   ['體力',s.stamina,999],['腕力',s.strength,999],['智力',s.intelligence,999],
-   ['氣質',es.temperament,999],['魅力',es.charm,999],['道德',es.moral,999],
-   ['信仰',s.faith,999],['罪孽',s.sin,999],['感受',es.sense,999],['疲勞',s.stress,100]
-  ],false);
+   ['體力',s.stamina,999,'stamina'],['腕力',s.strength,999,'strength'],['智力',s.intelligence,999,'intelligence'],
+   ['氣質',es.temperament,999,'temperament'],['魅力',es.charm,999,'charm'],['道德',es.moral,999,'moral'],
+   ['信仰',s.faith,999,'faith'],['罪孽',s.sin,999,'sin'],['感受',es.sense,999,'sense'],['疲勞',s.stress,100,'stress']
+  ],false,aMap);
   makeStatBoxRows($('s640StatCombat'),[
-   ['戰鬥技術',es.pSkill,100],['攻擊能力',es.pAtk,100],['防禦能力',es.pDef,100],
-   ['魔法技術',s.magicHidden,100],['魔法能力',s.magicPowerHidden,100],['抗魔能力',es.pMDef,100]
-  ],true);
+   ['戰鬥技術',es.pSkill,100,'fightHidden'],['攻擊能力',es.pAtk,100,'swordHidden'],['防禦能力',es.pDef,100,'defenseHidden'],
+   ['魔法技術',s.magicHidden,100,'magicHidden'],['魔法能力',s.magicPowerHidden,100,'magicPowerHidden'],['抗魔能力',es.pMDef,100,'magicDefenseHidden']
+  ],true,aMap);
   makeStatBoxRows($('s640StatRatings'),[
-   ['戰士評價',rt[0],999],['魔法評價',rt[1],999],['社交評價',rt[2],999],['家事評價',rt[3],999]
-  ],false);
+   ['戰士評價',rt[0],999,'warriorRating'],['魔法評價',rt[1],999,'magicRating'],['社交評價',rt[2],999,'socialRating'],['家事評價',rt[3],999,'houseworkRating']
+  ],false,aMap);
   makeStatBoxRows($('s640StatSkills'),[
-   ['禮儀表現',s.mannerHidden,100],['藝術修養',s.artHidden??s.art,100],['談話技巧',s.conversationHidden,100],
-   ['烹飪技巧',s.cookingHidden,100],['掃地洗衣',s.cleaningHidden,100],['待人接物',s.serviceHidden,100]
-  ],true);
+   ['禮儀表現',s.mannerHidden,100,'mannerHidden'],['藝術修養',s.artHidden??s.art,100,'artHidden'],['談話技巧',s.conversationHidden,100,'conversationHidden'],
+   ['烹飪技巧',s.cookingHidden,100,'cookingHidden'],['掃地洗衣',s.cleaningHidden,100,'cleaningHidden'],['待人接物',s.serviceHidden,100,'serviceHidden']
+  ],true,aMap);
  }
 
  function openGoldMenu(rect,items,opts={}){
@@ -546,7 +569,7 @@ let activeSpecialReply=null;
    const col=idx%2,row=startRowOffset+Math.floor(idx/2);
    const btn=document.createElement('button');
    btn.type='button';
-   btn.className='s640-pick-btn'+(it.disabled?' locked':'');
+   btn.className='s640-pick-btn'+(it.disabled?' locked':'')+(it.anchorClass?(' '+it.anchorClass):'');
    btn.style.left=colsX[col]+'px';
    btn.style.top=(rowsY[row]??301)+'px';
    btn.disabled=!!it.disabled;
@@ -555,7 +578,7 @@ let activeSpecialReply=null;
    const txt=document.createElement('span');txt.className='s640-pick-txt';
    const title=document.createElement('b');title.textContent=it.name;
    const sub=document.createElement('small');sub.textContent=it.sub||'';
-   txt.append(title,sub);
+   if(it.anchorHint){const h=document.createElement('span');h.className='s640-pick-hint';h.textContent=it.anchorHint;txt.append(title,h);}else{txt.append(title,sub);}
    btn.append(ic,txt);
    btn.onmouseenter=()=>{sched.hoverDesc=it.desc||'';$('s640ButlerText').textContent=it.desc||it.name;};
    btn.onclick=()=>pickSlot(s,it.key);
@@ -597,21 +620,29 @@ let activeSpecialReply=null;
   }else if(sched.step==='class'){
    hideGoldMenu();
    $('s640ButlerText').textContent=sched.hoverDesc||'要讓小姐學習什麼呢？';
+   const rec=typeof Journey.getRecommendedActivities==='function'?Journey.getRecommendedActivities(s):null;
    const items=COURSE_IDS.map(id=>{
     const c=Journey.course(id,s.log||[]);
     const tier=TIER_NAMES[c?.level||1]||'初級';
     const cnt=(s.log||[]).filter(p=>p.job===id).length;
-    return {key:id,name:Journey.courseNames[id]||id,sub:tier+'('+cnt+'次) '+(c?.fee??30)+'G',desc:(COURSE_DESC[id]||'')+'（已上 '+cnt+' 期，目前 '+tier+'）',disabled:false};
+    const rInfo=rec?.courses?.[id];
+    const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':rInfo?.helpsMetOnly?'is-anchor-met':'';
+    const aDesc=rInfo?.detailText?('\n'+rInfo.detailText):'';
+    return {key:id,name:Journey.courseNames[id]||id,sub:tier+'('+cnt+'次) '+(c?.fee??30)+'G',anchorClass:aCls,anchorHint:rInfo?.hintText||'',desc:(COURSE_DESC[id]||'')+'（已上 '+cnt+' 期，目前 '+tier+'）'+aDesc,disabled:false};
    });
    renderPickerGrid(s,items,0);
   }else if(sched.step==='job'){
    hideGoldMenu();
    $('s640ButlerText').textContent=sched.hoverDesc||'要讓她做什麼工作呢？';
+   const rec=typeof Journey.getRecommendedActivities==='function'?Journey.getRecommendedActivities(s):null;
    const unlocked=Journey.jobMenu(s.age);
    const items=unlocked.map(row=>{
     const xp=s[row.experienceKey]??0,rate=row.paid?Journey.jobRate(row.key,xp):0;
     const grade=[10,30,60,90].filter(n=>xp>=n).length+1;
-    return {key:row.key,name:row.name,sub:row.paid?(rate+'G Lv'+grade):'無薪',desc:row.name+'（'+row.age+'歲開放）：日薪 '+rate+'G，累積 '+xp+' 次（Lv'+grade+'）。',disabled:false};
+    const rInfo=rec?.jobs?.[row.key];
+    const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':rInfo?.helpsMetOnly?'is-anchor-met':'';
+    const aDesc=rInfo?.detailText?('\n'+rInfo.detailText):'';
+    return {key:row.key,name:row.name,sub:row.paid?(rate+'G Lv'+grade):'無薪',anchorClass:aCls,anchorHint:rInfo?.hintText||'',desc:row.name+'（'+row.age+'歲開放）：日薪 '+rate+'G，累積 '+xp+' 次（Lv'+grade+'）。'+aDesc,disabled:false};
    });
    renderPickerGrid(s,items,items.length<=6?2:0);
   }else if(sched.step==='errantry'){
@@ -890,12 +921,71 @@ let activeSpecialReply=null;
   panel.hidden=false;
   panel.classList.toggle('is-shop-right',!!rightOfScene);
   panel.classList.toggle('is-wardrobe-right',extraClass==='is-wardrobe-right');
+  panel.classList.toggle('is-fortune-panel',extraClass==='is-fortune-panel');
   $('s640CatalogTitle').textContent=title;
   $('s640CatalogSub').textContent=sub||'';
   $('s640CatalogClose').onclick=closeFn;
   $('s640CatalogBody').replaceChildren(...nodes);
  }
- function hideCatalogPanel(){const p=$('s640CatalogPanel');if(p){p.hidden=true;p.classList.remove('is-shop-right','is-wardrobe-right');}}
+ function hideCatalogPanel(){const p=$('s640CatalogPanel');if(p){p.hidden=true;p.classList.remove('is-shop-right','is-wardrobe-right','is-fortune-panel');}}
+
+ function renderFortuneLayer(s){
+  if(!s||activityState||s.phase!=='fortune')return false;
+  hideGoldMenu();
+  const evalCur=typeof Journey.evaluateCareerAnchor==='function'?Journey.evaluateCareerAnchor(s):null;
+  const cats=Journey.CAREER_CATEGORIES||[];
+  const allCareers=typeof Journey.listAnchorableCareers==='function'?Journey.listAnchorableCareers():[];
+  const nodes=[];
+  const tabs=document.createElement('div');tabs.className='s640-fortune-tabs';
+  const tabDefs=[{id:'all',label:'全部'},...cats.map(c=>({id:c.id,label:c.label.replace('路線','')}))];
+  for(const td of tabDefs){
+   const tb=document.createElement('button');tb.type='button';
+   tb.className='s640-fortune-tab'+(fortuneCategory===td.id?' is-active':'');
+   tb.textContent=td.label;
+   tb.onclick=()=>{fortuneCategory=td.id;renderStage(lastState);};
+   tabs.append(tb);
+  }
+  if(evalCur){
+   const clr=document.createElement('button');clr.type='button';
+   clr.className='s640-fortune-tab is-clear';
+   clr.textContent='✕ 取消錨定';
+   clr.onclick=()=>globalThis.PM2Bridge.takeAction('career-anchor:clear');
+   tabs.append(clr);
+  }
+  nodes.push(tabs);
+
+  const visible=fortuneCategory==='all'?allCareers:allCareers.filter(c=>c.category===fortuneCategory);
+  for(const c of visible){
+   const isSel=evalCur&&evalCur.careerId===c.id;
+   const card=document.createElement('button');card.type='button';
+   card.className='s640-fortune-card'+(isSel?' is-selected':'');
+   const top=document.createElement('div');top.className='s640-fortune-card-top';
+   const nm=document.createElement('span');nm.textContent=c.name;
+   top.append(nm);
+   if(isSel){
+    const bg=document.createElement('span');bg.className='s640-fortune-card-badge';bg.textContent='目前目標';
+    top.append(bg);
+   }
+   const reqLine=document.createElement('div');reqLine.className='s640-fortune-card-reqs';
+   const sLbl=Journey.STAT_SHORT_LABELS||{};reqLine.textContent=c.requirements.map(r=>(sLbl[r.statKey]||r.label)+r.displayTarget).join(' · ');
+   card.append(top,reqLine);
+   card.onclick=()=>globalThis.PM2Bridge.takeAction('career-anchor:set:'+c.id);
+   nodes.push(card);
+  }
+  const greet=evalCur
+   ?('『水晶球已鎖定【'+evalCur.name+'】之路（目前達標 '+evalCur.metCount+'/'+evalCur.totalCount+' 項）。\n點選其他職業可隨時更換，素質頁與排程都會同步高亮提示喔。』')
+   :('『歡迎來到占卜屋。請在上方挑選想鎖定的目標職業，\n選定後素質頁與課程／打工選單皆會自動標示重點！』');
+  showNpcLeftDialogue('占卜師',greet,53,{fx:20,fy:342,dx:136,dy:342,dw:484,dh:116},null);
+  renderCatalogPanel(
+   '占卜屋（職業錨定）',
+   evalCur?('目前目標：'+evalCur.name+'（'+evalCur.metCount+'/'+evalCur.totalCount+' 達標）'):'尚未錨定目標職業（共 '+allCareers.length+' 種結局）',
+   ()=>globalThis.PM2Bridge.takeAction('back'),
+   nodes,
+   false,
+   'is-fortune-panel'
+  );
+  return true;
+ }
 
  function renderTownAndShopLayer(s){
   if(!s||activityState)return false;
@@ -916,7 +1006,8 @@ let activeSpecialReply=null;
     {act:'market',label:'雜貨店',ic:'shop-market',x:500,y:242},
     {act:'church-visit',label:'教堂',ic:'shop-church',x:372,y:288},
     {act:'hospital',label:'醫院',ic:'shop-hospital',x:500,y:288,cond:!!s.careRules},
-    {act:'mystery',label:'神秘商店',ic:'shop-mystery',x:372,y:334}
+    {act:'mystery',label:'神秘商店',ic:'shop-mystery',x:372,y:334},
+    {act:'fortune',label:'占卜屋',ic:'shop-fortune',x:500,y:334}
    ];
    const nodes=[];
    for(const d of defs){
@@ -928,7 +1019,7 @@ let activeSpecialReply=null;
     b.append(cv,sp);b.onclick=()=>globalThis.PM2Bridge.takeAction(d.act);
     nodes.push(b);
    }
-   const leave=document.createElement('button');leave.type='button';leave.id='s640TownLeave';if(nodes.length<=6){leave.style.left='452px';leave.style.width='92px';leave.style.height='30px';leave.style.top='344px';}leave.className='s640-town-btn';
+   const leave=document.createElement('button');leave.type='button';leave.id='s640TownLeave';leave.className='s640-town-btn';
    leave.textContent='離開';leave.onclick=()=>globalThis.PM2Bridge.takeAction('back');
    nodes.push(leave);
    hub.replaceChildren(...nodes);
@@ -1141,6 +1232,15 @@ function renderStage(s){
 
   const showCmdPad=s.phase==='plan'&&subMode==='hub'&&!activityState;
   $('s640CmdPadWrap').hidden=!showCmdPad;
+  const hudBtn=$('s640AnchorHudBtn');
+  if(hudBtn){
+   hudBtn.hidden=!showCmdPad;
+   if(showCmdPad){
+    const ev=typeof Journey.evaluateCareerAnchor==='function'?Journey.evaluateCareerAnchor(s):null;
+    hudBtn.classList.toggle('is-anchored',!!ev);
+    hudBtn.innerHTML=ev?('<span>🎯 '+ev.name+'</span><span>'+ev.metCount+'/'+ev.totalCount+'</span>'):'<span>🔮 占卜屋</span><span>未錨定</span>';
+   }
+  }
   if(showCmdPad)hideGoldMenu();
 
   renderStatusOverlay(s);
@@ -1151,10 +1251,11 @@ function renderStage(s){
   hideCatalogPanel();hideSceneAndNpcLayers();
   const hasDiet=renderDietLayer(s);
   const hasPalace=renderPalaceLayer(s);
-  const hasShop=renderTownAndShopLayer(s);
+  const hasFortune=renderFortuneLayer(s);
+  const hasShop=hasFortune?false:renderTownAndShopLayer(s);
   const hasInv=renderInventoryAndWardrobeLayer(s);
   const hasSystem=renderSystemOverlay(s);
-  if(hasDiet||hasSystem||hasPalace||hasShop||hasInv)$('s640CmdPadWrap').hidden=true;
+  if(hasDiet||hasSystem||hasPalace||hasFortune||hasShop||hasInv){$('s640CmdPadWrap').hidden=true;if($('s640AnchorHudBtn'))$('s640AnchorHudBtn').hidden=true;}
   void renderEndingLayer(s);
   renderGenericPhaseOverlay(s);
   renderActivityLayer();
@@ -1183,6 +1284,7 @@ function renderStage(s){
    s640Gem3:()=>{if(typeof setClassicPanel==='function')setClassicPanel('settings');},
    s640Gem4:()=>{subMode=subMode==='diet'?'hub':'diet';renderStage(lastState);},
    s640StatusTab:()=>{subMode='hub';renderStage(lastState);},
+   s640AnchorHudBtn:()=>{globalThis.PM2Bridge.takeAction('fortune');},
    s640AnimSkip:()=>{$('activitySkip')?.click();}
   };
   for(const [id,fn] of Object.entries(map)){
@@ -1208,7 +1310,7 @@ function renderStage(s){
    if(lastState.phase==='father-reply'){subMode='hub';lastFatherLine='';globalThis.PM2Bridge.takeAction('back');return;}
    const cat=$('s640CatalogPanel');
    if(cat&&!cat.hidden){$('s640CatalogClose')?.click();return;}
-   if(['town','church-visit','castle','castle-guard','castle-officer-result','home-item-offer'].includes(lastState.phase)){
+   if(['town','fortune','church-visit','castle','castle-guard','castle-officer-result','home-item-offer'].includes(lastState.phase)){
     globalThis.PM2Bridge.takeAction('back');return;
    }
   }

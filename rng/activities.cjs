@@ -49,4 +49,4 @@ function church(s,draw){
 function freeActionDay(stress, word8a65){
  return {stress:Math.max(0,sub16(stress,5)),word8a65:Math.max(0,sub16(word8a65,1))}
 }
-module.exports={courseNames,course,lesson,church,freeActionDay,coursePass,courseClip}
+module.exports={courseIds:Object.freeze(ids),courseFieldMap:Object.freeze(fields),coursesOracle:Object.freeze(courses),courseNames,course,lesson,church,freeActionDay,coursePass,courseClip}

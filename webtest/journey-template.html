@@ -359,7 +359,7 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 .s640-town-btn{position:absolute;width:120px;height:39px;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:2px 6px!important;min-height:0!important;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;box-shadow:none!important;color:#fff!important;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;cursor:pointer;white-space:nowrap}
 .s640-town-btn:hover{border-color:#ffe838!important;color:#ffef60!important;filter:brightness(1.15)}
 .s640-town-btn canvas{width:32px;height:32px;flex:0 0 32px;display:block}
-#s640TownLeave{position:absolute;left:500px;top:337px;width:120px;height:39px;pointer-events:auto;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;box-shadow:none!important;color:#fff!important;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;letter-spacing:6px;padding-left:6px;cursor:pointer}#s640TownLeave:hover{border-color:#ffe838!important;color:#ffef60!important;filter:brightness(1.15)}
+#s640TownLeave{position:absolute;left:436px;top:384px;width:120px;height:34px;pointer-events:auto;border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;background:repeating-conic-gradient(#5c2c2c 0% 25%,#3a1818 0% 50%) 0 0 / 2px 2px!important;box-shadow:none!important;color:#fff!important;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;letter-spacing:6px;padding-left:6px;cursor:pointer}#s640TownLeave:hover{border-color:#ffe838!important;color:#ffef60!important;filter:brightness(1.15)}
 #s640NpcFaceWrap{position:absolute;left:20px;top:226px;width:109px;height:116px;z-index:25;padding:3px;display:grid;place-items:center}
 #s640NpcFace{width:96px;height:104px;display:block}
 #s640NpcDialogue{position:absolute;left:136px;top:226px;width:262px;height:116px;z-index:25;padding:7px 9px;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
@@ -374,6 +374,59 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 .s640-swatch-dot{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid #d8c0b0;flex-shrink:0}
 .s640-exp-tag{display:inline-block;margin-left:4px;padding:0 3px;font-size:10px;line-height:13px;border:1px solid #ffe08a;color:#ffe868;background:rgba(120,56,16,.85);border-radius:2px}
 .s640-wardrobe-entry{grid-column:1 / -1;border:2px solid #ffe08a!important;background:rgba(96,34,26,.95)!important;color:#ffe868!important;font-weight:700}
+
+/* Career Anchor System v1 (占卜屋・職業錨定) */
+#s640AnchorHudBtn{position:absolute;left:9px;top:85px;width:142px;height:24px;z-index:12;box-sizing:border-box;
+ padding:0 6px!important;min-height:0!important;display:flex;align-items:center;justify-content:space-between;gap:4px;
+ border:2px ridge #e8e8e8!important;border-radius:0!important;outline:1px solid #000;
+ background:repeating-conic-gradient(#4a2030 0% 25%,#2b101b 0% 50%) 0 0 / 2px 2px!important;
+ color:#ffe885!important;font:700 11px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-shadow:1px 1px 0 #000;
+ cursor:pointer;white-space:nowrap;overflow:hidden}
+#s640AnchorHudBtn:hover{border-color:#5ef2ff!important;color:#fff!important;filter:brightness(1.15)}
+#s640AnchorHudBtn.is-anchored{border-color:#ffd84d!important;color:#ffe868!important}
+#s640AnchorStatusBar{position:absolute;left:433px;top:188px;width:188px;height:29px;z-index:21;padding:2px 5px;
+ display:flex;align-items:center;justify-content:space-between;gap:4px;font:700 11px/15px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;
+ text-shadow:1px 1px 0 #000}
+#s640AnchorStatusLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffe868;flex:1;min-width:0}
+#s640AnchorStatusBtn{min-height:0!important;padding:1px 6px!important;font-size:11px!important;line-height:14px!important;
+ border:1px solid #ffd84d!important;border-radius:0!important;background:#5c2020!important;color:#fff!important;cursor:pointer;flex:0 0 auto}
+#s640AnchorStatusBtn:hover{background:#8c2828!important;color:#ffe868!important}
+.s640-stat-row.is-anchor-target{grid-template-columns:58px 25px 40px 1fr;gap:1px}
+.s640-stat-target{display:block;height:14px;line-height:14px;text-align:center;font-family:monospace;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;padding:0 1px}
+.s640-stat-row.is-anchor-unmet{box-shadow:inset 0 0 0 1px #5ef2ff;background:rgba(10,60,78,.55)}
+.s640-stat-row.is-anchor-unmet .s640-stat-name{background:#0b556b;color:#e8fcff}
+.s640-stat-row.is-anchor-unmet .s640-stat-num{background:#042430;color:#7af6ff}
+.s640-stat-row.is-anchor-unmet .s640-stat-target{background:#073647;color:#5ef2ff;text-shadow:0 0 4px rgba(94,242,255,.55)}
+.s640-stat-row.is-anchor-unmet .s640-stat-fill{background:linear-gradient(#9efbff,#28e0ff 50%,#008ca8)}
+.s640-stat-row.is-anchor-met{box-shadow:inset 0 0 0 1px #ffd84d;background:rgba(92,64,0,.55)}
+.s640-stat-row.is-anchor-met .s640-stat-name{background:#735000;color:#fff7cc}
+.s640-stat-row.is-anchor-met .s640-stat-num{background:#2e1f00;color:#ffe45e}
+.s640-stat-row.is-anchor-met .s640-stat-target{background:#473000;color:#ffd84d;text-shadow:0 0 4px rgba(255,216,77,.55)}
+.s640-stat-row.is-anchor-met .s640-stat-fill{background:linear-gradient(#fff299,#ffd43b 50%,#b8860b)}
+.s640-pick-btn.is-anchor-unmet{border:2px solid #5ef2ff!important;outline:2px solid #00d4ff!important;
+ box-shadow:0 0 8px rgba(94,242,255,.85),inset 0 0 6px rgba(94,242,255,.22)!important;
+ background:repeating-conic-gradient(#164a5c 0% 25%,#0c2b38 0% 50%) 0 0 / 2px 2px!important}
+.s640-pick-btn.is-anchor-met{border:2px solid #ffd84d!important;outline:1px solid #b8860b!important;
+ box-shadow:0 0 6px rgba(255,216,77,.6)!important;
+ background:repeating-conic-gradient(#5c4412 0% 25%,#362608 0% 50%) 0 0 / 2px 2px!important}
+.s640-pick-hint{display:block;font-size:10px;line-height:1.1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 #000}
+.s640-pick-btn.is-anchor-unmet .s640-pick-hint{color:#7af6ff}
+.s640-pick-btn.is-anchor-met .s640-pick-hint{color:#ffe45e}
+#s640CatalogPanel.is-fortune-panel{left:20px;top:66px;width:600px;height:266px}
+#s640CatalogPanel.is-fortune-panel #s640CatalogBody{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.s640-fortune-tabs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px;margin-bottom:2px}
+.s640-fortune-tab{min-height:0!important;padding:2px 6px!important;font:700 11px/14px "MingLiU","PMingLiU","Noto Serif CJK TC",serif!important;
+ border:1px solid #d8a890!important;border-radius:0!important;background:rgba(46,16,18,.94)!important;color:#f7d7c0!important;cursor:pointer}
+.s640-fortune-tab.is-active{background:#8c2222!important;border-color:#ffd84d!important;color:#ffe868!important}
+.s640-fortune-tab.is-clear{margin-left:auto;border-color:#ff9090!important;color:#ffb8b8!important;background:#4a1212!important}
+.s640-fortune-card{min-width:0;height:auto!important;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px 7px 6px!important;min-height:52px!important;
+ border:1px solid #d8a890!important;border-radius:0!important;background:rgba(38,12,12,.9)!important;color:#fff!important;
+ font:700 12px/15px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:left;cursor:pointer;box-shadow:none!important}
+.s640-fortune-card:hover{background:#702020!important;border-color:#5ef2ff!important}
+.s640-fortune-card.is-selected{border:2px solid #ffd84d!important;background:rgba(92,64,0,.78)!important;box-shadow:0 0 6px rgba(255,216,77,.5)!important}
+.s640-fortune-card-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.s640-fortune-card-badge{font-size:10px;color:#ffe45e;background:#4a3000;border:1px solid #ffd84d;padding:0 4px}
+.s640-fortune-card-reqs{font-size:10px;font-weight:400;color:#b8eef5;line-height:13px;white-space:normal;word-break:break-word}
 </style>
 <div id="pm2-shell"><div id="pm2-frame">
 <header class="legacy-head"><h1>育成手帳</h1><small>美少女夢工場 2・黃金合輯</small></header>
@@ -426,6 +479,8 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
   <span id="s640Day">2</span>
  </div>
 
+ <button type="button" id="s640AnchorHudBtn" title="占卜屋（職業錨定）" hidden><span>🔮 占卜屋</span><span>未錨定</span></button>
+
  <div id="s640ProfWrap">
   <canvas id="s640Fxprof" width="160" height="174"></canvas>
   <span id="s640ParentName"></span>
@@ -463,6 +518,7 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
   <button type="button" id="s640StatusTab" title="關閉素質頁"></button>
   <div id="s640StatBasic" class="s640-silver-box s640-stat-box" style="left:9px;top:125px;width:189px;height:173px"></div>
   <div id="s640StatCombat" class="s640-silver-box s640-stat-box" style="left:9px;top:296px;width:189px;height:122px"></div>
+  <div id="s640AnchorStatusBar" class="s640-silver-box"><span id="s640AnchorStatusLabel">🔮 未設定目標職業</span><button type="button" id="s640AnchorStatusBtn">占卜屋</button></div>
   <div id="s640StatRatings" class="s640-silver-box s640-stat-box" style="left:433px;top:221px;width:188px;height:77px"></div>
   <div id="s640StatSkills" class="s640-silver-box s640-stat-box" style="left:433px;top:309px;width:188px;height:109px"></div>
  </div>

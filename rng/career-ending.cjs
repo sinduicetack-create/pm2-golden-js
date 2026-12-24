@@ -3,6 +3,26 @@ const {i16,add16,sub16}=require('./win16-width.cjs')
 const {projectCareerRatings}=require('./career-ratings.cjs')
 const {marriageCandidates}=require('./butler-ending.cjs')
 const {appearance}=require('./physique.cjs')
+const TIER_THRESHOLDS=Object.freeze([421,381,311,211])
+const GROUP_THRESHOLDS=Object.freeze({darkSinZeroMoral:100,darkSinLowMoral:250,darkMoralCap:30,artMin:80,balancedSpreadMax:50,workMinScore:10})
+const RATING_SKILL_KEYS=Object.freeze({
+ warriorRating:Object.freeze(['fightHidden','swordHidden','defenseHidden']),
+ magicRating:Object.freeze(['magicHidden','magicPowerHidden','magicDefenseHidden']),
+ socialRating:Object.freeze(['mannerHidden','artHidden','conversationHidden']),
+ houseworkRating:Object.freeze(['cookingHidden','cleaningHidden','serviceHidden'])
+})
+const WORK_EXP_KEYS=Object.freeze(['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp'])
+const BRANCH_THRESHOLDS=Object.freeze({
+ queenTemperament:800,
+ warriorMoralMin:30,guardTemperamentMin:100,knightTemperamentMin:150,soldierTier5MoralMin:50,
+ magicMoralMin:50,magicianTemperamentMin:100,
+ socialQueenCharmMin:500,mistressCharmMin:150,
+ artJesterConvMin:80,artWriterIntelMin:300,
+ demonSinMin:500,demonWarriorMin:300,demonMagicMin:200,
+ darkWarriorMin:210,darkTempMin:200,darkCharmMin:200,darkConvMin:70,darkServiceMin:70
+})
+function workWeightScore(i,n){return i16(i<9?n:i===9?n+Math.trunc(n/2):i<12?n*2:i===12?2*n+Math.trunc(n/2):n*4)}
+function workRequiredCount(i){let n=1;while(workWeightScore(i,n)<GROUP_THRESHOLDS.workMinScore)n++;return n}
 
 // 86:0174 calls the skill/evaluation selectors before selecting a group.
 // Keep the original group 7 selector separate from the balanced route.
@@ -28,11 +48,11 @@ function career63({ratings,skills,sin,moral,art,marriagePrimary}){
 function careerGroup({ratings,skills,sin,moral,art,marriagePrimary}){
  if(ratings.length!==4||skills.length!==12)throw RangeError('invalid career input')
  const r=ratings.map(i16),peak=Math.max(0,...r),spread=sub16(peak,Math.min(peak,...r))
- const tier=1+[421,381,311,211].filter(x=>peak<x).length,dominant=firstMax(r)
+ const tier=1+TIER_THRESHOLDS.filter(x=>peak<x).length,dominant=firstMax(r)
  sin=i16(sin);moral=i16(moral)
- const group=(moral===0&&sin>=100)||(moral<30&&sin>=250)?2:
-  firstMax(skills.map(i16))===7&&i16(art)>=80?1:
-  spread<50?3:dominant===0?4:dominant===1?5:dominant===2&&!marriagePrimary?6:7
+ const group=(moral===0&&sin>=GROUP_THRESHOLDS.darkSinZeroMoral)||(moral<GROUP_THRESHOLDS.darkMoralCap&&sin>=GROUP_THRESHOLDS.darkSinLowMoral)?2:
+  firstMax(skills.map(i16))===7&&i16(art)>=GROUP_THRESHOLDS.artMin?1:
+  spread<GROUP_THRESHOLDS.balancedSpreadMax?3:dominant===0?4:dominant===1?5:dominant===2&&!marriagePrimary?6:7
  return {group,tier,dominant,peak,spread}
 }
 // 86:4C5, 5BD, 664, 6F1. The single-evaluation groups.
@@ -95,10 +115,10 @@ module.exports={career63,careerInput,careerGroup,dominantCareerCode,dominantCare
 
 // 86:0B9D. Paid job counters 8951..896B. Only the maximum is needed here.
 function workScores(s){
- const keys=['experience','innExp','farmExp','churchExp','restaurantExp','lumberExp','hairdresserExp','constructionExp','huntingExp','graveyardExp','tutorExp','tavernExp','cabaretExp','nightclubExp']
+ const keys=WORK_EXP_KEYS
  const xp=keys.map((key,i)=>{
   const n=i16(s[key]??0)
-  return i16(i<9?n:i===9?n+Math.trunc(n/2):i<12?n*2:i===12?2*n+Math.trunc(n/2):n*4)
+  return workWeightScore(i,n)
  })
  return xp
 }
@@ -192,4 +212,4 @@ function careerPresentationCode(s){
  const {ratings,sin}=careerInput(s)
  return s.ending.code===74||(i16(sin)>=500&&ratings[0]>=300&&ratings[1]>=200)?74:s.ending.code
 }
-Object.assign(module.exports,{occupation,workPeak,careerCode,careerDetail,careerPresentationCode})
+Object.assign(module.exports,{occupation,workPeak,workScores,workRequiredCount,careerCode,careerDetail,careerPresentationCode,TIER_THRESHOLDS,GROUP_THRESHOLDS,RATING_SKILL_KEYS,WORK_EXP_KEYS,BRANCH_THRESHOLDS})
