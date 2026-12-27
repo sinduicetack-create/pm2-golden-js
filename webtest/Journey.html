@@ -285,7 +285,8 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 .s640-tt-line b{color:#ffd88a;font-weight:700}
 .s640-tt-foot{margin-top:4px;padding-top:2px;border-top:1px dotted #5a2a32;font-size:10px;color:#c9a68a;text-align:right}
 /* Talk Dialogue & Face Portrait */
-#s640TalkDialogue{z-index:25;padding:7px 9px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
+#s640TalkDialogue{z-index:25;box-sizing:border-box;padding:6px 8px;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:normal;overflow-y:auto;text-shadow:1px 1px 0 #000}
+#s640TalkText{white-space:pre-line;margin:0;word-break:break-word}
 #s640TalkFaceWrap{z-index:25;padding:3px;display:grid;place-items:center}
 #s640TalkFace{width:96px;height:104px;display:block}
 #s640TalkContinue{position:absolute;right:6px;bottom:5px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
@@ -343,17 +344,22 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 #s640Daughter{z-index:4}
 
 /* 640x480 Ending Presentation Layer */
-#s640EndingLayer{position:absolute;inset:0;z-index:35;background:#120608;color:#fff}
-#s640EndingArt{position:absolute;left:0;top:0;width:640px;height:400px;object-fit:contain;background:#120608;display:block}
-#s640EndingBanner{position:absolute;left:16px;top:12px;width:608px;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
- box-shadow:inset 0 0 0 2px #ffe838;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;
- background:rgba(45,16,16,.92);font:700 15px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-shadow:1px 1px 0 #000}
-#s640EndingTitle{color:#ffe868;font-size:18px}
-#s640EndingSpouse{color:#ffd0d8;font-size:14px}
-#s640EndingScore{color:#f7d7c0;font-size:13px;font-family:monospace}
-#s640EndingBox{left:16px;top:338px;width:608px;height:128px;padding:10px 14px;font:700 13px/21px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;
- white-space:pre-line;text-shadow:1px 1px 0 #000;overflow-y:auto}
-#s640EndingMeta{margin-top:6px;color:#f7d7c0;font-size:12px}
+#s640EndingLayer{position:absolute;inset:0;z-index:35;background:#120608;color:#fff;overflow:hidden}
+#s640EndingArt{position:absolute;left:0;top:0;width:640px;height:480px;object-fit:contain;background:#120608;display:block}
+#s640EndingBanner{position:absolute;left:16px;top:10px;width:608px;box-sizing:border-box;border:3px solid #f0b898;outline:1px solid #000;
+ box-shadow:inset 0 0 0 2px #ffe838;padding:5px 12px;display:flex;justify-content:space-between;align-items:center;
+ background:rgba(45,16,16,.92);font:700 14px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-shadow:1px 1px 0 #000}
+#s640EndingTitle{color:#ffe868;font-size:16px}
+#s640EndingSpouse{color:#ffd0d8;font-size:13px}
+#s640EndingScore{color:#f7d7c0;font-size:12px;font-family:monospace;white-space:nowrap}
+#s640EndingFaceWrap{position:absolute;left:16px;top:342px;width:106px;height:124px;box-sizing:border-box;z-index:36;padding:3px;display:grid;place-items:center}
+#s640EndingFace{width:96px;height:104px;display:block}
+#s640EndingBox{position:absolute;left:16px;top:342px;width:608px;height:124px;box-sizing:border-box;z-index:36;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;overflow:hidden;font:700 13px/19px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:normal;text-shadow:1px 1px 0 #000}
+#s640EndingBox.has-face{left:128px;width:496px}
+#s640EndingText{flex:1 1 auto;min-height:0;overflow-y:auto;white-space:pre-line;word-break:break-word}
+#s640EndingFooter{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px dotted #a07060}
+#s640EndingMeta{margin:0;color:#f7d7c0;font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s640EndingActions{display:flex;gap:6px;flex:0 0 auto;align-items:center}
 
 
 /* === Phase C Fixes: 1:1 Native Daughter, Non-Overlapping Catalog & 2-Col Gold Menu === */
@@ -365,14 +371,15 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 #s640CatalogHeader{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8a890;padding-bottom:3px;font:700 13px/18px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;color:#ffe868;text-shadow:1px 1px 0 #000}
 #s640CatalogSub{font-size:11px;color:#f7d7c0;font-weight:400}
 #s640CatalogClose{min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important;cursor:pointer}
-#s640CatalogBody{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:4px 6px;padding-right:2px}
-.s640-cat-btn{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 7px!important;min-height:26px!important;
+#s640CatalogBody{flex:1;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px 6px;padding-right:2px}
+.s640-cat-btn{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 6px!important;min-height:26px!important;
  border:1px solid #d8a890!important;border-radius:0!important;background:rgba(38,12,12,.88)!important;color:#fff!important;
  font:700 12px/16px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:left;cursor:pointer;box-shadow:none!important}
 .s640-cat-btn:hover:not(:disabled){background:#9c2222!important;border-color:#ffe838!important;color:#ffef60!important}
 .s640-cat-btn:disabled{opacity:.45;cursor:not-allowed}
 .s640-cat-btn.is-equipped{border-color:#ffe838!important;background:rgba(92,48,18,.95)!important;color:#ffe868!important}
-.s640-cat-price{color:#f7d7c0;font-family:monospace;font-size:11px;white-space:nowrap}
+.s640-cat-name{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s640-cat-price{flex:0 0 auto;color:#f7d7c0;font-family:monospace;font-size:11px;white-space:nowrap}
 .s640-cat-section{grid-column:1 / -1;font:700 12px/16px serif;color:#ffe868;border-bottom:1px dotted #a07060;padding-top:2px}
 .s640-picker-pager{position:absolute;left:370px;top:350px;width:259px;display:flex;justify-content:space-between;gap:6px;pointer-events:auto}
 .s640-picker-pager button{flex:1;min-height:0!important;padding:2px 6px!important;font-size:12px!important;border:2px solid #f0b898!important;background:#481818!important;color:#ffe868!important;cursor:pointer}
@@ -416,7 +423,7 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  cursor:pointer;white-space:nowrap;overflow:hidden}
 #s640AnchorHudBtn:hover{border-color:#5ef2ff!important;color:#fff!important;filter:brightness(1.15)}
 #s640AnchorHudBtn.is-anchored{border-color:#ffd84d!important;color:#ffe868!important}
-#s640AnchorStatusBar{position:absolute;left:428px;top:176px;width:196px;height:24px;z-index:21;padding:2px 5px;
+#s640AnchorStatusBar{position:absolute;left:420px;top:176px;width:204px;height:24px;z-index:21;padding:2px 4px;
  display:flex;align-items:center;justify-content:space-between;gap:4px;font:700 11px/15px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;
  text-shadow:1px 1px 0 #000}
 #s640AnchorStatusLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffe868;flex:1;min-width:0}
@@ -451,14 +458,14 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  border:1px solid #d8a890!important;border-radius:0!important;background:rgba(46,16,18,.94)!important;color:#f7d7c0!important;cursor:pointer}
 .s640-fortune-tab.is-active{background:#8c2222!important;border-color:#ffd84d!important;color:#ffe868!important}
 .s640-fortune-tab.is-clear{margin-left:auto;border-color:#ff9090!important;color:#ffb8b8!important;background:#4a1212!important}
-.s640-fortune-card{min-width:0;height:auto!important;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px 7px 6px!important;min-height:52px!important;
+.s640-fortune-card{min-width:0;height:auto!important;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px 7px 7px!important;min-height:58px!important;
  border:1px solid #d8a890!important;border-radius:0!important;background:rgba(38,12,12,.9)!important;color:#fff!important;
  font:700 12px/15px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-align:left;cursor:pointer;box-shadow:none!important}
 .s640-fortune-card:hover{background:#702020!important;border-color:#5ef2ff!important}
 .s640-fortune-card.is-selected{border:2px solid #ffd84d!important;background:rgba(92,64,0,.78)!important;box-shadow:0 0 6px rgba(255,216,77,.5)!important}
 .s640-fortune-card-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .s640-fortune-card-badge{font-size:10px;color:#ffe45e;background:#4a3000;border:1px solid #ffd84d;padding:0 4px}
-.s640-fortune-card-reqs{font-size:10px;font-weight:400;color:#b8eef5;line-height:13px;white-space:normal;word-break:break-word}
+.s640-fortune-card-reqs{font-size:10px;font-weight:400;color:#b8eef5;line-height:14px;white-space:normal;word-break:break-word}
 ﻿
 /* === Rei-style minimal shell: first viewport = game only, lower retro settings section === */
 body.classic-window:not(.qa-mode){overflow-x:hidden;overflow-y:auto;height:auto;min-height:100%;background:#080406;color:#f1e2c4;
@@ -694,14 +701,20 @@ body.classic-window:not(.qa-mode) #pm2Lower #animationGallery{border-top:1px das
 
 
  <div id="s640EndingLayer" hidden>
-  <canvas id="s640EndingArt" width="640" height="400"></canvas>
+  <canvas id="s640EndingArt" width="640" height="480"></canvas>
   <div id="s640EndingBanner">
    <div><span id="s640EndingTitle"></span> <span id="s640EndingSpouse"></span></div>
    <div id="s640EndingScore"></div>
   </div>
+  <div id="s640EndingFaceWrap" class="s640-silver-box" hidden>
+   <canvas id="s640EndingFace" width="96" height="104"></canvas>
+  </div>
   <div id="s640EndingBox" class="s640-silver-box">
    <div id="s640EndingText"></div>
-   <div id="s640EndingMeta"></div>
+   <div id="s640EndingFooter">
+    <div id="s640EndingMeta"></div>
+    <div id="s640EndingActions"></div>
+   </div>
   </div>
  </div>
 
@@ -1710,7 +1723,7 @@ const {scheduleCareWarning,hospitalQuote,hospitalTreatment,careKinds,restOptions
 const {danceCostume,danceVisualDress,danceOutfits,canDance,danceContest,settleDance}=require('./dance-festival.cjs')
 const {paintings,readyPainting,artContest,settleArt}=require('./art-festival.cjs')
 const {priorEggGate,consumeEgg,cookingServingOrder,cookingContest,settleCooking,recipeGate,settleRecipeStage}=require('./cooking-festival.cjs')
-const {homeItems,useHomeItem}=require('./home-items.cjs')
+const {homeItems,useHomeItem,formatHomeItemUseLine,classifyBagItem,ITEM_UNUSABLE_HOME_LINE,BAG_ITEM_NAMES}=require('./home-items.cjs')
 const {saleCatalog,sellItem}=require('./shop-sale.cjs')
 const {travelKinds,vacationFee,vacationStart,vacationDay,vacationClose,vacationArtIndex}=require('./vacation.cjs')
 const {expeditionReturnDates}=require('./adventure-return.cjs')
@@ -3339,7 +3352,7 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={MARRIAGE_METRIC_KEYS,GUIDE_STAT_KEYS,evaluateMarriageStatus,getStatGuide,listStatGuides,CAREER_CATEGORIES,STAT_LABELS,STAT_SHORT_LABELS,listAnchorableCareers,listAnchorableCareersByCategory,getCareerSpec,evaluateCareerAnchor,getRecommendedActivities,isDirectDissolveOutfit:require('./wardrobe.cjs').isDirectDissolveOutfit,shouldUseDirectDissolve:require('./wardrobe.cjs').shouldUseDirectDissolve,BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,expansionSpriteUrl,activeOutfitSummary:s=>activeOutfitSummary(s,outfitNames),listOwnedOutfits:s=>listOwnedOutfits(s,outfitNames),CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,vacationArtIndex,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,courseUnpaidLine,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={MARRIAGE_METRIC_KEYS,GUIDE_STAT_KEYS,evaluateMarriageStatus,getStatGuide,listStatGuides,CAREER_CATEGORIES,STAT_LABELS,STAT_SHORT_LABELS,listAnchorableCareers,listAnchorableCareersByCategory,getCareerSpec,evaluateCareerAnchor,getRecommendedActivities,isDirectDissolveOutfit:require('./wardrobe.cjs').isDirectDissolveOutfit,shouldUseDirectDissolve:require('./wardrobe.cjs').shouldUseDirectDissolve,BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,expansionSpriteUrl,activeOutfitSummary:s=>activeOutfitSummary(s,outfitNames),listOwnedOutfits:s=>listOwnedOutfits(s,outfitNames),CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,formatHomeItemUseLine,classifyBagItem,ITEM_UNUSABLE_HOME_LINE,BAG_ITEM_NAMES,travelKinds,vacationFee,vacationArtIndex,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,courseUnpaidLine,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
 
 },
 "./standard-start.cjs":function(module,exports,require){
@@ -4397,17 +4410,35 @@ const {add16}=require('./win16-width.cjs')
 // 8:1645–1800, 82:140C -> 12:0C2E -> 13:0324.
 // Only the three consumables explicitly handled in the home menu.
 const homeItems=Object.freeze({
- 39:Object.freeze({name:'營養素',field:'weight',delta:1000}),
- 104:Object.freeze({name:'古代的牛奶',field:'weight',delta:-100}),
- 105:Object.freeze({name:'豐乳丸',field:'bust',delta:200})
+ 39:Object.freeze({name:'營養素',field:'weight',delta:1000,actionLine:'%s使用了營養素。',effectLine:'體重加了十公斤。'}),
+ 104:Object.freeze({name:'古代的牛奶',field:'weight',delta:-100,actionLine:'%s喝下了古代的牛奶。',effectLine:'體重減輕了一公斤。'}),
+ 105:Object.freeze({name:'豐乳丸',field:'bust',delta:200,actionLine:'%s使用了豐乳丸。',effectLine:'胸圍增加了二公分。'})
 })
+const ITEM_UNUSABLE_HOME_LINE='這個東西不能在這裡使用。'
+const BAG_ITEM_NAMES=Object.freeze({16:'快癒丸',17:'雷火彈',18:'洋娃娃',19:'茶杯',20:'書',21:'詩集',39:'營養素',104:'古代的牛奶',105:'豐乳丸'})
+const MARKET_SOUVENIR_IDS=new Set([18,19,20,21])
+const ADVENTURE_CONSUMABLE_IDS=new Set([16,17])
+const GEAR_ITEM_IDS=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15])
+function formatHomeItemUseLine(id,daughterName='女兒'){
+ const e=homeItems[id]
+ if(!e)return ITEM_UNUSABLE_HOME_LINE
+ return e.actionLine.replace('%s',daughterName||'女兒')+'\n'+e.effectLine
+}
+function classifyBagItem(id,outfitsMap){
+ if(Object.hasOwn(homeItems,id))return {kind:'consumable',tag:'使用',canUseHome:true,hint:''}
+ if(GEAR_ITEM_IDS.has(id))return {kind:'gear',tag:'裝備',canUseHome:true,hint:''}
+ if(ADVENTURE_CONSUMABLE_IDS.has(id))return {kind:'adventure',tag:'僅武者修行',canUseHome:false,hint:'這個東西不能在這裡使用。（僅限武者修行時使用）'}
+ if(MARKET_SOUVENIR_IDS.has(id))return {kind:'souvenir',tag:'已生效・紀念品',canUseHome:false,hint:'這個東西不能在這裡使用。（購買時屬性加成已生效）'}
+ if(outfitsMap&&Object.hasOwn(outfitsMap,id))return {kind:'outfit',tag:'衣櫃換裝',canUseHome:false,hint:'服裝請至「衣櫃（洋娃娃換裝屋）」換穿。'}
+ return {kind:'other',tag:'持有中',canUseHome:false,hint:ITEM_UNUSABLE_HOME_LINE}
+}
 function useHomeItem(s,index){
  if(!Number.isInteger(index)||index<0||!s.bag||index>=s.bag.length||!Object.hasOwn(homeItems,s.bag[index]))throw Error('此物品不能在家使用。')
  const bag=s.bag.slice(),[id]=bag.splice(index,1),e=homeItems[id]
  const k=e.field==='weight'?'itemWeightDelta':'itemBustDelta'
  return {...s,bag,[k]:add16(s[k]??0,e.delta),...(id===105?{itemBustTrack:3}:{}),homeItemReceipt:{id,field:e.field,delta:e.delta}}
 }
-module.exports={homeItems,useHomeItem}
+module.exports={homeItems,useHomeItem,formatHomeItemUseLine,classifyBagItem,ITEM_UNUSABLE_HOME_LINE,BAG_ITEM_NAMES}
 
 },
 "./cooking-festival.cjs":function(module,exports,require){
@@ -5314,12 +5345,72 @@ function dialogueSegments(){
 // MDATA holds the 256-colour (8bpp) originals; DATA is the 16-colour fallback.
 function preferMDataReader(asset){
  return async path=>{
-  if(/^(DATA|MDATA)\/(FACE|SCHOOL|JOB|VACANCE)\//.test(path)){
+  if(/^(DATA|MDATA)\/(FACE|SCHOOL|JOB|VACANCE|ENDING|EVENT|LAST|ROOM)\//.test(path)){
    const hi=await asset('MDATA/'+path.slice(path.indexOf('/')+1),'application/octet-stream',900000)
    if(hi)return hi
   }
   return asset(path,'application/octet-stream',900000)
  }
+}
+// Original PM2 113:0x198b career card mapping: W017C + LAST/Zxxx + LAST/ZxxxM at (160, 40).
+const MISSING_LAST_STEMS=new Set([38,44,61])
+function careerLastStem(code){
+ if(!Number.isInteger(code))return null
+ if(code===74)return 'Z060'
+ if(code>=1&&code<=63&&!MISSING_LAST_STEMS.has(code))return 'Z'+String(code).padStart(3,'0')
+ return null
+}
+// Original PM2 segment 98/99 wedding CG & 8bpp MDATA/FACE portraits by marriage primary ID.
+const MARRIAGE_EVENT_SPECS=Object.freeze({
+ 0:Object.freeze({event:'Z065',faces:Object.freeze([])}),
+ 1:Object.freeze({event:'Z068',faces:Object.freeze(['F199','F088','F200'])}),
+ 2:Object.freeze({event:'Z069',faces:Object.freeze(['F199','F201'])}),
+ 3:Object.freeze({event:'Z070',faces:Object.freeze(['F203','F204'])}),
+ 4:Object.freeze({event:'Z072',faces:Object.freeze(['F202'])}),
+ 5:Object.freeze({event:'Z071',faces:Object.freeze(['F144'])})
+})
+function composeEndingLayers(background,...layers){
+ const rgba=background.rgba.slice(),{width,height}=background
+ for(const [pic,x,y] of layers){
+  if(!pic)continue
+  for(let j=0;j<pic.height;j++)for(let i=0;i<pic.width;i++){
+   const dx=x+i,dy=y+j
+   if(dx<0||dy<0||dx>=width||dy>=height)continue
+   const at=4*(j*pic.width+i)
+   if(pic.rgba[at+3])rgba.set(pic.rgba.subarray(at,at+4),4*(dy*width+dx))
+  }
+ }
+ return {width,height,rgba}
+}
+function frameWeddingScene(background,eventPic){
+ if(!background||!eventPic)return background||eventPic||null
+ const {width,height}=background
+ const rgba=background.rgba.slice()
+ const ox=Math.floor((width-eventPic.width)/2),oy=72
+ const pad=6
+ for(let y=oy-pad;y<oy+eventPic.height+pad;y++){
+  if(y<0||y>=height)continue
+  for(let x=ox-pad;x<ox+eventPic.width+pad;x++){
+   if(x<0||x>=width)continue
+   const edge=y<oy-pad+2||y>=oy+eventPic.height+pad-2||x<ox-pad+2||x>=ox+eventPic.width+pad-2
+   const inner=y<oy||y>=oy+eventPic.height||x<ox||x>=ox+eventPic.width
+   if(inner){
+    const dst=4*(y*width+x)
+    rgba[dst]=edge?240:64;rgba[dst+1]=edge?200:24;rgba[dst+2]=edge?136:24;rgba[dst+3]=255
+   }
+  }
+ }
+ for(let j=0;j<eventPic.height;j++){
+  const dy=oy+j
+  if(dy<0||dy>=height)continue
+  for(let i=0;i<eventPic.width;i++){
+   const dx=ox+i
+   if(dx<0||dx>=width)continue
+   const src=4*(j*eventPic.width+i),dst=4*(dy*width+dx)
+   rgba[dst]=eventPic.rgba[src];rgba[dst+1]=eventPic.rgba[src+1];rgba[dst+2]=eventPic.rgba[src+2];rgba[dst+3]=255
+  }
+ }
+ return {width,height,rgba}
 }
 function completeGoldenMedia(asset,programSource,listDirectory){
  const preferMData=preferMDataReader(asset)
@@ -5493,7 +5584,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
  async function campaignReview(state){
   const {source,creditRows,creditPan,recapValues,recapAssessment,scoreCaption}=require('./final-review.cjs')
   const read=text=>fatherTalkLine({segment:source.segment,text})
-  const art=await asset('DATA/ENDING/W016.DAT','application/octet-stream',400000)
+  const art=await preferMData('DATA/ENDING/W016.DAT')
   if(!art)throw Error('Missing original review image')
   const portrait=indexedBMP(unpackDat(await art.arrayBuffer(),1400000))
   const rows=await Promise.all(recapValues(state).map(async ({text,value})=>(await read(text)).replace(/%4d/,String(value)).trimEnd()))
@@ -5628,8 +5719,21 @@ function completeGoldenMedia(asset,programSource,listDirectory){
    const f=await asset('MDATA/ENDING/'+stem+'.DAT','application/octet-stream',192*1024)
    return f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
   }
-  const art=await Promise.allSettled(['Z074','W017A'].map(scene))
-  return {pic,face,lines,jobName,title:art[0].value??null,backdrop:art[1].value??null}
+  const art=await Promise.allSettled(['Z074','W017A','W017C'].map(scene))
+  const lastStem=careerLastStem(code)
+  let card=null,cardAsset=null
+  if(lastStem&&art[2].value){
+   const [zPic,zMask]=await Promise.all([
+    preferMData('MDATA/LAST/'+lastStem+'.DAT'),
+    preferMData('MDATA/LAST/'+lastStem+'M.DAT')
+   ])
+   if(zPic&&zMask){
+    const [pb,mb]=await Promise.all([zPic.arrayBuffer(),zMask.arrayBuffer()])
+    card=composeEndingLayers(art[2].value,[maskedLayer(pb,mb),160,40])
+    cardAsset='W017C/'+lastStem
+   }
+  }
+  return {pic,face,lines,jobName,title:art[0].value??null,backdrop:art[1].value??null,card,cardAsset}
  }
  // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
  // The validated Golden executable is read locally, never executed or bundled.
@@ -5680,6 +5784,55 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
+ // 18-year-old prelude cutscenes: MDATA/ENDING/END1..END3.DAT (640x480 8bpp).
+ async function endingOpeningArt(s){
+  const sin=Number.isFinite(s?.sin)?s.sin:0
+  const assetName=sin<=5?'END1':sin<=150?'END2':'END3'
+  const blob=await preferMData('MDATA/ENDING/'+assetName+'.DAT')
+  const art=blob?indexedBMP(unpackDat(await blob.arrayBuffer(),500000)):null
+  const daughter=s?.daughter||'女兒'
+  const lines=['八年的時間像夢一樣的過去了……',daughter+'也滿十八歲，終於成為大人了。']
+  return {asset:assetName,art,lines}
+ }
+ // Spouse-specific wedding CG (MDATA/EVENT/Z068..Z072) + 256-color MDATA/FACE portraits + segment 85 lines.
+ async function marriageEventArt(s,primary){
+  const p=Number.isInteger(primary)?primary:0
+  const spec=MARRIAGE_EVENT_SPECS[p]||MARRIAGE_EVENT_SPECS[0]
+  const planet=Number.isInteger(s?.planet)&&s.planet>=0&&s.planet<=9?s.planet:0
+  const readFace=async id=>{
+   const blob=await preferMData('DATA/FACE/'+id+'.DAT')
+   if(!blob)return null
+   const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+   return pic.width===96&&pic.height===104?{id,pic}:null
+  }
+  const readEvent=async stem=>{
+   const blob=await preferMData('MDATA/EVENT/'+stem+'.DAT')
+   if(!blob)return null
+   return indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+  }
+  const [guardian,eventPic,faceList]=await Promise.all([
+   marriageArt(planet).catch(()=>null),
+   readEvent(spec.event).catch(()=>null),
+   Promise.all(spec.faces.map(id=>readFace(id).catch(()=>null)))
+  ])
+  const faces=faceList.filter(Boolean)
+  const lines=[]
+  if(p>=1&&p<=5){
+   try{
+    const {marriageLines,marriageStyle}=require('./butler-ending.cjs')
+    const style=marriageStyle[planet]||1
+    const offset=marriageLines[p]?.[style-1]
+    if(offset!=null){
+     const raw=await fatherTalkLine({segment:85,text:offset})
+     const args=[s?.daughter||'女兒',s?.parent||'父親']
+     const formatted=raw.replace(/%s/g,()=>args.shift()??'')
+     if(formatted)lines.push(...formatted.split(/\n+/).filter(Boolean))
+    }
+   }catch{}
+  }
+  const scene=guardian?.background&&eventPic?frameWeddingScene(guardian.background,eventPic):(eventPic||guardian?.background||null)
+  return {primary:p,eventAsset:spec.event,eventPic,faces,guardian,scene,lines}
+ }
  async function cityServiceArt(s){
   const {cityServicePresentation,fillCityCue}=require('./city-service-scenes.cjs')
   const scene=cityServicePresentation(s)
@@ -5704,7 +5857,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   ])
   return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,martialAwardDialogue,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,martialAwardDialogue,cityServiceArt,marriageArt,marriageEventArt,endingOpeningArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -6489,7 +6642,7 @@ function openGoldenPack(pack){
  })
 }
 
-module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+module.exports={openGoldenISO,openGoldenPack,careerLastStem,MARRIAGE_EVENT_SPECS,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
 module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')
 
 },
@@ -11886,7 +12039,7 @@ function render(s){
  case 'home-item-offer':text='要使用 '+Journey.homeItems[s.bag[s.homeItemIndex]].name+' 嗎？';options=['home-item-use','back'];break
  case 'home-item-result':{
   const r=s.homeItemReceipt
-  text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
+  text=typeof Journey.formatHomeItemUseLine==='function'?Journey.formatHomeItemUseLine(r.id,s.daughter):('已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。')
   options=['back'];break
  }
  case 'town':text=(globalThis.OrigDialogues?.getDialogue('shop.street.prompt'))||'到街上逛逛，要去那兒好呢？';options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','fortune','back'];break
@@ -16200,6 +16353,31 @@ bootClassicWindow()
  nightclub:[['魅力','charm',999],['談話技巧','conversationHidden',100],['道德','moral',999],['疲勞','stress',100]]
 };
 const uiCache={disc:null,art:null,overlays:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null,portraitMeta:null,portraitSeq:0,dissolveRaf:0,baseSprites:new Map(),endingKey:''};
+ let seCtx=null;
+ function playPm2Se(kind){
+  try{
+   const AC=globalThis.AudioContext||globalThis.webkitAudioContext;
+   if(!AC)return;
+   if(!seCtx)seCtx=new AC();
+   if(seCtx.state==='suspended')seCtx.resume().catch(()=>{});
+   const now=seCtx.currentTime;
+   const notes=kind==='item'?[[523,0,0.07],[659,0.07,0.08],[784,0.15,0.12]]
+    :kind==='equip'?[[440,0,0.06],[660,0.06,0.10]]
+    :kind==='unequip'?[[520,0,0.06],[340,0.06,0.09]]
+    :kind==='cancel'?[[280,0,0.08]]
+    :[[587,0,0.07]];
+   for(const [freq,off,dur] of notes){
+    const osc=seCtx.createOscillator(),g=seCtx.createGain();
+    osc.type='triangle';osc.frequency.setValueAtTime(freq,now+off);
+    g.gain.setValueAtTime(0.08,now+off);
+    g.gain.exponentialRampToValueAtTime(0.001,now+off+dur);
+    osc.connect(g);g.connect(seCtx.destination);
+    osc.start(now+off);osc.stop(now+off+dur+0.01);
+   }
+  }catch{}
+ }
+ let inventoryFeedback='';
+ const endingFlow={key:'',stepIndex:0,steps:[],resolved:null,state:null};
 let activeSpecialReply=null;
  const sched={active:false,slots:[],slotIndex:0,periods:[],step:'category',page:0,hoverDesc:''};
  let subMode='hub';
@@ -16704,7 +16882,7 @@ let activeSpecialReply=null;
     aLbl.textContent='🎯 '+anchorEval.name+' ('+anchorEval.metCount+'/'+anchorEval.totalCount+')';
     aBtn.textContent='切換';
    }else{
-    aLbl.textContent='🔮 占卜屋：未設定目標';
+    aLbl.textContent='🔮 目標：未設定';
     aBtn.textContent='選擇';
    }
    aBtn.onclick=()=>{subMode='hub';globalThis.PM2Bridge.takeAction('fortune');};
@@ -17446,10 +17624,17 @@ let activeSpecialReply=null;
    const isOwnedExp=txt.includes('已擁有');const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(isOwnedExp?' is-equipped':'');btn.disabled=orig.disabled||isOwnedExp;
    const m=/^(.+?)\s+(\d+G.*)$/.exec(txt);
    if(m){
-    const l=document.createElement('span');l.textContent=m[1];
-    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=m[2];
+    const rawName=m[1].trim(),rawPrice=m[2].trim();
+    const shortPrice=rawPrice.split('・')[0];
+    const l=document.createElement('span');l.className='s640-cat-name';l.textContent=rawName;
+    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=shortPrice;
+    btn.title=txt;
     btn.append(l,r);
-   }else{btn.textContent=txt;}
+   }else{
+    const l=document.createElement('span');l.className='s640-cat-name';l.textContent=txt;
+    btn.title=txt;
+    btn.append(l);
+   }
    btn.onclick=()=>orig.click();
    nodes.push(btn);
   }
@@ -17510,15 +17695,25 @@ let activeSpecialReply=null;
    renderCatalogPanel('洋娃娃換裝屋','共 '+(ownedInfo.original.length+ownedInfo.expansion.length)+' 套外衣・基底 '+sum.baseName,()=>globalThis.PM2Bridge.takeAction('back'),nodes,false,'is-wardrobe-right');
    return true;
   }
-  if(subMode==='inventory'||s.phase==='home-items'||s.phase==='home-item-offer'){
+  if(subMode==='inventory'||s.phase==='home-items'||s.phase==='home-item-offer'||s.phase==='home-item-result'){
    hideGoldMenu();
    if(s.phase==='home-item-offer'){
     const evText=$('event')?.textContent||'要使用這件物品嗎？';
     showSpeakerDialogue(s.daughter||'女兒',evText,s.age<14?18:37,null);
     openGoldMenu([481,221,110,72],[
-     {label:'確　　定',onClick:()=>globalThis.PM2Bridge.takeAction('home-item-use')},
-     {label:'取　　消',onClick:()=>globalThis.PM2Bridge.takeAction('back')}
+     {label:'確　　定',onClick:()=>{playPm2Se('item');globalThis.PM2Bridge.takeAction('home-item-use');}},
+     {label:'取　　消',onClick:()=>{playPm2Se('cancel');globalThis.PM2Bridge.takeAction('back');}}
     ]);
+    hideCatalogPanel();
+    return true;
+   }
+   if(s.phase==='home-item-result'){
+    const r=s.homeItemReceipt;
+    const line=r&&typeof Journey.formatHomeItemUseLine==='function'
+     ?Journey.formatHomeItemUseLine(r.id,s.daughter)
+     :($('event')?.textContent||'已使用道具。');
+    inventoryFeedback=line;
+    showSpeakerDialogue(s.daughter||'女兒',line,s.age<14?18:37,()=>{subMode='inventory';globalThis.PM2Bridge.takeAction('back');});
     hideCatalogPanel();
     return true;
    }
@@ -17529,9 +17724,9 @@ let activeSpecialReply=null;
    const secW=document.createElement('div');secW.className='s640-cat-section';secW.textContent='衣櫃（洋娃娃換裝屋）';nodes.push(secW);
    const wSum=Journey.activeOutfitSummary?Journey.activeOutfitSummary(s):{name:outfitsMap[s.outfit??43]||'便服',baseName:'淡粉紅'};
    const wBtn=document.createElement('button');wBtn.type='button';wBtn.className='s640-cat-btn s640-wardrobe-entry';
-   const wL=document.createElement('span');wL.textContent='衣櫃（洋娃娃換裝屋）';
+   const wL=document.createElement('span');wL.className='s640-cat-name';wL.textContent='衣櫃（洋娃娃換裝屋）';
    const wR=document.createElement('span');wR.className='s640-cat-price';wR.textContent='穿著：'+wSum.name+'・基底 '+wSum.baseName+' ▶';
-   wBtn.append(wL,wR);wBtn.onclick=()=>{subMode='hub';if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('wardrobe');};
+   wBtn.append(wL,wR);wBtn.onclick=()=>{inventoryFeedback='';subMode='hub';if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('wardrobe');};
    nodes.push(wBtn);
    const sec1=document.createElement('div');sec1.className='s640-cat-section';
    sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 抗魔 '+g.pMDef+' · 魅力 '+g.charm+' · 氣質 '+g.temperament+'）';
@@ -17541,19 +17736,33 @@ let activeSpecialReply=null;
    }else{
     for(const id of equipIds){
      const eq=s.weapon===id||(s.armor===id&&!s.regionalAccessory4Equipped);
+     const nm=itemsMap[id]||('裝備 #'+id);
+     const gb=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
-     const l=document.createElement('span');l.textContent=itemsMap[id]||('裝備 #'+id);
-     const r=document.createElement('span');r.className='s640-cat-price';const gb=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm;
+     const r=document.createElement('span');r.className='s640-cat-price';
      r.textContent=(gb?gb+'・':'')+(eq?'已裝備・卸下':'裝備');
-     btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear'+id);};
+     btn.title=nm+(gb?'（'+gb+'）':'');
+     btn.append(l,r);btn.onclick=()=>{
+      playPm2Se(eq?'unequip':'equip');
+      inventoryFeedback=eq?('卸下了「'+nm+'」。'):('裝備了「'+nm+'」！'+(gb?'（'+gb+'）':''));
+      if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');
+      globalThis.PM2Bridge.takeAction('gear'+id);
+     };
      nodes.push(btn);
     }
     if(s.regionalAccessory4){
      const eq=!!s.regionalAccessory4Equipped;
+     const nm=(itemsMap[4]||'飾品')+'（遠征）';
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
-     const l=document.createElement('span');l.textContent=(itemsMap[4]||'飾品')+'（遠征）';
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm;
      const r=document.createElement('span');r.className='s640-cat-price';r.textContent=eq?'已裝備・卸下':'裝備';
-     btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear-region-accessory4');};
+     btn.append(l,r);btn.onclick=()=>{
+      playPm2Se(eq?'unequip':'equip');
+      inventoryFeedback=eq?('卸下了「'+nm+'」。'):('裝備了「'+nm+'」！');
+      if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');
+      globalThis.PM2Bridge.takeAction('gear-region-accessory4');
+     };
      nodes.push(btn);
     }
    }
@@ -17563,72 +17772,242 @@ let activeSpecialReply=null;
     const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;font-size:12px;color:#d8b8b0';empty.textContent='目前沒有可直接使用的消耗品（可到雜貨店購買）。';nodes.push(empty);
    }else{
     for(const {id,i} of usable){
+     const nm=itemsMap[id]||Journey.homeItems?.[id]?.name||('道具 #'+id);
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';
-     const l=document.createElement('span');l.textContent=itemsMap[id]||Journey.homeItems?.[id]?.name||('道具 #'+id);
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm;
      const r=document.createElement('span');r.className='s640-cat-price';r.textContent='使用';
-     btn.append(l,r);btn.onclick=()=>{subMode='hub';if(s.phase==='plan')globalThis.PM2Bridge.takeAction('home-items');globalThis.PM2Bridge.takeAction('home-item-offer:'+i);};
+     btn.append(l,r);btn.onclick=()=>{playPm2Se('confirm');subMode='hub';if(s.phase==='plan')globalThis.PM2Bridge.takeAction('home-items');globalThis.PM2Bridge.takeAction('home-item-offer:'+i);};
      nodes.push(btn);
     }
    }
-   showSpeakerDialogue(s.daughter||'女兒','行囊共有 '+(s.bag?.length??0)+' 件物品。點選武器／防具可立即裝備或卸下，點選消耗品可直接使用。',s.age<14?18:37,null);
-   renderCatalogPanel('道具與裝備','武器：'+(s.weapon?(itemsMap[s.weapon]||s.weapon):'無')+' ｜ 防具：'+(s.armor?(itemsMap[s.armor]||s.armor):'無'),()=>{subMode='hub';if(s.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);},nodes);
+   const otherCounts=new Map();
+   for(const id of (s.bag??[])){
+    if(gearIds.has(id)||Object.hasOwn(Journey.homeItems||{},id))continue;
+    otherCounts.set(id,(otherCounts.get(id)||0)+1);
+   }
+   if(otherCounts.size){
+    const sec3=document.createElement('div');sec3.className='s640-cat-section';sec3.textContent='其他持有物（共 '+[...otherCounts.values()].reduce((a,b)=>a+b,0)+' 件）';nodes.push(sec3);
+    for(const [id,cnt] of otherCounts.entries()){
+     const nm=itemsMap[id]||outfitsMap[id]||Journey.BAG_ITEM_NAMES?.[id]||('物品 #'+id);
+     const cls=typeof Journey.classifyBagItem==='function'
+      ?Journey.classifyBagItem(id,outfitsMap)
+      :{tag:'持有中',hint:'這個東西不能在這裡使用。'};
+     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';
+     btn.dataset.bagItemId=String(id);
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm+(cnt>1?' ×'+cnt:'');
+     const r=document.createElement('span');r.className='s640-cat-price';r.textContent=cls.tag;
+     btn.title=nm+'：'+cls.hint;
+     btn.append(l,r);
+     btn.onclick=()=>{
+      playPm2Se('cancel');
+      inventoryFeedback='「'+nm+'」：'+cls.hint;
+      showSpeakerDialogue(s.daughter||'女兒',inventoryFeedback,s.age<14?18:37,null);
+     };
+     nodes.push(btn);
+    }
+   }
+   const defaultInvLine='行囊共有 '+(s.bag?.length??0)+' 件物品。點選武器／防具可裝備或卸下，點選消耗品可使用。';
+   showSpeakerDialogue(s.daughter||'女兒',inventoryFeedback||defaultInvLine,s.age<14?18:37,null);
+   renderCatalogPanel('道具與裝備','武器：'+(s.weapon?(itemsMap[s.weapon]||s.weapon):'無')+' ｜ 防具：'+(s.armor?(itemsMap[s.armor]||s.armor):'無'),()=>{inventoryFeedback='';subMode='hub';if(s.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);},nodes);
    return true;
   }
   return false;
  }
- function ensureEndingActions(){
-  let bar=$('s640EndingActions');
-  if(!bar){
-   bar=document.createElement('div');
-   bar.id='s640EndingActions';
-   bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:8px;';
-   const restart=document.createElement('button');
-   restart.type='button';restart.id='s640EndingRestart';restart.className='s640-gold-item';
-   restart.style.cssText='padding:4px 12px;width:auto;';
-   restart.textContent='重新開始';
-   restart.onclick=()=>{const b=$('new-default');if(b){b.disabled=false;b.click();}};
-   const loadBtn=document.createElement('button');
-   loadBtn.type='button';loadBtn.id='s640EndingLoad';loadBtn.className='s640-gold-item';
-   loadBtn.style.cssText='padding:4px 12px;width:auto;';
-   loadBtn.textContent='讀取存檔';
-   loadBtn.onclick=()=>{if(typeof setClassicPanel==='function')setClassicPanel('files');else $('resume')?.click();};
-   bar.append(loadBtn,restart);
-   $('s640EndingBox')?.appendChild(bar);
+ function chunkEndingLines(lines,perPage=2){
+  const clean=(lines||[]).map(x=>String(x||'').trim()).filter(Boolean);
+  if(!clean.length)return [['']];
+  const pages=[];
+  for(let i=0;i<clean.length;i+=perPage)pages.push(clean.slice(i,i+perPage));
+  return pages;
+ }
+ function makeEndingActionBtn(id,label,onClick){
+  const b=document.createElement('button');
+  b.type='button';if(id)b.id=id;b.className='s640-gold-item';
+  b.style.cssText='padding:2px 10px;width:auto;min-height:0;font-size:12px;line-height:18px;';
+  b.textContent=label;
+  b.onclick=onClick;
+  return b;
+ }
+ function renderEndingStep(){
+  const wrap=$('s640EndingLayer');
+  const box=$('s640EndingBox');
+  const faceWrap=$('s640EndingFaceWrap');
+  const artEl=$('s640EndingArt');
+  const bar=$('s640EndingActions');
+  const steps=endingFlow.steps;
+  if(!wrap||!steps.length)return;
+  const idx=Math.max(0,Math.min(endingFlow.stepIndex,steps.length-1));
+  endingFlow.stepIndex=idx;
+  const step=steps[idx];
+  wrap.dataset.stage=step.stage||'';
+  artEl.dataset.asset=step.asset||'';
+  $('s640EndingTitle').textContent=step.title||'';
+  $('s640EndingSpouse').textContent=step.spouse||'';
+  $('s640EndingScore').textContent=step.score||'';
+  $('s640EndingText').textContent=step.text||'';
+  $('s640EndingText').scrollTop=0;
+  $('s640EndingMeta').textContent=step.meta||('第 '+(idx+1)+' / '+steps.length+' 頁');
+  if(step.art&&step.art.rgba)drawPic(artEl,step.art);
+  else if(uiCache.roomPic)drawPic(artEl,uiCache.roomPic);
+  if(step.face&&step.face.rgba){
+   faceWrap.hidden=false;
+   box.classList.add('has-face');
+   drawPic($('s640EndingFace'),step.face);
+   $('s640EndingFace').dataset.face=step.faceId||'';
+  }else{
+   faceWrap.hidden=true;
+   box.classList.remove('has-face');
   }
+  if(bar){
+   if(step.isFinal){
+    const loadBtn=makeEndingActionBtn('s640EndingLoad','讀取存檔',()=>{if(typeof setClassicPanel==='function')setClassicPanel('files');else $('resume')?.click();});
+    const restartBtn=makeEndingActionBtn('s640EndingRestart','重新開始',()=>{endingFlow.key='';endingFlow.steps=[];const b=$('new-default');if(b){b.disabled=false;b.click();}});
+    bar.replaceChildren(loadBtn,restartBtn);
+   }else{
+    const nextBtn=makeEndingActionBtn('s640EndingNext','繼續 ▶',()=>{
+     playPm2Se('confirm');
+     if(endingFlow.stepIndex<endingFlow.steps.length-1){
+      endingFlow.stepIndex++;
+      renderEndingStep();
+     }
+    });
+    bar.replaceChildren(nextBtn);
+   }
+  }
+ }
+ function buildEndingSteps(s,resolved,media){
+  const steps=[];
+  const daughter=s.daughter||'女兒';
+  const spouseLabel=resolved.marriage.spouse?('｜婚姻：'+resolved.marriage.spouse.spouse):'｜獨身';
+  const scoreLabel=resolved.score.rankLabel+'  '+resolved.score.total+' pt';
+  const metaScore='基礎 '+resolved.score.base+' ＋ 職業 '+resolved.score.occupation+' ＋ 變體 '+resolved.score.resultVariant+' ＋ 婚姻 '+resolved.score.marriage+' ＝ 總分 '+resolved.score.total;
+  const {prelude,oa,me,guardian}=media;
+  const preludeLines=prelude?.lines?.length?prelude.lines:['八年的時間像夢一樣的過去了……',daughter+'也滿十八歲，終於成為大人了。'];
+  steps.push({
+   stage:'prelude',
+   asset:prelude?.asset||'END1',
+   art:prelude?.art||oa?.title||oa?.backdrop||uiCache.roomPic,
+   face:null,
+   title:'十八歲成年',
+   spouse:'',
+   score:'',
+   text:preludeLines.join('\n'),
+   meta:'18 歲過場',
+   isFinal:false
+  });
+  const careerArt=oa?.card||oa?.backdrop||oa?.title||uiCache.roomPic;
+  const careerAsset=oa?.cardAsset||(oa?.backdrop?'W017A':(oa?.title?'Z074':'room'));
+  const careerTitle='職業結局：'+(oa?.jobName||resolved.career.title);
+  const careerPages=chunkEndingLines(oa?.lines?.length?oa.lines:[resolved.career.epilogue],2);
+  careerPages.forEach((pg,i)=>{
+   steps.push({
+    stage:'career',
+    asset:careerAsset,
+    art:careerArt,
+    face:oa?.pic||null,
+    faceId:oa?.face||'',
+    title:careerTitle,
+    spouse:'',
+    score:'',
+    text:pg.join('\n'),
+    meta:'職業結局（'+(i+1)+'/'+careerPages.length+'）',
+    isFinal:false
+   });
+  });
+  if(resolved.marriage.primary>0&&resolved.marriage.spouse){
+   const marArt=me?.scene||me?.eventPic||guardian?.background||careerArt;
+   const marAsset=me?.eventAsset||'Z075';
+   const marLines=me?.lines?.length?me.lines:[resolved.marriage.spouse.epilogue];
+   const marPages=chunkEndingLines(marLines,2);
+   const marFaces=me?.faces||[];
+   marPages.forEach((pg,i)=>{
+    const fObj=marFaces.length?marFaces[i%marFaces.length]:null;
+    steps.push({
+     stage:'marriage',
+     asset:marAsset,
+     art:marArt,
+     face:fObj?.pic||null,
+     faceId:fObj?.id||'',
+     title:'婚姻結局：'+resolved.marriage.spouse.spouse,
+     spouse:'',
+     score:'',
+     text:pg.join('\n'),
+     meta:'婚姻結局（'+(i+1)+'/'+marPages.length+'）',
+     isFinal:false
+    });
+   });
+  }
+  const finalArt=(resolved.marriage.primary>0&&me?.scene)?me.scene:(oa?.card||guardian?.background||careerArt);
+  const finalAsset=(resolved.marriage.primary>0&&me?.eventAsset)?me.eventAsset:(oa?.cardAsset||'Z075');
+  steps.push({
+   stage:'summary',
+   asset:finalAsset,
+   art:finalArt,
+   face:null,
+   title:'職業結局：'+resolved.career.title,
+   spouse:spouseLabel,
+   score:scoreLabel,
+   text:resolved.epilogueLines.join('\n'),
+   meta:metaScore,
+   isFinal:true
+  });
+  return steps;
  }
  async function renderEndingLayer(s){
   const wrap=$('s640EndingLayer');
   const isIllness=s?.phase==='illness-ending';
   const open=s?.phase==='ending'||isIllness;
   wrap.hidden=!open;
-  if(!open||!s)return;
-  ensureEndingActions();
+  if(!open||!s){
+   if(endingFlow.key){endingFlow.key='';endingFlow.steps=[];endingFlow.stepIndex=0;}
+   return;
+  }
   if(isIllness){
-   $('s640EndingTitle').textContent='久病結局：危篤';
-   $('s640EndingSpouse').textContent='｜育兒中斷';
-   $('s640EndingScore').textContent='病倒';
-   $('s640EndingText').textContent='連續兩個月重病未癒，'+(s.daughter||'女兒')+'終究支撐不住病倒了……\n『老爺，小姐的身體已經無法再勉強下去了……』\n請選擇重新開始或讀取先前的存檔。';
-   $('s640EndingMeta').textContent='生病度 100 連續 2 個月';
-   if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
+   const illKey='illness:'+(s.daughter||'');
+   if(endingFlow.key!==illKey){
+    endingFlow.key=illKey;
+    endingFlow.stepIndex=0;
+    endingFlow.steps=[{
+     stage:'illness',
+     asset:'room',
+     art:uiCache.roomPic,
+     face:null,
+     title:'久病結局：危篤',
+     spouse:'｜育兒中斷',
+     score:'病倒',
+     text:'連續兩個月重病未癒，'+(s.daughter||'女兒')+'終究支撐不住病倒了……\n『老爺，小姐的身體已經無法再勉強下去了……』',
+     meta:'生病度 100 連續 2 個月',
+     isFinal:true
+    }];
+    renderEndingStep();
+   }
    return;
   }
   const resolved=typeof Journey.resolveEnding==='function'?Journey.resolveEnding(s):null;
   if(!resolved)return;
-  $('s640EndingTitle').textContent='職業結局：'+resolved.career.title;
-  $('s640EndingSpouse').textContent=resolved.marriage.spouse?('｜婚姻：'+resolved.marriage.spouse.spouse):'｜獨身';
-  $('s640EndingScore').textContent=resolved.score.rankLabel+'  '+resolved.score.total+' pt';
-  $('s640EndingText').textContent=resolved.epilogueLines.join('\n');
-  $('s640EndingMeta').textContent='基礎 '+resolved.score.base+' ＋ 職業 '+resolved.score.occupation+' ＋ 變體 '+resolved.score.resultVariant+' ＋ 婚姻 '+resolved.score.marriage+' ＝ 總分 '+resolved.score.total;
-  const eKey=resolved.presentationCode+':'+resolved.marriage.primary;
-  if(uiCache.endingKey!==eKey){
-   uiCache.endingKey=eKey;
-   const disc=globalThis.PM2Bridge?.getDisc?.();
-   let pic=null;
-   if(disc?.occupationArt){const oa=await disc.occupationArt(s).catch(()=>null);pic=oa?.background||oa?.picture||null;}
-   if(!pic&&disc?.marriageArt){const ma=await disc.marriageArt(s.sign??0).catch(()=>null);pic=ma?.background||null;}
-   if(pic&&pic.rgba)drawPic($('s640EndingArt'),pic);
-   else if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
-  }
+  const eKey=resolved.presentationCode+':'+resolved.marriage.primary+':'+(s.planet??0)+':'+(s.sin??0);
+  if(endingFlow.key===eKey)return;
+  endingFlow.key=eKey;
+  endingFlow.stepIndex=0;
+  endingFlow.resolved=resolved;
+  endingFlow.state=s;
+  endingFlow.steps=buildEndingSteps(s,resolved,{prelude:null,oa:null,me:null,guardian:null});
+  renderEndingStep();
+  const disc=globalThis.PM2Bridge?.getDisc?.();
+  if(!disc)return;
+  const view=resolved.presentationCode&&resolved.presentationCode!==s.ending?.code
+   ?{...s,ending:{...(s.ending||{}),code:resolved.presentationCode}}
+   :s;
+  const [prelude,oa,me,guardian]=await Promise.all([
+   disc.endingOpeningArt?disc.endingOpeningArt(s).catch(()=>null):null,
+   disc.occupationArt?disc.occupationArt(view).catch(()=>null):null,
+   resolved.marriage.primary>0&&disc.marriageEventArt?disc.marriageEventArt(s,resolved.marriage.primary).catch(()=>null):null,
+   disc.marriageArt?disc.marriageArt(s.planet??0).catch(()=>null):null
+  ]);
+  if(endingFlow.key!==eKey)return;
+  endingFlow.steps=buildEndingSteps(s,resolved,{prelude,oa,me,guardian});
+  endingFlow.stepIndex=Math.min(endingFlow.stepIndex,endingFlow.steps.length-1);
+  renderEndingStep();
  }
  function renderSystemOverlay(s){
   if(subMode!=='system'||(s.phase!=='plan'&&s.phase!=='daily-missing'))return false;
@@ -17778,6 +18157,7 @@ function renderStage(s){
  }
 
  globalThis.PM2Classic640={
+  getEndingFlow(){return {key:endingFlow.key,stepIndex:endingFlow.stepIndex,totalSteps:endingFlow.steps.length,stage:endingFlow.steps[endingFlow.stepIndex]?.stage||null,asset:endingFlow.steps[endingFlow.stepIndex]?.asset||null};},
   onRender(s){
    if(s?.phase==='plan'&&['talk-root','talk-sub','talk-allow'].includes(subMode))subMode='hub';
    renderStage(s);

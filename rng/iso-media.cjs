@@ -161,12 +161,72 @@ function dialogueSegments(){
 // MDATA holds the 256-colour (8bpp) originals; DATA is the 16-colour fallback.
 function preferMDataReader(asset){
  return async path=>{
-  if(/^(DATA|MDATA)\/(FACE|SCHOOL|JOB|VACANCE)\//.test(path)){
+  if(/^(DATA|MDATA)\/(FACE|SCHOOL|JOB|VACANCE|ENDING|EVENT|LAST|ROOM)\//.test(path)){
    const hi=await asset('MDATA/'+path.slice(path.indexOf('/')+1),'application/octet-stream',900000)
    if(hi)return hi
   }
   return asset(path,'application/octet-stream',900000)
  }
+}
+// Original PM2 113:0x198b career card mapping: W017C + LAST/Zxxx + LAST/ZxxxM at (160, 40).
+const MISSING_LAST_STEMS=new Set([38,44,61])
+function careerLastStem(code){
+ if(!Number.isInteger(code))return null
+ if(code===74)return 'Z060'
+ if(code>=1&&code<=63&&!MISSING_LAST_STEMS.has(code))return 'Z'+String(code).padStart(3,'0')
+ return null
+}
+// Original PM2 segment 98/99 wedding CG & 8bpp MDATA/FACE portraits by marriage primary ID.
+const MARRIAGE_EVENT_SPECS=Object.freeze({
+ 0:Object.freeze({event:'Z065',faces:Object.freeze([])}),
+ 1:Object.freeze({event:'Z068',faces:Object.freeze(['F199','F088','F200'])}),
+ 2:Object.freeze({event:'Z069',faces:Object.freeze(['F199','F201'])}),
+ 3:Object.freeze({event:'Z070',faces:Object.freeze(['F203','F204'])}),
+ 4:Object.freeze({event:'Z072',faces:Object.freeze(['F202'])}),
+ 5:Object.freeze({event:'Z071',faces:Object.freeze(['F144'])})
+})
+function composeEndingLayers(background,...layers){
+ const rgba=background.rgba.slice(),{width,height}=background
+ for(const [pic,x,y] of layers){
+  if(!pic)continue
+  for(let j=0;j<pic.height;j++)for(let i=0;i<pic.width;i++){
+   const dx=x+i,dy=y+j
+   if(dx<0||dy<0||dx>=width||dy>=height)continue
+   const at=4*(j*pic.width+i)
+   if(pic.rgba[at+3])rgba.set(pic.rgba.subarray(at,at+4),4*(dy*width+dx))
+  }
+ }
+ return {width,height,rgba}
+}
+function frameWeddingScene(background,eventPic){
+ if(!background||!eventPic)return background||eventPic||null
+ const {width,height}=background
+ const rgba=background.rgba.slice()
+ const ox=Math.floor((width-eventPic.width)/2),oy=72
+ const pad=6
+ for(let y=oy-pad;y<oy+eventPic.height+pad;y++){
+  if(y<0||y>=height)continue
+  for(let x=ox-pad;x<ox+eventPic.width+pad;x++){
+   if(x<0||x>=width)continue
+   const edge=y<oy-pad+2||y>=oy+eventPic.height+pad-2||x<ox-pad+2||x>=ox+eventPic.width+pad-2
+   const inner=y<oy||y>=oy+eventPic.height||x<ox||x>=ox+eventPic.width
+   if(inner){
+    const dst=4*(y*width+x)
+    rgba[dst]=edge?240:64;rgba[dst+1]=edge?200:24;rgba[dst+2]=edge?136:24;rgba[dst+3]=255
+   }
+  }
+ }
+ for(let j=0;j<eventPic.height;j++){
+  const dy=oy+j
+  if(dy<0||dy>=height)continue
+  for(let i=0;i<eventPic.width;i++){
+   const dx=ox+i
+   if(dx<0||dx>=width)continue
+   const src=4*(j*eventPic.width+i),dst=4*(dy*width+dx)
+   rgba[dst]=eventPic.rgba[src];rgba[dst+1]=eventPic.rgba[src+1];rgba[dst+2]=eventPic.rgba[src+2];rgba[dst+3]=255
+  }
+ }
+ return {width,height,rgba}
 }
 function completeGoldenMedia(asset,programSource,listDirectory){
  const preferMData=preferMDataReader(asset)
@@ -340,7 +400,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
  async function campaignReview(state){
   const {source,creditRows,creditPan,recapValues,recapAssessment,scoreCaption}=require('./final-review.cjs')
   const read=text=>fatherTalkLine({segment:source.segment,text})
-  const art=await asset('DATA/ENDING/W016.DAT','application/octet-stream',400000)
+  const art=await preferMData('DATA/ENDING/W016.DAT')
   if(!art)throw Error('Missing original review image')
   const portrait=indexedBMP(unpackDat(await art.arrayBuffer(),1400000))
   const rows=await Promise.all(recapValues(state).map(async ({text,value})=>(await read(text)).replace(/%4d/,String(value)).trimEnd()))
@@ -475,8 +535,21 @@ function completeGoldenMedia(asset,programSource,listDirectory){
    const f=await asset('MDATA/ENDING/'+stem+'.DAT','application/octet-stream',192*1024)
    return f?indexedBMP(unpackDat(await f.arrayBuffer(),308278)):null
   }
-  const art=await Promise.allSettled(['Z074','W017A'].map(scene))
-  return {pic,face,lines,jobName,title:art[0].value??null,backdrop:art[1].value??null}
+  const art=await Promise.allSettled(['Z074','W017A','W017C'].map(scene))
+  const lastStem=careerLastStem(code)
+  let card=null,cardAsset=null
+  if(lastStem&&art[2].value){
+   const [zPic,zMask]=await Promise.all([
+    preferMData('MDATA/LAST/'+lastStem+'.DAT'),
+    preferMData('MDATA/LAST/'+lastStem+'M.DAT')
+   ])
+   if(zPic&&zMask){
+    const [pb,mb]=await Promise.all([zPic.arrayBuffer(),zMask.arrayBuffer()])
+    card=composeEndingLayers(art[2].value,[maskedLayer(pb,mb),160,40])
+    cardAsset='W017C/'+lastStem
+   }
+  }
+  return {pic,face,lines,jobName,title:art[0].value??null,backdrop:art[1].value??null,card,cardAsset}
  }
  // Win16 numeric BITMAP resources referenced by BRUSH02..21 in style 1.
  // The validated Golden executable is read locally, never executed or bundled.
@@ -527,6 +600,55 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   if(!background||!frame||!face)return null
   return {background,frame,face,faceId}
  }
+ // 18-year-old prelude cutscenes: MDATA/ENDING/END1..END3.DAT (640x480 8bpp).
+ async function endingOpeningArt(s){
+  const sin=Number.isFinite(s?.sin)?s.sin:0
+  const assetName=sin<=5?'END1':sin<=150?'END2':'END3'
+  const blob=await preferMData('MDATA/ENDING/'+assetName+'.DAT')
+  const art=blob?indexedBMP(unpackDat(await blob.arrayBuffer(),500000)):null
+  const daughter=s?.daughter||'女兒'
+  const lines=['八年的時間像夢一樣的過去了……',daughter+'也滿十八歲，終於成為大人了。']
+  return {asset:assetName,art,lines}
+ }
+ // Spouse-specific wedding CG (MDATA/EVENT/Z068..Z072) + 256-color MDATA/FACE portraits + segment 85 lines.
+ async function marriageEventArt(s,primary){
+  const p=Number.isInteger(primary)?primary:0
+  const spec=MARRIAGE_EVENT_SPECS[p]||MARRIAGE_EVENT_SPECS[0]
+  const planet=Number.isInteger(s?.planet)&&s.planet>=0&&s.planet<=9?s.planet:0
+  const readFace=async id=>{
+   const blob=await preferMData('DATA/FACE/'+id+'.DAT')
+   if(!blob)return null
+   const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+   return pic.width===96&&pic.height===104?{id,pic}:null
+  }
+  const readEvent=async stem=>{
+   const blob=await preferMData('MDATA/EVENT/'+stem+'.DAT')
+   if(!blob)return null
+   return indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+  }
+  const [guardian,eventPic,faceList]=await Promise.all([
+   marriageArt(planet).catch(()=>null),
+   readEvent(spec.event).catch(()=>null),
+   Promise.all(spec.faces.map(id=>readFace(id).catch(()=>null)))
+  ])
+  const faces=faceList.filter(Boolean)
+  const lines=[]
+  if(p>=1&&p<=5){
+   try{
+    const {marriageLines,marriageStyle}=require('./butler-ending.cjs')
+    const style=marriageStyle[planet]||1
+    const offset=marriageLines[p]?.[style-1]
+    if(offset!=null){
+     const raw=await fatherTalkLine({segment:85,text:offset})
+     const args=[s?.daughter||'女兒',s?.parent||'父親']
+     const formatted=raw.replace(/%s/g,()=>args.shift()??'')
+     if(formatted)lines.push(...formatted.split(/\n+/).filter(Boolean))
+    }
+   }catch{}
+  }
+  const scene=guardian?.background&&eventPic?frameWeddingScene(guardian.background,eventPic):(eventPic||guardian?.background||null)
+  return {primary:p,eventAsset:spec.event,eventPic,faces,guardian,scene,lines}
+ }
  async function cityServiceArt(s){
   const {cityServicePresentation,fillCityCue}=require('./city-service-scenes.cjs')
   const scene=cityServicePresentation(s)
@@ -551,7 +673,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   ])
   return {kind:scene.kind,faceId,face,frame,plate,plateId:scene.plate,lines}
  }
- return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,martialAwardDialogue,cityServiceArt,marriageArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
+ return {...goldenMedia(asset,openingBrushes),openingFace,duelFace,martialAwardDialogue,cityServiceArt,marriageArt,marriageEventArt,endingOpeningArt,occupationArt,fatherTalkLine,fatherTalkVoice,endingAssessmentVoice,campaignReview,adventureMap,adventureView,forestReader,treeReader,eastDragonReader,dragonBountyReader,westSignsReader,southSignsReader,southSpecialReader,northernSequence}
 }
 // 23:20FC / 21E2 / 2287, in native blit order. Art frame 0 is
 // entry (23:203A); 23:08D5 advances through another 20 frame passes.
@@ -1336,5 +1458,5 @@ function openGoldenPack(pack){
  })
 }
 
-module.exports={openGoldenISO,openGoldenPack,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
+module.exports={openGoldenISO,openGoldenPack,careerLastStem,MARRIAGE_EVENT_SPECS,festivalAwardSpecs,personalByteLimit,indexedBMP,waveOK,unpackDat,dressedArt,standingPortrait,composeStanding,scienceFrames,composeActivity,artContestFrame,cookingWarmupFrame,cookingServingIntroFrame,cookingJudgeCue}
 module.exports.endingOpeningMedia=require('./ending-opening-media.cjs')

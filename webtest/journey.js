@@ -120,7 +120,7 @@ function render(s){
  case 'home-item-offer':text='要使用 '+Journey.homeItems[s.bag[s.homeItemIndex]].name+' 嗎？';options=['home-item-use','back'];break
  case 'home-item-result':{
   const r=s.homeItemReceipt
-  text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
+  text=typeof Journey.formatHomeItemUseLine==='function'?Journey.formatHomeItemUseLine(r.id,s.daughter):('已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。')
   options=['back'];break
  }
  case 'town':text=(globalThis.OrigDialogues?.getDialogue('shop.street.prompt'))||'到街上逛逛，要去那兒好呢？';options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','fortune','back'];break

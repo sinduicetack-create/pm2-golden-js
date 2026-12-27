@@ -50,6 +50,31 @@
  nightclub:[['魅力','charm',999],['談話技巧','conversationHidden',100],['道德','moral',999],['疲勞','stress',100]]
 };
 const uiCache={disc:null,art:null,overlays:null,faces:new Map(),iconCanvas:null,roomKey:'',roomPic:null,portraitKey:'',portraitPic:null,portraitMeta:null,portraitSeq:0,dissolveRaf:0,baseSprites:new Map(),endingKey:''};
+ let seCtx=null;
+ function playPm2Se(kind){
+  try{
+   const AC=globalThis.AudioContext||globalThis.webkitAudioContext;
+   if(!AC)return;
+   if(!seCtx)seCtx=new AC();
+   if(seCtx.state==='suspended')seCtx.resume().catch(()=>{});
+   const now=seCtx.currentTime;
+   const notes=kind==='item'?[[523,0,0.07],[659,0.07,0.08],[784,0.15,0.12]]
+    :kind==='equip'?[[440,0,0.06],[660,0.06,0.10]]
+    :kind==='unequip'?[[520,0,0.06],[340,0.06,0.09]]
+    :kind==='cancel'?[[280,0,0.08]]
+    :[[587,0,0.07]];
+   for(const [freq,off,dur] of notes){
+    const osc=seCtx.createOscillator(),g=seCtx.createGain();
+    osc.type='triangle';osc.frequency.setValueAtTime(freq,now+off);
+    g.gain.setValueAtTime(0.08,now+off);
+    g.gain.exponentialRampToValueAtTime(0.001,now+off+dur);
+    osc.connect(g);g.connect(seCtx.destination);
+    osc.start(now+off);osc.stop(now+off+dur+0.01);
+   }
+  }catch{}
+ }
+ let inventoryFeedback='';
+ const endingFlow={key:'',stepIndex:0,steps:[],resolved:null,state:null};
 let activeSpecialReply=null;
  const sched={active:false,slots:[],slotIndex:0,periods:[],step:'category',page:0,hoverDesc:''};
  let subMode='hub';
@@ -554,7 +579,7 @@ let activeSpecialReply=null;
     aLbl.textContent='🎯 '+anchorEval.name+' ('+anchorEval.metCount+'/'+anchorEval.totalCount+')';
     aBtn.textContent='切換';
    }else{
-    aLbl.textContent='🔮 占卜屋：未設定目標';
+    aLbl.textContent='🔮 目標：未設定';
     aBtn.textContent='選擇';
    }
    aBtn.onclick=()=>{subMode='hub';globalThis.PM2Bridge.takeAction('fortune');};
@@ -1296,10 +1321,17 @@ let activeSpecialReply=null;
    const isOwnedExp=txt.includes('已擁有');const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(isOwnedExp?' is-equipped':'');btn.disabled=orig.disabled||isOwnedExp;
    const m=/^(.+?)\s+(\d+G.*)$/.exec(txt);
    if(m){
-    const l=document.createElement('span');l.textContent=m[1];
-    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=m[2];
+    const rawName=m[1].trim(),rawPrice=m[2].trim();
+    const shortPrice=rawPrice.split('・')[0];
+    const l=document.createElement('span');l.className='s640-cat-name';l.textContent=rawName;
+    const r=document.createElement('span');r.className='s640-cat-price';r.textContent=shortPrice;
+    btn.title=txt;
     btn.append(l,r);
-   }else{btn.textContent=txt;}
+   }else{
+    const l=document.createElement('span');l.className='s640-cat-name';l.textContent=txt;
+    btn.title=txt;
+    btn.append(l);
+   }
    btn.onclick=()=>orig.click();
    nodes.push(btn);
   }
@@ -1360,15 +1392,25 @@ let activeSpecialReply=null;
    renderCatalogPanel('洋娃娃換裝屋','共 '+(ownedInfo.original.length+ownedInfo.expansion.length)+' 套外衣・基底 '+sum.baseName,()=>globalThis.PM2Bridge.takeAction('back'),nodes,false,'is-wardrobe-right');
    return true;
   }
-  if(subMode==='inventory'||s.phase==='home-items'||s.phase==='home-item-offer'){
+  if(subMode==='inventory'||s.phase==='home-items'||s.phase==='home-item-offer'||s.phase==='home-item-result'){
    hideGoldMenu();
    if(s.phase==='home-item-offer'){
     const evText=$('event')?.textContent||'要使用這件物品嗎？';
     showSpeakerDialogue(s.daughter||'女兒',evText,s.age<14?18:37,null);
     openGoldMenu([481,221,110,72],[
-     {label:'確　　定',onClick:()=>globalThis.PM2Bridge.takeAction('home-item-use')},
-     {label:'取　　消',onClick:()=>globalThis.PM2Bridge.takeAction('back')}
+     {label:'確　　定',onClick:()=>{playPm2Se('item');globalThis.PM2Bridge.takeAction('home-item-use');}},
+     {label:'取　　消',onClick:()=>{playPm2Se('cancel');globalThis.PM2Bridge.takeAction('back');}}
     ]);
+    hideCatalogPanel();
+    return true;
+   }
+   if(s.phase==='home-item-result'){
+    const r=s.homeItemReceipt;
+    const line=r&&typeof Journey.formatHomeItemUseLine==='function'
+     ?Journey.formatHomeItemUseLine(r.id,s.daughter)
+     :($('event')?.textContent||'已使用道具。');
+    inventoryFeedback=line;
+    showSpeakerDialogue(s.daughter||'女兒',line,s.age<14?18:37,()=>{subMode='inventory';globalThis.PM2Bridge.takeAction('back');});
     hideCatalogPanel();
     return true;
    }
@@ -1379,9 +1421,9 @@ let activeSpecialReply=null;
    const secW=document.createElement('div');secW.className='s640-cat-section';secW.textContent='衣櫃（洋娃娃換裝屋）';nodes.push(secW);
    const wSum=Journey.activeOutfitSummary?Journey.activeOutfitSummary(s):{name:outfitsMap[s.outfit??43]||'便服',baseName:'淡粉紅'};
    const wBtn=document.createElement('button');wBtn.type='button';wBtn.className='s640-cat-btn s640-wardrobe-entry';
-   const wL=document.createElement('span');wL.textContent='衣櫃（洋娃娃換裝屋）';
+   const wL=document.createElement('span');wL.className='s640-cat-name';wL.textContent='衣櫃（洋娃娃換裝屋）';
    const wR=document.createElement('span');wR.className='s640-cat-price';wR.textContent='穿著：'+wSum.name+'・基底 '+wSum.baseName+' ▶';
-   wBtn.append(wL,wR);wBtn.onclick=()=>{subMode='hub';if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('wardrobe');};
+   wBtn.append(wL,wR);wBtn.onclick=()=>{inventoryFeedback='';subMode='hub';if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('wardrobe');};
    nodes.push(wBtn);
    const sec1=document.createElement('div');sec1.className='s640-cat-section';
    sec1.textContent='裝備（技巧 '+g.pSkill+' · 攻擊 '+g.pAtk+' · 防禦 '+g.pDef+' · 抗魔 '+g.pMDef+' · 魅力 '+g.charm+' · 氣質 '+g.temperament+'）';
@@ -1391,19 +1433,33 @@ let activeSpecialReply=null;
    }else{
     for(const id of equipIds){
      const eq=s.weapon===id||(s.armor===id&&!s.regionalAccessory4Equipped);
+     const nm=itemsMap[id]||('裝備 #'+id);
+     const gb=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
-     const l=document.createElement('span');l.textContent=itemsMap[id]||('裝備 #'+id);
-     const r=document.createElement('span');r.className='s640-cat-price';const gb=typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(id):'';
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm;
+     const r=document.createElement('span');r.className='s640-cat-price';
      r.textContent=(gb?gb+'・':'')+(eq?'已裝備・卸下':'裝備');
-     btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear'+id);};
+     btn.title=nm+(gb?'（'+gb+'）':'');
+     btn.append(l,r);btn.onclick=()=>{
+      playPm2Se(eq?'unequip':'equip');
+      inventoryFeedback=eq?('卸下了「'+nm+'」。'):('裝備了「'+nm+'」！'+(gb?'（'+gb+'）':''));
+      if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');
+      globalThis.PM2Bridge.takeAction('gear'+id);
+     };
      nodes.push(btn);
     }
     if(s.regionalAccessory4){
      const eq=!!s.regionalAccessory4Equipped;
+     const nm=(itemsMap[4]||'飾品')+'（遠征）';
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(eq?' is-equipped':'');
-     const l=document.createElement('span');l.textContent=(itemsMap[4]||'飾品')+'（遠征）';
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm;
      const r=document.createElement('span');r.className='s640-cat-price';r.textContent=eq?'已裝備・卸下':'裝備';
-     btn.append(l,r);btn.onclick=()=>{if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');globalThis.PM2Bridge.takeAction('gear-region-accessory4');};
+     btn.append(l,r);btn.onclick=()=>{
+      playPm2Se(eq?'unequip':'equip');
+      inventoryFeedback=eq?('卸下了「'+nm+'」。'):('裝備了「'+nm+'」！');
+      if(s.phase!=='plan')globalThis.PM2Bridge.takeAction('back');
+      globalThis.PM2Bridge.takeAction('gear-region-accessory4');
+     };
      nodes.push(btn);
     }
    }
@@ -1413,72 +1469,242 @@ let activeSpecialReply=null;
     const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;font-size:12px;color:#d8b8b0';empty.textContent='目前沒有可直接使用的消耗品（可到雜貨店購買）。';nodes.push(empty);
    }else{
     for(const {id,i} of usable){
+     const nm=itemsMap[id]||Journey.homeItems?.[id]?.name||('道具 #'+id);
      const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';
-     const l=document.createElement('span');l.textContent=itemsMap[id]||Journey.homeItems?.[id]?.name||('道具 #'+id);
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm;
      const r=document.createElement('span');r.className='s640-cat-price';r.textContent='使用';
-     btn.append(l,r);btn.onclick=()=>{subMode='hub';if(s.phase==='plan')globalThis.PM2Bridge.takeAction('home-items');globalThis.PM2Bridge.takeAction('home-item-offer:'+i);};
+     btn.append(l,r);btn.onclick=()=>{playPm2Se('confirm');subMode='hub';if(s.phase==='plan')globalThis.PM2Bridge.takeAction('home-items');globalThis.PM2Bridge.takeAction('home-item-offer:'+i);};
      nodes.push(btn);
     }
    }
-   showSpeakerDialogue(s.daughter||'女兒','行囊共有 '+(s.bag?.length??0)+' 件物品。點選武器／防具可立即裝備或卸下，點選消耗品可直接使用。',s.age<14?18:37,null);
-   renderCatalogPanel('道具與裝備','武器：'+(s.weapon?(itemsMap[s.weapon]||s.weapon):'無')+' ｜ 防具：'+(s.armor?(itemsMap[s.armor]||s.armor):'無'),()=>{subMode='hub';if(s.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);},nodes);
+   const otherCounts=new Map();
+   for(const id of (s.bag??[])){
+    if(gearIds.has(id)||Object.hasOwn(Journey.homeItems||{},id))continue;
+    otherCounts.set(id,(otherCounts.get(id)||0)+1);
+   }
+   if(otherCounts.size){
+    const sec3=document.createElement('div');sec3.className='s640-cat-section';sec3.textContent='其他持有物（共 '+[...otherCounts.values()].reduce((a,b)=>a+b,0)+' 件）';nodes.push(sec3);
+    for(const [id,cnt] of otherCounts.entries()){
+     const nm=itemsMap[id]||outfitsMap[id]||Journey.BAG_ITEM_NAMES?.[id]||('物品 #'+id);
+     const cls=typeof Journey.classifyBagItem==='function'
+      ?Journey.classifyBagItem(id,outfitsMap)
+      :{tag:'持有中',hint:'這個東西不能在這裡使用。'};
+     const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn';
+     btn.dataset.bagItemId=String(id);
+     const l=document.createElement('span');l.className='s640-cat-name';l.textContent=nm+(cnt>1?' ×'+cnt:'');
+     const r=document.createElement('span');r.className='s640-cat-price';r.textContent=cls.tag;
+     btn.title=nm+'：'+cls.hint;
+     btn.append(l,r);
+     btn.onclick=()=>{
+      playPm2Se('cancel');
+      inventoryFeedback='「'+nm+'」：'+cls.hint;
+      showSpeakerDialogue(s.daughter||'女兒',inventoryFeedback,s.age<14?18:37,null);
+     };
+     nodes.push(btn);
+    }
+   }
+   const defaultInvLine='行囊共有 '+(s.bag?.length??0)+' 件物品。點選武器／防具可裝備或卸下，點選消耗品可使用。';
+   showSpeakerDialogue(s.daughter||'女兒',inventoryFeedback||defaultInvLine,s.age<14?18:37,null);
+   renderCatalogPanel('道具與裝備','武器：'+(s.weapon?(itemsMap[s.weapon]||s.weapon):'無')+' ｜ 防具：'+(s.armor?(itemsMap[s.armor]||s.armor):'無'),()=>{inventoryFeedback='';subMode='hub';if(s.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);},nodes);
    return true;
   }
   return false;
  }
- function ensureEndingActions(){
-  let bar=$('s640EndingActions');
-  if(!bar){
-   bar=document.createElement('div');
-   bar.id='s640EndingActions';
-   bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:8px;';
-   const restart=document.createElement('button');
-   restart.type='button';restart.id='s640EndingRestart';restart.className='s640-gold-item';
-   restart.style.cssText='padding:4px 12px;width:auto;';
-   restart.textContent='重新開始';
-   restart.onclick=()=>{const b=$('new-default');if(b){b.disabled=false;b.click();}};
-   const loadBtn=document.createElement('button');
-   loadBtn.type='button';loadBtn.id='s640EndingLoad';loadBtn.className='s640-gold-item';
-   loadBtn.style.cssText='padding:4px 12px;width:auto;';
-   loadBtn.textContent='讀取存檔';
-   loadBtn.onclick=()=>{if(typeof setClassicPanel==='function')setClassicPanel('files');else $('resume')?.click();};
-   bar.append(loadBtn,restart);
-   $('s640EndingBox')?.appendChild(bar);
+ function chunkEndingLines(lines,perPage=2){
+  const clean=(lines||[]).map(x=>String(x||'').trim()).filter(Boolean);
+  if(!clean.length)return [['']];
+  const pages=[];
+  for(let i=0;i<clean.length;i+=perPage)pages.push(clean.slice(i,i+perPage));
+  return pages;
+ }
+ function makeEndingActionBtn(id,label,onClick){
+  const b=document.createElement('button');
+  b.type='button';if(id)b.id=id;b.className='s640-gold-item';
+  b.style.cssText='padding:2px 10px;width:auto;min-height:0;font-size:12px;line-height:18px;';
+  b.textContent=label;
+  b.onclick=onClick;
+  return b;
+ }
+ function renderEndingStep(){
+  const wrap=$('s640EndingLayer');
+  const box=$('s640EndingBox');
+  const faceWrap=$('s640EndingFaceWrap');
+  const artEl=$('s640EndingArt');
+  const bar=$('s640EndingActions');
+  const steps=endingFlow.steps;
+  if(!wrap||!steps.length)return;
+  const idx=Math.max(0,Math.min(endingFlow.stepIndex,steps.length-1));
+  endingFlow.stepIndex=idx;
+  const step=steps[idx];
+  wrap.dataset.stage=step.stage||'';
+  artEl.dataset.asset=step.asset||'';
+  $('s640EndingTitle').textContent=step.title||'';
+  $('s640EndingSpouse').textContent=step.spouse||'';
+  $('s640EndingScore').textContent=step.score||'';
+  $('s640EndingText').textContent=step.text||'';
+  $('s640EndingText').scrollTop=0;
+  $('s640EndingMeta').textContent=step.meta||('第 '+(idx+1)+' / '+steps.length+' 頁');
+  if(step.art&&step.art.rgba)drawPic(artEl,step.art);
+  else if(uiCache.roomPic)drawPic(artEl,uiCache.roomPic);
+  if(step.face&&step.face.rgba){
+   faceWrap.hidden=false;
+   box.classList.add('has-face');
+   drawPic($('s640EndingFace'),step.face);
+   $('s640EndingFace').dataset.face=step.faceId||'';
+  }else{
+   faceWrap.hidden=true;
+   box.classList.remove('has-face');
   }
+  if(bar){
+   if(step.isFinal){
+    const loadBtn=makeEndingActionBtn('s640EndingLoad','讀取存檔',()=>{if(typeof setClassicPanel==='function')setClassicPanel('files');else $('resume')?.click();});
+    const restartBtn=makeEndingActionBtn('s640EndingRestart','重新開始',()=>{endingFlow.key='';endingFlow.steps=[];const b=$('new-default');if(b){b.disabled=false;b.click();}});
+    bar.replaceChildren(loadBtn,restartBtn);
+   }else{
+    const nextBtn=makeEndingActionBtn('s640EndingNext','繼續 ▶',()=>{
+     playPm2Se('confirm');
+     if(endingFlow.stepIndex<endingFlow.steps.length-1){
+      endingFlow.stepIndex++;
+      renderEndingStep();
+     }
+    });
+    bar.replaceChildren(nextBtn);
+   }
+  }
+ }
+ function buildEndingSteps(s,resolved,media){
+  const steps=[];
+  const daughter=s.daughter||'女兒';
+  const spouseLabel=resolved.marriage.spouse?('｜婚姻：'+resolved.marriage.spouse.spouse):'｜獨身';
+  const scoreLabel=resolved.score.rankLabel+'  '+resolved.score.total+' pt';
+  const metaScore='基礎 '+resolved.score.base+' ＋ 職業 '+resolved.score.occupation+' ＋ 變體 '+resolved.score.resultVariant+' ＋ 婚姻 '+resolved.score.marriage+' ＝ 總分 '+resolved.score.total;
+  const {prelude,oa,me,guardian}=media;
+  const preludeLines=prelude?.lines?.length?prelude.lines:['八年的時間像夢一樣的過去了……',daughter+'也滿十八歲，終於成為大人了。'];
+  steps.push({
+   stage:'prelude',
+   asset:prelude?.asset||'END1',
+   art:prelude?.art||oa?.title||oa?.backdrop||uiCache.roomPic,
+   face:null,
+   title:'十八歲成年',
+   spouse:'',
+   score:'',
+   text:preludeLines.join('\n'),
+   meta:'18 歲過場',
+   isFinal:false
+  });
+  const careerArt=oa?.card||oa?.backdrop||oa?.title||uiCache.roomPic;
+  const careerAsset=oa?.cardAsset||(oa?.backdrop?'W017A':(oa?.title?'Z074':'room'));
+  const careerTitle='職業結局：'+(oa?.jobName||resolved.career.title);
+  const careerPages=chunkEndingLines(oa?.lines?.length?oa.lines:[resolved.career.epilogue],2);
+  careerPages.forEach((pg,i)=>{
+   steps.push({
+    stage:'career',
+    asset:careerAsset,
+    art:careerArt,
+    face:oa?.pic||null,
+    faceId:oa?.face||'',
+    title:careerTitle,
+    spouse:'',
+    score:'',
+    text:pg.join('\n'),
+    meta:'職業結局（'+(i+1)+'/'+careerPages.length+'）',
+    isFinal:false
+   });
+  });
+  if(resolved.marriage.primary>0&&resolved.marriage.spouse){
+   const marArt=me?.scene||me?.eventPic||guardian?.background||careerArt;
+   const marAsset=me?.eventAsset||'Z075';
+   const marLines=me?.lines?.length?me.lines:[resolved.marriage.spouse.epilogue];
+   const marPages=chunkEndingLines(marLines,2);
+   const marFaces=me?.faces||[];
+   marPages.forEach((pg,i)=>{
+    const fObj=marFaces.length?marFaces[i%marFaces.length]:null;
+    steps.push({
+     stage:'marriage',
+     asset:marAsset,
+     art:marArt,
+     face:fObj?.pic||null,
+     faceId:fObj?.id||'',
+     title:'婚姻結局：'+resolved.marriage.spouse.spouse,
+     spouse:'',
+     score:'',
+     text:pg.join('\n'),
+     meta:'婚姻結局（'+(i+1)+'/'+marPages.length+'）',
+     isFinal:false
+    });
+   });
+  }
+  const finalArt=(resolved.marriage.primary>0&&me?.scene)?me.scene:(oa?.card||guardian?.background||careerArt);
+  const finalAsset=(resolved.marriage.primary>0&&me?.eventAsset)?me.eventAsset:(oa?.cardAsset||'Z075');
+  steps.push({
+   stage:'summary',
+   asset:finalAsset,
+   art:finalArt,
+   face:null,
+   title:'職業結局：'+resolved.career.title,
+   spouse:spouseLabel,
+   score:scoreLabel,
+   text:resolved.epilogueLines.join('\n'),
+   meta:metaScore,
+   isFinal:true
+  });
+  return steps;
  }
  async function renderEndingLayer(s){
   const wrap=$('s640EndingLayer');
   const isIllness=s?.phase==='illness-ending';
   const open=s?.phase==='ending'||isIllness;
   wrap.hidden=!open;
-  if(!open||!s)return;
-  ensureEndingActions();
+  if(!open||!s){
+   if(endingFlow.key){endingFlow.key='';endingFlow.steps=[];endingFlow.stepIndex=0;}
+   return;
+  }
   if(isIllness){
-   $('s640EndingTitle').textContent='久病結局：危篤';
-   $('s640EndingSpouse').textContent='｜育兒中斷';
-   $('s640EndingScore').textContent='病倒';
-   $('s640EndingText').textContent='連續兩個月重病未癒，'+(s.daughter||'女兒')+'終究支撐不住病倒了……\n『老爺，小姐的身體已經無法再勉強下去了……』\n請選擇重新開始或讀取先前的存檔。';
-   $('s640EndingMeta').textContent='生病度 100 連續 2 個月';
-   if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
+   const illKey='illness:'+(s.daughter||'');
+   if(endingFlow.key!==illKey){
+    endingFlow.key=illKey;
+    endingFlow.stepIndex=0;
+    endingFlow.steps=[{
+     stage:'illness',
+     asset:'room',
+     art:uiCache.roomPic,
+     face:null,
+     title:'久病結局：危篤',
+     spouse:'｜育兒中斷',
+     score:'病倒',
+     text:'連續兩個月重病未癒，'+(s.daughter||'女兒')+'終究支撐不住病倒了……\n『老爺，小姐的身體已經無法再勉強下去了……』',
+     meta:'生病度 100 連續 2 個月',
+     isFinal:true
+    }];
+    renderEndingStep();
+   }
    return;
   }
   const resolved=typeof Journey.resolveEnding==='function'?Journey.resolveEnding(s):null;
   if(!resolved)return;
-  $('s640EndingTitle').textContent='職業結局：'+resolved.career.title;
-  $('s640EndingSpouse').textContent=resolved.marriage.spouse?('｜婚姻：'+resolved.marriage.spouse.spouse):'｜獨身';
-  $('s640EndingScore').textContent=resolved.score.rankLabel+'  '+resolved.score.total+' pt';
-  $('s640EndingText').textContent=resolved.epilogueLines.join('\n');
-  $('s640EndingMeta').textContent='基礎 '+resolved.score.base+' ＋ 職業 '+resolved.score.occupation+' ＋ 變體 '+resolved.score.resultVariant+' ＋ 婚姻 '+resolved.score.marriage+' ＝ 總分 '+resolved.score.total;
-  const eKey=resolved.presentationCode+':'+resolved.marriage.primary;
-  if(uiCache.endingKey!==eKey){
-   uiCache.endingKey=eKey;
-   const disc=globalThis.PM2Bridge?.getDisc?.();
-   let pic=null;
-   if(disc?.occupationArt){const oa=await disc.occupationArt(s).catch(()=>null);pic=oa?.background||oa?.picture||null;}
-   if(!pic&&disc?.marriageArt){const ma=await disc.marriageArt(s.sign??0).catch(()=>null);pic=ma?.background||null;}
-   if(pic&&pic.rgba)drawPic($('s640EndingArt'),pic);
-   else if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
-  }
+  const eKey=resolved.presentationCode+':'+resolved.marriage.primary+':'+(s.planet??0)+':'+(s.sin??0);
+  if(endingFlow.key===eKey)return;
+  endingFlow.key=eKey;
+  endingFlow.stepIndex=0;
+  endingFlow.resolved=resolved;
+  endingFlow.state=s;
+  endingFlow.steps=buildEndingSteps(s,resolved,{prelude:null,oa:null,me:null,guardian:null});
+  renderEndingStep();
+  const disc=globalThis.PM2Bridge?.getDisc?.();
+  if(!disc)return;
+  const view=resolved.presentationCode&&resolved.presentationCode!==s.ending?.code
+   ?{...s,ending:{...(s.ending||{}),code:resolved.presentationCode}}
+   :s;
+  const [prelude,oa,me,guardian]=await Promise.all([
+   disc.endingOpeningArt?disc.endingOpeningArt(s).catch(()=>null):null,
+   disc.occupationArt?disc.occupationArt(view).catch(()=>null):null,
+   resolved.marriage.primary>0&&disc.marriageEventArt?disc.marriageEventArt(s,resolved.marriage.primary).catch(()=>null):null,
+   disc.marriageArt?disc.marriageArt(s.planet??0).catch(()=>null):null
+  ]);
+  if(endingFlow.key!==eKey)return;
+  endingFlow.steps=buildEndingSteps(s,resolved,{prelude,oa,me,guardian});
+  endingFlow.stepIndex=Math.min(endingFlow.stepIndex,endingFlow.steps.length-1);
+  renderEndingStep();
  }
  function renderSystemOverlay(s){
   if(subMode!=='system'||(s.phase!=='plan'&&s.phase!=='daily-missing'))return false;
@@ -1628,6 +1854,7 @@ function renderStage(s){
  }
 
  globalThis.PM2Classic640={
+  getEndingFlow(){return {key:endingFlow.key,stepIndex:endingFlow.stepIndex,totalSteps:endingFlow.steps.length,stage:endingFlow.steps[endingFlow.stepIndex]?.stage||null,asset:endingFlow.steps[endingFlow.stepIndex]?.asset||null};},
   onRender(s){
    if(s?.phase==='plan'&&['talk-root','talk-sub','talk-allow'].includes(subMode))subMode='hub';
    renderStage(s);
