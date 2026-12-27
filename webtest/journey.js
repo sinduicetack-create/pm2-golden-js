@@ -821,6 +821,13 @@ function stopActivityAnimation(restoreScene=true){
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
  document.body.classList.remove('activity-playing')
+ if(restoreScene)globalThis.PM2Classic640?.onActivityEnd?.()
+}
+function finishClassicPlayback(){
+ $('activitySkip').hidden=true
+ document.body.classList.remove('activity-playing')
+ $('activityAnimation').hidden=true
+ clearActivityMusic()
  globalThis.PM2Classic640?.onActivityEnd?.()
 }
 $('activitySkip').onclick=stopActivityAnimation
@@ -900,9 +907,7 @@ function playClassicMonthFallback(before,after){
  const step=()=>{
   if(epoch!==animationEpoch)return
   if(i>=added.length){
-   document.body.classList.remove('activity-playing')
-   $('activityAnimation').hidden=true
-   clearActivityMusic()
+   finishClassicPlayback()
    return
   }
   const entry=added[i]
@@ -924,7 +929,8 @@ function takeAction(state,action){
  if(outfitDisc&&!qaMode)scene.sceneReceipts=true
  if((show&&$('activityDaily').checked)||classicPlay)scene.allDays=true
  if(classicPlay&&typeof setClassicPanel==='function')setClassicPanel('hub')
- const result=run(()=>Journey.act(state,action,(show||scene.sceneReceipts||classicPlay)?scene:undefined),action)
+  const result=run(()=>Journey.act(state,action,(show||scene.sceneReceipts||classicPlay)?scene:undefined),action)
+  queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result))
  if(!result)return
  if(classicPlay&&!scene.length){playClassicMonthFallback(state,result);return}
  if(!scene.length)return
@@ -936,7 +942,7 @@ function takeAction(state,action){
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch||document.hidden)return
-  if(i===plan.length){$('activitySkip').hidden=true;document.body.classList.remove('activity-playing');clearActivityMusic();return}
+  if(i===plan.length){finishClassicPlayback();return}
   void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result)
  }
  sequence(0)
@@ -965,8 +971,17 @@ async function playActivity(scene,complete,index,before,after){
   document.body.classList.add('activity-playing')
   animationTimer=setTimeout(()=>{
    if(epoch!==animationEpoch||document.hidden)return
-   if(complete)complete();else{document.body.classList.remove('activity-playing');clearActivityMusic()}
-  },1800)
+   if(complete)complete();else finishClassicPlayback()
+  },scene.art?3200:1800)
+  if(scene.art&&disc?.vacationArt){
+   disc.vacationArt(scene.art).then(pic=>{
+    if(!pic||epoch!==animationEpoch||disc!==outfitDisc)return
+    canvas.width=pic.width;canvas.height=pic.height
+    canvas.getContext('2d').putImageData(new ImageData(pic.rgba instanceof Uint8ClampedArray?pic.rgba:new Uint8ClampedArray(pic.rgba),pic.width,pic.height),0,0)
+    canvas.hidden=false
+    frame.hidden=false
+   }).catch(()=>{})
+  }
   return
  }
  if(!Object.hasOwn(activityNames,scene.kind)||matchMedia('(prefers-reduced-motion: reduce)').matches){

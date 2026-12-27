@@ -83,6 +83,10 @@ let activeSpecialReply=null;
   return [0,31,28,31,30,31,30,31,31,30,31,30,31][m]||30;
  }
  function remainingPeriods(s){
+  // The engine queue is the authoritative list of periods still to schedule.
+  // At month end the displayed date is the last day of the finished month,
+  // so deriving periods from s.date would leave only one schedulable slot.
+  if(Array.isArray(s.queue)&&s.queue.length)return s.queue.map(p=>({lo:p.lo,hi:p.hi,year:p.year,month:p.month}));
   const len=monthDays(s.date.year,s.date.month);
   const out=[];
   let lo=s.date.day+(s.date.day===2&&s.date.month===1&&s.date.year===1210?1:0);
@@ -665,7 +669,8 @@ let activeSpecialReply=null;
 
  function renderScheduleCalendarGrid(s){
   const grid=$('s640CalCells');
-  const d=s.date||{year:1210,month:1,day:2};
+  const q=sched.periods[0];
+  const d=q&&q.month?{year:q.year,month:q.month,day:q.lo}:(s.date||{year:1210,month:1,day:2});
   $('s640CalHeader').textContent=d.year+'   '+EN_MONTHS[d.month]+' '+d.month;
   const total=monthDays(d.year,d.month);
   const firstWk=weekdayIndex({year:d.year,month:d.month,day:1});
@@ -805,9 +810,10 @@ let activeSpecialReply=null;
    const fee=Journey.vacationFee?Journey.vacationFee(s.age??10):100;
    const seasonName=['冬','春','夏','秋'][Math.floor((((s.date?.month??1)%12)/3))]||'春';
    const rests=[];
-   if(opts.includes('free'))rests.push({key:'free',name:'自由行動',sub:'0G',desc:'讓女兒自由行動，減輕疲勞、增進親子關係。'});
-   if(opts.includes('vacation-mountain')||s.vacationRules)rests.push({key:'vacation-mountain',name:'山上旅遊',sub:fee+'G',desc:'全家前往山上渡假（'+seasonName+'季，費用 '+fee+'G）：大幅減輕疲勞、提升感受與親子關係（秋季效果更佳）。',disabled:s.gold<fee});
-   if(opts.includes('vacation-coast')||s.vacationRules)rests.push({key:'vacation-coast',name:'海邊旅遊',sub:fee+'G',desc:'全家前往海邊渡假（'+seasonName+'季，費用 '+fee+'G）：大幅減輕疲勞、增進親子關係（夏季減疲勞最多且有助減重）。',disabled:s.gold<fee});
+    if(opts.includes('free'))rests.push({key:'free',name:'在家休息',sub:'自由行動 0G',desc:'在家休息（自由行動）：讓女兒自由行動，減輕疲勞、增進親子關係。'});
+   // 原版山上／海邊渡假全年皆可安排；季節只改變效果，不封鎖選項。
+   if(opts.includes('vacation-mountain'))rests.push({key:'vacation-mountain',name:'山上休息',sub:seasonName+'季 '+fee+'G',desc:'山上休息：全家前往山上渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞並提升感受，秋季效果更佳、體重略增；結束時親子關係 +3。',disabled:s.gold<fee});
+   if(opts.includes('vacation-coast'))rests.push({key:'vacation-coast',name:'海邊休息',sub:seasonName+'季 '+fee+'G',desc:'海邊休息：全家前往海邊渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞，夏季效果最佳且體重略減；結束時親子關係 +3。',disabled:s.gold<fee});
    if(opts.includes('surveillance'))rests.push({key:'surveillance',name:'嚴加看管',sub:'0G',desc:'監視不良狀態的女兒，減輕疲勞但會略降親子關係。'});
    if(opts.includes('care-steward'))rests.push({key:'care-steward',name:'管家看護',sub:'0G',desc:'生病期間由管家在家安靜休養看護。'});
    if(opts.includes('care-hospital'))rests.push({key:'care-hospital',name:'療養住院',sub:'依病情',desc:'生病期間前往醫院接受治療與休養。'});
@@ -874,7 +880,7 @@ let activeSpecialReply=null;
   const isCourse=COURSE_IDS.includes(kind);
   const name=globalThis.PM2Bridge?.getActivityNames?.()?.[kind]||globalThis.PM2Bridge?.getLabels?.()?.[kind]||kind;
   const delta=entry?.delta??((after?.gold??0)-(before?.gold??0));
-  $('s640BannerLabel').textContent=isCourse?'學費':'工資';
+  $('s640BannerLabel').textContent=isCourse?'學費':(kind==='vacation-mountain'||kind==='vacation-coast')?'費用':kind==='free'?'休息':'工資';
   $('s640BannerAmount').textContent=Math.abs(delta)+'G';
   const dayNum=index?index[0]:1;
   $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+($('activityResult')?.textContent||'循序漸進，便有成果。');
@@ -1487,12 +1493,31 @@ function renderStage(s){
    if(info?.after)lastState=info.after;
    renderStage(lastState);
   },
-  onActivityEnd(){
-   activityState=null;
+   onActivityEnd(){
+    activityState=null;
    cancelAnimationFrame(rafCopy);
    renderStage(lastState);
+   scheduleItineraryContinue();
+  },
+  onActionSettled(result){
+   if(result&&!activityState)scheduleItineraryContinue();
   }
  };
+
+ // Daily-event rules pause after each scheduled period (phase "itinerary").
+ // The classic screen already collected all three periods, so continue the
+ // remaining planned periods automatically once their presentation ends.
+ let itineraryContinueQueued=false;
+ function scheduleItineraryContinue(){
+  if(itineraryContinueQueued)return;
+  itineraryContinueQueued=true;
+  setTimeout(()=>{
+   itineraryContinueQueued=false;
+   const s=globalThis.PM2Bridge?.getState?.();
+   if(!s||s.phase!=='itinerary'||activityState||!s.itinerary?.length)return;
+   globalThis.PM2Bridge.takeAction('itinerary-next');
+  },0);
+ }
 
  bindStageEvents();
  if(globalThis.PM2Bridge?.getDisc?.())void ensureUiArt(globalThis.PM2Bridge.getDisc());

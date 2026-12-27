@@ -1016,6 +1016,11 @@ function goldenMedia(asset,openingBrushes){
   ])
   return {flowers:[h1,h2,h3,h4,h5],paintings:[p1,p2,p3,p4,p5,p6]}
  }
+ async function vacationArt(index){
+  if(!Number.isInteger(index)||index<1||index>32)return null
+  const name='VACANCE/V'+String(index).padStart(3,'0')+'.DAT'
+  return readUiBmp(['MDATA/'+name,'DATA/'+name],480)
+ }
  async function sceneArt(relPath){
   if(!/^(MDATA|DATA)\/(EVENT|ROOM)\/[A-Z0-9_]+\.DAT$/i.test(relPath))return null
   try{
@@ -1039,7 +1044,7 @@ function goldenMedia(asset,openingBrushes){
   const stem='F'+String(id).padStart(3,'0')+'.DAT'
   return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,vacationArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -1228,7 +1233,7 @@ function personalPaths(){
 // All disc-backed browser routes share the same decoders and bounded files.
 const personalDirectories=Object.freeze(['BGM','VOICE','DATA/BATTLE','DATA/DRESS','DATA/ENDING','DATA/FACE',
  'DATA/FESTIVAL','DATA/GIRL','DATA/JOB','DATA/RPG','DATA/SCHOOL','MDATA/DANCE','MDATA/ENDING',
- 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/RES','MDATA/ROOM'])
+ 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/VACANCE','DATA/VACANCE','MDATA/RES','MDATA/ROOM'])
 const personalByteLimit=224*1024*1024
 const personalProgramSize=1978368
 function personalSpec(key){

@@ -44,4 +44,12 @@ function vacationClose(s,v){
  if(event)v.coastalCharm=event
  s.vacations=add16(s.vacations??0,1)
 }
-module.exports={travelKinds,vacationFee,vacationStart,vacationDay,vacationClose,coastalCharmEvent}
+// MDATA/VACANCE V001-V032: 640x285 illustrations, 4 age bands x 4 seasons x (mountain, coast).
+// season codes follow calendar dateInfo: 1 spring, 2 summer, 3 autumn, 4 winter.
+function vacationArtIndex(job,season,age){
+ const band=age<=10?0:age<=12?1:age<=14?2:3
+ const seasonIndex=({1:0,2:1,3:2,4:3})[season]
+ if(seasonIndex===undefined||!Object.hasOwn(travelKinds,job))return null
+ return band*8+seasonIndex*2+(job==='vacation-coast'?1:0)+1
+}
+module.exports={travelKinds,vacationFee,vacationStart,vacationDay,vacationClose,coastalCharmEvent,vacationArtIndex}
