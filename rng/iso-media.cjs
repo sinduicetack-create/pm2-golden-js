@@ -158,7 +158,18 @@ function dialogueSegments(){
   63:require('./western-fixed-scenes.json').annual.segment
  }
 }
+// MDATA holds the 256-colour (8bpp) originals; DATA is the 16-colour fallback.
+function preferMDataReader(asset){
+ return async path=>{
+  if(/^(DATA|MDATA)\/(FACE|SCHOOL|JOB|VACANCE)\//.test(path)){
+   const hi=await asset('MDATA/'+path.slice(path.indexOf('/')+1),'application/octet-stream',900000)
+   if(hi)return hi
+  }
+  return asset(path,'application/octet-stream',900000)
+ }
+}
 function completeGoldenMedia(asset,programSource,listDirectory){
+ const preferMData=preferMDataReader(asset)
  let pending
  const program=()=>pending??=programSource()
  const adventure=()=>mapReader??=program().then(require('./adventure-map.cjs').openExpeditionResources)
@@ -244,14 +255,14 @@ function completeGoldenMedia(asset,programSource,listDirectory){
  async function duelFace(opponent){
   const id=require('./martial-portraits.json')[opponent]
   if(!id)return null
-  const f=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+  const f=await preferMData('DATA/FACE/'+id+'.DAT')
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
   return pic.width===96&&pic.height===104?pic:null
  }
  async function openingFace(id=198){
   if(!Number.isInteger(id)||![85,86,198].includes(id)&&!(id>=187&&id<=196))return null
-  const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
+  const f=await preferMData('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT')
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
   return pic.width===96&&pic.height===(id>=187&&id<=196?140:104)?pic:null
@@ -307,7 +318,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   const picture=id=>{
    if(!id)return null
    if(!faces.has(id))faces.set(id,(async()=>{
-    const blob=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+    const blob=await preferMData('DATA/FACE/'+id+'.DAT')
     if(!blob)throw Error('Missing original award portrait')
     const pic=indexedBMP(unpackDat(await blob.arrayBuffer()))
     if(pic.width!==96||pic.height!==104)throw Error('Unexpected martial award portrait')
@@ -347,7 +358,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   const scene=require('./f7-career-scenes.json'),rows=scene.cues[scene.routes[s.planet]]
   if(!rows)throw Error('Unknown guardian for F7')
   const read=async path=>{
-   const file=await asset((path.startsWith('FACE/')?'DATA/':'MDATA/')+path,'application/octet-stream',384*1024)
+   const file=path.startsWith('FACE/')?await preferMData('DATA/'+path):await asset('MDATA/'+path,'application/octet-stream',384*1024)
    if(!file)throw Error('Missing original special ending image')
    return file.arrayBuffer()
   }
@@ -453,7 +464,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   const faceCache=new Map()
   function faceArt(stem){
    if(!faceCache.has(stem))faceCache.set(stem,(async()=>{
-    const f=await asset('DATA/FACE/'+stem+'.DAT','application/octet-stream',131072)
+    const f=await preferMData('DATA/FACE/'+stem+'.DAT')
     return f?indexedBMP(unpackDat(await f.arrayBuffer())):null
    })())
    return faceCache.get(stem)
@@ -529,7 +540,12 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   }
   const faceId='F'+String(scene.face).padStart(3,'0')
   const [face,frame,plate,...lines]=await Promise.all([
-   readArt('DATA/FACE/'+faceId+'.DAT',96,104),readArt('MDATA/ROOM/FRM01.DAT',112,120),
+   preferMData('DATA/FACE/'+faceId+'.DAT').then(async blob=>{
+    if(!blob)throw Error('Missing original service art')
+    const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+    if(pic.width!==96||pic.height!==104)throw Error('Unexpected original service image dimensions')
+    return pic
+   }),readArt('MDATA/ROOM/FRM01.DAT',112,120),
    scene.plate?readArt('MDATA/EVENT/'+scene.plate+'.DAT',200,128):null,
    ...scene.cues.map(async cue=>fillCityCue(await fatherTalkLine(cue),cue.args))
   ])
@@ -584,6 +600,7 @@ const festivalAwardSpecs=Object.freeze({
  dance:Object.freeze([[0x172,40],[0x170,440],[0x16e,240]])
 })
 function goldenMedia(asset,openingBrushes){
+ const preferMData=preferMDataReader(asset)
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
    const f=await asset(path,mime,cap)
@@ -621,12 +638,13 @@ function goldenMedia(asset,openingBrushes){
  }
  async function scienceAnimation(variant,rolls){
   if(![0,1,2].includes(variant))return null
-  const blobs=await Promise.all(['T001','T001M','T001BG'].map(stem=>asset('DATA/SCHOOL/'+stem+'.DAT','application/octet-stream',131072)))
+  const blobs=await Promise.all(['T001','T001M','T001BG'].map(stem=>preferMData('DATA/SCHOOL/'+stem+'.DAT')))
   if(blobs.some(x=>!x))return null
   const [atlas,mask,bg]=await Promise.all(blobs.map(f=>f.arrayBuffer()))
   return scienceFrames(atlas,mask,bg,variant,rolls)
  }
- async function activityAnimation(id,variant){
+ // options.backdrop==='T005BX' selects the sword dojo backdrop without the wall crest.
+ async function activityAnimation(id,variant,options){
   const items=require('./activity-animation-oracle.json')
   if(typeof id!=='string'||!Object.hasOwn(items,id))return null
   const recipe=variant===undefined?items[id]:require('./activity-variants-oracle.json')[id]?.[variant]
@@ -634,9 +652,12 @@ function goldenMedia(asset,openingBrushes){
   const read=async file=>{
    const path=spritePath(file)
    if(!path)return null
-   return (await asset(path,'application/octet-stream',131072))?.arrayBuffer()
+   return (await preferMData(path))?.arrayBuffer()
   }
-  const bg=await read(recipe.backdrop)
+  // Original pm2win.exe loads SCHOOL\T005BX.DAT (string id 0x295) at 120:2546 when the
+  // battle type DS:[0x65AA] is 3 (dojo scene); sword class itself draws T005BG.
+  const backdrop=id==='sword'&&options?.backdrop==='T005BX'?'SCHOOL\\T005BX.DAT':recipe.backdrop
+  const bg=await read(backdrop)
   if(!bg)return null
   const entries=await Promise.all(Object.entries(recipe.atlases).map(async ([slot,[mode,img,mask]])=>{
    const [a,b]=await Promise.all([read(img),read(mask)])
@@ -905,7 +926,7 @@ function goldenMedia(asset,openingBrushes){
   }
   const face=phase==='battle'&&require('./martial-portraits.json')[opponent]
   if(face){
-   const readFace=id=>asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+   const readFace=id=>preferMData('DATA/FACE/'+id+'.DAT')
    // The opening expression is 17 at 120:12DB. Segment 5 assigns its age-specific filename.
    const girl=Number.isInteger(age)&&age>=10&&age<=18?(age<14?'F018':'F037'):null
    const [frame,frameMask,portrait,playerPortrait]=await Promise.all([readDat('SSFACE'),readDat('SSFACEM'),
@@ -1016,6 +1037,12 @@ function goldenMedia(asset,openingBrushes){
   ])
   return {flowers:[h1,h2,h3,h4,h5],paintings:[p1,p2,p3,p4,p5,p6]}
  }
+ async function swordAlternateBackdrop(){
+  const f=await preferMData('DATA/SCHOOL/T005BX.DAT')
+  if(!f)return null
+  const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
+  return pic.width===320&&pic.height===128?pic:null
+ }
  async function vacationArt(index){
   if(!Number.isInteger(index)||index<1||index>32)return null
   const name='VACANCE/V'+String(index).padStart(3,'0')+'.DAT'
@@ -1044,7 +1071,7 @@ function goldenMedia(asset,openingBrushes){
   const stem='F'+String(id).padStart(3,'0')+'.DAT'
   return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,vacationArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,vacationArt,swordAlternateBackdrop,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -1233,7 +1260,7 @@ function personalPaths(){
 // All disc-backed browser routes share the same decoders and bounded files.
 const personalDirectories=Object.freeze(['BGM','VOICE','DATA/BATTLE','DATA/DRESS','DATA/ENDING','DATA/FACE',
  'DATA/FESTIVAL','DATA/GIRL','DATA/JOB','DATA/RPG','DATA/SCHOOL','MDATA/DANCE','MDATA/ENDING',
- 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/VACANCE','DATA/VACANCE','MDATA/RES','MDATA/ROOM'])
+ 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/VACANCE','DATA/VACANCE','MDATA/FACE','MDATA/SCHOOL','MDATA/JOB','MDATA/RES','MDATA/ROOM'])
 const personalByteLimit=224*1024*1024
 const personalProgramSize=1978368
 function personalSpec(key){

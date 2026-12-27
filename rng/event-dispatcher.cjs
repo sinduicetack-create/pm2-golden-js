@@ -79,14 +79,22 @@ function matchesTrigger(trigger, s, cachedHealth) {
   if (trigger.onBirthday) {
     const deferred = Number.isInteger(s.pendingBirthdayAge) && s.pendingBirthdayAge === s.age;
     const onDay = !!(s.birth && s.date && s.date.month === s.birth.month && s.date.day === s.birth.day);
-    if (!onDay && !deferred) return false;
+    // Age advances on the birthday itself, so once the daughter is 11 or older the
+    // birthday of her current age has already happened. The interactive plan screen
+    // usually sits on a month edge, so a mid-period birthday is offered at the next plan.
+    const reached = (s.age ?? 10) >= 11 && !!s.birth;
+    if (!onDay && !deferred && !reached) return false;
   }
   if (trigger.notTriggeredThisAge) {
     if (s.specialEventFlags?.birthdayAge === s.age) return false;
   }
   if (trigger.onFatherBirthday) {
     if ((s.months ?? 0) <= 0 || !s.date) return false;
-    if (s.date.month !== s.parentMonth || s.date.day !== s.parentDay) return false;
+    // Father's birthday (default 1/1) falls inside a scheduled period, never on the
+    // plan screen date, so it is offered at the first plan after that date this year.
+    const pm = s.parentMonth ?? 1, pd = s.parentDay ?? 1;
+    const passed = s.date.month > pm || (s.date.month === pm && s.date.day >= pd);
+    if (!passed) return false;
   }
   if (trigger.minFamilyRelation !== undefined && i16(s.familyRelation ?? 0) < trigger.minFamilyRelation) return false;
   if (trigger.notTriggeredFatherBirthdayThisYear) {

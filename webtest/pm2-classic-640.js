@@ -14,7 +14,7 @@
   hairdresser:[9,4],job39:[10,4],job40:[11,4],job41:[12,4],job42:[13,4],job43:[14,4],job44:[0,5],nightclub:[1,5],
   'expedition-east':[2,5],'expedition-west':[7,6],'expedition-south':[8,6],'expedition-north':[9,6],
   'shop-arms':[8,5],'shop-clothes':[9,5],'shop-restaurant':[7,4],'shop-market':[10,5],'shop-church':[10,3],'shop-hospital':[11,5],'shop-mystery':[10,5],'shop-fortune':[6,3],
-  free:[5,5],'vacation-mountain':[4,5],'vacation-coast':[3,5],surveillance:[7,5],'care-steward':[5,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
+  free:[5,5],'vacation-mountain':[4,5],'vacation-coast':[3,5],surveillance:[7,5],'care-steward':[5,5],'care-family':[5,5],'care-sanatorium':[11,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
  };
  const COURSE_IDS=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance'];
  const COURSE_DESC={
@@ -749,6 +749,14 @@ let activeSpecialReply=null;
   grid.replaceChildren(...nodes);
  }
 
+ // Unpaid restaurant meals: the engine requires the first period to be job37.
+ function lockDebtSlot(s){
+  if(s?.restaurantDebt&&sched.slotIndex===0&&!sched.slots.length){
+   sched.slots=['job37'];
+   sched.slotIndex=1;
+   if(sched.periods.length<=1)sched.step='confirm';
+  }
+ }
  function renderScheduleLayer(s){
   const wrap=$('s640ScheduleLayer');
   const open=subMode==='schedule'&&s?.phase==='plan'&&!activityState;
@@ -767,7 +775,8 @@ let activeSpecialReply=null;
     {label:'武者修行',disabled:!globalThis.PM2Bridge?.getDisc?.(),onClick:()=>{sched.step='errantry';renderScheduleLayer(s);}},
     {label:'休　　息',onClick:()=>{sched.step='rest';renderScheduleLayer(s);}},
     {label:'取　　消',onClick:()=>{
-     if(sched.slotIndex>0){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(s);}
+     const locked=s.restaurantDebt?1:0;
+     if(sched.slotIndex>locked){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(s);}
      else{subMode='hub';hideGoldMenu();renderStage(s);}
     }}
    ]);
@@ -808,15 +817,18 @@ let activeSpecialReply=null;
    $('s640ButlerText').textContent=sched.hoverDesc||'要怎麼樣的休息呢？';
    const opts=Journey.restOptions?Journey.restOptions(s):['free'];
    const fee=Journey.vacationFee?Journey.vacationFee(s.age??10):100;
-   const seasonName=['冬','春','夏','秋'][Math.floor((((s.date?.month??1)%12)/3))]||'春';
+   // At month end the date is still the finished month; the schedule is for s.queue[0].
+   const seasonMonth=s.queue?.[0]?.month??s.date?.month??1;
+   const seasonName=['冬','春','夏','秋'][Math.floor(((seasonMonth%12)/3))]||'春';
    const rests=[];
     if(opts.includes('free'))rests.push({key:'free',name:'在家休息',sub:'自由行動 0G',desc:'在家休息（自由行動）：讓女兒自由行動，減輕疲勞、增進親子關係。'});
    // 原版山上／海邊渡假全年皆可安排；季節只改變效果，不封鎖選項。
    if(opts.includes('vacation-mountain'))rests.push({key:'vacation-mountain',name:'山上休息',sub:seasonName+'季 '+fee+'G',desc:'山上休息：全家前往山上渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞並提升感受，秋季效果更佳、體重略增；結束時親子關係 +3。',disabled:s.gold<fee});
    if(opts.includes('vacation-coast'))rests.push({key:'vacation-coast',name:'海邊休息',sub:seasonName+'季 '+fee+'G',desc:'海邊休息：全家前往海邊渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞，夏季效果最佳且體重略減；結束時親子關係 +3。',disabled:s.gold<fee});
    if(opts.includes('surveillance'))rests.push({key:'surveillance',name:'嚴加看管',sub:'0G',desc:'監視不良狀態的女兒，減輕疲勞但會略降親子關係。'});
+   if(opts.includes('care-family'))rests.push({key:'care-family',name:'在家休養',sub:'父親照顧 10G/日',desc:'生病期間在家休養，由父親照顧（每日 10G；錢不夠時改由管家照顧）。'});
    if(opts.includes('care-steward'))rests.push({key:'care-steward',name:'管家看護',sub:'0G',desc:'生病期間由管家在家安靜休養看護。'});
-   if(opts.includes('care-hospital'))rests.push({key:'care-hospital',name:'療養住院',sub:'依病情',desc:'生病期間前往醫院接受治療與休養。'});
+   if(opts.includes('care-sanatorium'))rests.push({key:'care-sanatorium',name:'療養院',sub:'20G/日',desc:'生病期間前往療養院休養（每日 20G）。'});
    renderPickerGrid(s,rests,2);
   }else if(sched.step==='confirm'){
    $('s640ButlerText').textContent='「是的，把行程排入小姐的行程表。」\n老爺，這是本月排定的行程表，‥可以嗎？';
@@ -828,6 +840,7 @@ let activeSpecialReply=null;
     }},
     {label:'取　　消',onClick:()=>{
      sched.slots=[];sched.slotIndex=0;sched.step='category';
+     lockDebtSlot(s);
      renderScheduleLayer(s);
     }}
    ]);
@@ -1370,7 +1383,12 @@ let activeSpecialReply=null;
    {label:'讀取進度',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('loadBtn')?.click();}},
    {label:'音樂與音效',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
    {label:'顯示與設定',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
-   {label:'重新開始',onClick:()=>{subMode='hub';hideGoldMenu();$('newBtn')?.click();renderStage(lastState);}},
+   {label:'重新開始',onClick:()=>{
+    subMode='hub';hideGoldMenu();
+    if(!confirm('要重新開始嗎？目前尚未儲存的進度將會消失。')){renderStage(lastState);return;}
+    const startBtn=$('new-default');
+    if(startBtn){startBtn.disabled=false;startBtn.click();}
+   }},
    {label:'取　　消',onClick:()=>{subMode='hub';hideGoldMenu();renderStage(lastState);}}
   ]);
   return true;
@@ -1430,6 +1448,7 @@ function renderStage(s){
     if(!lastState||lastState.phase!=='plan')return;
     sched.periods=remainingPeriods(lastState);
     sched.slots=[];sched.slotIndex=0;sched.step='category';sched.hoverDesc='';
+    lockDebtSlot(lastState);
     subMode='schedule';
     renderStage(lastState);
    },

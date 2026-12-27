@@ -92,7 +92,7 @@ const { resolveEnding } = require('./ending-resolver.cjs');
   a.equal(ref.phase, 'expedition-combat', 'refuse enters battle');
   a.equal(ref.expedition.battle.demonDeal, true);
   a.equal(ref.bag.includes(24), true);
-  let dtape = ['town-z','mystery','grant10','town-z','mystery','mystery-lower','buy24','back','back','expedition-west'].reduce(J.act, J.create('DTape', true));
+  let dtape = ['town-z','mystery','grant10','town-z','mystery','mystery-lower','buy24','back','back','back','expedition-west'].reduce(J.act, J.create('DTape', true));
   dtape = J.act(dtape, 'west-demon-deal:' + dtape.date.day + ':cash-haggle');
   a.deepEqual(J.load(J.save(dtape)), dtape, 'Demon deal persists through save/load');
 }
@@ -127,7 +127,7 @@ const { resolveEnding } = require('./ending-resolver.cjs');
   a.equal(s.forestCrystalCount, 0);
   a.equal(J.appearance(s).height, hBefore + 100, 'Height +1cm (100 units)');
   a.equal(s.northCrystalVisits, 1);
-  let ctape = ['town-z','mystery','grant10','town-z','mystery','mystery-upper','buy27','back','back','expedition-north','north-house-crystal:grow'].reduce(J.act, J.create('NCryTape', true));
+  let ctape = ['town-z','mystery','grant10','town-z','mystery','mystery-upper','buy27','back','back','back','expedition-north','north-house-crystal:grow'].reduce(J.act, J.create('NCryTape', true));
   a.deepEqual(J.load(J.save(ctape)), ctape, 'North crystal cabin persists through save/load');
 }
 

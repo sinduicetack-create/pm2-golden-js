@@ -1492,8 +1492,9 @@ function act(old,a,presentation){
  case 'mystery':
   if(a==='mystery-upper'||a==='mystery-lower'){s.phase=a;return s}
   check(['back','grant1','grant10'].includes(a))
-  if(a!=='back')s.gold=creditWallet(s.gold,a==='grant1'?1000:10000)
-  s.phase='plan'
+  if(a!=='back'){s.gold=creditWallet(s.gold,a==='grant1'?1000:10000);s.phase='plan';return s}
+  // Leaving the mystery shop returns to the street, like every other shop.
+  s.phase='town';s.special=true
   return s
  case 'announcement':
   check(a==='continue');s.phase='choice';break

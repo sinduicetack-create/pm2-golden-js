@@ -3148,8 +3148,9 @@ function act(old,a,presentation){
  case 'mystery':
   if(a==='mystery-upper'||a==='mystery-lower'){s.phase=a;return s}
   check(['back','grant1','grant10'].includes(a))
-  if(a!=='back')s.gold=creditWallet(s.gold,a==='grant1'?1000:10000)
-  s.phase='plan'
+  if(a!=='back'){s.gold=creditWallet(s.gold,a==='grant1'?1000:10000);s.phase='plan';return s}
+  // Leaving the mystery shop returns to the street, like every other shop.
+  s.phase='town';s.special=true
   return s
  case 'announcement':
   check(a==='continue');s.phase='choice';break
@@ -4346,7 +4347,8 @@ function vacationClose(s,v){
 // MDATA/VACANCE V001-V032: 640x285 illustrations, 4 age bands x 4 seasons x (mountain, coast).
 // season codes follow calendar dateInfo: 1 spring, 2 summer, 3 autumn, 4 winter.
 function vacationArtIndex(job,season,age){
- const band=age<=10?0:age<=12?1:age<=14?2:3
+ // Original age bands from pm2win.exe 119:080A: 10-11, 12-13, 14-15, 16-18.
+ const band=age<=11?0:age<=13?1:age<=15?2:3
  const seasonIndex=({1:0,2:1,3:2,4:3})[season]
  if(seasonIndex===undefined||!Object.hasOwn(travelKinds,job))return null
  return band*8+seasonIndex*2+(job==='vacation-coast'?1:0)+1
@@ -5254,7 +5256,18 @@ function dialogueSegments(){
   63:require('./western-fixed-scenes.json').annual.segment
  }
 }
+// MDATA holds the 256-colour (8bpp) originals; DATA is the 16-colour fallback.
+function preferMDataReader(asset){
+ return async path=>{
+  if(/^(DATA|MDATA)\/(FACE|SCHOOL|JOB|VACANCE)\//.test(path)){
+   const hi=await asset('MDATA/'+path.slice(path.indexOf('/')+1),'application/octet-stream',900000)
+   if(hi)return hi
+  }
+  return asset(path,'application/octet-stream',900000)
+ }
+}
 function completeGoldenMedia(asset,programSource,listDirectory){
+ const preferMData=preferMDataReader(asset)
  let pending
  const program=()=>pending??=programSource()
  const adventure=()=>mapReader??=program().then(require('./adventure-map.cjs').openExpeditionResources)
@@ -5340,14 +5353,14 @@ function completeGoldenMedia(asset,programSource,listDirectory){
  async function duelFace(opponent){
   const id=require('./martial-portraits.json')[opponent]
   if(!id)return null
-  const f=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+  const f=await preferMData('DATA/FACE/'+id+'.DAT')
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
   return pic.width===96&&pic.height===104?pic:null
  }
  async function openingFace(id=198){
   if(!Number.isInteger(id)||![85,86,198].includes(id)&&!(id>=187&&id<=196))return null
-  const f=await asset('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT','application/octet-stream',131072)
+  const f=await preferMData('DATA/FACE/F'+String(id).padStart(3,'0')+'.DAT')
   if(!f)return null
   const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
   return pic.width===96&&pic.height===(id>=187&&id<=196?140:104)?pic:null
@@ -5403,7 +5416,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   const picture=id=>{
    if(!id)return null
    if(!faces.has(id))faces.set(id,(async()=>{
-    const blob=await asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+    const blob=await preferMData('DATA/FACE/'+id+'.DAT')
     if(!blob)throw Error('Missing original award portrait')
     const pic=indexedBMP(unpackDat(await blob.arrayBuffer()))
     if(pic.width!==96||pic.height!==104)throw Error('Unexpected martial award portrait')
@@ -5443,7 +5456,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   const scene=require('./f7-career-scenes.json'),rows=scene.cues[scene.routes[s.planet]]
   if(!rows)throw Error('Unknown guardian for F7')
   const read=async path=>{
-   const file=await asset((path.startsWith('FACE/')?'DATA/':'MDATA/')+path,'application/octet-stream',384*1024)
+   const file=path.startsWith('FACE/')?await preferMData('DATA/'+path):await asset('MDATA/'+path,'application/octet-stream',384*1024)
    if(!file)throw Error('Missing original special ending image')
    return file.arrayBuffer()
   }
@@ -5549,7 +5562,7 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   const faceCache=new Map()
   function faceArt(stem){
    if(!faceCache.has(stem))faceCache.set(stem,(async()=>{
-    const f=await asset('DATA/FACE/'+stem+'.DAT','application/octet-stream',131072)
+    const f=await preferMData('DATA/FACE/'+stem+'.DAT')
     return f?indexedBMP(unpackDat(await f.arrayBuffer())):null
    })())
    return faceCache.get(stem)
@@ -5625,7 +5638,12 @@ function completeGoldenMedia(asset,programSource,listDirectory){
   }
   const faceId='F'+String(scene.face).padStart(3,'0')
   const [face,frame,plate,...lines]=await Promise.all([
-   readArt('DATA/FACE/'+faceId+'.DAT',96,104),readArt('MDATA/ROOM/FRM01.DAT',112,120),
+   preferMData('DATA/FACE/'+faceId+'.DAT').then(async blob=>{
+    if(!blob)throw Error('Missing original service art')
+    const pic=indexedBMP(unpackDat(await blob.arrayBuffer(),500000))
+    if(pic.width!==96||pic.height!==104)throw Error('Unexpected original service image dimensions')
+    return pic
+   }),readArt('MDATA/ROOM/FRM01.DAT',112,120),
    scene.plate?readArt('MDATA/EVENT/'+scene.plate+'.DAT',200,128):null,
    ...scene.cues.map(async cue=>fillCityCue(await fatherTalkLine(cue),cue.args))
   ])
@@ -5680,6 +5698,7 @@ const festivalAwardSpecs=Object.freeze({
  dance:Object.freeze([[0x172,40],[0x170,440],[0x16e,240]])
 })
 function goldenMedia(asset,openingBrushes){
+ const preferMData=preferMDataReader(asset)
  async function personalMedia(blobs){
   for(const [path,[mime,cap]] of personalPaths()){
    const f=await asset(path,mime,cap)
@@ -5717,12 +5736,13 @@ function goldenMedia(asset,openingBrushes){
  }
  async function scienceAnimation(variant,rolls){
   if(![0,1,2].includes(variant))return null
-  const blobs=await Promise.all(['T001','T001M','T001BG'].map(stem=>asset('DATA/SCHOOL/'+stem+'.DAT','application/octet-stream',131072)))
+  const blobs=await Promise.all(['T001','T001M','T001BG'].map(stem=>preferMData('DATA/SCHOOL/'+stem+'.DAT')))
   if(blobs.some(x=>!x))return null
   const [atlas,mask,bg]=await Promise.all(blobs.map(f=>f.arrayBuffer()))
   return scienceFrames(atlas,mask,bg,variant,rolls)
  }
- async function activityAnimation(id,variant){
+ // options.backdrop==='T005BX' selects the sword dojo backdrop without the wall crest.
+ async function activityAnimation(id,variant,options){
   const items=require('./activity-animation-oracle.json')
   if(typeof id!=='string'||!Object.hasOwn(items,id))return null
   const recipe=variant===undefined?items[id]:require('./activity-variants-oracle.json')[id]?.[variant]
@@ -5730,9 +5750,12 @@ function goldenMedia(asset,openingBrushes){
   const read=async file=>{
    const path=spritePath(file)
    if(!path)return null
-   return (await asset(path,'application/octet-stream',131072))?.arrayBuffer()
+   return (await preferMData(path))?.arrayBuffer()
   }
-  const bg=await read(recipe.backdrop)
+  // Original pm2win.exe loads SCHOOL\T005BX.DAT (string id 0x295) at 120:2546 when the
+  // battle type DS:[0x65AA] is 3 (dojo scene); sword class itself draws T005BG.
+  const backdrop=id==='sword'&&options?.backdrop==='T005BX'?'SCHOOL\\T005BX.DAT':recipe.backdrop
+  const bg=await read(backdrop)
   if(!bg)return null
   const entries=await Promise.all(Object.entries(recipe.atlases).map(async ([slot,[mode,img,mask]])=>{
    const [a,b]=await Promise.all([read(img),read(mask)])
@@ -6001,7 +6024,7 @@ function goldenMedia(asset,openingBrushes){
   }
   const face=phase==='battle'&&require('./martial-portraits.json')[opponent]
   if(face){
-   const readFace=id=>asset('DATA/FACE/'+id+'.DAT','application/octet-stream',131072)
+   const readFace=id=>preferMData('DATA/FACE/'+id+'.DAT')
    // The opening expression is 17 at 120:12DB. Segment 5 assigns its age-specific filename.
    const girl=Number.isInteger(age)&&age>=10&&age<=18?(age<14?'F018':'F037'):null
    const [frame,frameMask,portrait,playerPortrait]=await Promise.all([readDat('SSFACE'),readDat('SSFACEM'),
@@ -6112,6 +6135,12 @@ function goldenMedia(asset,openingBrushes){
   ])
   return {flowers:[h1,h2,h3,h4,h5],paintings:[p1,p2,p3,p4,p5,p6]}
  }
+ async function swordAlternateBackdrop(){
+  const f=await preferMData('DATA/SCHOOL/T005BX.DAT')
+  if(!f)return null
+  const pic=indexedBMP(unpackDat(await f.arrayBuffer()))
+  return pic.width===320&&pic.height===128?pic:null
+ }
  async function vacationArt(index){
   if(!Number.isInteger(index)||index<1||index>32)return null
   const name='VACANCE/V'+String(index).padStart(3,'0')+'.DAT'
@@ -6140,7 +6169,7 @@ function goldenMedia(asset,openingBrushes){
   const stem='F'+String(id).padStart(3,'0')+'.DAT'
   return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,vacationArt,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,vacationArt,swordAlternateBackdrop,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }
@@ -6329,7 +6358,7 @@ function personalPaths(){
 // All disc-backed browser routes share the same decoders and bounded files.
 const personalDirectories=Object.freeze(['BGM','VOICE','DATA/BATTLE','DATA/DRESS','DATA/ENDING','DATA/FACE',
  'DATA/FESTIVAL','DATA/GIRL','DATA/JOB','DATA/RPG','DATA/SCHOOL','MDATA/DANCE','MDATA/ENDING',
- 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/VACANCE','DATA/VACANCE','MDATA/RES','MDATA/ROOM'])
+ 'MDATA/EVENT','MDATA/LAST','MDATA/OPENING','MDATA/VACANCE','DATA/VACANCE','MDATA/FACE','MDATA/SCHOOL','MDATA/JOB','MDATA/RES','MDATA/ROOM'])
 const personalByteLimit=224*1024*1024
 const personalProgramSize=1978368
 function personalSpec(key){
@@ -8543,14 +8572,22 @@ function matchesTrigger(trigger, s, cachedHealth) {
   if (trigger.onBirthday) {
     const deferred = Number.isInteger(s.pendingBirthdayAge) && s.pendingBirthdayAge === s.age;
     const onDay = !!(s.birth && s.date && s.date.month === s.birth.month && s.date.day === s.birth.day);
-    if (!onDay && !deferred) return false;
+    // Age advances on the birthday itself, so once the daughter is 11 or older the
+    // birthday of her current age has already happened. The interactive plan screen
+    // usually sits on a month edge, so a mid-period birthday is offered at the next plan.
+    const reached = (s.age ?? 10) >= 11 && !!s.birth;
+    if (!onDay && !deferred && !reached) return false;
   }
   if (trigger.notTriggeredThisAge) {
     if (s.specialEventFlags?.birthdayAge === s.age) return false;
   }
   if (trigger.onFatherBirthday) {
     if ((s.months ?? 0) <= 0 || !s.date) return false;
-    if (s.date.month !== s.parentMonth || s.date.day !== s.parentDay) return false;
+    // Father's birthday (default 1/1) falls inside a scheduled period, never on the
+    // plan screen date, so it is offered at the first plan after that date this year.
+    const pm = s.parentMonth ?? 1, pd = s.parentDay ?? 1;
+    const passed = s.date.month > pm || (s.date.month === pm && s.date.day >= pd);
+    if (!passed) return false;
   }
   if (trigger.minFamilyRelation !== undefined && i16(s.familyRelation ?? 0) < trigger.minFamilyRelation) return false;
   if (trigger.notTriggeredFatherBirthdayThisYear) {
@@ -10915,7 +10952,7 @@ function render(s){
   break
  }
  case 'visiting-merchant':
-  text='月底・來訪商人。可購買一件，或結束會面。部分物品的使用效果尚未接入。'
+  text='月底・來訪商人。可購買一件，或結束會面。'
   options=Journey.merchantStock.map(([id,cost,name])=>{
    const key='merchant-offer:'+id
    labels[key]=name+' '+cost+'G'
@@ -11245,7 +11282,8 @@ function render(s){
   }).catch(()=>{})
  }
  if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['festival-dance-perform','festival-show-art','festival-cook'].includes(id))
- if(!qaMode&&classicLegacyMode())options=options.filter(id=>!['grant1','grant10'].includes(id)&& (id!=='mystery'||s.special||s.phase!=='town'))
+ if(!qaMode)options=options.filter(id=>!['grant1','grant10'].includes(id))
+ if(!qaMode&&classicLegacyMode())options=options.filter(id=>id!=='mystery'||s.special||s.phase!=='town')
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)
@@ -15034,7 +15072,7 @@ bootClassicWindow()
   hairdresser:[9,4],job39:[10,4],job40:[11,4],job41:[12,4],job42:[13,4],job43:[14,4],job44:[0,5],nightclub:[1,5],
   'expedition-east':[2,5],'expedition-west':[7,6],'expedition-south':[8,6],'expedition-north':[9,6],
   'shop-arms':[8,5],'shop-clothes':[9,5],'shop-restaurant':[7,4],'shop-market':[10,5],'shop-church':[10,3],'shop-hospital':[11,5],'shop-mystery':[10,5],'shop-fortune':[6,3],
-  free:[5,5],'vacation-mountain':[4,5],'vacation-coast':[3,5],surveillance:[7,5],'care-steward':[5,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
+  free:[5,5],'vacation-mountain':[4,5],'vacation-coast':[3,5],surveillance:[7,5],'care-steward':[5,5],'care-family':[5,5],'care-sanatorium':[11,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
  };
  const COURSE_IDS=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance'];
  const COURSE_DESC={
@@ -15769,6 +15807,14 @@ let activeSpecialReply=null;
   grid.replaceChildren(...nodes);
  }
 
+ // Unpaid restaurant meals: the engine requires the first period to be job37.
+ function lockDebtSlot(s){
+  if(s?.restaurantDebt&&sched.slotIndex===0&&!sched.slots.length){
+   sched.slots=['job37'];
+   sched.slotIndex=1;
+   if(sched.periods.length<=1)sched.step='confirm';
+  }
+ }
  function renderScheduleLayer(s){
   const wrap=$('s640ScheduleLayer');
   const open=subMode==='schedule'&&s?.phase==='plan'&&!activityState;
@@ -15787,7 +15833,8 @@ let activeSpecialReply=null;
     {label:'武者修行',disabled:!globalThis.PM2Bridge?.getDisc?.(),onClick:()=>{sched.step='errantry';renderScheduleLayer(s);}},
     {label:'休　　息',onClick:()=>{sched.step='rest';renderScheduleLayer(s);}},
     {label:'取　　消',onClick:()=>{
-     if(sched.slotIndex>0){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(s);}
+     const locked=s.restaurantDebt?1:0;
+     if(sched.slotIndex>locked){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(s);}
      else{subMode='hub';hideGoldMenu();renderStage(s);}
     }}
    ]);
@@ -15828,15 +15875,18 @@ let activeSpecialReply=null;
    $('s640ButlerText').textContent=sched.hoverDesc||'要怎麼樣的休息呢？';
    const opts=Journey.restOptions?Journey.restOptions(s):['free'];
    const fee=Journey.vacationFee?Journey.vacationFee(s.age??10):100;
-   const seasonName=['冬','春','夏','秋'][Math.floor((((s.date?.month??1)%12)/3))]||'春';
+   // At month end the date is still the finished month; the schedule is for s.queue[0].
+   const seasonMonth=s.queue?.[0]?.month??s.date?.month??1;
+   const seasonName=['冬','春','夏','秋'][Math.floor(((seasonMonth%12)/3))]||'春';
    const rests=[];
     if(opts.includes('free'))rests.push({key:'free',name:'在家休息',sub:'自由行動 0G',desc:'在家休息（自由行動）：讓女兒自由行動，減輕疲勞、增進親子關係。'});
    // 原版山上／海邊渡假全年皆可安排；季節只改變效果，不封鎖選項。
    if(opts.includes('vacation-mountain'))rests.push({key:'vacation-mountain',name:'山上休息',sub:seasonName+'季 '+fee+'G',desc:'山上休息：全家前往山上渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞並提升感受，秋季效果更佳、體重略增；結束時親子關係 +3。',disabled:s.gold<fee});
    if(opts.includes('vacation-coast'))rests.push({key:'vacation-coast',name:'海邊休息',sub:seasonName+'季 '+fee+'G',desc:'海邊休息：全家前往海邊渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞，夏季效果最佳且體重略減；結束時親子關係 +3。',disabled:s.gold<fee});
    if(opts.includes('surveillance'))rests.push({key:'surveillance',name:'嚴加看管',sub:'0G',desc:'監視不良狀態的女兒，減輕疲勞但會略降親子關係。'});
+   if(opts.includes('care-family'))rests.push({key:'care-family',name:'在家休養',sub:'父親照顧 10G/日',desc:'生病期間在家休養，由父親照顧（每日 10G；錢不夠時改由管家照顧）。'});
    if(opts.includes('care-steward'))rests.push({key:'care-steward',name:'管家看護',sub:'0G',desc:'生病期間由管家在家安靜休養看護。'});
-   if(opts.includes('care-hospital'))rests.push({key:'care-hospital',name:'療養住院',sub:'依病情',desc:'生病期間前往醫院接受治療與休養。'});
+   if(opts.includes('care-sanatorium'))rests.push({key:'care-sanatorium',name:'療養院',sub:'20G/日',desc:'生病期間前往療養院休養（每日 20G）。'});
    renderPickerGrid(s,rests,2);
   }else if(sched.step==='confirm'){
    $('s640ButlerText').textContent='「是的，把行程排入小姐的行程表。」\n老爺，這是本月排定的行程表，‥可以嗎？';
@@ -15848,6 +15898,7 @@ let activeSpecialReply=null;
     }},
     {label:'取　　消',onClick:()=>{
      sched.slots=[];sched.slotIndex=0;sched.step='category';
+     lockDebtSlot(s);
      renderScheduleLayer(s);
     }}
    ]);
@@ -16390,7 +16441,12 @@ let activeSpecialReply=null;
    {label:'讀取進度',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('loadBtn')?.click();}},
    {label:'音樂與音效',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
    {label:'顯示與設定',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
-   {label:'重新開始',onClick:()=>{subMode='hub';hideGoldMenu();$('newBtn')?.click();renderStage(lastState);}},
+   {label:'重新開始',onClick:()=>{
+    subMode='hub';hideGoldMenu();
+    if(!confirm('要重新開始嗎？目前尚未儲存的進度將會消失。')){renderStage(lastState);return;}
+    const startBtn=$('new-default');
+    if(startBtn){startBtn.disabled=false;startBtn.click();}
+   }},
    {label:'取　　消',onClick:()=>{subMode='hub';hideGoldMenu();renderStage(lastState);}}
   ]);
   return true;
@@ -16450,6 +16506,7 @@ function renderStage(s){
     if(!lastState||lastState.phase!=='plan')return;
     sched.periods=remainingPeriods(lastState);
     sched.slots=[];sched.slotIndex=0;sched.step='category';sched.hoverDesc='';
+    lockDebtSlot(lastState);
     subMode='schedule';
     renderStage(lastState);
    },

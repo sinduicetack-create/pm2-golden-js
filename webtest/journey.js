@@ -183,7 +183,7 @@ function render(s){
   break
  }
  case 'visiting-merchant':
-  text='月底・來訪商人。可購買一件，或結束會面。部分物品的使用效果尚未接入。'
+  text='月底・來訪商人。可購買一件，或結束會面。'
   options=Journey.merchantStock.map(([id,cost,name])=>{
    const key='merchant-offer:'+id
    labels[key]=name+' '+cost+'G'
@@ -513,7 +513,8 @@ function render(s){
   }).catch(()=>{})
  }
  if(!qaMode)options=options.filter(id=>!id.endsWith('-enable')&&!['festival-dance-perform','festival-show-art','festival-cook'].includes(id))
- if(!qaMode&&classicLegacyMode())options=options.filter(id=>!['grant1','grant10'].includes(id)&& (id!=='mystery'||s.special||s.phase!=='town'))
+ if(!qaMode)options=options.filter(id=>!['grant1','grant10'].includes(id))
+ if(!qaMode&&classicLegacyMode())options=options.filter(id=>id!=='mystery'||s.special||s.phase!=='town')
  $('actions').replaceChildren(...options.map(a=>{
  const b=document.createElement('button');b.id=a;b.textContent=a==='job37'&&s.restaurantDebt?'先到餐廳打工抵餐費':labels[a];
  if(a==='father-voice')prepareFatherVoice(s,b)

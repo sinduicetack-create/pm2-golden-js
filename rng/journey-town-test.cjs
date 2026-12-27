@@ -9,7 +9,9 @@ for(const choice of ['back','grant1',...Array(10).fill('grant10')]){
  s=act(load(save(shop)),choice)
  assert.equal(s.gold,Math.min(99999,before.gold+({back:0,grant1:1000,grant10:10000})[choice]))
  assert.deepEqual(load(save(s)),s)
- assert.equal(s.phase,'plan')
+ // Leaving the mystery shop returns to the street; the QA gold grants stay at home.
+ assert.equal(s.phase,choice==='back'?'town':'plan')
+ if(choice==='back'){assert.equal(s.special,true);s=act(s,'back')}
  assert.throws(()=>act(s,choice))
 }
 const {price,purchase}=require('./town.cjs')
