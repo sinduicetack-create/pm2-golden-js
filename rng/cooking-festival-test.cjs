@@ -8,8 +8,10 @@ a.equal(C.cookingContest({sense:420,cookingHidden:100,rivals:{'8B27':100,'8B25':
 let s=J.create('Cook')
 for(let i=0;i<9;i++)s=J.act(s,'month:free,free,free')
 for(const x of ['continue','festival-cooking','festival-cook','festival-return-plan'])s=J.act(s,x)
-a.deepEqual(s.date,{year:1210,month:10,day:1})
-a.equal(s.queue[0].lo,2)
+a.deepEqual(s.date,{year:1210,month:10,day:31})
+a.equal(s.queue[0].month,11)
+a.equal(s.queue[0].lo,1)
+a.equal(s.annual,1)
 const gold=s.gold
 s=J.act(s,'month:free,free,free')
 a.equal(s.gold,gold-30)
@@ -38,6 +40,6 @@ a.notEqual(original.seed,compatible.seed)
 for(const result of [original,compatible]){
  a.deepEqual(J.load(J.save(result)),result)
  const returned=J.act(result,'festival-return-plan')
- a.deepEqual([returned.gold,returned.queue[0].lo],[result.gold,2])
+ a.deepEqual([returned.gold,returned.date.day,returned.queue[0].month,returned.queue[0].lo],[result.gold,31,11,1])
  a.deepEqual(J.load(J.save(returned)),returned)
 }

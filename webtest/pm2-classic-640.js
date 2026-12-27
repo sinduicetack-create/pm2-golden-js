@@ -549,7 +549,7 @@ let activeSpecialReply=null;
 
  function renderStatusOverlay(s){
   const wrap=$('s640StatusLayer');
-  const open=subMode==='status'&&s?.phase==='plan'&&!activityState;
+  const open=subMode==='status'&&(s?.phase==='plan'||s?.phase==='daily-missing')&&!activityState;
   wrap.hidden=!open;
   if(!open||!s){hideStatTooltip(true);return;}
   const rt=typeof Journey.ratings==='function'?Journey.ratings(s):[s.warrior??0,s.magic??0,s.social??0,s.housework??0];
@@ -751,6 +751,7 @@ let activeSpecialReply=null;
 
  // Unpaid restaurant meals: the engine requires the first period to be job37.
  function lockDebtSlot(s){
+  if(!sched.periods.length)return;
   if(s?.restaurantDebt&&sched.slotIndex===0&&!sched.slots.length){
    sched.slots=['job37'];
    sched.slotIndex=1;
@@ -770,7 +771,14 @@ let activeSpecialReply=null;
   if(sched.step==='category'){
    $('s640ButlerText').textContent=sched.hoverDesc||('行程表的安排\n本月小姐的行程是？（第 '+(sched.slotIndex+1)+' 次）');
    openGoldMenu([481,221,78,110],[
-    {label:'上課學習',onClick:()=>{sched.step='class';sched.page=0;renderScheduleLayer(s);}},
+    {label:'上課學習',onClick:()=>{
+     if((s.gold??0)<0){
+      sched.hoverDesc='『老爺，現在我們的帳簿上是赤字，學費付不出來。』';
+      renderScheduleLayer(s);
+      return;
+     }
+     sched.step='class';sched.page=0;renderScheduleLayer(s);
+    }},
     {label:'打工賺錢',onClick:()=>{sched.step='job';sched.page=0;renderScheduleLayer(s);}},
     {label:'武者修行',disabled:!globalThis.PM2Bridge?.getDisc?.(),onClick:()=>{sched.step='errantry';renderScheduleLayer(s);}},
     {label:'休　　息',onClick:()=>{sched.step='rest';renderScheduleLayer(s);}},
@@ -823,8 +831,8 @@ let activeSpecialReply=null;
    const rests=[];
     if(opts.includes('free'))rests.push({key:'free',name:'在家休息',sub:'自由行動 0G',desc:'在家休息（自由行動）：讓女兒自由行動，減輕疲勞、增進親子關係。'});
    // 原版山上／海邊渡假全年皆可安排；季節只改變效果，不封鎖選項。
-   if(opts.includes('vacation-mountain'))rests.push({key:'vacation-mountain',name:'山上休息',sub:seasonName+'季 '+fee+'G',desc:'山上休息：全家前往山上渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞並提升感受，秋季效果更佳、體重略增；結束時親子關係 +3。',disabled:s.gold<fee});
-   if(opts.includes('vacation-coast'))rests.push({key:'vacation-coast',name:'海邊休息',sub:seasonName+'季 '+fee+'G',desc:'海邊休息：全家前往海邊渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞，夏季效果最佳且體重略減；結束時親子關係 +3。',disabled:s.gold<fee});
+   if(opts.includes('vacation-mountain'))rests.push({key:'vacation-mountain',name:'山上休息',sub:seasonName+'季 '+fee+'G',desc:'山上休息：全家前往山上渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞並提升感受，秋季效果更佳、體重略增；結束時親子關係 +3。'});
+   if(opts.includes('vacation-coast'))rests.push({key:'vacation-coast',name:'海邊休息',sub:seasonName+'季 '+fee+'G',desc:'海邊休息：全家前往海邊渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞，夏季效果最佳且體重略減；結束時親子關係 +3。'});
    if(opts.includes('surveillance'))rests.push({key:'surveillance',name:'嚴加看管',sub:'0G',desc:'監視不良狀態的女兒，減輕疲勞但會略降親子關係。'});
    if(opts.includes('care-family'))rests.push({key:'care-family',name:'在家休養',sub:'父親照顧 10G/日',desc:'生病期間在家休養，由父親照顧（每日 10G；錢不夠時改由管家照顧）。'});
    if(opts.includes('care-steward'))rests.push({key:'care-steward',name:'管家看護',sub:'0G',desc:'生病期間由管家在家安靜休養看護。'});
@@ -849,12 +857,21 @@ let activeSpecialReply=null;
 
  function renderGenericPhaseOverlay(s){
   const wrap=$('s640GenericOverlay');
-  const handled=['plan','father-talk','father-reply','castle','castle-guard','castle-officer','castle-officer-result','town','arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','church-visit','hospital','hospital-result','mystery','mystery-upper','mystery-lower','wardrobe','home-items','home-item-offer','ending'].includes(s?.phase);
+  const handled=['plan','father-talk','father-reply','castle','castle-guard','castle-officer','castle-officer-result','town','arms','clothes','market','market-offer','shop-sell','shop-sale-offer','shop-sale-result','restaurant','restaurant-offer','restaurant-result','church-visit','hospital','hospital-result','mystery','mystery-upper','mystery-lower','wardrobe','home-items','home-item-offer','ending','illness-ending','daily-missing'].includes(s?.phase);
   const open=!!s&&!handled&&!activityState;
   wrap.hidden=!open;
   if(!open)return;
   hideGoldMenu();
   const srcEvent=$('event')?.textContent||'';
+  if(s.phase==='mountain-closed'){
+   $('s640GenericText').textContent=srcEvent||'大雪封山，目前無法前往山上渡假。要改去海邊渡假嗎？';
+   const b=document.createElement('button');
+   b.type='button';b.className='s640-gold-item';
+   b.textContent='改去海邊渡假';
+   b.onclick=()=>globalThis.PM2Bridge.takeAction('vacation-coast');
+   $('s640GenericActions').replaceChildren(b);
+   return;
+  }
   $('s640GenericText').textContent=srcEvent||('目前階段：'+s.phase);
   const srcBtns=[...($('actions')?.querySelectorAll('button')||[])];
   $('s640GenericActions').replaceChildren(...srcBtns.map(orig=>{
@@ -896,8 +913,15 @@ let activeSpecialReply=null;
   $('s640BannerLabel').textContent=isCourse?'學費':(kind==='vacation-mountain'||kind==='vacation-coast')?'費用':kind==='free'?'休息':'工資';
   $('s640BannerAmount').textContent=Math.abs(delta)+'G';
   const dayNum=index?index[0]:1;
-  $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+($('activityResult')?.textContent||'循序漸進，便有成果。');
   const st=after||lastState||{};
+  let extraLine='';
+  if(scene?.insufficientGold)extraLine='金額不足！';
+  else if(entry?.insufficientTuition&&typeof Journey.courseUnpaidLine==='function')extraLine=Journey.courseUnpaidLine(kind,st.daughter);
+  else if(entry?.vacation&&entry.vacation.paid===false)extraLine='想去渡假但是沒有錢‧‧‧';
+  else if(entry?.care?.fallback)extraLine='『老爺，我們付不出這一筆錢唷。』\n結果，還是由管家負責看護‧‧‧‧‧‧';
+  else if(entry?.care?.kind==='care-sanatorium'&&entry.care.daysTreated<entry.care.days)extraLine='沒有錢了‧‧‧';
+  else if(entry?.job==='festival-rest')extraLine='『沒參加收穫季，只好留在家中悠閒的渡過了一個月。』';
+  $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+(extraLine||$('activityResult')?.textContent||'循序漸進，便有成果。');
   const spec=ACTIVITY_STATS[kind]||(isCourse?[['智力','intelligence',999],['信仰','faith',999],['抗魔能力','magicDefenseHidden',100],['疲勞','stress',100]]:[['掃地洗衣','cleaningHidden',100],['戰鬥技術','fightHidden',100],['魅力','charm',999],['疲勞','stress',100]]);
   const valOf=k=>k==='artHidden'?(st.artHidden??st.art??0):(st[k]??0);
   const leftStats=spec.slice(0,2).map(([l,k,mx])=>[l,valOf(k),mx]);
@@ -1352,11 +1376,42 @@ let activeSpecialReply=null;
   }
   return false;
  }
+ function ensureEndingActions(){
+  let bar=$('s640EndingActions');
+  if(!bar){
+   bar=document.createElement('div');
+   bar.id='s640EndingActions';
+   bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:8px;';
+   const restart=document.createElement('button');
+   restart.type='button';restart.id='s640EndingRestart';restart.className='s640-gold-item';
+   restart.style.cssText='padding:4px 12px;width:auto;';
+   restart.textContent='重新開始';
+   restart.onclick=()=>{const b=$('new-default');if(b){b.disabled=false;b.click();}};
+   const loadBtn=document.createElement('button');
+   loadBtn.type='button';loadBtn.id='s640EndingLoad';loadBtn.className='s640-gold-item';
+   loadBtn.style.cssText='padding:4px 12px;width:auto;';
+   loadBtn.textContent='讀取存檔';
+   loadBtn.onclick=()=>{if(typeof setClassicPanel==='function')setClassicPanel('files');else $('resume')?.click();};
+   bar.append(loadBtn,restart);
+   $('s640EndingBox')?.appendChild(bar);
+  }
+ }
  async function renderEndingLayer(s){
   const wrap=$('s640EndingLayer');
-  const open=s?.phase==='ending';
+  const isIllness=s?.phase==='illness-ending';
+  const open=s?.phase==='ending'||isIllness;
   wrap.hidden=!open;
   if(!open||!s)return;
+  ensureEndingActions();
+  if(isIllness){
+   $('s640EndingTitle').textContent='久病結局：危篤';
+   $('s640EndingSpouse').textContent='｜育兒中斷';
+   $('s640EndingScore').textContent='病倒';
+   $('s640EndingText').textContent='連續兩個月重病未癒，'+(s.daughter||'女兒')+'終究支撐不住病倒了……\n『老爺，小姐的身體已經無法再勉強下去了……』\n請選擇重新開始或讀取先前的存檔。';
+   $('s640EndingMeta').textContent='生病度 100 連續 2 個月（Seg 17 久病危篤結局）';
+   if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
+   return;
+  }
   const resolved=typeof Journey.resolveEnding==='function'?Journey.resolveEnding(s):null;
   if(!resolved)return;
   $('s640EndingTitle').textContent='職業結局：'+resolved.career.title;
@@ -1376,7 +1431,7 @@ let activeSpecialReply=null;
   }
  }
  function renderSystemOverlay(s){
-  if(subMode!=='system'||s.phase!=='plan')return false;
+  if(subMode!=='system'||(s.phase!=='plan'&&s.phase!=='daily-missing'))return false;
   showSpeakerDialogue('吉普','『老爺，請問需要進行哪一項系統操作？』',39,null);
   openGoldMenu([481,186,118,154],[
    {label:'儲存進度',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('saveBtn')?.click();}},
@@ -1403,7 +1458,9 @@ function renderStage(s){
   renderCalendarAndProfile(s);
   void syncRoomAndDaughter(s);
 
-  const showCmdPad=s.phase==='plan'&&subMode==='hub'&&!activityState;
+  const adulthoodReady=s.phase==='plan'&&s.age>=18&&s.monthClosed;
+  if(adulthoodReady&&subMode==='schedule')subMode='hub';
+  const showCmdPad=s.phase==='plan'&&!adulthoodReady&&subMode==='hub'&&!activityState;
   $('s640CmdPadWrap').hidden=!showCmdPad;
   const hudBtn=$('s640AnchorHudBtn');
   if(hudBtn){
@@ -1428,7 +1485,27 @@ function renderStage(s){
   const hasShop=hasFortune?false:renderTownAndShopLayer(s);
   const hasInv=renderInventoryAndWardrobeLayer(s);
   const hasSystem=renderSystemOverlay(s);
-  if(hasDiet||hasSystem||hasPalace||hasFortune||hasShop||hasInv){$('s640CmdPadWrap').hidden=true;if($('s640AnchorHudBtn'))$('s640AnchorHudBtn').hidden=true;}
+  let hasMissing=false,hasAdulthood=false;
+  if(s.phase==='daily-missing'&&subMode==='hub'&&!activityState){
+   hasMissing=true;
+   showSpeakerDialogue('吉普','『不好了！老爺，小姐離家出走了！』\n『小姐不在，這個月什麼也沒辦法做。』',39,null);
+   openGoldMenu([466,186,136,132],[
+    {label:'等女兒歸來',onClick:()=>{hideGoldMenu();globalThis.PM2Bridge.takeAction('daily-wait');}},
+    {label:'向守護神祈禱',onClick:()=>{subMode='system';renderStage(s);}},
+    {label:'查看持有物品',onClick:()=>{subMode='inventory';renderStage(s);}},
+    {label:'女兒狀況',onClick:()=>{subMode='status';renderStage(s);}},
+    {label:'基本資料',onClick:()=>{subMode='status';renderStage(s);}}
+   ]);
+  }else if(adulthoodReady&&subMode==='hub'&&!activityState){
+   hasAdulthood=true;
+   showSpeakerDialogue('吉普','『八年的時間像夢一樣的過去了‧‧‧‧‧‧』\n老爺，'+(s.daughter||'小姐')+'已經滿 18 歲，迎來成年結局了！',39,null);
+   openGoldMenu([466,206,136,96],[
+    {label:'進入成年結局',onClick:()=>{hideGoldMenu();globalThis.PM2Bridge.takeAction('adulthood');}},
+    {label:'查看狀態',onClick:()=>{subMode='status';renderStage(s);}},
+    {label:'儲存進度',onClick:()=>{subMode='system';renderStage(s);}}
+   ]);
+  }
+  if(hasDiet||hasSystem||hasPalace||hasFortune||hasShop||hasInv||hasMissing||hasAdulthood){$('s640CmdPadWrap').hidden=true;if($('s640AnchorHudBtn'))$('s640AnchorHudBtn').hidden=true;}
   void renderEndingLayer(s);
   renderGenericPhaseOverlay(s);
   renderActivityLayer();
@@ -1446,6 +1523,7 @@ function renderStage(s){
    s640BtnSystem:()=>{subMode=subMode==='system'?'hub':'system';renderStage(lastState);},
    s640BtnSchedule:()=>{
     if(!lastState||lastState.phase!=='plan')return;
+    if(lastState.age>=18&&lastState.monthClosed){globalThis.PM2Bridge.takeAction('adulthood');return;}
     sched.periods=remainingPeriods(lastState);
     sched.slots=[];sched.slotIndex=0;sched.step='category';sched.hoverDesc='';
     lockDebtSlot(lastState);
@@ -1472,8 +1550,9 @@ function renderStage(s){
    if(pinnedGuideKey){hideStatTooltip(true);return;}if(subMode==='status'||subMode==='diet'||subMode==='system'){subMode='hub';hideGoldMenu();renderStage(lastState);return;}
    if(subMode==='inventory'){subMode='hub';if(lastState.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);return;}
    if(subMode==='schedule'){
+    const locked=lastState.restaurantDebt?1:0;
     if(sched.step!=='category'){sched.step='category';renderScheduleLayer(lastState);}
-    else if(sched.slotIndex>0){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(lastState);}
+    else if(sched.slotIndex>locked){sched.slotIndex--;sched.slots.pop();renderScheduleLayer(lastState);}
     else{subMode='hub';hideGoldMenu();renderStage(lastState);}
     return;
    }
@@ -1507,19 +1586,46 @@ function renderStage(s){
    if(lastState===s)renderTalkLayer(s);
   },
   onVoiceReady(){},
+  onActivityStart(info){
+   activityState=activityState||info;
+   if(info?.after)lastState=info.after;
+  },
+  isActivityPlaying(){return !!activityState;},
   onActivityUpdate(info){
    activityState=info;
    if(info?.after)lastState=info.after;
    renderStage(lastState);
   },
-   onActivityEnd(){
-    activityState=null;
+  onActivityReset(){
+   if(!activityState)return;
+   activityState=null;
+   cancelAnimationFrame(rafCopy);
+  },
+  onActivityEnd(){
+   if(!activityState)return;
+   activityState=null;
    cancelAnimationFrame(rafCopy);
    renderStage(lastState);
    scheduleItineraryContinue();
   },
   onActionSettled(result){
    if(result&&!activityState)scheduleItineraryContinue();
+  },
+  onError(msg){
+   if(!msg)return;
+   const stage=$('pm2Stage640');
+   if(!stage)return;
+   let toast=$('s640ErrorToast');
+   if(!toast){
+    toast=document.createElement('div');
+    toast.id='s640ErrorToast';
+    toast.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:rgba(120,18,24,.94);color:#fff;border:1px solid #f0c090;padding:6px 14px;font-size:13px;border-radius:4px;max-width:560px;text-align:center;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5);';
+    stage.appendChild(toast);
+   }
+   toast.textContent=msg;
+   toast.hidden=false;
+   clearTimeout(toast._t);
+   toast._t=setTimeout(()=>{toast.hidden=true;},3500);
   }
  };
 
@@ -1527,14 +1633,20 @@ function renderStage(s){
  // The classic screen already collected all three periods, so continue the
  // remaining planned periods automatically once their presentation ends.
  let itineraryContinueQueued=false;
+ let itineraryAdvancing=false;
  function scheduleItineraryContinue(){
-  if(itineraryContinueQueued)return;
+  if(itineraryContinueQueued||itineraryAdvancing)return;
   itineraryContinueQueued=true;
   setTimeout(()=>{
    itineraryContinueQueued=false;
    const s=globalThis.PM2Bridge?.getState?.();
-   if(!s||s.phase!=='itinerary'||activityState||!s.itinerary?.length)return;
-   globalThis.PM2Bridge.takeAction('itinerary-next');
+   if(!s||s.phase!=='itinerary'||activityState||!s.itinerary?.length||itineraryAdvancing)return;
+   itineraryAdvancing=true;
+   try{
+    globalThis.PM2Bridge.takeAction('itinerary-next');
+   }finally{
+    itineraryAdvancing=false;
+   }
   },0);
  }
 

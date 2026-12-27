@@ -13,7 +13,10 @@ for(const k of ['festival-dress:46','festival-dance-back','festival-dress:46','f
 a.deepEqual([s.festivalResult.kind,s.festivalResult.scores.length,s.date.day,s.bag.slice(0,2)],['dance',8,1,[46,47]])
 a.deepEqual(J.load(J.save(s)),s)
 s=J.act(s,'festival-return-plan')
-a.equal(s.queue[0].lo,2)
+a.deepEqual(s.date,{year:1210,month:10,day:31})
+a.equal(s.queue[0].month,11)
+a.equal(s.queue[0].lo,1)
+a.equal(s.annual,1)
 
 // The cash and evaluation are unaffected when the prize cannot fit.
 for(const [count,enabled,gained] of [[49,true,25],[50,true,0],[49,false,0]]){

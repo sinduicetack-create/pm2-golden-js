@@ -3,12 +3,13 @@ const a=require('node:assert/strict'),{consumeEgg,priorEggGate}=require('./cooki
 const J=require('./journey.cjs'),free='month:free,free,free'
 let s=['work-enable','egg-enable','festival-art-enable'].reduce(J.act,J.create('Joy',false,'A'))
 for(let i=0;i<21;i++){
+ if(s.phase==='egg-choice')break
  const k=s.cookingHidden<100?'job37':'nursery'
  s=J.act(s,'month:'+k+','+k+',free')
  if(s.phase==='announcement')s=['continue','festival-cooking','festival-cook','festival-return-plan'].reduce(J.act,s)
 }
-a.equal(s.festivalResult.scores[0],225)
-const choice=J.act(s,free)
+a.equal(s.festivalResult.scores[0],141)
+const choice=s.phase==='egg-choice'?s:J.act(s,free)
 for(const eat of [true,false]){
  let next=J.act(J.load(J.save(choice)),eat?'egg-eat':'egg-keep')
  if(!eat)next=J.act(J.act(next,free),'egg-continue')

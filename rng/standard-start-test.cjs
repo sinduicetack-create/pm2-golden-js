@@ -47,6 +47,6 @@ a.deepEqual(J.load(raw),s)
 const loadMs=performance.now()-parseStart
 a.deepEqual([s.age,s.phase,s.date],[18,'ending',{year:1218,month:1,day:31}])
 a.ok(s.history.length>512&&s.history.length<1000)
-a.equal(s.log.length,291)
+a.equal(s.log.length,275)
 a.equal(s.history.some(k=>/grant|lab/.test(k)),false)
 console.log('Legacy v1 byte replay and '+s.history.length+'-action natural standard adult replay: '+new TextEncoder().encode(raw).byteLength+' bytes; generate '+Math.round(createMs)+'ms, validate/replay '+Math.round(loadMs)+'ms.')

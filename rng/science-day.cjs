@@ -22,7 +22,7 @@ function runScience(st,read,tier,week,scandal){
   return v
  }
  if(!week)return {state:s,calls,passed:null,tuition:0}
- if(s.gold<tier.fee)throw Error('unverified course funds-abort branch')
+ if(s.gold<tier.fee)return {state:s,calls,passed:null,tuition:0,insufficientGold:true}
  const bad=draw('52:0EB3',0,s.stress,'decision')
  const half=Math.trunc(s.stamina/2)
  const good=draw('52:0ECE',0,half,'decision')

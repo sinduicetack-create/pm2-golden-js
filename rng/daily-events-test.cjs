@@ -19,7 +19,7 @@ a.deepEqual([states[26].butler,states[30].butler,states[30].daily.since,states[3
 const c=challenge()
 replay(c)
 a.deepEqual(c.log.flatMap(x=>x.dailyEvent?[x.dailyEvent.id]:[]),[24,56,21])
-a.equal(c.log.at(-1).dailyEvent.opponent,12)
+a.equal(c.log.at(-1).dailyEvent.opponent,14)
 a.throws(()=>J.act(c,'daily-continue'))
 const queued=J.act(states[0],'month:dance,science')
 a.equal(queued.phase,'daily-event');replay(queued)
@@ -58,10 +58,10 @@ for(const k of ['vacation-coast','vacation-mountain','surveillance'])a.throws(()
 
 const {rematch,fight}=require('./daily-routes.cjs')
 const lost=fight(c),again=rematch(),won=fight(again),refusal=J.act(c,'duel-refuse')
-a.deepEqual(J.duelRatings(refusal),[2,195])
-a.deepEqual(J.duelRatings(lost),[2,210])
-a.deepEqual(J.duelRatings(won),[2,215])
-for(const [start,finish,winner,result,turns] of [[c,lost,2,3,7],[again,won,1,1,4],[c,refusal,0,null,0]]){
+a.deepEqual(J.duelRatings(refusal),[2,256])
+a.deepEqual(J.duelRatings(lost),[2,271])
+a.deepEqual(J.duelRatings(won),[2,281])
+for(const [start,finish,winner,result,turns] of [[c,lost,2,2,4],[again,won,1,1,2],[c,refusal,0,null,0]]){
  const duel=finish.log.at(-1).dailyEvent.duel
  a.deepEqual([duel.winner,duel.result,duel.moves.length],[winner,result,turns])
  a.equal(start.gold,finish.gold)

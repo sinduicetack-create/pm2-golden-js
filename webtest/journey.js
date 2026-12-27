@@ -816,13 +816,15 @@ function clearActivityMusic(){
  refreshSceneAudio()
 }
 function stopActivityAnimation(restoreScene=true){
+ const wasPlaying=document.body.classList.contains('activity-playing')||!$('activityAnimation').hidden||!!globalThis.PM2Classic640?.isActivityPlaying?.()
  animationEpoch++
  if(restoreScene)clearActivityMusic();else activityMusic=null
  clearTimeout(animationTimer)
  $('activityAnimation').hidden=true
  $('activitySkip').hidden=true
  document.body.classList.remove('activity-playing')
- if(restoreScene)globalThis.PM2Classic640?.onActivityEnd?.()
+ if(restoreScene&&wasPlaying)globalThis.PM2Classic640?.onActivityEnd?.()
+ else if(!restoreScene&&wasPlaying)globalThis.PM2Classic640?.onActivityReset?.()
 }
 function finishClassicPlayback(){
  $('activitySkip').hidden=true
@@ -931,18 +933,34 @@ function takeAction(state,action){
  if((show&&$('activityDaily').checked)||classicPlay)scene.allDays=true
  if(classicPlay&&typeof setClassicPanel==='function')setClassicPanel('hub')
   const result=run(()=>Journey.act(state,action,(show||scene.sceneReceipts||classicPlay)?scene:undefined),action)
+ if(!result){queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result));return}
+ if(classicPlay&&!scene.length){
+  const added=(result?.log||[]).slice(state?.log?.length||0)
+  if(added.length&&!document.hidden){
+   globalThis.PM2Classic640?.onActivityStart?.({before:state,after:result,entry:added[0]})
+   playClassicMonthFallback(state,result)
+  }
   queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result))
- if(!result)return
- if(classicPlay&&!scene.length){playClassicMonthFallback(state,result);return}
- if(!scene.length)return
+  return
+ }
+ if(!scene.length){queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result));return}
  const martial=scene.find(entry=>entry.kind==='martial')
- if(martial){void playMartialMotion(result,martial);return}
+ if(martial){queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result));void playMartialMotion(result,martial);return}
  const plan=scene.filter(entry=>!entry.unverified)
- if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){if(plan.length)void playActivity(plan[0],null,null,state,result);return}
+ if(!plan.length){queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result));return}
+ if(document.hidden){
+  finishClassicPlayback()
+  queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result))
+  return
+ }
+ globalThis.PM2Classic640?.onActivityStart?.({scene:plan[0],before:state,after:result,entry:result?.log?.at(-1),index:[1,plan.length]})
+ queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result))
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){void playActivity(plan[0],null,null,state,result);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
-  if(epoch!==animationEpoch||document.hidden)return
+  if(epoch!==animationEpoch)return
+  if(document.hidden){finishClassicPlayback();return}
   if(i===plan.length){finishClassicPlayback();return}
   void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result)
  }
@@ -950,14 +968,15 @@ function takeAction(state,action){
 }
 async function playActivity(scene,complete,index,before,after){
  const epoch=animationEpoch,disc=outfitDisc
- if(document.hidden)return
+ if(document.hidden){finishClassicPlayback();return}
  if(classicMonthPlayback())showClassicActivityCard(scene,before,after,index)
  if(!disc){
-  if(!classicMonthPlayback())return
+  if(!classicMonthPlayback()){finishClassicPlayback();return}
   activityMusic=scene;refreshSceneAudio()
   animationTimer=setTimeout(()=>{
-   if(epoch!==animationEpoch||document.hidden)return
-   if(complete)complete();else{document.body.classList.remove('activity-playing');$('activityAnimation').hidden=true;clearActivityMusic()}
+   if(epoch!==animationEpoch)return
+   if(document.hidden){finishClassicPlayback();return}
+   if(complete)complete();else finishClassicPlayback()
   },900)
   return
  }
@@ -971,7 +990,8 @@ async function playActivity(scene,complete,index,before,after){
   activityMusic=scene;refreshSceneAudio();frame.hidden=false
   document.body.classList.add('activity-playing')
   animationTimer=setTimeout(()=>{
-   if(epoch!==animationEpoch||document.hidden)return
+   if(epoch!==animationEpoch)return
+   if(document.hidden){finishClassicPlayback();return}
    if(complete)complete();else finishClassicPlayback()
   },scene.art?3200:1800)
   if(scene.art&&disc?.vacationArt){
@@ -994,7 +1014,8 @@ async function playActivity(scene,complete,index,before,after){
  }
  try{
   const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
-  if(epoch!==animationEpoch||disc!==outfitDisc||document.hidden)return
+  if(epoch!==animationEpoch||disc!==outfitDisc)return
+  if(document.hidden){finishClassicPlayback();return}
   if(!clip){
    if(classicMonthPlayback()){animationTimer=setTimeout(()=>{if(epoch===animationEpoch)complete?.()},700);return}
    complete?.();return
@@ -1008,7 +1029,8 @@ async function playActivity(scene,complete,index,before,after){
   document.body.classList.add('activity-playing')
   let n=0
   function next(){
-   if(epoch!==animationEpoch||document.hidden)return
+   if(epoch!==animationEpoch)return
+   if(document.hidden){finishClassicPlayback();return}
    const pic=clip.frames[n]
    canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
    canvas.dataset.frame=String(n)
@@ -1017,16 +1039,19 @@ async function playActivity(scene,complete,index,before,after){
    else animationTimer=setTimeout(()=>{if(epoch!==animationEpoch)return;if(complete)complete();else clearActivityMusic()},clip.frameMs)
   }
   next()
- }catch{if(epoch===animationEpoch&&!document.hidden)complete?.()} // Unsupported local asset leaves gameplay unaffected.
+ }catch{if(epoch===animationEpoch){if(document.hidden)finishClassicPlayback();else complete?.()}} // Unsupported local asset leaves gameplay unaffected.
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActivityAnimation()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopActivityAnimation(true)}
+ else if(globalThis.PM2Classic640?.isActivityPlaying?.()&&!document.body.classList.contains('activity-playing')){stopActivityAnimation(true)}
+})
 function run(fn,action){
  stopActivityAnimation(false);stopMartialPresentation()
  $('error').textContent=''
  try{const s=fn();if(['festival-art-original','festival-dance-original','festival-cook-original'].includes(action))festivalArmed=s.festivalResult
  render(s)
  try{localStorage.setItem(key,Journey.save(s));$('notice').textContent='已存入此瀏覽器'}catch{$('notice').textContent='本機儲存失敗，請匯出 JSON'}}
- catch(e){$('error').textContent=e.message;return null}
+ catch(e){$('error').textContent=e.message;globalThis.PM2Classic640?.onError?.(e.message);return null}
  return current
 }
 $('new-default').onclick=()=>{

@@ -9,10 +9,11 @@ function buildGuardianCareer(lab=true){
  for(let i=0;i<180;i++){
   if(s.phase==='announcement'){act('continue');act('skip')}
   const job=s.stress>Math.max(12,s.stamina*.45)?'free':s.stamina<220?'farm':s.fightHidden<185?'combat':'sword'
-  try{act(job)}catch(e){
-   if(!['combat','sword'].includes(job)||!e.message.includes('學費不足'))throw e
-   act('farm')
-  }
+  if(['combat','sword'].includes(job)){
+   const probe=Journey.act(s,job)
+   if(probe.log.at(-1)?.insufficientTuition)act('farm')
+   else act(job)
+  }else act(job)
   if(s.swordHidden>=145&&s.fightHidden>=185&&s.phase==='plan'&&s.queue.length===3)
    return {state:s,periods:i+1,actions}
  }

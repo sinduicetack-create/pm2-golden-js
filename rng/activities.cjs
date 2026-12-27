@@ -20,9 +20,29 @@ function coursePass(passed,scandal,draw){
 function courseClip(passed,illness,trouble){
  return passed?0:illness<30&&trouble>=30?2:1
 }
+// Original pm2win.exe Seg 52..61 unpaid-tuition teacher lines.
+const courseUnpaidLines=Object.freeze({
+ science:'『我雖然為自然科學貢獻己身，但不付學費的話，我也無法留情。』',
+ poetry:'『這‧‧這個‧‧‧上課不付學費的話，不太好吧！』',
+ theology:'『%s小姐，這實在是難以啟齒，但是沒付學費的話，是沒法子上課的。』',
+ strategy:'『%s小姐，不付學費的話，今天的兵法課就無法繼續了。』',
+ sword:'『%s小姐，沒付學費的話，道場是無法繼續授課的。』',
+ combat:'『%s小姐，學費不夠的話，今天就先練到這裡吧。』',
+ magic:'『%s小姐，妳的學費似乎付不出來，這樣是不能上課的。』',
+ etiquette:'『%s小姐，沒帶夠學費的話，禮儀課是無法進行的。』',
+ painting:'『%s小姐，請把學費帶夠再來上課。』',
+ dance:'『%s小姐，若是不付學費的話，前途可是很灰暗哦。』'
+})
+function courseUnpaidLine(id,daughter){
+ const tpl=courseUnpaidLines[id]||'『%s小姐，學費不足，今天無法上課。』'
+ return tpl.replace(/%s/g,daughter||'女兒')
+}
 // Ordinary effects plus the separately verified 7DD9 branch.
+// Note (P2-3): original pm2win.exe (52:08ae) checks strict GOLD > fee ([0x7861]==3),
+// silently skipping when GOLD == fee. Modern JS uses s.gold < t.fee (GOLD >= fee attends),
+// and skips unaffordable days without throwing (Seg 52:087b..0b8a).
 function lesson(s,t,draw,conditions){
- if(s.gold<t.fee)throw Error('學費不足，未套用這次安排')
+ if(s.gold<t.fee)return null
  const half=Math.trunc(s.stamina/2)
  const bad=draw(0,s.stress),good=draw(0,half)
  const pass=coursePass(half+good>=bad,conditions?.scandal,draw)
@@ -49,4 +69,4 @@ function church(s,draw){
 function freeActionDay(stress, word8a65){
  return {stress:Math.max(0,sub16(stress,5)),word8a65:Math.max(0,sub16(word8a65,1))}
 }
-module.exports={courseIds:Object.freeze(ids),courseFieldMap:Object.freeze(fields),coursesOracle:Object.freeze(courses),courseNames,course,lesson,church,freeActionDay,coursePass,courseClip}
+module.exports={courseIds:Object.freeze(ids),courseFieldMap:Object.freeze(fields),coursesOracle:Object.freeze(courses),courseNames,courseUnpaidLines,courseUnpaidLine,course,lesson,church,freeActionDay,coursePass,courseClip}

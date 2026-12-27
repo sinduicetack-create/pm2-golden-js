@@ -24,7 +24,7 @@ const {southAwards}=require('./adventure-motion.cjs')
 const {next,scale}=require('./core.cjs')
 const {debitWalletRaw,creditWallet}=require('./wallet.cjs')
 const {meals,mealCost,mealDate,mealPurchase}=require('./restaurant.cjs')
-const {courseNames,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
+const {courseNames,courseUnpaidLine,course,lesson,courseClip,church,freeActionDay}=require('./activities.cjs')
 const {careerInput,occupation,careerPresentationCode}=require('./career-ending.cjs')
 const {resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS}=require('./ending-resolver.cjs')
 const {dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,buildRoyalSwordSoldEvent}=require('./event-dispatcher.cjs')
@@ -261,7 +261,7 @@ function schedule(s,job,presentation,paidTrip=null){
  const restStatus=job==='free'&&s.restOutingRules?healthStatus(s):null
  const sceneHealth=s.healthRules?healthStatus(s):null
  const presentationDays=presentation?.allDays===true
- let jobTimers=[0,0,0,0],representativeShown=false
+ let jobTimers=[0,0,0,0],representativeShown=false,insufficientTuition=false
  const pushScene=scene=>presentation.push(presentationDays?{...scene,date:{...s.date}}:scene)
  for(let day=p.lo;day<=p.hi;day++){
   s=advanceDate(s,{year:p.year,month:p.month,day})
@@ -292,22 +292,31 @@ function schedule(s,job,presentation,paidTrip=null){
    }else pushScene({kind:job,variant:jobOpeningVariant(job,s.ok,!!s.flag10,draw.seed())})
   }
   if(tier&&job!=='science'){
-   const passed=lesson(s,tier,draw,s.daily?s.workConditions:undefined)
-   // 53:0EE8 selects the ordinary clip from success, unless a prepared
-   // mental burden of at least 30 overrides a failure with clip 2.
-   // The old save shape has only boolean burden flags, not the exact word.
-   if(show&&(job==='poetry'||presentationDays||!representativeShown)){
-    const variant=sceneHealth?courseClip(passed,sceneHealth.illness,sceneHealth.trouble):job!=='poetry'?courseClip(passed,0,0):passed?0:(s.preparedBodyBurden>=30||!s.flag10)?1:s.flag90?2:undefined
-    pushScene({kind:job,variant,unverified:variant===undefined&&job==='poetry'})
-    representativeShown=true
+   if(s.gold<tier.fee){
+    insufficientTuition=true
+    if(show&&(presentationDays||!representativeShown)){pushScene({kind:job,insufficientGold:true});representativeShown=true}
+   }else{
+    const passed=lesson(s,tier,draw,s.daily?s.workConditions:undefined)
+    // 53:0EE8 selects the ordinary clip from success, unless a prepared
+    // mental burden of at least 30 overrides a failure with clip 2.
+    // The old save shape has only boolean burden flags, not the exact word.
+    if(show&&(job==='poetry'||presentationDays||!representativeShown)){
+     const variant=sceneHealth?courseClip(passed,sceneHealth.illness,sceneHealth.trouble):job!=='poetry'?courseClip(passed,0,0):passed?0:(s.preparedBodyBurden>=30||!s.flag10)?1:s.flag90?2:undefined
+     pushScene({kind:job,variant,unverified:variant===undefined&&job==='poetry'})
+     representativeShown=true
+    }
    }
   }
   if(job==='science'){
-   check(s.gold>=tier.fee,'學費不足，整期未套用')
-   // Keep RNG, condition override and animations on the same decision tape.
-   const r=scienceDayWithClock(s,draw,tier,s.week,s.daily?s.workConditions:undefined)
-   if(show)pushScene({kind:'science',variant:sceneHealth?courseClip(r.passed,sceneHealth.illness,sceneHealth.trouble):r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
-   s=r.state;s.work++;s.wins+=Number(r.passed)
+   if(s.gold<tier.fee){
+    insufficientTuition=true
+    if(show&&(presentationDays||!representativeShown)){pushScene({kind:'science',insufficientGold:true});representativeShown=true}
+   }else{
+    // Keep RNG, condition override and animations on the same decision tape.
+    const r=scienceDayWithClock(s,draw,tier,s.week,s.daily?s.workConditions:undefined)
+    if(show)pushScene({kind:'science',variant:sceneHealth?courseClip(r.passed,sceneHealth.illness,sceneHealth.trouble):r.passed?0:1,rolls:r.calls.filter(c=>c.type==='presentation').map(c=>c.value)})
+    s=r.state;s.work++;s.wins+=Number(r.passed)
+   }
   }
  }
  if(catalogJob){
@@ -345,7 +354,7 @@ function schedule(s,job,presentation,paidTrip=null){
  const surveillance=surveillanceStatus?surveillanceClose(s,surveillanceStatus,draw):null
  if(surveillance)s.surveillancePeriods=add16(s.surveillancePeriods??0,1)
  const restOuting=restStatus&&restAllowanceGate(s,restStatus,draw)?finishAllowanceOuting(s,draw):null
- s.log.push({...p,job,delta:s.gold-opening,...(restOuting?{restOuting}:{}),...(debtWork?{restaurantRepayment:true}:{}),wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
+ s.log.push({...p,job,delta:s.gold-opening,...(insufficientTuition?{insufficientTuition:true}:{}),...(restOuting?{restOuting}:{}),...(debtWork?{restaurantRepayment:true}:{}),wins:s.wins,work:s.work,...(catalogJob?{rate,experienceBefore,experienceAfter:s[catalogJob.experienceKey]}:{}),...(vacation?{vacation}:{}),...(surveillance?{surveillance}:{}),...(care?{care}:{}),...(catalogJob&&s.workConditions?{workTrouble:s.workConditions.trouble}:{})})
  s.seed=draw.seed()
  return afterPeriod(s,draw,tier?0:catalogJob?1:3)
 }
@@ -704,6 +713,7 @@ function act(old,a,presentation){
   const region=expeditionRegion(a)
   if(region){check(!s.restaurantDebt,'第一期須在餐廳打工抵餐費。');return departExpedition(s,region)}
   if(a.startsWith('itinerary:')){
+   check(!(s.age>=18&&s.monthClosed),'已滿十八歲，請進入成年結局')
    const agenda=a.slice(10).split(',')
    check(agenda.length===s.queue.length&&agenda.some(expeditionRegion))
    if(s.restaurantDebt)check(agenda[0]==='job37','第一期須在餐廳打工抵餐費。')
@@ -715,7 +725,8 @@ function act(old,a,presentation){
    s.itinerary=agenda
    return runItinerarySlot(s,presentation)
   }
-  if(!a.startsWith('month:')){checkRestMenu(s,a);return schedule(s,a,presentation)}
+  if(!a.startsWith('month:')){check(!(s.age>=18&&s.monthClosed),'已滿十八歲，請進入成年結局');checkRestMenu(s,a);return schedule(s,a,presentation)}
+  check(!(s.age>=18&&s.monthClosed),'已滿十八歲，請進入成年結局')
   const jobs=a.slice(6).split(',')
   check(jobs.length===s.queue.length,'需填滿剩餘行程')
   for(const job of jobs)checkRestMenu(s,job)
@@ -765,7 +776,7 @@ function act(old,a,presentation){
  }
  case 'mountain-closed':{
   check(a==='vacation-mountain'||a==='vacation-coast')
-  if(a==='vacation-mountain'){s.history.pop();return s}
+  if(a==='vacation-mountain'){if(s.history.at(-1)==='vacation-mountain')s.history.pop();return s}
   const {paidTrip,afterTrip=[]}=s
   delete s.paidTrip
   delete s.afterTrip
@@ -1499,7 +1510,22 @@ function act(old,a,presentation){
  case 'announcement':
   check(a==='continue');s.phase='choice';break
  case 'choice':
-  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||(a==='festival-dance'&&canDance(s))||(a==='festival-art'&&s.artFestivalRules&&s.artwork)||a==='skip')
+  check(a==='enter'||a==='festival-lobby'||a==='festival-cooking'||(a==='festival-dance'&&canDance(s))||(a==='festival-art'&&s.artFestivalRules&&s.artwork)||a==='skip'||a==='festival-rest')
+  if(a==='festival-rest'||(a==='skip'&&s.daily)){
+   const opening=s.gold
+   const year=s.date.year
+   s.gold=debitWalletRaw(s.gold,DIET_POLICIES[s.diet]?.cost??30)
+   s.monthClosed=false
+   for(let day=1;day<=31;day++){
+    s=advanceDate(s,{year,month:10,day})
+    const rest=freeActionDay(s.stress,s.familyRelation??0)
+    s.stress=rest.stress
+    if(s.familyRelation!==undefined)s.familyRelation=rest.word8a65
+   }
+   s.queue=[]
+   s.log.push({year,month:10,lo:1,hi:31,job:'festival-rest',delta:s.gold-opening,wins:0,work:0,message:'『沒參加收穫季，只好留在家中悠閒的渡過了一個月。』'})
+   return finish(s,clock(s.seed))
+  }
   if(a==='skip'){s.phase='plan';break}
   s=advanceDate(s,nextDate(s.date));s.monthClosed=false
   if(a==='festival-dance'){s.phase='festival-dance';return s}
@@ -1568,8 +1594,7 @@ function act(old,a,presentation){
  case 'festival-contest-result':
   check(a==='festival-return-plan')
   delete s.danceDress
-  if(s.festivalResult.kind==='art'){s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))}
-  s.queue=monthlyPeriods(nextDate(s.date));s.monthClosed=true;s.phase='plan';return s
+  s=advanceDate(s,{...s.date,day:31});return finish(s,clock(s.seed))
  case 'festival-lobby':
   check(a==='festival-arena');s.phase='festival-arena';return s
  case 'festival-arena':
@@ -1648,4 +1673,4 @@ function marriageOutcome(s){
  return {primary,alternative,marriageScore:marriageScore(primary),style,
   narrative:marriageLines[primary][style-1],name:spouses[primary],alternativeName:spouses[alternative]}
 }
-module.exports={MARRIAGE_METRIC_KEYS,GUIDE_STAT_KEYS,evaluateMarriageStatus,getStatGuide,listStatGuides,CAREER_CATEGORIES,STAT_LABELS,STAT_SHORT_LABELS,listAnchorableCareers,listAnchorableCareersByCategory,getCareerSpec,evaluateCareerAnchor,getRecommendedActivities,isDirectDissolveOutfit:require('./wardrobe.cjs').isDirectDissolveOutfit,shouldUseDirectDissolve:require('./wardrobe.cjs').shouldUseDirectDissolve,BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,expansionSpriteUrl,activeOutfitSummary:s=>activeOutfitSummary(s,outfitNames),listOwnedOutfits:s=>listOwnedOutfits(s,outfitNames),CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,vacationArtIndex,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}
+module.exports={MARRIAGE_METRIC_KEYS,GUIDE_STAT_KEYS,evaluateMarriageStatus,getStatGuide,listStatGuides,CAREER_CATEGORIES,STAT_LABELS,STAT_SHORT_LABELS,listAnchorableCareers,listAnchorableCareersByCategory,getCareerSpec,evaluateCareerAnchor,getRecommendedActivities,isDirectDissolveOutfit:require('./wardrobe.cjs').isDirectDissolveOutfit,shouldUseDirectDissolve:require('./wardrobe.cjs').shouldUseDirectDissolve,BASE_COLORS,BASE_UNDERWEAR_LIST,EXPANSION_OUTFITS,defaultWardrobeState,normalizeWardrobe,expansionClothingStock,expansionOutfitPrice,expansionSpriteUrl,activeOutfitSummary:s=>activeOutfitSummary(s,outfitNames),listOwnedOutfits:s=>listOwnedOutfits(s,outfitNames),CAMP_ZONES,NORTH_CHESTS,fairyBallResult,fairyTeaResult,unicornCampResult,westDemonDealResult,buildRoyalSwordSoldEvent,duelRatings:s=>careerInput(s).ratings.slice(0,2),ratings:s=>careerInput(s).ratings,resolveEnding,CAREER_ENDINGS,MARRIAGE_ENDINGS,DIET_POLICIES,connections,effectiveDiscountWord,applyRobberyArrest,dispatchSpecialEvents,applyEventChoice,getPalaceRoster,computeWallPainting,festivalStageTrack:require('./scene-music.cjs').festivalStageTrack,campaignMonthLength,careerPresentationCode,...require('./opening-profile.cjs'),demonBanquetGate,demonBoonStats,meals,mealCost,mealDate,butlerOutcome,marriageOutcome,danceCostume,danceOutfits,canDance,paintings,homeItems,travelKinds,vacationFee,vacationArtIndex,saleCatalog,scheduleCareWarning,hospitalQuote,careKinds,restOptions,workCatalog,workByKey,jobMenu,jobRate,healthStatus,healthNotices,dayKey,allowanceAmount,voiceCue,merchantStock,martialNames,homeTrack,sceneTrack,castleRoster,guardAllowed,castleVisitors,castleDateRoster,castleOriginalVisitors,castleOriginalMenu,castleOriginalCues,tavernAvailable,create,fresh,act,save,load,maxSaveBytes:defaults.maxSaveBytes,notices,courseNames,courseUnpaidLine,course,stock,marketStock,price,gear,forestGearAllowed,clothingStock,mysteryClothing,mysteryGoods,outfitNames,equippedStats,equipmentBonusLabel,outfitBonus,appearance,treeVisit,bountyPreview,westElderOptions,expeditionAvailable}

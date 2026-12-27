@@ -28,7 +28,7 @@ function settle(st){
 {
  let s=J.fresh('生日')
  a.equal(s.age,10)
- for(let m=0;m<13;m++){a.ok(!ids(s).includes('birthday_gift'),'no birthday gift at age 10');s=settle(J.act(s,'month:free,free,free'))}
+ for(let m=0;m<12;m++){a.ok(!ids(s).includes('birthday_gift'),'no birthday gift at age 10');s=settle(J.act(s,'month:free,free,free'))}
  a.equal(s.age,11)
  a.deepEqual(s.date,{year:1211,month:1,day:31})
  a.equal(s.pendingBirthdayAge,undefined)
