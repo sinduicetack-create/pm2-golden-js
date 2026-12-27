@@ -1,0 +1,856 @@
+{
+  "title": "PM2 Stage 1 原版 NPC 頭像對應表（ISO / PM2WIN vs pm2-golden-js）",
+  "totalRoleEntries": 62,
+  "summary": {
+    "totalUniquePortraitsAudited": 58,
+    "totalRoleEntries": 62,
+    "statusBreakdown": {
+      "ok": 2,
+      "partial_other_scene_only": 11,
+      "missing": 49,
+      "historical_doc_mismatches_flagged": 4
+    },
+    "globalColorDepthIssue": "pm2-golden-js loads 16-color 4bpp DATA/FACE/F###.DAT (rng/iso-media.cjs:238,245,301,447,523,899) instead of 256-color 8bpp MDATA/FACE/F###.DAT."
+  },
+  "entries": [
+    {
+      "category": "shopkeepers",
+      "role_zh": "武器店／防具店老闆・傑諾",
+      "role_en": "Weapon & Armor Shopkeeper (Zeno)",
+      "orig_id": "F074",
+      "faceId": 74,
+      "orig_iso_file": "MDATA/FACE/F074.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "武器店工讀小姐・安妮塔",
+      "role_en": "Weapon Shop Part-timer (Anita)",
+      "orig_id": "F098",
+      "faceId": 98,
+      "orig_iso_file": "MDATA/FACE/F098.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "洋裝店／服裝店老闆娘・瑪露",
+      "role_en": "Dress / Clothing Shopkeeper (Malu)",
+      "orig_id": "F075",
+      "faceId": 75,
+      "orig_iso_file": "MDATA/FACE/F075.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "道具店／雜貨店老闆・夏樂姆",
+      "role_en": "General / Item Shopkeeper (Shalom)",
+      "orig_id": "F076",
+      "faceId": 76,
+      "orig_iso_file": "MDATA/FACE/F076.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "雜貨店工讀小姐・溫蒂",
+      "role_en": "General Shop Part-timer (Wendy)",
+      "orig_id": "F099",
+      "faceId": 99,
+      "orig_iso_file": "MDATA/FACE/F099.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "餐廳老闆・巴魯布",
+      "role_en": "Restaurant Owner / Chef (Barubu)",
+      "orig_id": "F064",
+      "faceId": 64,
+      "orig_iso_file": "MDATA/FACE/F064.DAT",
+      "status": "ok"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "餐廳女侍・瑪魯西亞",
+      "role_en": "Restaurant Waitress (Marusia)",
+      "orig_id": "F101",
+      "faceId": 101,
+      "orig_iso_file": "MDATA/FACE/F101.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "教堂・麗修女",
+      "role_en": "Church Nun (Sister Rei)",
+      "orig_id": "F053",
+      "faceId": 53,
+      "orig_iso_file": "MDATA/FACE/F053.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "醫院・隆巴魯迪尼醫生",
+      "role_en": "Hospital Doctor (Dr. Lombardini)",
+      "orig_id": "F077",
+      "faceId": 77,
+      "orig_iso_file": "MDATA/FACE/F077.DAT",
+      "status": "ok"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "占卜師",
+      "role_en": "Fortune-teller",
+      "orig_id": "F130",
+      "faceId": 130,
+      "orig_iso_file": "MDATA/FACE/F130.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "shopkeepers",
+      "role_zh": "神秘商店店主（旅商人）",
+      "role_en": "Mystic Shopkeeper / Traveling Peddler",
+      "orig_id": "F131",
+      "faceId": 131,
+      "orig_iso_file": "MDATA/FACE/F131.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（日常預設對話）",
+      "role_en": "Cube (Default Butler Dialogue)",
+      "orig_id": "F039",
+      "faceId": 39,
+      "orig_iso_file": "MDATA/FACE/F039.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 2・開心微笑）",
+      "role_en": "Cube (Expression 2 - Cheerful)",
+      "orig_id": "F040",
+      "faceId": 40,
+      "orig_iso_file": "MDATA/FACE/F040.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 3・閉眼微笑）",
+      "role_en": "Cube (Expression 3 - Pleased / Closed Eyes)",
+      "orig_id": "F041",
+      "faceId": 41,
+      "orig_iso_file": "MDATA/FACE/F041.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 4・擔心健康／憂慮）",
+      "role_en": "Cube (Expression 4 - Worried / Health Warning)",
+      "orig_id": "F042",
+      "faceId": 42,
+      "orig_iso_file": "MDATA/FACE/F042.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 5・眨眼俏皮）",
+      "role_en": "Cube (Expression 5 - Winking)",
+      "orig_id": "F043",
+      "faceId": 43,
+      "orig_iso_file": "MDATA/FACE/F043.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 6・驚訝）",
+      "role_en": "Cube (Expression 6 - Surprised)",
+      "orig_id": "F044",
+      "faceId": 44,
+      "orig_iso_file": "MDATA/FACE/F044.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 7・生氣保護女兒）",
+      "role_en": "Cube (Expression 7 - Angry / Protective)",
+      "orig_id": "F045",
+      "faceId": 45,
+      "orig_iso_file": "MDATA/FACE/F045.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 8・困惑／流汗）",
+      "role_en": "Cube (Expression 8 - Troubled / Sweatdrop)",
+      "orig_id": "F046",
+      "faceId": 46,
+      "orig_iso_file": "MDATA/FACE/F046.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 9・呆愣）",
+      "role_en": "Cube (Expression 9 - Blank / Stunned)",
+      "orig_id": "F047",
+      "faceId": 47,
+      "orig_iso_file": "MDATA/FACE/F047.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 10・嘆氣無奈）",
+      "role_en": "Cube (Expression 10 - Sighing)",
+      "orig_id": "F048",
+      "faceId": 48,
+      "orig_iso_file": "MDATA/FACE/F048.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 11・認真／武鬥播報）",
+      "role_en": "Cube (Expression 11 - Serious / Tournament Announcer)",
+      "orig_id": "F049",
+      "faceId": 49,
+      "orig_iso_file": "MDATA/FACE/F049.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（表情 12・溫柔害羞）",
+      "role_en": "Cube (Expression 12 - Gentle / Blushing)",
+      "orig_id": "F050",
+      "faceId": 50,
+      "orig_iso_file": "MDATA/FACE/F050.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（與女兒結婚結局 A）",
+      "role_en": "Cube (Butler Marriage Ending A)",
+      "orig_id": "F203",
+      "faceId": 203,
+      "orig_iso_file": "MDATA/FACE/F203.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "cube_expressions",
+      "role_zh": "管家吉普（與女兒結婚結局 B）",
+      "role_en": "Cube (Butler Marriage Ending B)",
+      "orig_id": "F204",
+      "faceId": 204,
+      "orig_iso_file": "MDATA/FACE/F204.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "王城門衛／守衛",
+      "role_en": "Castle Gatekeeper / Guard",
+      "orig_id": "F080",
+      "faceId": 80,
+      "orig_iso_file": "MDATA/FACE/F080.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "近衛騎士",
+      "role_en": "Royal Guard Knight",
+      "orig_id": "F081",
+      "faceId": 81,
+      "orig_iso_file": "MDATA/FACE/F081.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "將軍（兼軍事課老師／武鬥頒獎主持）",
+      "role_en": "General (Castle / Strategy / Martial Host)",
+      "orig_id": "F054",
+      "faceId": 54,
+      "orig_iso_file": "MDATA/FACE/F054.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "大臣／宰相",
+      "role_en": "Minister / Chancellor",
+      "orig_id": "F082",
+      "faceId": 82,
+      "orig_iso_file": "MDATA/FACE/F082.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "主教",
+      "role_en": "Bishop",
+      "orig_id": "F083",
+      "faceId": 83,
+      "orig_iso_file": "MDATA/FACE/F083.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "寵妃",
+      "role_en": "Royal Favorite / Concubine",
+      "orig_id": "F084",
+      "faceId": 84,
+      "orig_iso_file": "MDATA/FACE/F084.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "王妃",
+      "role_en": "Queen",
+      "orig_id": "F085",
+      "faceId": 85,
+      "orig_iso_file": "MDATA/FACE/F085.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "國王",
+      "role_en": "King",
+      "orig_id": "F086",
+      "faceId": 86,
+      "orig_iso_file": "MDATA/FACE/F086.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "宮廷小丑",
+      "role_en": "Court Jester",
+      "orig_id": "F087",
+      "faceId": 87,
+      "orig_iso_file": "MDATA/FACE/F087.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "青年武官／王子（預設）",
+      "role_en": "Young Officer / Prince (Default)",
+      "orig_id": "F088",
+      "faceId": 88,
+      "orig_iso_file": "MDATA/FACE/F088.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "青年武官／王子（表情 2）",
+      "role_en": "Young Officer / Prince (Expression 2)",
+      "orig_id": "F089",
+      "faceId": 89,
+      "orig_iso_file": "MDATA/FACE/F089.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "青年武官／王子（表情 3）",
+      "role_en": "Young Officer / Prince (Expression 3)",
+      "orig_id": "F090",
+      "faceId": 90,
+      "orig_iso_file": "MDATA/FACE/F090.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "青年武官／王子（表情 4）",
+      "role_en": "Young Officer / Prince (Expression 4)",
+      "orig_id": "F091",
+      "faceId": 91,
+      "orig_iso_file": "MDATA/FACE/F091.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "castle_npcs",
+      "role_zh": "青年武官／王子（表情 5）",
+      "role_en": "Young Officer / Prince (Expression 5)",
+      "orig_id": "F092",
+      "faceId": 92,
+      "orig_iso_file": "MDATA/FACE/F092.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "科學課老師・鍊金術師巴克雷歐",
+      "role_en": "Science Teacher (Alchemist Bakureo)",
+      "orig_id": "F051",
+      "faceId": 51,
+      "orig_iso_file": "MDATA/FACE/F051.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "詩詞課老師・詩人卡姆斯多古",
+      "role_en": "Poetry Teacher (Poet Kamustogu)",
+      "orig_id": "F052",
+      "faceId": 52,
+      "orig_iso_file": "MDATA/FACE/F052.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "神學課老師・麗修女",
+      "role_en": "Theology Teacher (Sister Rei)",
+      "orig_id": "F053",
+      "faceId": 53,
+      "orig_iso_file": "MDATA/FACE/F053.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "軍事課老師・將軍",
+      "role_en": "Strategy Teacher (General)",
+      "orig_id": "F054",
+      "faceId": 54,
+      "orig_iso_file": "MDATA/FACE/F054.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "劍術課老師・劍士雷夫德魯",
+      "role_en": "Sword Teacher (Swordsman Refdoru)",
+      "orig_id": "F055",
+      "faceId": 55,
+      "orig_iso_file": "MDATA/FACE/F055.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "格鬥課老師・格鬥家卡爾霍克斯",
+      "role_en": "Combat Teacher (Fighter Kalhox)",
+      "orig_id": "F056",
+      "faceId": 56,
+      "orig_iso_file": "MDATA/FACE/F056.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "魔法課老師・魔法師巴托拿姆",
+      "role_en": "Magic Teacher (Wizard Batonam)",
+      "orig_id": "F057",
+      "faceId": 57,
+      "orig_iso_file": "MDATA/FACE/F057.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "禮儀課老師・老者巴多薩斯",
+      "role_en": "Etiquette Teacher (Elder Badosas)",
+      "orig_id": "F058",
+      "faceId": 58,
+      "orig_iso_file": "MDATA/FACE/F058.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "繪畫課老師・王宮畫師斐魯金斯",
+      "role_en": "Painting Teacher (Royal Painter Ferugins)",
+      "orig_id": "F059",
+      "faceId": 59,
+      "orig_iso_file": "MDATA/FACE/F059.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "class_teachers",
+      "role_zh": "舞蹈課老師・托貝",
+      "role_en": "Dance Teacher (Tobe)",
+      "orig_id": "F060",
+      "faceId": 60,
+      "orig_iso_file": "MDATA/FACE/F060.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "育幼院負責人・拉達尼亞",
+      "role_en": "Nursery Employer (Radania)",
+      "orig_id": "F061",
+      "faceId": 61,
+      "orig_iso_file": "MDATA/FACE/F061.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "旅館老闆・迪亞賽",
+      "role_en": "Inn Employer (Diase)",
+      "orig_id": "F062",
+      "faceId": 62,
+      "orig_iso_file": "MDATA/FACE/F062.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "農場地主・彭哥雷",
+      "role_en": "Farm Employer (Pengore)",
+      "orig_id": "F063",
+      "faceId": 63,
+      "orig_iso_file": "MDATA/FACE/F063.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "餐廳老闆・巴魯布（打工雇主）",
+      "role_en": "Restaurant Employer (Barubu)",
+      "orig_id": "F064",
+      "faceId": 64,
+      "orig_iso_file": "MDATA/FACE/F064.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "伐木師傅・荷仕",
+      "role_en": "Lumberjack Employer (Hoshi)",
+      "orig_id": "F065",
+      "faceId": 65,
+      "orig_iso_file": "MDATA/FACE/F065.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "美容院美髮師・莎拉",
+      "role_en": "Hairdresser Employer (Sarah)",
+      "orig_id": "F066",
+      "faceId": 66,
+      "orig_iso_file": "MDATA/FACE/F066.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "泥水工師傅・多斯卡魯",
+      "role_en": "Mason Employer (Doskaru)",
+      "orig_id": "F067",
+      "faceId": 67,
+      "orig_iso_file": "MDATA/FACE/F067.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "獵人・克武",
+      "role_en": "Hunter Employer (Kuwu)",
+      "orig_id": "F068",
+      "faceId": 68,
+      "orig_iso_file": "MDATA/FACE/F068.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "守墓者・巴朗",
+      "role_en": "Graveyard Keeper (Baran)",
+      "orig_id": "F069",
+      "faceId": 69,
+      "orig_iso_file": "MDATA/FACE/F069.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "家庭教師雇主・伯爵夫人",
+      "role_en": "Tutor Employer (Countess)",
+      "orig_id": "F070",
+      "faceId": 70,
+      "orig_iso_file": "MDATA/FACE/F070.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "酒場老闆・多米托利",
+      "role_en": "Tavern Employer (Dmitri)",
+      "orig_id": "F071",
+      "faceId": 71,
+      "orig_iso_file": "MDATA/FACE/F071.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "酒店經理・薩巴",
+      "role_en": "Cabaret Manager (Saba)",
+      "orig_id": "F072",
+      "faceId": 72,
+      "orig_iso_file": "MDATA/FACE/F072.DAT",
+      "status": "missing"
+    },
+    {
+      "category": "job_employers",
+      "role_zh": "夜總會老闆・提雷馬克男爵",
+      "role_en": "Nightclub Employer (Baron Telemachus)",
+      "orig_id": "F073",
+      "faceId": 73,
+      "orig_iso_file": "MDATA/FACE/F073.DAT",
+      "status": "missing"
+    }
+  ],
+  "guardians": [
+    {
+      "planet": 0,
+      "faceId": 187,
+      "orig_id": "F187",
+      "name": "火星神馬爾斯"
+    },
+    {
+      "planet": 1,
+      "faceId": 188,
+      "orig_id": "F188",
+      "name": "金星神維納斯"
+    },
+    {
+      "planet": 2,
+      "faceId": 189,
+      "orig_id": "F189",
+      "name": "水星神墨丘利"
+    },
+    {
+      "planet": 3,
+      "faceId": 190,
+      "orig_id": "F190",
+      "name": "月神德暮"
+    },
+    {
+      "planet": 4,
+      "faceId": 191,
+      "orig_id": "F191",
+      "name": "太陽神阿波羅"
+    },
+    {
+      "planet": 5,
+      "faceId": 192,
+      "orig_id": "F192",
+      "name": "木星神朱比特"
+    },
+    {
+      "planet": 6,
+      "faceId": 193,
+      "orig_id": "F193",
+      "name": "土星神薩圖恩"
+    },
+    {
+      "planet": 7,
+      "faceId": 194,
+      "orig_id": "F194",
+      "name": "天王星神烏拉諾斯"
+    },
+    {
+      "planet": 8,
+      "faceId": 195,
+      "orig_id": "F195",
+      "name": "海王星神涅普頓"
+    },
+    {
+      "planet": 9,
+      "faceId": 196,
+      "orig_id": "F196",
+      "name": "冥王星神普魯托"
+    }
+  ],
+  "portraitIndex": {
+    "convention": "Integer face ID matching webtest/pm2-classic-640.js (e.g. 39 -> MDATA/FACE/F039.DAT)",
+    "cube": {
+      "default": 39,
+      "expressions": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "ref": "F039-F050"
+    },
+    "daughter": {
+      "young": 18,
+      "teen": 37,
+      "youngRange": "F001-F019",
+      "teenRange": "F020-F038"
+    },
+    "shops": {
+      "武器屋_老闆_傑諾": {
+        "portraitId": 74,
+        "ref": "F074"
+      },
+      "武器屋_店員_安妮塔": {
+        "portraitId": 98,
+        "ref": "F098"
+      },
+      "服裝店_老闆娘_瑪露": {
+        "portraitId": 75,
+        "ref": "F075"
+      },
+      "雜貨店_老闆_夏樂姆": {
+        "portraitId": 76,
+        "ref": "F076"
+      },
+      "雜貨店_店員_溫蒂": {
+        "portraitId": 99,
+        "ref": "F099"
+      },
+      "餐廳_老闆_巴魯布": {
+        "portraitId": 64,
+        "ref": "F064"
+      },
+      "餐廳_服務生_瑪魯西亞": {
+        "portraitId": 101,
+        "ref": "F101"
+      },
+      "教堂_麗修女": {
+        "portraitId": 53,
+        "ref": "F053"
+      },
+      "醫院_隆巴魯迪尼醫生": {
+        "portraitId": 77,
+        "ref": "F077"
+      },
+      "神秘商店_老闆": {
+        "portraitId": 131,
+        "ref": "F131"
+      }
+    },
+    "castle": {
+      "王城守衛": {
+        "portraitId": 80,
+        "ref": "F080"
+      },
+      "近衛騎士": {
+        "portraitId": 81,
+        "ref": "F081"
+      },
+      "庫魯卡將軍": {
+        "portraitId": 54,
+        "ref": "F054"
+      },
+      "大臣": {
+        "portraitId": 82,
+        "ref": "F082"
+      },
+      "主教": {
+        "portraitId": 83,
+        "ref": "F083"
+      },
+      "寵妃": {
+        "portraitId": 84,
+        "ref": "F084"
+      },
+      "王妃": {
+        "portraitId": 85,
+        "ref": "F085"
+      },
+      "國王": {
+        "portraitId": 86,
+        "ref": "F086"
+      },
+      "宮廷小丑": {
+        "portraitId": 87,
+        "ref": "F087"
+      },
+      "青年武官": {
+        "portraitId": 88,
+        "ref": "F088-F092"
+      }
+    },
+    "teachers": {
+      "自然科學_鍊金術師巴克雷歐": {
+        "portraitId": 51,
+        "ref": "F051"
+      },
+      "詩詞_詩人卡姆斯多古": {
+        "portraitId": 52,
+        "ref": "F052"
+      },
+      "神學_麗修女": {
+        "portraitId": 53,
+        "ref": "F053"
+      },
+      "軍學_庫魯卡將軍": {
+        "portraitId": 54,
+        "ref": "F054"
+      },
+      "劍術_劍士雷夫德魯": {
+        "portraitId": 55,
+        "ref": "F055"
+      },
+      "格鬥術_格鬥家卡爾霍克斯": {
+        "portraitId": 56,
+        "ref": "F056"
+      },
+      "魔法_魔法師巴托拿姆": {
+        "portraitId": 57,
+        "ref": "F057"
+      },
+      "禮儀_老者巴多薩斯": {
+        "portraitId": 58,
+        "ref": "F058"
+      },
+      "繪畫_王宮畫師斐魯金斯": {
+        "portraitId": 59,
+        "ref": "F059"
+      },
+      "舞蹈_舞蹈老師托貝": {
+        "portraitId": 60,
+        "ref": "F060"
+      }
+    },
+    "jobEmployers": {
+      "家庭管理_管家吉普": {
+        "portraitId": 39,
+        "ref": "F039"
+      },
+      "育幼院_拉達尼亞": {
+        "portraitId": 61,
+        "ref": "F061"
+      },
+      "旅館_迪亞賽": {
+        "portraitId": 62,
+        "ref": "F062"
+      },
+      "農場_地主彭哥雷": {
+        "portraitId": 63,
+        "ref": "F063"
+      },
+      "教堂_修女麗": {
+        "portraitId": 53,
+        "ref": "F053"
+      },
+      "餐廳_巴魯布": {
+        "portraitId": 64,
+        "ref": "F064"
+      },
+      "伐木場_荷仕": {
+        "portraitId": 65,
+        "ref": "F065"
+      },
+      "美容院_美髮師莎拉": {
+        "portraitId": 66,
+        "ref": "F066"
+      },
+      "工地_泥水工人多斯卡魯": {
+        "portraitId": 67,
+        "ref": "F067"
+      },
+      "狩獵區_獵人克武": {
+        "portraitId": 68,
+        "ref": "F068"
+      },
+      "墓園_守墓者巴朗": {
+        "portraitId": 69,
+        "ref": "F069"
+      },
+      "家庭教師_伯爵夫人": {
+        "portraitId": 70,
+        "ref": "F070"
+      },
+      "酒店_酒場老闆多米托利": {
+        "portraitId": 71,
+        "ref": "F071"
+      },
+      "酒家_經理薩巴": {
+        "portraitId": 72,
+        "ref": "F072"
+      },
+      "大夜總會_提雷馬克男爵": {
+        "portraitId": 73,
+        "ref": "F073"
+      }
+    },
+    "guardians": {
+      "note": "Save/Load/Quit system menu uses the daughter guardian planet portrait F187-F196",
+      "range": "F187-F196"
+    }
+  }
+}

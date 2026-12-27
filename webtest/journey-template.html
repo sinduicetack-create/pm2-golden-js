@@ -322,6 +322,8 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 #s640BannerAmount{background:#000;color:#f7d7c0;padding:2px 8px;min-width:68px;text-align:right;font-family:monospace;font-size:14px}
 #s640AnimBox{left:26px;top:233px;width:331px;height:141px;padding:3px;display:grid;place-items:center;background:#000}
 #s640AnimCanvas{width:320px;height:128px;display:block;background:#000}
+#s640AnimFaceWrap{position:absolute;left:508px;top:114px;width:105px;height:109px;padding:3px;display:grid;place-items:center;background:#14080a}
+#s640AnimFace{width:96px;height:96px;display:block;image-rendering:pixelated}
 #s640AnimDialogue{left:370px;top:233px;width:243px;height:141px;padding:8px 10px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
 #s640AnimSkip{position:absolute;right:6px;bottom:6px;min-height:0!important;padding:1px 8px!important;font-size:11px!important;border:1px solid #f0b898!important;background:#5c1818!important;color:#fff!important}
 #s640MiniLeft{left:34px;top:381px;width:187px;height:45px;padding:4px}
@@ -681,6 +683,7 @@ body.classic-window:not(.qa-mode) #pm2Lower #animationGallery{border-top:1px das
  <div id="s640ActivityLayer" hidden>
   <div id="s640CostBanner"><span id="s640BannerLabel">學費</span><span id="s640BannerAmount">0G</span></div>
   <div id="s640AnimBox" class="s640-silver-box"><canvas id="s640AnimCanvas" width="320" height="128"></canvas></div>
+  <div id="s640AnimFaceWrap" class="s640-silver-box" hidden><canvas id="s640AnimFace" width="96" height="96"></canvas></div>
   <div id="s640AnimDialogue" class="s640-silver-box">
    <div id="s640AnimText"></div>
    <button type="button" id="s640AnimSkip">略過</button>

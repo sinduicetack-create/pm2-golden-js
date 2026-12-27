@@ -123,7 +123,7 @@ function render(s){
   text='已使用 '+Journey.homeItems[r.id].name+'，消耗 1 個。'
   options=['back'];break
  }
- case 'town':text='街上 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','fortune','back'];break
+ case 'town':text=(globalThis.OrigDialogues?.getDialogue('shop.street.prompt'))||'到街上逛逛，要去那兒好呢？';options=['arms','clothes','market','restaurant','church-visit',...(s.careRules?['hospital']:[]),'mystery','fortune','back'];break
  case 'castle':
   text='王城 · 守衛提醒，來拜訪城裡的人要講禮儀。'
   const roster=Journey.castleDateRoster(s.date,s.jesterHomeVisits)
@@ -215,75 +215,101 @@ function render(s){
   if(v.person===(original?'jester':'knight'))text=v.result==='refused'?'談話能力不足，'+name+'拒絕交談。':name+'的會面：感受 +'+v.sense+'，社交評價 −'+v.socialCost+'。'
   options=['back'];break
  }
- case 'church-visit':text='教堂 · 罪孽 '+(s.sin??0)+'　捐獻次數 '+(s.donations??0);options=['donate','back'];break
+ case 'church-visit':text=(globalThis.OrigDialogues?.getDialogue('shop.church.donation.ask'))||'『歡迎妳到教堂來，請問妳是否願意捐贈１００Ｇ幫助教會呢？』';options=['donate','back'];break
  case 'hospital':{
-  const q=Journey.hospitalQuote(s)
-  text=q.sick?'醫師診察：治療費 '+q.cost+'G，可減少 '+q.relief+' 點疲勞。':'醫師診察：目前不需要治療。'
+  const q=Journey.hospitalQuote(s),OD=globalThis.OrigDialogues
+  text=q.sick
+   ?((OD?.getDialogue('shop.hospital.diagnose')||'『來吧！我來幫妳診斷病因。』')+'\n'+(OD?.formatDialogue('shop.hospital.quote',q.cost)||('『嗯～這次的診療需要花費'+q.cost+'Ｇ，妳說好不好呢？』')))
+   :(OD?.getDialogue('shop.hospital.not_sick')||'『這裡是醫院，請妳生病的時候再來。』')
   options=q.sick?['hospital-treat','back']:['back'];break
  }
  case 'hospital-result':{
-  const q=s.hospitalReceipt
-  text=q.kind==='treated'?'診治完畢。支付 '+q.cost+'G，疲勞 −'+q.relief+'。':'持有金額不足，未進行治療。'
+  const q=s.hospitalReceipt,OD=globalThis.OrigDialogues
+  text=q.kind==='treated'
+   ?((OD?.formatDialogue('shop.hospital.fatigue_down',q.relief)||('疲勞下降了'+q.relief+'點數。'))+'\n'+(OD?.getDialogue('shop.hospital.after_treatment')||'『治療之後，仍然會感到疲勞，不過下個月就會完全恢復了。』'))
+   :(OD?.getDialogue('shop.hospital.insufficient')||'『抱歉！沒錢的話，沒辦法幫妳看病。』')
   options=['back'];break
  }
  case 'illness-ending':text='久病結局：女兒因病離世。';options=[];break
- case 'restaurant':
-  text=s.restaurantDebt?'餐廳 · 請先打工抵餐費。':s.lastMeal===Journey.mealDate(s)?'餐廳 · 今天已經用過餐。':'餐廳 · 選擇餐點'
+ case 'restaurant':{
+  const OD=globalThis.OrigDialogues
+  text=s.restaurantDebt
+   ?(OD?.getDialogue('shop.restaurant.debt.notice')||'『從明天開始工作。』')
+   :s.lastMeal===Journey.mealDate(s)
+    ?(OD?.getDialogue('shop.restaurant.closed')||'『今天已經打烊了！』')
+    :(OD?.getDialogue('shop.restaurant.greet.owner')||'『歡迎光臨！請來享用精緻的餐點。』')
+ }
   options=(s.restaurantDebt||s.lastMeal===Journey.mealDate(s)?[]:Journey.meals.map(row=>{
    const key='restaurant-order:'+row[0]
    labels[key]=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G';return key
   })).concat('back');break
  case 'restaurant-offer':{
-  const row=Journey.meals.find(row=>row[0]===s.mealOffer)
-  text=row[2]+' '+Journey.mealCost(row,s.discountWord??0)+'G。要點餐嗎？'
+  const row=Journey.meals.find(row=>row[0]===s.mealOffer),cost=Journey.mealCost(row,s.discountWord??0),OD=globalThis.OrigDialogues
+  text=OD?.formatDialogue('shop.restaurant.price',row[2],cost)||('『'+row[2]+'的價格是'+cost+'Ｇ。』')
   options=['restaurant-confirm','back'];break
  }
  case 'restaurant-result':{
-  const r=s.mealReceipt,row=Journey.meals.find(row=>row[0]===r.id)
-  text=row[2]+(r.unpaid?'，餐費 '+r.cost+'G 不足，未扣款。下一期須到餐廳無薪打工抵餐費。':'，支付 '+r.cost+'G。')+'疲勞 −'+r.relief+'，體重 +'+(r.weight/100).toFixed(2)+' kg，體力 +'+r.stamina+'。'
+  const r=s.mealReceipt,OD=globalThis.OrigDialogues
+  const wInt=Math.floor((r.weight||0)/100),wDec=String((r.weight||0)%100).padStart(2,'0')
+  const parts=[
+   OD?.getDialogue('shop.restaurant.finished')||'『吃完了，感覺真棒！』',
+   OD?.formatDialogue('shop.restaurant.fatigue_down',r.relief)||('疲勞下降了'+r.relief+'點數！'),
+   OD?.formatDialogue('shop.restaurant.stamina_up',r.stamina)||('體力上升了'+r.stamina+'點數！'),
+   OD?.formatDialogue('shop.restaurant.weight_up',wInt,wDec)||('體重增加了'+wInt+'.'+wDec+'公斤‧‧‧‧'),
+   r.unpaid
+    ?((OD?.getDialogue('shop.restaurant.insufficient')||'『小姐！妳的錢不夠唷～』')+'\n'+(OD?.getDialogue('shop.restaurant.debt.notice')||'『從明天開始工作。』'))
+    :(OD?.formatDialogue('shop.restaurant.bill.owner',r.cost)||('『一共是'+r.cost+'Ｇ。』'))
+  ]
+  text=parts.join('\n')
   options=['back'];break
  }
  case 'market':
-  text='雜貨店 · 選擇物品查看價格'
+  text=(globalThis.OrigDialogues?.getDialogue('shop.general.greet.owner'))||'『妳好！這裡是雜貨店。』'
   options=Journey.marketStock.map(([id,,name])=>{
    const a='market-offer:'+id
    labels[a]=name+' '+Journey.price(id,s.discountWord??0,Journey.marketStock)+'G'
    return a
   }).concat('shop-sell','back');break
  case 'shop-sell':{
-  text='雜貨店 · 賣二手貨'
+  const OD=globalThis.OrigDialogues
   options=Journey.saleCatalog(s).map(row=>{
    const key='shop-sale:'+row.index,name=row.name??items[row.id]??('道具 #'+row.id)
    labels[key]=name+(row.field?'（遠征防具欄）':'')+(row.status==='ready'?' · '+row.value+'G':' · 不出售')
    return key
   }).concat('back')
-  if(options.length===1)text+='：沒有東西可以賣。'
+  text=options.length===1?(OD?.getDialogue('shop.general.sell.nothing')||'沒有東西可以賣。'):(OD?.getDialogue('shop.general.greet.owner')||'『妳好！這裡是雜貨店。』')
   break
  }
  case 'shop-sale-offer':{
-  const row=Journey.saleCatalog(s)[s.saleIndex],name=row.name??items[row.id]??('道具 #'+row.id)
-  text=row.status==='ready'?name+'可賣 '+row.value+'G，要出售嗎？':row.status==='equipped'?'不能出售穿在身上或使用中的裝備。':row.status==='ordinary'?'不收普通衣服。':'這件物品的原版賣價仍待確認。'
+  const OD=globalThis.OrigDialogues,row=Journey.saleCatalog(s)[s.saleIndex],name=row.name??items[row.id]??('道具 #'+row.id)
+  text=row.status==='ready'
+   ?(OD?.formatDialogue('shop.general.sell.offer.owner',name,row.value)||('『'+name+'我出'+row.value+'Ｇ向妳買好嗎？』'))
+   :row.status==='equipped'
+    ?(OD?.getDialogue('shop.general.sell.equipped.owner')||'『裝備在身上的東西是不能賣的！』')
+    :row.status==='ordinary'
+     ?(OD?.getDialogue('shop.general.sell.plain_clothes.owner')||'『這件普通的衣服我這兒隨地都是，所以不收普通的衣服唷。』')
+     :'這件物品的原版賣價仍待確認。'
   options=row.status==='ready'?['shop-sale-confirm','back']:['back'];break
  }
  case 'shop-sale-result':{
-  const r=s.lastSale
-  if(r.royalSwordSold)text='恩賜之劍賣出：社交−30、戰士−30、人際−'+r.relationDrop+'。\n'
-  text=(r.royalSwordSold?text+'已出售，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。':'已出售一件物品，收到 '+r.received+'G'+(r.received!==r.value?'（錢包達上限，報價 '+r.value+'G）':'')+'。')
+  const OD=globalThis.OrigDialogues,r=s.lastSale
+  const thanks=OD?.getDialogue('shop.general.sell.done.owner')||'『好的，非常謝謝妳！』'
+  text=(r.royalSwordSold?'恩賜之劍賣出：社交−30、戰士−30、人際−'+r.relationDrop+'。\n':'')+thanks
   options=['back'];break
  }
  case 'market-offer':{
-  const row=Journey.marketStock.find(([id])=>id===s.marketOffer)
-  text=row[2]+' '+Journey.price(row[0],s.discountWord??0,Journey.marketStock)+'G。要購買嗎？'
+  const OD=globalThis.OrigDialogues,row=Journey.marketStock.find(([id])=>id===s.marketOffer),cost=Journey.price(row[0],s.discountWord??0,Journey.marketStock)
+  text=OD?.formatDialogue('shop.general.price',row[2],cost)||('『'+row[2]+'的價格是'+cost+'Ｇ。』')
   options=['market-confirm','back'];break
  }
  case 'arms':
-  text='武器屋 · 點選即購買，回育成畫面穿戴'
+  text=(globalThis.OrigDialogues?.getDialogue('shop.weapon.greet.owner'))||'『歡迎光臨！這裡擁有齊全的武器及防具。』'
   options=Journey.stock.map(([id])=>{
    labels['buy'+id]=items[id]+' '+Journey.price(id,s.discountWord??0)+'G'
    return 'buy'+id
   }).concat('back');break
  case 'clothes':{
-  text='服裝店・選購後放入背包或衣櫃，不會自動換上。'
+  text=(globalThis.OrigDialogues?.getDialogue('shop.clothes.greet'))||'『歡迎光臨，請問小姐喜歡什麼款式的服裝？』'
   const w=Journey.normalizeWardrobe?Journey.normalizeWardrobe(s):{ownedOutfits:[]}
   const discWord=Journey.effectiveDiscountWord?Journey.effectiveDiscountWord(s):0
   const origOpts=Journey.clothingStock.map(([id,cost])=>{
@@ -333,7 +359,7 @@ function render(s){
   else{text=weather+'到了。沒有'+garment+'，體力會減少。';options=['season-continue']}
   break
  }
- case 'mystery':text='神秘商店';options=['mystery-upper','mystery-lower','grant1','grant10','back'];break
+ case 'mystery':text=(globalThis.OrigDialogues?.getDialogue('shop.mystery.greet'))||'『歡迎進入神秘商店。』';options=['mystery-upper','mystery-lower','grant1','grant10','back'];break
  case 'mystery-upper':
  case 'mystery-lower':
   text=s.phase==='mystery-upper'?'神秘商店・上排服裝':'神秘商店・下排服裝'
@@ -1997,8 +2023,7 @@ async function refreshFestivalArt(){
     ctx.font='bold 16px "Microsoft JhengHei", sans-serif';ctx.fillStyle='#241c1a';ctx.textAlign='center'
     const name=id=>id===1?state.daughter:Journey.martialNames[id]??String(id??'')
     if(count>=1)ctx.fillText(name(award.champion),216,234,166)
-    if(count>=2)ctx.fillText(name(award.runnerUp),424,234,166)
-   }
+    if(count>=2)ctx.fillText(name(award.runnerUp),424,234,166)   }
    if(reduced.matches)display(2)
    else{display(1);festivalMotion=setTimeout(()=>display(2),640)}
   }catch{}

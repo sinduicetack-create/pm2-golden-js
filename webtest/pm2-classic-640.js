@@ -17,23 +17,14 @@
   free:[5,5],'vacation-mountain':[4,5],'vacation-coast':[3,5],surveillance:[7,5],'care-steward':[5,5],'care-family':[5,5],'care-sanatorium':[11,5],'care-hospital':[11,5],'travel-spring':[4,5],'travel-summer':[4,5],'travel-autumn':[4,5],'travel-winter':[4,5]
  };
  const COURSE_IDS=['science','poetry','theology','strategy','sword','combat','magic','etiquette','painting','dance'];
- const COURSE_DESC={
-  science:'自然科學：提升智力、學習理性思考。',
-  poetry:'詩詞：培養感受力、氣質與藝術修養。',
-  theology:'神學：以信仰為基礎，提升智力、信仰與抗魔。',
-  strategy:'軍事：學習戰術，提升戰鬥技術與智力。',
-  sword:'劍術：鍛鍊劍技，提升戰鬥技術與攻擊能力。',
-  combat:'格鬥術：徒手格鬥訓練，提升體力、戰鬥與防禦。',
-  magic:'魔法：學習魔法技術與魔法能力。',
-  etiquette:'禮儀：培養優雅氣質與禮儀表現。',
-  painting:'繪畫：磨練藝術修養與感受力。',
-  dance:'舞蹈：鍛鍊體力、魅力與藝術修養。'
- };
+ const OD=globalThis.OrigDialogues;
+ const OP=globalThis.OrigPortraits;
+ const COURSE_DESC=Object.fromEntries(COURSE_IDS.map(id=>[id,(OD?.getCourseDesc?.(id))||id]));
  const ERRANTRY_LIST=[
-  {key:'expedition-east',name:'東部',sub:'森林地帶',desc:'前往東部森林地帶進行武者修行。'},
-  {key:'expedition-west',name:'西部',sub:'沙漠地帶',desc:'前往西部沙漠地帶進行武者修行。'},
-  {key:'expedition-south',name:'南部',sub:'水鄉地帶',desc:'前往南部水鄉地帶進行武者修行。'},
-  {key:'expedition-north',name:'北部',sub:'冰山地帶',desc:'前往北部冰山地帶進行武者修行。'}
+  {key:'expedition-east',name:'東部',sub:'森林地帶',desc:(OD?.getErrantryDesc?.('expedition-east'))||'蒼鬱的森林和沼澤，對初學者是比較安全的路程。'},
+  {key:'expedition-west',name:'西部',sub:'沙漠地帶',desc:(OD?.getErrantryDesc?.('expedition-west'))||'傳說是通往地獄的恐怖沙漠，希望在啟程前已受到了充分的訓練。'},
+  {key:'expedition-south',name:'南部',sub:'水鄉地帶',desc:(OD?.getErrantryDesc?.('expedition-south'))||'被河川和瀑布環繞的地區，有許多水棲的怪物出沒。'},
+  {key:'expedition-north',name:'北部',sub:'冰山地帶',desc:(OD?.getErrantryDesc?.('expedition-north'))||'雪和冰的山脈地帶，注意山頂附近的銀狼。'}
  ];
  const TIER_NAMES=['','初級','中級','上級','專家'];
 
@@ -766,14 +757,15 @@ let activeSpecialReply=null;
   if(!open||!s)return;
 
   renderScheduleCalendarGrid(s);
-  void loadFaceInto($('s640ButlerFace'),50);
+  void loadFaceInto($('s640ButlerFace'),OP?OP.cubePortraitForState(s):39);
 
   if(sched.step==='category'){
-   $('s640ButlerText').textContent=sched.hoverDesc||('行程表的安排\n本月小姐的行程是？（第 '+(sched.slotIndex+1)+' 次）');
+   const slotPrompt=OD?.formatDialogue?.('menu.schedule.slot_prompt',sched.slotIndex+1)||('本月小姐的行程是？（第'+(sched.slotIndex+1)+'次）');
+   $('s640ButlerText').textContent=sched.hoverDesc||slotPrompt;
    openGoldMenu([481,221,78,110],[
     {label:'上課學習',onClick:()=>{
      if((s.gold??0)<0){
-      sched.hoverDesc='『老爺，現在我們的帳簿上是赤字，學費付不出來。』';
+      sched.hoverDesc=OD?.getDialogue?.('menu.schedule.deficit_warn')||'『老爺，現在我們的帳簿上是赤字，學費付不出來。』';
       renderScheduleLayer(s);
       return;
      }
@@ -799,7 +791,7 @@ let activeSpecialReply=null;
     const rInfo=rec?.courses?.[id];
     const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':'';
     const aDesc=(rInfo?.helpsUnmet&&rInfo.detailText?('\n'+rInfo.detailText):'')+(rInfo?.hurtsTarget&&rInfo.warningText?('\n'+rInfo.warningText):'');
-    return {key:id,name:Journey.courseNames[id]||id,sub:tier+'('+cnt+'次) '+(c?.fee??30)+'G',anchorClass:aCls,anchorHint:rInfo?.helpsUnmet?(rInfo.hintText||''):'',desc:(COURSE_DESC[id]||'')+'（已上 '+cnt+' 期，目前 '+tier+'）'+aDesc,disabled:false};
+    return {key:id,name:Journey.courseNames[id]||id,sub:tier+'('+cnt+'次) '+(c?.fee??30)+'G',anchorClass:aCls,anchorHint:rInfo?.helpsUnmet?(rInfo.hintText||''):'',desc:(COURSE_DESC[id]||'')+aDesc,disabled:false};
    });
    renderPickerGrid(s,items,0);
   }else if(sched.step==='job'){
@@ -813,7 +805,7 @@ let activeSpecialReply=null;
     const rInfo=rec?.jobs?.[row.key];
     const aCls=rInfo?.helpsUnmet?'is-anchor-unmet':'';
     const aDesc=(rInfo?.helpsUnmet&&rInfo.detailText?('\n'+rInfo.detailText):'')+(rInfo?.hurtsTarget&&rInfo.warningText?('\n'+rInfo.warningText):'');
-    return {key:row.key,name:row.name,sub:row.paid?(rate+'G Lv'+grade):'無薪',anchorClass:aCls,anchorHint:rInfo?.helpsUnmet?(rInfo.hintText||''):'',desc:row.name+'（'+row.age+'歲開放）：日薪 '+rate+'G，累積 '+xp+' 次（Lv'+grade+'）。'+aDesc,disabled:false};
+    return {key:row.key,name:row.name,sub:row.paid?(rate+'G Lv'+grade):'無薪',anchorClass:aCls,anchorHint:rInfo?.helpsUnmet?(rInfo.hintText||''):'',desc:((OD?.getJobDesc?.(row.key))||row.name)+aDesc,disabled:false};
    });
    renderPickerGrid(s,items,items.length<=6?2:0);
   }else if(sched.step==='errantry'){
@@ -829,17 +821,17 @@ let activeSpecialReply=null;
    const seasonMonth=s.queue?.[0]?.month??s.date?.month??1;
    const seasonName=['冬','春','夏','秋'][Math.floor(((seasonMonth%12)/3))]||'春';
    const rests=[];
-    if(opts.includes('free'))rests.push({key:'free',name:'在家休息',sub:'自由行動 0G',desc:'在家休息（自由行動）：讓女兒自由行動，減輕疲勞、增進親子關係。'});
+    if(opts.includes('free'))rests.push({key:'free',name:'在家休息',sub:'自由行動 0G',desc:(OD?.getRestDesc?.('free'))||'給予零用錢，讓她自由的行動。'});
    // 原版山上／海邊渡假全年皆可安排；季節只改變效果，不封鎖選項。
-   if(opts.includes('vacation-mountain'))rests.push({key:'vacation-mountain',name:'山上休息',sub:seasonName+'季 '+fee+'G',desc:'山上休息：全家前往山上渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞並提升感受，秋季效果更佳、體重略增；結束時親子關係 +3。'});
-   if(opts.includes('vacation-coast'))rests.push({key:'vacation-coast',name:'海邊休息',sub:seasonName+'季 '+fee+'G',desc:'海邊休息：全家前往海邊渡假（目前'+seasonName+'季，全年可安排，費用 '+fee+'G）。每日減輕疲勞，夏季效果最佳且體重略減；結束時親子關係 +3。'});
-   if(opts.includes('surveillance'))rests.push({key:'surveillance',name:'嚴加看管',sub:'0G',desc:'監視不良狀態的女兒，減輕疲勞但會略降親子關係。'});
-   if(opts.includes('care-family'))rests.push({key:'care-family',name:'在家休養',sub:'父親照顧 10G/日',desc:'生病期間在家休養，由父親照顧（每日 10G；錢不夠時改由管家照顧）。'});
-   if(opts.includes('care-steward'))rests.push({key:'care-steward',name:'管家看護',sub:'0G',desc:'生病期間由管家在家安靜休養看護。'});
-   if(opts.includes('care-sanatorium'))rests.push({key:'care-sanatorium',name:'療養院',sub:'20G/日',desc:'生病期間前往療養院休養（每日 20G）。'});
+   if(opts.includes('vacation-mountain'))rests.push({key:'vacation-mountain',name:'山上休息',sub:seasonName+'季 '+fee+'G',desc:(OD?.getRestDesc?.('vacation-mountain'))||'父親和女兒一起，到山上或海邊遊玩。'});
+   if(opts.includes('vacation-coast'))rests.push({key:'vacation-coast',name:'海邊休息',sub:seasonName+'季 '+fee+'G',desc:(OD?.getRestDesc?.('vacation-coast'))||'父親和女兒一起，到山上或海邊遊玩。'});
+   if(opts.includes('surveillance'))rests.push({key:'surveillance',name:'嚴加看管',sub:'0G',desc:(OD?.getRestDesc?.('surveillance'))||'讓她自由的行動，但是管家會在後面偷偷的監視著。'});
+   if(opts.includes('care-family'))rests.push({key:'care-family',name:'在家休養',sub:'父親照顧 10G/日',desc:(OD?.getRestDesc?.('care-family'))||'在家中安靜休息。'});
+   if(opts.includes('care-steward'))rests.push({key:'care-steward',name:'管家看護',sub:'0G',desc:(OD?.getRestDesc?.('care-steward'))||'在家中安靜休息。'});
+   if(opts.includes('care-sanatorium'))rests.push({key:'care-sanatorium',name:'療養院',sub:'20G/日',desc:(OD?.getRestDesc?.('care-sanatorium'))||'到海邊或山邊靜養。'});
    renderPickerGrid(s,rests,2);
   }else if(sched.step==='confirm'){
-   $('s640ButlerText').textContent='「是的，把行程排入小姐的行程表。」\n老爺，這是本月排定的行程表，‥可以嗎？';
+   $('s640ButlerText').textContent=(OD?.getDialogue?.('menu.schedule.final_confirm'))||'老爺，這是本月排定的行程表‧‧‧可以嗎？';
    openGoldMenu([481,221,94,70],[
     {label:'實行行程表',onClick:()=>{
      const action=(sched.slots.some(k=>k.startsWith('expedition-'))?'itinerary:':'month:')+sched.slots.join(',');
@@ -864,7 +856,7 @@ let activeSpecialReply=null;
   hideGoldMenu();
   const srcEvent=$('event')?.textContent||'';
   if(s.phase==='mountain-closed'){
-   $('s640GenericText').textContent=srcEvent||'大雪封山，目前無法前往山上渡假。要改去海邊渡假嗎？';
+   $('s640GenericText').textContent=srcEvent||(OD?.getDialogue?.('menu.rest.mountain_closed'))||'『老爺，這個冬天的天氣相當寒冷，山上的道路已經被封閉，沒有辦法上山了。』';
    const b=document.createElement('button');
    b.type='button';b.className='s640-gold-item';
    b.textContent='改去海邊渡假';
@@ -921,7 +913,31 @@ let activeSpecialReply=null;
   else if(entry?.care?.fallback)extraLine='『老爺，我們付不出這一筆錢唷。』\n結果，還是由管家負責看護‧‧‧‧‧‧';
   else if(entry?.care?.kind==='care-sanatorium'&&entry.care.daysTreated<entry.care.days)extraLine='沒有錢了‧‧‧';
   else if(entry?.job==='festival-rest')extraLine='『沒參加收穫季，只好留在家中悠閒的渡過了一個月。』';
-  $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+(extraLine||$('activityResult')?.textContent||'循序漸進，便有成果。');
+  const actPortrait=OP?.activityPortraitForKind?.(kind)||null;
+  const animFaceWrap=$('s640AnimFaceWrap');
+  if(animFaceWrap){
+   animFaceWrap.hidden=!actPortrait?.portraitId;
+   if(actPortrait?.portraitId)void loadFaceInto($('s640AnimFace'),actPortrait.portraitId);
+  }
+  let origActLine='';
+  if(!extraLine){
+   if(isCourse){
+    const cKind=dayNum<=1?'intro':(dayNum>=10?'closing':'daily_progress');
+    origActLine=OD?.getClassDialogue?.(kind,cKind,st.daughter||'女兒')?.text||OD?.getClassDialogue?.(kind,'intro')?.text||'';
+   }else if(kind==='vacation-mountain'||kind==='vacation-coast'){
+    const dest=kind==='vacation-mountain'?'mountain':'coast';
+    const sm=st.date?.month??1;
+    const sn=['冬','春','夏','秋'][Math.floor((sm%12)/3)]||'春';
+    origActLine=OD?.getVacationDialogue?.(dest,'play',sn)?.text||'';
+   }else if(kind==='free'){
+    origActLine=OD?.getRestDesc?.('free')||'';
+   }else{
+    const jKind=dayNum<=1?'intro':(dayNum>=10?'pay_normal':'daily_success');
+    origActLine=OD?.getJobDialogue?.(kind,jKind,dayNum,Math.abs(delta))?.text||OD?.getJobDialogue?.(kind,'intro')?.text||'';
+   }
+  }
+  const speakerPrefix=actPortrait?.name&&origActLine.includes('『')?(actPortrait.name+'：'):'';
+  $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+(extraLine||$('activityResult')?.textContent||(speakerPrefix+origActLine)||'');
   const spec=ACTIVITY_STATS[kind]||(isCourse?[['智力','intelligence',999],['信仰','faith',999],['抗魔能力','magicDefenseHidden',100],['疲勞','stress',100]]:[['掃地洗衣','cleaningHidden',100],['戰鬥技術','fightHidden',100],['魅力','charm',999],['疲勞','stress',100]]);
   const valOf=k=>k==='artHidden'?(st.artHidden??st.art??0):(st[k]??0);
   const leftStats=spec.slice(0,2).map(([l,k,mx])=>[l,valOf(k),mx]);
@@ -966,29 +982,29 @@ let activeSpecialReply=null;
  }
 
  const PALACE_SPEAKERS={
-  guard:{name:'王城守衛',face:80,greet:'『給妳一個忠告，妳所面對的人都是偉大的人物，對提昇人際關係有很好的效果唷！』'},
-  knight:{name:'近衛騎士',face:81,greet:'『能與談吐優雅的小姐交流，真是騎士的榮幸。』'},
-  general:{name:'將軍',face:54,greet:'『哈哈哈！很有將門之風的好姑娘！』'},
-  minister:{name:'大臣',face:82,greet:'『歡迎來到王宮。國政繁忙，但樂意與有禮的小姐交談。』'},
-  bishop:{name:'主教',face:83,greet:'『願星神的祝福常伴小姐左右。』'},
-  favorite:{name:'寵妃',face:84,greet:'『哎呀，真是一位標緻的小姐，來陪我說說話吧。』'},
-  queen:{name:'王妃',face:85,greet:'『王宮歡迎優雅嫻靜的小姐前來作客。』'},
-  king:{name:'國王',face:86,greet:'『喔！勇者的女兒來了嗎？讓朕看看妳成長了多少。』'},
-  jester:{name:'宮廷小丑',face:87,greet:'『嘻嘻嘻！今天也帶了王都最有趣的話題喔！』'},
-  officer:{name:'青年武官',face:88,greet:'『一年一度的見面……很高興今天又在王城遇見妳。』'}
+  guard:{name:'王城守衛',face:OP?.CASTLE_PORTRAITS?.guard?.portraitId||80,greet:OD?.getDialogue?.('castle.castle.entrance.first.1')||'『給妳一個忠告，妳所面對的人都是偉大的人物，對提昇人際關係有很好的效果唷！』'},
+  knight:{name:'近衛騎士',face:OP?.CASTLE_PORTRAITS?.knight?.portraitId||81,greet:OD?.getDialogue?.('castle.castle.knight.gain.1')||'『嗯？是誰想和我見面？』'},
+  general:{name:'庫魯卡將軍',face:OP?.CASTLE_PORTRAITS?.general?.portraitId||54,greet:OD?.getDialogue?.('castle.castle.general.gain.1')||'『嗯‧‧‧？做什麼。』'},
+  minister:{name:'大臣',face:OP?.CASTLE_PORTRAITS?.minister?.portraitId||82,greet:OD?.getDialogue?.('castle.castle.minister.gain.1')||'『我是這個國家的政務大臣。』'},
+  bishop:{name:'主教',face:OP?.CASTLE_PORTRAITS?.bishop?.portraitId||83,greet:OD?.getDialogue?.('castle.castle.bishop.gain.1')||'『大主教，請給我一點時間。』'},
+  favorite:{name:'寵妃',face:OP?.CASTLE_PORTRAITS?.favorite?.portraitId||84,greet:OD?.getDialogue?.('castle.castle.favorite.gain.1')||'『啊‧‧‧是誰？』'},
+  queen:{name:'王妃',face:OP?.CASTLE_PORTRAITS?.queen?.portraitId||85,greet:OD?.getDialogue?.('castle.castle.queen.gain.1')||'『咦，是誰？』'},
+  king:{name:'國王',face:OP?.CASTLE_PORTRAITS?.king?.portraitId||86,greet:OD?.getDialogue?.('castle.castle.king.gain.1')||'『我就是國王。』'},
+  jester:{name:'宮廷小丑',face:OP?.CASTLE_PORTRAITS?.jester?.portraitId||87,greet:OD?.getDialogue?.('castle.castle.jester.socialHigh.1')||OD?.getDialogue?.('castle.castle.jester.zero.1')||'『嘻嘻嘻……』'},
+  officer:{name:'青年武官',face:OP?.CASTLE_PORTRAITS?.officer?.portraitId||88,greet:OD?.getDialogue?.('castle.castle.officer.first.ask.1')||'『一年一度的見面……』'}
  };
  const SHOP_SPEAKERS={
-  town:{name:'',face:null,greet:'「到街上逛逛，要去那兒好呢？」'},
-  arms:{name:'武器屋傑諾',face:74,greet:'『歡迎光臨！這裡擁有齊全的武器及防具。』'},
-  clothes:{name:'服裝店老闆娘',face:75,greet:'『歡迎光臨，請問小姐喜歡什麼款式的服裝？』'},
-  market:{name:'雜貨店老闆',face:76,greet:'『妳好！這裡是雜貨店。』'},
-  'market-offer':{name:'雜貨店老闆',face:76},'shop-sell':{name:'雜貨店老闆',face:76},'shop-sale-offer':{name:'雜貨店老闆',face:76},'shop-sale-result':{name:'雜貨店老闆',face:76},
-  restaurant:{name:'餐廳老闆',face:64,greet:'『歡迎光臨！請來享用精緻的餐點。』'},
-  'restaurant-offer':{name:'餐廳老闆',face:64},'restaurant-result':{name:'餐廳老闆',face:64},
-  'church-visit':{name:'麗修女',face:53,greet:'『歡迎妳到教堂來，請問妳是否願意捐贈１００Ｇ幫助教會呢？』'},
-  hospital:{name:'醫師',face:77,greet:'『讓我為小姐診察一下身體狀況吧。』'},'hospital-result':{name:'醫師',face:77},
-  mystery:{name:'神秘商店',face:131,greet:'『呵呵呵……這裡只賣一般商店找不到的稀世珍品。』'},
-  'mystery-upper':{name:'神秘商店',face:131},'mystery-lower':{name:'神秘商店',face:131}
+  town:{name:'',face:null,greet:OD?.getDialogue?.('shop.street.prompt')||'到街上逛逛，要去那兒好呢？'},
+  arms:{name:'武器屋傑諾',face:OP?.SHOP_PORTRAITS?.arms?.portraitId||74,greet:OD?.getDialogue?.('shop.weapon.greet.owner')||'『歡迎光臨！這裡擁有齊全的武器及防具。』'},
+  clothes:{name:'服裝店老闆娘瑪露',face:OP?.SHOP_PORTRAITS?.clothes?.portraitId||75,greet:OD?.getDialogue?.('shop.clothes.greet')||'『歡迎光臨，請問小姐喜歡什麼款式的服裝？』'},
+  market:{name:'雜貨店老闆夏樂姆',face:OP?.SHOP_PORTRAITS?.market?.portraitId||76,greet:OD?.getDialogue?.('shop.general.greet.owner')||'『妳好！這裡是雜貨店。』'},
+  'market-offer':{name:'雜貨店老闆夏樂姆',face:OP?.SHOP_PORTRAITS?.market?.portraitId||76},'shop-sell':{name:'雜貨店老闆夏樂姆',face:OP?.SHOP_PORTRAITS?.market?.portraitId||76},'shop-sale-offer':{name:'雜貨店老闆夏樂姆',face:OP?.SHOP_PORTRAITS?.market?.portraitId||76},'shop-sale-result':{name:'雜貨店老闆夏樂姆',face:OP?.SHOP_PORTRAITS?.market?.portraitId||76},
+  restaurant:{name:'餐廳老闆巴魯布',face:OP?.SHOP_PORTRAITS?.restaurant?.portraitId||64,greet:OD?.getDialogue?.('shop.restaurant.greet.owner')||'『歡迎光臨！請來享用精緻的餐點。』'},
+  'restaurant-offer':{name:'餐廳老闆巴魯布',face:OP?.SHOP_PORTRAITS?.restaurant?.portraitId||64},'restaurant-result':{name:'餐廳老闆巴魯布',face:OP?.SHOP_PORTRAITS?.restaurant?.portraitId||64},
+  'church-visit':{name:'麗修女',face:OP?.SHOP_PORTRAITS?.church?.portraitId||53,greet:OD?.getDialogue?.('shop.church.donation.ask')||'『歡迎妳到教堂來，請問妳是否願意捐贈１００Ｇ幫助教會呢？』'},
+  hospital:{name:'隆巴魯迪尼醫生',face:OP?.SHOP_PORTRAITS?.hospital?.portraitId||77,greet:OD?.getDialogue?.('shop.hospital.diagnose')||'『來吧！我來幫妳診斷病因。』'},'hospital-result':{name:'隆巴魯迪尼醫生',face:OP?.SHOP_PORTRAITS?.hospital?.portraitId||77},
+  mystery:{name:'神秘商店老闆',face:OP?.SHOP_PORTRAITS?.mystery?.portraitId||131,greet:OD?.getDialogue?.('shop.mystery.greet')||'『歡迎進入神秘商店。』'},
+  'mystery-upper':{name:'神秘商店老闆',face:OP?.SHOP_PORTRAITS?.mystery?.portraitId||131},'mystery-lower':{name:'神秘商店老闆',face:OP?.SHOP_PORTRAITS?.mystery?.portraitId||131}
  };
  const sceneCache=new Map();
 
@@ -1048,12 +1064,18 @@ let activeSpecialReply=null;
    {key:'maintain',label:'節約飲食',cost:10},
    {key:'slim',label:'減肥節食',cost:5}
   ];
-  const curObj=opts.find(o=>o.key===cur)||opts[0];
-  showSpeakerDialogue('吉普','『老爺，'+(s.daughter||'小姐')+'的健康管理要採用那一種方法呢？』\n目前：'+curObj.label+'（'+curObj.cost+'G）',39,null);
+  const cubeFace=OP?.CUBE_PORTRAITS?.default||39;
+  const dietLine=k=>OD?.getDietDesc?.(k)||'';
+  showSpeakerDialogue('吉普',dietLine(cur)||('『老爺，'+(s.daughter||'小姐')+'的健康管理要採用那一種方法呢？』'),cubeFace,null);
   openGoldMenu([481,186,118,136],[
    ...opts.map(o=>({label:(o.key===cur?'▶ ':'')+o.label,onClick:()=>{subMode='hub';hideGoldMenu();globalThis.PM2Bridge.takeAction('diet:'+o.key);}})),
    {label:'延用舊方法',onClick:()=>{subMode='hub';hideGoldMenu();renderStage(s);}}
   ]);
+  const btns=[...($('s640GoldMenu')?.querySelectorAll('button')||[])];
+  opts.forEach((o,idx)=>{
+   if(btns[idx])btns[idx].onmouseenter=()=>showSpeakerDialogue('吉普',dietLine(o.key),cubeFace,null);
+  });
+  if(btns[opts.length])btns[opts.length].onmouseenter=()=>showSpeakerDialogue('吉普',OD?.getDialogue?.('menu.diet.confirm_keep')||'『好的，老爺，我們還是按照上個月的方法。』',cubeFace,null);
   return true;
  }
 
@@ -1084,8 +1106,12 @@ let activeSpecialReply=null;
    const v=s.castleVisit||{};
    const key=v.person||'guard';
    const sp=PALACE_SPEAKERS[key]||PALACE_SPEAKERS.guard;
+   let branch=v.result==='refused'?'refused':v.result==='full'?'full':(v.gain===0?'zero':'gain');
+   if(key==='jester'&&branch==='gain')branch=(s.social??0)>=50?'socialHigh':'socialLow';
+   const dlgObj=OD?.getCastleDialogue?.(key,branch,{args:[s.daughter||'女兒']});
+   const origText=dlgObj?.lines?.length?dlgObj.lines.slice(0,2).join('\n'):sp.greet;
    const evText=$('event')?.textContent||'';
-   const line=v.result==='refused'?(sp.name+'婉拒了這次謁見。\n'+evText):(sp.greet+'\n'+evText);
+   const line=origText+(evText&&!origText.includes(evText)?('\n'+evText):'');
    showNpcLeftDialogue(sp.name,line,sp.face,{fx:102,fy:224,dx:218,dy:224,dw:264,dh:124},()=>globalThis.PM2Bridge.takeAction('back'));
    return true;
   }
@@ -1167,7 +1193,7 @@ let activeSpecialReply=null;
   const greet=evalCur
    ?('『水晶球已鎖定【'+evalCur.name+'】之路（目前達標 '+evalCur.metCount+'/'+evalCur.totalCount+' 項）。\n點選其他職業可隨時更換，素質頁與排程都會同步高亮提示喔。』')
    :('『歡迎來到占卜屋。請在上方挑選想鎖定的目標職業，\n選定後素質頁與課程／打工選單皆會自動標示重點！』');
-  showNpcLeftDialogue('占卜師',greet,53,{fx:20,fy:342,dx:136,dy:342,dw:484,dh:116},null);
+  showNpcLeftDialogue('占卜師',greet,OP?.SHOP_PORTRAITS?.fortune?.portraitId||130,{fx:20,fy:342,dx:136,dy:342,dw:484,dh:116},null);
   renderCatalogPanel(
    '占卜屋（職業錨定）',
    evalCur?('目前目標：'+evalCur.name+'（'+evalCur.metCount+'/'+evalCur.totalCount+' 達標）'):'尚未錨定目標職業（共 '+allCareers.length+' 種結局）',
@@ -1189,7 +1215,7 @@ let activeSpecialReply=null;
    $('s640TalkFaceWrap').hidden=true;$('s640VoiceReplay').hidden=true;$('s640TalkContinue').hidden=true;
    talkBox.hidden=false;
    talkBox.style.left='10px';talkBox.style.top='341px';talkBox.style.width='268px';talkBox.style.height='116px';
-   $('s640TalkText').textContent='上街逛逛，要去那兒好呢？';
+   $('s640TalkText').textContent=OD?.getDialogue?.('shop.street.prompt')||'到街上逛逛，要去那兒好呢？';
    const hub=$('s640TownHub');hub.hidden=false;
    const defs=[
     {act:'arms',label:'武器屋',ic:'shop-arms',x:372,y:196},
@@ -1221,7 +1247,7 @@ let activeSpecialReply=null;
   // 2. Original PM2 Church: top-left framed E009 + Nun (F053) on left + dialogue + gold 捐贈/不要 menu
   if(s.phase==='church-visit'){
    void showSceneFrame('MDATA/EVENT/E009.DAT');
-   showNpcLeftDialogue('麗修女','『歡迎妳到教堂來，請問妳是否願意捐贈100G幫助教會呢？』\n（目前罪孽 '+(s.sin??0)+' · 已捐獻 '+(s.donations??0)+' 次）',53,{fx:20,fy:226,dx:136,dy:226,dw:262,dh:116},null);
+   showNpcLeftDialogue('麗修女',OD?.getDialogue?.('shop.church.donation.ask')||'『歡迎妳到教堂來，請問妳是否願意捐贈１００Ｇ幫助教會呢？』',OP?.SHOP_PORTRAITS?.church?.portraitId||53,{fx:20,fy:226,dx:136,dy:226,dw:262,dh:116},null);
    openGoldMenu([481,221,98,74],[
     {label:'捐　　贈',disabled:s.gold<100,onClick:()=>globalThis.PM2Bridge.takeAction('donate')},
     {label:'不　　要',onClick:()=>globalThis.PM2Bridge.takeAction('back')}
@@ -1235,8 +1261,9 @@ let activeSpecialReply=null;
   hideGoldMenu();
   void showSceneFrame('MDATA/EVENT/E009.DAT');
   const sp=SHOP_SPEAKERS[s.phase]||{name:'商店',face:76,greet:''};
-  const evText=$('event')?.textContent||sp.greet||'';
-  showSpeakerDialogue(sp.name,sp.greet&&!evText.includes('『')?(sp.greet+'\n'+evText):evText,sp.face,null);
+  const evText=($('event')?.textContent||'').trim();
+  const displayLine=evText||sp.greet||'';
+  showSpeakerDialogue(sp.name,displayLine,sp.face,null);
   const srcBtns=[...($('actions')?.querySelectorAll('button')||[])];
   const nodes=[];
   let backFn=()=>globalThis.PM2Bridge.takeAction('back');
@@ -1432,13 +1459,15 @@ let activeSpecialReply=null;
  }
  function renderSystemOverlay(s){
   if(subMode!=='system'||(s.phase!=='plan'&&s.phase!=='daily-missing'))return false;
-  showSpeakerDialogue('吉普','『老爺，請問需要進行哪一項系統操作？』',39,null);
-  openGoldMenu([481,186,118,154],[
-   {label:'儲存進度',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('saveBtn')?.click();}},
-   {label:'讀取進度',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('loadBtn')?.click();}},
+  const guardian=OP?.guardianPortraitForState?.(s)||{name:'守護神',portraitId:190};
+  const sysLine=OD?.getDialogue?.('menu.system.save_ask_moon')||'『請選擇要存入的位置？』';
+  showSpeakerDialogue(guardian.name,sysLine,guardian.portraitId,null);
+  openGoldMenu([464,164,152,158],[
+   {label:'時光停留（儲存）',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('saveBtn')?.click();}},
+   {label:'時光倒轉（讀取）',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('files');else $('loadBtn')?.click();}},
    {label:'音樂與音效',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
    {label:'顯示與設定',onClick:()=>{subMode='hub';hideGoldMenu();if(typeof setClassicPanel==='function')setClassicPanel('settings');}},
-   {label:'重新開始',onClick:()=>{
+   {label:'暫時告別（重新開始）',onClick:()=>{
     subMode='hub';hideGoldMenu();
     if(!confirm('要重新開始嗎？目前尚未儲存的進度將會消失。')){renderStage(lastState);return;}
     const startBtn=$('new-default');
