@@ -666,6 +666,26 @@ function goldenMedia(asset,openingBrushes){
   if(entries.some(([,v])=>!v))return null
   return composeActivity(recipe,indexedBMP(unpackDat(bg)),Object.fromEntries(entries))
  }
+ // Decode backdrop (preferring 256-color MDATA/) and sprite atlases ONCE per 10-day period for ActivityAnimator.
+ async function activityAssets(id,options){
+  const items=require('./activity-animation-oracle.json')
+  if(typeof id!=='string'||!Object.hasOwn(items,id))return null
+  const recipe=items[id]
+  const read=async file=>{
+   const path=spritePath(file)
+   if(!path)return null
+   return (await preferMData(path))?.arrayBuffer()
+  }
+  const backdrop=id==='sword'&&options?.backdrop==='T005BX'?'SCHOOL\T005BX.DAT':recipe.backdrop
+  const bgBuf=await read(backdrop)
+  if(!bgBuf)return null
+  const entries=await Promise.all(Object.entries(recipe.atlases).map(async ([slot,[mode,img,mask]])=>{
+   const [a,b]=await Promise.all([read(img),read(mask)])
+   return [slot,a&&b?{mode,...maskedLayer(a,b)}:null]
+  }))
+  if(entries.some(([,v])=>!v))return null
+  return {bg:indexedBMP(unpackDat(bgBuf)),atlases:Object.fromEntries(entries)}
+ }
  // Only bounded, named assets from the Golden disc. Opening bitmaps exceed the normal costume cap.
  async function openingArt(index){
   const stem=index===0?'PM2TITL':Number.isInteger(index)&&index>=1&&index<=10?'O'+String(index).padStart(3,'0'):null
@@ -1071,7 +1091,7 @@ function goldenMedia(asset,openingBrushes){
   const stem='F'+String(id).padStart(3,'0')+'.DAT'
   return readUiBmp(['MDATA/FACE/'+stem,'DATA/FACE/'+stem],200)
  }
- return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,vacationArt,swordAlternateBackdrop,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
+ return {openingArt,openingFinale,outfitArt,portraitArt,specialPortrait,scienceAnimation,activityAnimation,activityAssets,personalMedia,musicArchive,festivalArt,martialArt,martialAwardArt,dancePerformance,roomArt,roomOverlays,sceneArt,vacationArt,swordAlternateBackdrop,uiArt,faceById,listDirectory:typeof listDirectory==='function'?listDirectory:async()=>[],portrait:()=>asset('MDATA/RES/F001.BMP','image/bmp',131072),
   music:()=>asset('BGM/G07.WAV','audio/wav',32*1024*1024),
   voice:()=>asset('VOICE/T001.WAV','audio/wav',2*1024*1024)}
 }

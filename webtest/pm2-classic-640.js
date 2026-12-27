@@ -886,6 +886,11 @@ let activeSpecialReply=null;
    if(!src.hidden&&src.width>0&&src.height>0){
     ctx.clearRect(0,0,dst.width,dst.height);
     ctx.drawImage(src,0,0,dst.width,dst.height);
+    if(src.dataset.frame!==undefined)dst.dataset.frame=src.dataset.frame;
+    if(src.dataset.day!==undefined)dst.dataset.day=src.dataset.day;
+    if(src.dataset.dir!==undefined)dst.dataset.dir=src.dataset.dir;else delete dst.dataset.dir;
+    if(src.dataset.actorX!==undefined)dst.dataset.actorX=src.dataset.actorX;else delete dst.dataset.actorX;
+    if(src.dataset.variant!==undefined)dst.dataset.variant=src.dataset.variant;
    }
    rafCopy=requestAnimationFrame(tick);
   }

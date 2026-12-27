@@ -31,4 +31,30 @@ function jobClipStep(job,prior,passed,hasBurden,draw){
  else {failHold=wrap(failHold-1);variant=2+fail}
  return {variant,timers:[repeat,success,fail,failHold]}
 }
-module.exports={jobOpeningVariant,jobClipStep,repeatRange}
+const allJobRepeatRange=Object.freeze({
+ nursery:3,farm:2,church:2,
+ housework:2,job34:2,job37:2,job38:2,hairdresser:2,
+ job39:2,job40:2,job41:2,job42:2,job43:2,job44:2,nightclub:2
+})
+function extendedJobClipStep(job,prior,passed,hasBurden,draw){
+ if(Object.hasOwn(repeatRange,job))return jobClipStep(job,prior,passed,hasBurden,draw)
+ if(!Object.hasOwn(allJobRepeatRange,job))throw Error('unsupported animation')
+ let [repeat,success,fail,failHold]=prior
+ const wrap=x=>x&65535
+ if(!failHold){
+  draw(1,2)
+  fail=success
+  failHold=fail===0?1:2
+ }
+ if(!repeat){
+  success=draw(1,2)-1
+  repeat=draw(1,allJobRepeatRange[job])+1
+ }
+ repeat=wrap(repeat-1)
+ let variant
+ if(passed){failHold=0;variant=success}
+ else if(hasBurden)variant=4
+ else {failHold=wrap(failHold-1);variant=2+fail}
+ return {variant,timers:[repeat,success,fail,failHold]}
+}
+module.exports={jobOpeningVariant,jobClipStep,repeatRange,allJobRepeatRange,extendedJobClipStep}

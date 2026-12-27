@@ -40,7 +40,7 @@ const {appearance}=require('./physique.cjs')
 const {homeTrack,sceneTrack}=require('./scene-music.cjs')
 const {castleGuard,castleRoster,guardAllowed,castleVisitors,castleAudience,knightAudience,castleDateRoster,jesterHomeGate}=require('./castle.cjs')
 const {castleOriginalVisitors,castleOriginalMenu,castleOriginalAudience,castleOriginalCues,connections,effectiveDiscountWord}=require('./castle-fidelity.cjs')
-const {jobOpeningVariant,jobClipStep,repeatRange}=require('./job-presentation.cjs')
+const {jobOpeningVariant,jobClipStep,repeatRange,allJobRepeatRange,extendedJobClipStep}=require('./job-presentation.cjs')
 const {weatherEligibility,weatherLottery}=require('./month-weather.cjs')
 const {merchantStock,merchantGate,merchantBuy}=require('./visiting-merchant.cjs')
 const {finishAllowanceOuting,restAllowanceGate}=require('./allowance-outing.cjs')
@@ -278,7 +278,8 @@ function schedule(s,job,presentation,paidTrip=null){
   if(info.holiday)continue
   s.week=info.week
   const show=Array.isArray(presentation)&&(!presentation.length||presentationDays)
-  if(!tier&&!Object.hasOwn(repeatRange,job)&&show&&!representativeShown){pushScene({kind:job});representativeShown=true}
+  const extendedJobScene=!tier&&!Object.hasOwn(repeatRange,job)&&Object.hasOwn(allJobRepeatRange,job)&&presentationDays
+  if(!tier&&!Object.hasOwn(repeatRange,job)&&!extendedJobScene&&show&&!representativeShown){pushScene({kind:job});representativeShown=true}
   if(!catalogJob&&job==='nursery')s=step(s,'work',[draw(1,2),draw(0,s.stress+3)]).state
   if(!catalogJob&&job==='farm')s=farmDay(s,[draw(0,s.stress+3)]).state
   if(!catalogJob&&job==='church')church(s,draw)
@@ -290,6 +291,12 @@ function schedule(s,job,presentation,paidTrip=null){
     jobTimers=clip.timers
     pushScene({kind:job,variant:clip.variant})
    }else pushScene({kind:job,variant:jobOpeningVariant(job,s.ok,!!s.flag10,draw.seed())})
+  }
+  if(show&&extendedJobScene){
+   const jobHasBurden=!!s.flag10||(sceneHealth?sceneHealth.illness>=10:(s.stress??0)>=80)
+   const clip=extendedJobClipStep(job,jobTimers,!!s.ok,jobHasBurden,clock(draw.seed()))
+   jobTimers=clip.timers
+   pushScene({kind:job,variant:clip.variant})
   }
   if(tier&&job!=='science'){
    if(s.gold<tier.fee){

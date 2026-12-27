@@ -852,7 +852,9 @@ function stopActivityAnimation(restoreScene=true){
  if(restoreScene&&wasPlaying)globalThis.PM2Classic640?.onActivityEnd?.()
  else if(!restoreScene&&wasPlaying)globalThis.PM2Classic640?.onActivityReset?.()
 }
+let periodAnimators=new Map()
 function finishClassicPlayback(){
+ periodAnimators.clear()
  $('activitySkip').hidden=true
  document.body.classList.remove('activity-playing')
  $('activityAnimation').hidden=true
@@ -981,18 +983,20 @@ function takeAction(state,action){
  }
  globalThis.PM2Classic640?.onActivityStart?.({scene:plan[0],before:state,after:result,entry:result?.log?.at(-1),index:[1,plan.length]})
  queueMicrotask(()=>globalThis.PM2Classic640?.onActionSettled?.(result))
- if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){void playActivity(plan[0],null,null,state,result);return}
+ periodAnimators=new Map()
+ const periodMap=periodAnimators
+ if(!scene.allDays&&!plan.some(clip=>clip.soundOnly)){void playActivity(plan[0],null,null,state,result,periodMap);return}
  const epoch=animationEpoch
  $('activitySkip').hidden=!plan.length
  function sequence(i){
   if(epoch!==animationEpoch)return
   if(document.hidden){finishClassicPlayback();return}
   if(i===plan.length){finishClassicPlayback();return}
-  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result)
+  void playActivity(plan[i],()=>sequence(i+1),[i+1,plan.length],state,result,periodMap)
  }
  sequence(0)
 }
-async function playActivity(scene,complete,index,before,after){
+async function playActivity(scene,complete,index,before,after,periodMap){
  const epoch=animationEpoch,disc=outfitDisc
  if(document.hidden){finishClassicPlayback();return}
  if(classicMonthPlayback())showClassicActivityCard(scene,before,after,index)
@@ -1039,7 +1043,35 @@ async function playActivity(scene,complete,index,before,after){
   complete?.();return
  }
  try{
-  const clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
+  let clip=null,frameDetails=null
+  const AA=globalThis.ActivityAnimator
+  if(AA?.getActivitySpec?.(scene.kind)&&disc.activityAssets&&DiscMedia?.composeActivity){
+   let holder=null
+   if(scene.preview){
+    holder={animator:new AA.ActivityAnimator(scene.kind),assetsPromise:disc.activityAssets(scene.kind)}
+   }else{
+    const map=periodMap||periodAnimators
+    holder=map.get(scene.kind)
+    if(!holder){
+     holder={animator:new AA.ActivityAnimator(scene.kind),assetsPromise:disc.activityAssets(scene.kind)}
+     map.set(scene.kind,holder)
+    }
+   }
+   const assets=await holder.assetsPromise
+   if(epoch!==animationEpoch||disc!==outfitDisc)return
+   if(document.hidden){finishClassicPlayback();return}
+   if(assets){
+    const stepRes=scene.preview
+     ?holder.animator.previewCycle(scene.variant??0)
+     :holder.animator.stepDay(scene.variant??0,scene.rolls)
+    frameDetails=stepRes.frameDetails
+    clip=DiscMedia.composeActivity({frames:stepRes.frames,delays:stepRes.delays},assets.bg,assets.atlases)
+    clip.frameMs=stepRes.frameMs
+   }
+  }
+  if(!clip){
+   clip=scene.kind==='science'&&!scene.preview?await disc.scienceAnimation(scene.variant,scene.rolls):await disc.activityAnimation(scene.kind,scene.variant)
+  }
   if(epoch!==animationEpoch||disc!==outfitDisc)return
   if(document.hidden){finishClassicPlayback();return}
   if(!clip){
@@ -1058,8 +1090,21 @@ async function playActivity(scene,complete,index,before,after){
    if(epoch!==animationEpoch)return
    if(document.hidden){finishClassicPlayback();return}
    const pic=clip.frames[n]
+   if(canvas.width!==pic.width||canvas.height!==pic.height){canvas.width=pic.width;canvas.height=pic.height}
    canvas.getContext('2d').putImageData(new ImageData(pic.rgba,pic.width,pic.height),0,0)
    canvas.dataset.frame=String(n)
+   const fd=frameDetails?.[n]
+   if(fd){
+    canvas.dataset.day=String(fd.dayIndex)
+    canvas.dataset.variant=String(fd.variant)
+    if(fd.motion){
+     canvas.dataset.dir=String(fd.motion.dir)
+     canvas.dataset.actorX=String(fd.motion.x)
+     canvas.dataset.turned=fd.motion.turned?'1':'0'
+    }else{
+     delete canvas.dataset.dir;delete canvas.dataset.actorX;delete canvas.dataset.turned
+    }
+   }
    frame.hidden=false
    if(++n<clip.frames.length)animationTimer=setTimeout(next,clip.frameMs)
    else animationTimer=setTimeout(()=>{if(epoch!==animationEpoch)return;if(complete)complete();else clearActivityMusic()},clip.frameMs)
