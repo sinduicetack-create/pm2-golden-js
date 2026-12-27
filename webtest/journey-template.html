@@ -254,6 +254,36 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
 .s640-stat-bar{position:relative;height:13px;background:#360909;border-top:1px solid #000;border-bottom:1px dotted #d8a0a0;overflow:hidden}
 .s640-stat-fill{display:block;height:9px;margin-top:2px;background:linear-gradient(#ff6060,#e00000 50%,#900000)}
 
+/* Marriage Status Box & Native Strategy Tooltip inside 640x480 */
+#s640StatMarriage{position:absolute;left:428px;top:373px;width:196px;height:102px;box-sizing:border-box;padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid #e8e8e8;outline:1px solid #000;box-shadow:inset 0 0 0 1px #e2be62;background:repeating-conic-gradient(#4d1620 0% 25%,#2a0b12 0% 50%) 0 0 / 2px 2px;color:#fff}
+.s640-marriage-head{display:flex;align-items:center;justify-content:space-between;gap:4px;height:17px;padding:0 4px;background:#3c0d1b;border:1px solid #d4af50;font:700 11px/15px "MingLiU","PMingLiU",serif;color:#f6e2b4;cursor:pointer;text-shadow:1px 1px 0 #000;overflow:hidden;white-space:nowrap}
+.s640-marriage-head:hover,.s640-marriage-head.is-guide-active{border-color:#ffe868;background:#591628}
+.s640-marriage-val{color:#ffe868;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;text-align:right}
+.s640-marriage-val.is-none{color:#e6c9b8}
+.s640-stat-row{cursor:pointer}
+.s640-stat-row:hover,.s640-stat-row.is-guide-active{outline:1px solid #ffe868;outline-offset:-1px;filter:brightness(1.12)}
+.s640-stat-row.is-marriage{grid-template-columns:56px 48px 1fr;height:15px;font-size:11px;line-height:14px}
+.s640-stat-row.is-marriage .s640-stat-name{background:#6a1a35;height:13px;line-height:13px;padding:0 3px}
+.s640-stat-row.is-marriage .s640-stat-num{height:13px;line-height:13px;font-size:11px;padding:0 3px;color:#fff;white-space:nowrap;overflow:hidden}
+.s640-stat-row.is-marriage.is-met .s640-stat-num{color:#ffe868}
+.s640-stat-row.is-marriage .s640-stat-bar{height:12px}
+.s640-stat-row.is-marriage .s640-stat-fill{height:8px;margin-top:2px;background:linear-gradient(#ff9ad5,#d84888 50%,#7d1947)}
+.s640-stat-row.is-marriage.is-met .s640-stat-fill{background:linear-gradient(#fff28a,#e8b830 50%,#8a6008)}
+.s640-marriage-hint{font:700 10px/12px "MingLiU","PMingLiU",serif;color:#f3d6a2;text-align:right;padding-right:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#s640StatTooltip{position:absolute;z-index:45;width:226px;max-height:466px;overflow:hidden;box-sizing:border-box;padding:6px 8px;background:#1a060b;border:2px solid #f0e4cc;outline:1px solid #000;box-shadow:inset 0 0 0 1px #e2be62,2px 3px 0 rgba(0,0,0,0.88);border-radius:0;color:#f7ecda;font:700 11px/15px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;text-shadow:1px 1px 0 #000;pointer-events:none}
+#s640StatTooltip.is-pinned{pointer-events:auto}
+.s640-tt-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-bottom:3px;margin-bottom:4px;border-bottom:1px solid #8c5c30}
+.s640-tt-title{font-size:12px;color:#ffe868;letter-spacing:.5px}
+.s640-tt-cat{font-size:10px;padding:0 4px;background:#3e101c;border:1px solid #b58c44;color:#f3d8a0}
+.s640-tt-summary{color:#f0d8b8;margin-bottom:4px;line-height:14px}
+.s640-tt-sec{margin-top:4px;padding-top:3px;border-top:1px dotted #6e3b3b}
+.s640-tt-sec-title{font-size:11px;margin-bottom:1px}
+.s640-tt-sec-title.is-up{color:#9df5a8}
+.s640-tt-sec-title.is-down{color:#ff9c9c}
+.s640-tt-sec-title.is-route{color:#ffe868}
+.s640-tt-line{color:#f7ecda;line-height:14px;word-break:break-word}
+.s640-tt-line b{color:#ffd88a;font-weight:700}
+.s640-tt-foot{margin-top:4px;padding-top:2px;border-top:1px dotted #5a2a32;font-size:10px;color:#c9a68a;text-align:right}
 /* Talk Dialogue & Face Portrait */
 #s640TalkDialogue{z-index:25;padding:7px 9px;font:700 13px/20px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;white-space:pre-line;text-shadow:1px 1px 0 #000}
 #s640TalkFaceWrap{z-index:25;padding:3px;display:grid;place-items:center}
@@ -384,7 +414,7 @@ body.legacy-notebook #pm2Stage640,body.qa-mode #pm2Stage640,body.in-adventure #p
  cursor:pointer;white-space:nowrap;overflow:hidden}
 #s640AnchorHudBtn:hover{border-color:#5ef2ff!important;color:#fff!important;filter:brightness(1.15)}
 #s640AnchorHudBtn.is-anchored{border-color:#ffd84d!important;color:#ffe868!important}
-#s640AnchorStatusBar{position:absolute;left:433px;top:188px;width:188px;height:29px;z-index:21;padding:2px 5px;
+#s640AnchorStatusBar{position:absolute;left:428px;top:176px;width:196px;height:24px;z-index:21;padding:2px 5px;
  display:flex;align-items:center;justify-content:space-between;gap:4px;font:700 11px/15px "MingLiU","PMingLiU","Noto Serif CJK TC",serif;
  text-shadow:1px 1px 0 #000}
 #s640AnchorStatusLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffe868;flex:1;min-width:0}
@@ -607,8 +637,10 @@ body.classic-window:not(.qa-mode) #pm2Lower #animationGallery{border-top:1px das
   <div id="s640StatBasic" class="s640-silver-box s640-stat-box" style="left:9px;top:125px;width:189px;height:173px"></div>
   <div id="s640StatCombat" class="s640-silver-box s640-stat-box" style="left:9px;top:296px;width:189px;height:122px"></div>
   <div id="s640AnchorStatusBar" class="s640-silver-box"><span id="s640AnchorStatusLabel">🔮 未設定目標職業</span><button type="button" id="s640AnchorStatusBtn">占卜屋</button></div>
-  <div id="s640StatRatings" class="s640-silver-box s640-stat-box" style="left:433px;top:221px;width:188px;height:77px"></div>
-  <div id="s640StatSkills" class="s640-silver-box s640-stat-box" style="left:433px;top:309px;width:188px;height:109px"></div>
+  <div id="s640StatRatings" class="s640-silver-box s640-stat-box" style="left:428px;top:203px;width:196px;height:68px"></div>
+  <div id="s640StatSkills" class="s640-silver-box s640-stat-box" style="left:428px;top:274px;width:196px;height:96px"></div>
+  <div id="s640StatMarriage"></div>
+  <div id="s640StatTooltip" role="tooltip" hidden></div>
  </div>
 
  <div id="s640ScheduleLayer" hidden>

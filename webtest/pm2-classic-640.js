@@ -371,6 +371,152 @@ let activeSpecialReply=null;
   $('s640Hip').textContent=String(Math.round((app.hip??7400)/100));
  }
 
+ let pinnedGuideKey=null,activeGuideKey=null,activeGuideEl=null;
+ const GUIDE_CAT_LABELS={basic:"基本能力",rating:"職業評價",combat:"戰鬥魔法",skill:"社交家事",marriage:"婚姻結局"};
+ function getStageLocalRect(el){
+  const stage=$("pm2Stage640");
+  if(!el||!stage)return null;
+  let x=0,y=0,cur=el;
+  while(cur&&cur!==stage){x+=cur.offsetLeft||0;y+=cur.offsetTop||0;cur=cur.offsetParent;}
+  return {left:x,top:y,width:el.offsetWidth||0,height:el.offsetHeight||0,right:x+(el.offsetWidth||0),bottom:y+(el.offsetHeight||0)};
+ }
+ function clearGuideActiveClass(){
+  const wrap=$("s640StatusLayer");
+  if(!wrap)return;
+  wrap.querySelectorAll(".is-guide-active").forEach(el=>el.classList.remove("is-guide-active"));
+ }
+ function hideStatTooltip(force){
+  if(!force&&pinnedGuideKey)return;
+  pinnedGuideKey=null;activeGuideKey=null;activeGuideEl=null;
+  clearGuideActiveClass();
+  const tt=$("s640StatTooltip");
+  if(tt){tt.hidden=true;tt.classList.remove("is-pinned");}
+ }
+ function buildTooltipDom(guide,pinned){
+  const frag=document.createDocumentFragment();
+  const head=document.createElement("div");head.className="s640-tt-head";
+  const title=document.createElement("span");title.className="s640-tt-title";
+  title.textContent=(pinned?"📌 ":"")+guide.label;
+  const cat=document.createElement("span");cat.className="s640-tt-cat";
+  cat.textContent=GUIDE_CAT_LABELS[guide.category]||"攻略";
+  head.append(title,cat);frag.append(head);
+  if(guide.summary){
+   const sum=document.createElement("div");sum.className="s640-tt-summary";sum.textContent=guide.summary;frag.append(sum);
+  }
+  const addSec=(titleTxt,cls,lines)=>{
+   if(!lines.length)return;
+   const sec=document.createElement("div");sec.className="s640-tt-sec";
+   const st=document.createElement("div");st.className="s640-tt-sec-title "+cls;st.textContent=titleTxt;sec.append(st);
+   for(const [bold,rest] of lines){
+    const ln=document.createElement("div");ln.className="s640-tt-line";
+    if(bold){const b=document.createElement("b");b.textContent=bold;ln.append(b);}
+    ln.append(document.createTextNode(rest));sec.append(ln);
+   }
+   frag.append(sec);
+  };
+  if(guide.componentSkills&&guide.componentSkills.length){
+   addSec("◆ 組成技能","is-route",[["",guide.componentSkills.map(c=>c.label).join(" ＋ ")]]);
+  }
+  if(guide.marriageInfo){
+   const mi=guide.marriageInfo;
+   if(mi.triggerConditions&&mi.triggerConditions.length){
+    const titleCond=guide.key==="marriageTrajectory"?"◆ 五大特殊婚姻優先序":"◆ 觸發條件（"+mi.spouse+"）";
+    addSec(titleCond,"is-route",mi.triggerConditions.map(t=>["",t]));
+   }
+   const upLines=[];
+   if(guide.raise.courses.length)upLines.push(["課程：",guide.raise.courses.join("、")]);
+   if(guide.raise.jobs.length)upLines.push(["打工：",guide.raise.jobs.join("、")]);
+   for(const h of (mi.howToAdvance||[]))upLines.push(["",h]);
+   addSec("▲ 達成與提升方式","is-up",upLines);
+   const dnLines=[];
+   if(guide.lower.courses.length)dnLines.push(["課程：",guide.lower.courses.join("、")]);
+   if(guide.lower.jobs.length)dnLines.push(["打工：",guide.lower.jobs.join("、")]);
+   if(guide.lower.actionsItemsEvents.length)dnLines.push(["行為：",guide.lower.actionsItemsEvents.join("；")]);
+   addSec("▼ 降低方式","is-down",dnLines);
+  }else{
+   const upLines=[];
+   if(guide.raise.courses.length)upLines.push(["課程：",guide.raise.courses.join("、")]);
+   if(guide.raise.jobs.length)upLines.push(["打工：",guide.raise.jobs.join("、")]);
+   if(guide.raise.actionsItemsEvents.length)upLines.push(["道具／事件：",guide.raise.actionsItemsEvents.join("；")]);
+   addSec("▲ 提升方式","is-up",upLines);
+   const dnLines=[];
+   if(guide.lower.courses.length)dnLines.push(["課程：",guide.lower.courses.join("、")]);
+   if(guide.lower.jobs.length)dnLines.push(["打工：",guide.lower.jobs.join("、")]);
+   if(guide.lower.actionsItemsEvents.length)dnLines.push(["道具／事件：",guide.lower.actionsItemsEvents.join("；")]);
+   addSec("▼ 降低方式","is-down",dnLines);
+  }
+  const foot=document.createElement("div");foot.className="s640-tt-foot";
+  foot.textContent=pinned?"點擊他處或按 Esc 關閉":"點擊該列可固定檢視";
+  frag.append(foot);
+  return frag;
+ }
+ function showStatTooltip(statKey,rowEl,s,pinMode){
+  const tt=$("s640StatTooltip");
+  if(!tt||!rowEl||typeof Journey.getStatGuide!=="function")return;
+  const guide=Journey.getStatGuide(statKey,s||lastState);
+  if(!guide)return;
+  if(pinMode){pinnedGuideKey=statKey;}
+  activeGuideKey=statKey;activeGuideEl=rowEl;
+  clearGuideActiveClass();
+  rowEl.classList.add("is-guide-active");
+  tt.classList.toggle("is-pinned",!!pinnedGuideKey);
+  tt.replaceChildren(buildTooltipDom(guide,!!pinnedGuideKey));
+  tt.hidden=false;
+  const rect=getStageLocalRect(rowEl);
+  if(!rect)return;
+  const tw=tt.offsetWidth||226,th=tt.offsetHeight||160;
+  let x=rect.left<240?Math.max(204,rect.right+12):Math.min(422-tw,rect.left-tw-12);
+  x=Math.max(6,Math.min(640-tw-6,x));
+  let y=rect.top-8;
+  y=Math.max(6,Math.min(480-th-6,y));
+  tt.style.left=Math.round(x)+"px";
+  tt.style.top=Math.round(y)+"px";
+ }
+ function bindStatGuideEvents(rowEl,statKey){
+  if(!rowEl||!statKey)return;
+  rowEl.dataset.statKey=statKey;
+  rowEl.addEventListener("mouseenter",()=>{if(!pinnedGuideKey)showStatTooltip(statKey,rowEl,lastState,false);});
+  rowEl.addEventListener("mouseleave",()=>{if(!pinnedGuideKey)hideStatTooltip(false);});
+  rowEl.addEventListener("click",(ev)=>{
+   ev.stopPropagation();
+   if(pinnedGuideKey===statKey){hideStatTooltip(true);}
+   else{showStatTooltip(statKey,rowEl,lastState,true);}
+  });
+ }
+ function renderMarriageStatusBox(s){
+  const box=$("s640StatMarriage");
+  if(!box||typeof Journey.evaluateMarriageStatus!=="function")return;
+  const ms=Journey.evaluateMarriageStatus(s);
+  const nodes=[];
+  const head=document.createElement("div");
+  head.className="s640-marriage-head";
+  const hLbl=document.createElement("span");hLbl.textContent="婚姻走向";hLbl.style.flexShrink="0";
+  const hVal=document.createElement("span");
+  hVal.className="s640-marriage-val"+(ms.currentTrajectory.met?"":" is-none");
+  hVal.textContent=ms.currentTrajectory.met?ms.currentTrajectory.name:ms.currentTrajectory.shortName;
+  head.append(hLbl,hVal);
+  bindStatGuideEvents(head,"marriageTrajectory");
+  nodes.push(head);
+  for(const m of ms.metrics){
+   const row=document.createElement("div");
+   row.className="s640-stat-row is-marriage"+(m.met?" is-met":"");
+   const name=document.createElement("span");name.className="s640-stat-name";name.textContent=m.label;
+   const num=document.createElement("span");num.className="s640-stat-num";num.textContent=m.displayValue;
+   if(m.key==="dragonBetrothed"||m.key==="demonBargains"){
+    const hint=document.createElement("span");hint.className="s640-marriage-hint";hint.textContent=m.met?"★達標":m.targetHint;
+    row.append(name,num,hint);
+   }else{
+    const pct=Math.max(0,Math.min(100,(Math.max(0,Number(m.value||0))/(m.max||100))*100));
+    const bar=document.createElement("span");bar.className="s640-stat-bar";
+    const fill=document.createElement("span");fill.className="s640-stat-fill";fill.style.width=pct.toFixed(1)+"%";
+    bar.append(fill);
+    row.append(name,num,bar);
+   }
+   bindStatGuideEvents(row,m.key);
+   nodes.push(row);
+  }
+  box.replaceChildren(...nodes);
+ }
  function makeStatBoxRows(container,rows,isBlue,anchorMap){
   container.replaceChildren(...rows.map(([label,val,max,statKey])=>{
    const v=Math.max(0,Number(val??0));
@@ -392,6 +538,7 @@ let activeSpecialReply=null;
    }else{
     row.append(name,num,bar);
    }
+   if(statKey)bindStatGuideEvents(row,statKey);
    return row;
   }));
  }
@@ -400,7 +547,7 @@ let activeSpecialReply=null;
   const wrap=$('s640StatusLayer');
   const open=subMode==='status'&&s?.phase==='plan'&&!activityState;
   wrap.hidden=!open;
-  if(!open||!s)return;
+  if(!open||!s){hideStatTooltip(true);return;}
   const rt=typeof Journey.ratings==='function'?Journey.ratings(s):[s.warrior??0,s.magic??0,s.social??0,s.housework??0];
   // Original PM2 status shows effective stats: learned base + equipped weapon/armor/clothing.
   const es=typeof Journey.equippedStats==='function'?Journey.equippedStats(s):{...Journey.gear(s),temperament:s.temperament,moral:s.moral,sense:s.sense};
@@ -433,6 +580,8 @@ let activeSpecialReply=null;
    ['禮儀表現',s.mannerHidden,100,'mannerHidden'],['藝術修養',s.artHidden??s.art,100,'artHidden'],['談話技巧',s.conversationHidden,100,'conversationHidden'],
    ['烹飪技巧',s.cookingHidden,100,'cookingHidden'],['掃地洗衣',s.cleaningHidden,100,'cleaningHidden'],['待人接物',s.serviceHidden,100,'serviceHidden']
   ],true,aMap);
+  renderMarriageStatusBox(s);
+  if(pinnedGuideKey){const el=Array.from(wrap.querySelectorAll('[data-stat-key]')).find(e=>e.dataset.statKey===pinnedGuideKey);if(el)showStatTooltip(pinnedGuideKey,el,s,true);else hideStatTooltip(true);}
  }
 
  function openGoldMenu(rect,items,opts={}){
@@ -1284,6 +1433,7 @@ function renderStage(s){
    s640Gem3:()=>{if(typeof setClassicPanel==='function')setClassicPanel('settings');},
    s640Gem4:()=>{subMode=subMode==='diet'?'hub':'diet';renderStage(lastState);},
    s640StatusTab:()=>{subMode='hub';renderStage(lastState);},
+   s640StatusLayer:(ev)=>{if(pinnedGuideKey&&!ev.target.closest('#s640StatTooltip')&&!ev.target.closest('[data-stat-key]'))hideStatTooltip(true);},
    s640AnchorHudBtn:()=>{globalThis.PM2Bridge.takeAction('fortune');},
    s640AnimSkip:()=>{$('activitySkip')?.click();}
   };
@@ -1294,7 +1444,7 @@ function renderStage(s){
   function handleBackOrCancel(){
    if(!lastState||activityState)return;
    if(activeSpecialReply){activeSpecialReply=null;renderStage(lastState);return;}
-   if(subMode==='status'||subMode==='diet'||subMode==='system'){subMode='hub';hideGoldMenu();renderStage(lastState);return;}
+   if(pinnedGuideKey){hideStatTooltip(true);return;}if(subMode==='status'||subMode==='diet'||subMode==='system'){subMode='hub';hideGoldMenu();renderStage(lastState);return;}
    if(subMode==='inventory'){subMode='hub';if(lastState.phase==='home-items')globalThis.PM2Bridge.takeAction('back');else renderStage(lastState);return;}
    if(subMode==='schedule'){
     if(sched.step!=='category'){sched.step='category';renderScheduleLayer(lastState);}
