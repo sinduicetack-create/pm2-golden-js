@@ -1256,7 +1256,7 @@ let activeSpecialReply=null;
     b.style.left=d.x+'px';b.style.top=d.y+'px';
     const cv=document.createElement('canvas');drawIcon(cv,d.ic);
     const sp=document.createElement('span');sp.textContent=d.label;
-    b.append(cv,sp);b.onclick=()=>globalThis.PM2Bridge.takeAction(d.act);
+    b.append(cv,sp);b.onclick=()=>{const bridge=globalThis.PM2Bridge;if(d.act==='mystery'&&typeof bridge.enterMysteryShop==='function')bridge.enterMysteryShop();else bridge.takeAction(d.act);};
     nodes.push(b);
    }
    const leave=document.createElement('button');leave.type='button';leave.id='s640TownLeave';leave.className='s640-town-btn';
