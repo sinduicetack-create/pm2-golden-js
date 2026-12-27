@@ -601,6 +601,14 @@ let activeSpecialReply=null;
  }
  function hideGoldMenu(){$('s640GoldMenu').hidden=true;}
 
+ // father-reply --back--> father-talk --back--> plan: leave the reply and the talk menu together.
+ function finishFatherReply(){
+  subMode='hub';lastFatherLine='';
+  const bridge=globalThis.PM2Bridge;
+  if(bridge.getState?.()?.phase==='father-reply')bridge.takeAction('back');
+  if(bridge.getState?.()?.phase==='father-talk')bridge.takeAction('back');
+ }
+
  function renderTalkLayer(s){
   const talkBox=$('s640TalkDialogue');
   const faceWrap=$('s640TalkFaceWrap');
@@ -646,10 +654,10 @@ let activeSpecialReply=null;
    talkBox.style.left='162px';talkBox.style.top='331px';talkBox.style.width='243px';talkBox.style.height='117px';
    faceWrap.style.left='417px';faceWrap.style.top='331px';faceWrap.style.width='109px';faceWrap.style.height='116px';
    const r=s.fatherReply||{};
-   const summary=r.kind==='allowance'?'零用錢 '+r.amount+'G，疲勞 −'+r.relief+'。':r.gain?'親子關係 '+(r.gain>0?'+':'')+r.gain+'。':'';
-   $('s640TalkText').textContent=(lastFatherLine?lastFatherLine+'\n':'')+summary;
+   // Original PM2 shows only the daughter's line; stat changes stay out of the dialogue box.
+    $('s640TalkText').textContent=lastFatherLine||'';
    $('s640TalkContinue').hidden=false;
-   $('s640TalkContinue').onclick=()=>{subMode='hub';lastFatherLine='';globalThis.PM2Bridge.takeAction('back');};
+   $('s640TalkContinue').onclick=()=>finishFatherReply();
    if(Journey.voiceCue(r)&&globalThis.PM2Bridge?.getDisc?.()){
     replayBtn.hidden=false;
     replayBtn.onclick=()=>globalThis.PM2TalkVoice?.replay?.();
@@ -834,7 +842,8 @@ let activeSpecialReply=null;
    $('s640ButlerText').textContent=(OD?.getDialogue?.('menu.schedule.final_confirm'))||'老爺，這是本月排定的行程表‧‧‧可以嗎？';
    openGoldMenu([481,221,94,70],[
     {label:'實行行程表',onClick:()=>{
-     const action=(sched.slots.some(k=>k.startsWith('expedition-'))?'itinerary:':'month:')+sched.slots.join(',');
+     const slots=sched.periods.map((_,i)=>sched.slots[i]||'free');
+     const action=(slots.some(k=>k.startsWith('expedition-'))?'itinerary:':'month:')+slots.join(',');
      subMode='hub';hideGoldMenu();
      globalThis.PM2Bridge.takeAction(action);
     }},
@@ -864,7 +873,14 @@ let activeSpecialReply=null;
    $('s640GenericActions').replaceChildren(b);
    return;
   }
-  $('s640GenericText').textContent=srcEvent||('目前階段：'+s.phase);
+  if(s.phase==='itinerary'){
+    // Never expose the notebook fallback text; keep advancing the planned periods.
+    $('s640GenericText').textContent='';
+    $('s640GenericActions').replaceChildren();
+    if(s.itinerary?.length)scheduleItineraryContinue();
+    return;
+   }
+   $('s640GenericText').textContent=srcEvent||('目前階段：'+s.phase);
   const srcBtns=[...($('actions')?.querySelectorAll('button')||[])];
   $('s640GenericActions').replaceChildren(...srcBtns.map(orig=>{
    const b=document.createElement('button');
@@ -942,7 +958,7 @@ let activeSpecialReply=null;
    }
   }
   const speakerPrefix=actPortrait?.name&&origActLine.includes('『')?(actPortrait.name+'：'):'';
-  $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+(extraLine||$('activityResult')?.textContent||(speakerPrefix+origActLine)||'');
+  $('s640AnimText').textContent=name+'・第 '+dayNum+' 天\n'+(extraLine||(origActLine?(speakerPrefix+origActLine):'')||$('activityResult')?.textContent||'');
   const spec=ACTIVITY_STATS[kind]||(isCourse?[['智力','intelligence',999],['信仰','faith',999],['抗魔能力','magicDefenseHidden',100],['疲勞','stress',100]]:[['掃地洗衣','cleaningHidden',100],['戰鬥技術','fightHidden',100],['魅力','charm',999],['疲勞','stress',100]]);
   const valOf=k=>k==='artHidden'?(st.artHidden??st.art??0):(st[k]??0);
   const leftStats=spec.slice(0,2).map(([l,k,mx])=>[l,valOf(k),mx]);
@@ -1116,7 +1132,8 @@ let activeSpecialReply=null;
    const dlgObj=OD?.getCastleDialogue?.(key,branch,{args:[s.daughter||'女兒']});
    const origText=dlgObj?.lines?.length?dlgObj.lines.slice(0,2).join('\n'):sp.greet;
    const evText=$('event')?.textContent||'';
-   const line=origText+(evText&&!origText.includes(evText)?('\n'+evText):'');
+   // Pure original palace dialogue when an original line is available; #event holds a written stat summary.
+    const line=dlgObj?.lines?.length?origText:(origText+(evText&&!origText.includes(evText)?('\n'+evText):''));
    showNpcLeftDialogue(sp.name,line,sp.face,{fx:102,fy:224,dx:218,dy:224,dw:264,dh:124},()=>globalThis.PM2Bridge.takeAction('back'));
    return true;
   }
@@ -1196,12 +1213,12 @@ let activeSpecialReply=null;
    nodes.push(card);
   }
   const greet=evalCur
-   ?('『水晶球已鎖定【'+evalCur.name+'】之路（目前達標 '+evalCur.metCount+'/'+evalCur.totalCount+' 項）。\n點選其他職業可隨時更換，素質頁與排程都會同步高亮提示喔。』')
-   :('『歡迎來到占卜屋。請在上方挑選想鎖定的目標職業，\n選定後素質頁與課程／打工選單皆會自動標示重點！』');
+   ?('『哦……水晶球裡浮現了'+evalCur.name+'的身影。\n朝著這條路走下去，未來一定會實現的。』')
+   :('『歡迎光臨，小妹妹。要不要讓我看看妳的未來呢？\n告訴我妳將來想成為什麼樣的人吧。』');
   showNpcLeftDialogue('占卜師',greet,OP?.SHOP_PORTRAITS?.fortune?.portraitId||130,{fx:20,fy:342,dx:136,dy:342,dw:484,dh:116},null);
   renderCatalogPanel(
    '占卜屋（職業錨定）',
-   evalCur?('目前目標：'+evalCur.name+'（'+evalCur.metCount+'/'+evalCur.totalCount+' 達標）'):'尚未錨定目標職業（共 '+allCareers.length+' 種結局）',
+   evalCur?('目前目標：'+evalCur.name+'（'+evalCur.metCount+'/'+evalCur.totalCount+' 達標）· 點選其他職業可更換'):'點選想鎖定的目標職業（共 '+allCareers.length+' 種結局）',
    ()=>globalThis.PM2Bridge.takeAction('back'),
    nodes,
    false,
@@ -1275,6 +1292,7 @@ let activeSpecialReply=null;
   for(const orig of srcBtns){
    const txt=orig.textContent.trim();
    if(txt==='返回'||txt==='離開'){backFn=()=>orig.click();continue;}
+    if(orig.id==='grant1'||orig.id==='grant10'||orig.id.endsWith('-enable'))continue;
    const isOwnedExp=txt.includes('已擁有');const btn=document.createElement('button');btn.type='button';btn.className='s640-cat-btn'+(isOwnedExp?' is-equipped':'');btn.disabled=orig.disabled||isOwnedExp;
    const m=/^(.+?)\s+(\d+G.*)$/.exec(txt);
    if(m){
@@ -1298,9 +1316,9 @@ let activeSpecialReply=null;
    const sum=Journey.activeOutfitSummary?Journey.activeOutfitSummary(s):{kind:'original',id:s.outfit??43,name:outfitsMap[s.outfit??43]||('服裝 #'+(s.outfit??43)),baseColor:'pink',baseName:'淡粉紅'};
    const ownedInfo=Journey.listOwnedOutfits?Journey.listOwnedOutfits(s):{original:[43,...new Set((s.bag??[]).filter(id=>outfitsMap[id]))],expansion:[],baseColor:'pink',outerRemoved:false,equippedExpansionOutfitId:null};
    const curBonus=sum.kind==='base'?'':(typeof Journey.equipmentBonusLabel==='function'?Journey.equipmentBonusLabel(sum.id):'');
-   showSpeakerDialogue(s.daughter||'女兒','【洋娃娃換裝屋】現在穿著：'+sum.name+(curBonus?'（'+curBonus+'）':'')+'。基底內衣：'+sum.baseName+'，切換時會播放點陣換裝轉場。',s.age<14?18:37,null);
+   showSpeakerDialogue(s.daughter||'女兒','『現在穿的是'+sum.name+(curBonus?'（'+curBonus+'）':'')+'，今天要換哪一套呢？』',s.age<14?18:37,null);
    const nodes=[];
-   const secBase=document.createElement('div');secBase.className='s640-cat-section';secBase.textContent='基底內衣（點陣換裝過場基底）';nodes.push(secBase);
+   const secBase=document.createElement('div');secBase.className='s640-cat-section';secBase.textContent='基底內衣';nodes.push(secBase);
    const swatchRow=document.createElement('div');swatchRow.className='s640-swatch-row';
    const baseList=Journey.BASE_UNDERWEAR_LIST||[{id:'navy',shortName:'深藍',hex:'#1E3A5F',borderHex:'#7EA6E0'},{id:'white',shortName:'純白',hex:'#FFFFFF',borderHex:'#C8C8D4'},{id:'pink',shortName:'淡粉紅',hex:'#FFB6C1',borderHex:'#E87A90'}];
    for(const b of baseList){
@@ -1440,7 +1458,7 @@ let activeSpecialReply=null;
    $('s640EndingSpouse').textContent='｜育兒中斷';
    $('s640EndingScore').textContent='病倒';
    $('s640EndingText').textContent='連續兩個月重病未癒，'+(s.daughter||'女兒')+'終究支撐不住病倒了……\n『老爺，小姐的身體已經無法再勉強下去了……』\n請選擇重新開始或讀取先前的存檔。';
-   $('s640EndingMeta').textContent='生病度 100 連續 2 個月（Seg 17 久病危篤結局）';
+   $('s640EndingMeta').textContent='生病度 100 連續 2 個月';
    if(uiCache.roomPic)drawPic($('s640EndingArt'),uiCache.roomPic);
    return;
   }
@@ -1595,7 +1613,7 @@ function renderStage(s){
     else{subMode='hub';globalThis.PM2Bridge.takeAction('back');}
     return;
    }
-   if(lastState.phase==='father-reply'){subMode='hub';lastFatherLine='';globalThis.PM2Bridge.takeAction('back');return;}
+   if(lastState.phase==='father-reply'){finishFatherReply();return;}
    const cat=$('s640CatalogPanel');
    if(cat&&!cat.hidden){$('s640CatalogClose')?.click();return;}
    if(['town','fortune','church-visit','castle','castle-guard','castle-officer-result','home-item-offer'].includes(lastState.phase)){
